@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // athletes-with-messaging.tsx — Atletas + Mensajería.
 //
@@ -18,14 +18,11 @@
 // /messages con la conversación abierta tiene que sobrevivir a un F5 y funcionar si
 // alguien pega el enlace, igual que el sujeto de las pantallas de temporada.
 
-import {
-	AthleteGroupDetailContainer,
-	AthletesContainer,
-} from "@/features/athletes";
-import { useOpenThreadMutation } from "@/features/messaging";
-import { useLocalizedRouter } from "@/lib/i18n/navigation";
-import { ROUTES } from "@/lib/routes/gen";
-import { useCallback } from "react";
+import { AthleteGroupDetailContainer, AthletesContainer } from '@/features/athletes';
+import { useOpenThreadMutation } from '@/features/messaging';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
+import { useCallback } from 'react';
 
 /**
  * El cableado de "Mensaje", en un hook: lo usan el roster y el detalle de grupo, que
@@ -33,33 +30,31 @@ import { useCallback } from "react";
  * que dentro de un mes uno navegue con `push` y el otro con `replace`.
  */
 function useMessageAthlete() {
-	const router = useLocalizedRouter();
+  const router = useLocalizedRouter();
 
-	const openThread = useOpenThreadMutation({
-		onSuccess: ({ thread }) => {
-			// `push` y no `replace`: el entrenador venía de la ficha del atleta y "atrás"
-			// tiene que devolverlo ahí, no a la pantalla anterior a Atletas.
-			router.push(
-				`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`,
-			);
-		},
-	});
+  const openThread = useOpenThreadMutation({
+    onSuccess: ({ thread }) => {
+      // `push` y no `replace`: el entrenador venía de la ficha del atleta y "atrás"
+      // tiene que devolverlo ahí, no a la pantalla anterior a Atletas.
+      router.push(`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`);
+    },
+  });
 
-	const handleMessageAthlete = useCallback(
-		(athleteId: string) => {
-			// Sin guarda de "ya está en vuelo": el botón se deshabilita mientras
-			// `isMessageBusy`, y aunque llegaran dos peticiones el endpoint es idempotente
-			// por participante, así que las dos devolverían el MISMO hilo.
-			openThread.mutate({ participantId: athleteId });
-		},
-		[openThread],
-	);
+  const handleMessageAthlete = useCallback(
+    (athleteId: string) => {
+      // Sin guarda de "ya está en vuelo": el botón se deshabilita mientras
+      // `isMessageBusy`, y aunque llegaran dos peticiones el endpoint es idempotente
+      // por participante, así que las dos devolverían el MISMO hilo.
+      openThread.mutate({ participantId: athleteId });
+    },
+    [openThread],
+  );
 
-	return {
-		onMessageAthlete: handleMessageAthlete,
-		isMessageBusy: openThread.isPending,
-		messageError: openThread.isError,
-	};
+  return {
+    onMessageAthlete: handleMessageAthlete,
+    isMessageBusy: openThread.isPending,
+    messageError: openThread.isError,
+  };
 }
 
 /**
@@ -72,32 +67,30 @@ function useMessageAthlete() {
  * atleta que hay tres filas más abajo.
  */
 function useMessageGroup() {
-	const router = useLocalizedRouter();
+  const router = useLocalizedRouter();
 
-	const openThread = useOpenThreadMutation({
-		onSuccess: ({ thread }) => {
-			router.push(
-				`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`,
-			);
-		},
-	});
+  const openThread = useOpenThreadMutation({
+    onSuccess: ({ thread }) => {
+      router.push(`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`);
+    },
+  });
 
-	const handleMessageGroup = useCallback(
-		(groupId: string) => {
-			openThread.mutate({ groupId });
-		},
-		[openThread],
-	);
+  const handleMessageGroup = useCallback(
+    (groupId: string) => {
+      openThread.mutate({ groupId });
+    },
+    [openThread],
+  );
 
-	return {
-		onMessageGroup: handleMessageGroup,
-		isGroupMessageBusy: openThread.isPending,
-		groupMessageError: openThread.isError,
-	};
+  return {
+    onMessageGroup: handleMessageGroup,
+    isGroupMessageBusy: openThread.isPending,
+    groupMessageError: openThread.isError,
+  };
 }
 
 export function AthletesWithMessaging() {
-	return <AthletesContainer {...useMessageAthlete()} />;
+  return <AthletesContainer {...useMessageAthlete()} />;
 }
 
 /**
@@ -105,14 +98,12 @@ export function AthletesWithMessaging() {
  * enseña su ficha entera ahí dentro —semana, temporada, plan y acciones—, así que
  * "Mensaje" tiene que escribir igual que desde el roster: al mismo hilo y por la misma vía.
  */
-export function AthleteGroupDetailWithMessaging({
-	groupId,
-}: { groupId: string }) {
-	return (
-		<AthleteGroupDetailContainer
-			groupId={groupId}
-			{...useMessageAthlete()}
-			{...useMessageGroup()}
-		/>
-	);
+export function AthleteGroupDetailWithMessaging({ groupId }: { groupId: string }) {
+  return (
+    <AthleteGroupDetailContainer
+      groupId={groupId}
+      {...useMessageAthlete()}
+      {...useMessageGroup()}
+    />
+  );
 }

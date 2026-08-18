@@ -1,286 +1,301 @@
 {
-	"userName": "Carlos Ramírez",
-	"initials": "CR",
-	"greeting": {
-		"title": "Buenos días, Carlos",
-		"dateLabel": "Viernes 14 de agosto · Semana 32",
-		"streakDays": 5,
-		"streakLabel": "RACHA ACTUAL"
-	},
-	"siku": {
-		"message": "Tu TSB está en zona óptima. Buen día para completar la sesión clave de Z4 de hoy.",
-		"basis": "Sueño 7h 40m · Carga 7d +8% · FC reposo 48",
-		"ctaApply": "Aplicar ajuste recomendado",
-		"ctaWhy": "¿Por qué esta recomendación?"
-	},
-	"stats": [
-		{
-			"key": "ctl",
-			"label": "Estado de Forma (CTL)",
-			"value": "68",
-			"unit": "TSS/día",
-			"delta": "+4.2 vs. sem. ant.",
-			"deltaTone": "up",
-			"progressPct": 75,
-			"caption": "Objetivo mensual • 75%"
-		},
-		{
-			"key": "atl",
-			"label": "Fatiga Acumulada (ATL)",
-			"value": "74",
-			"unit": "TSS/día",
-			"delta": "+2.1 vs. sem. ant.",
-			"deltaTone": "neutral",
-			"progressPct": 60,
-			"caption": "Carga sostenible"
-		},
-		{
-			"key": "tsB",
-			"label": "Forma Relativa (TSB)",
-			"value": "+5",
-			"unit": "puntos",
-			"delta": "Óptimo",
-			"deltaTone": "up",
-			"progressPct": 85,
-			"caption": "Listo para competir"
-		},
-		{
-			"key": "volume",
-			"label": "Volumen Semanal",
-			"value": "8.5",
-			"unit": "horas",
-			"delta": "82% del plan",
-			"deltaTone": "up",
-			"progressPct": 82,
-			"caption": "Meta: 10h 20m"
-		}
-	],
-	"todaySession": {
-		"sport": "Ciclismo",
-		"sportColor": "#E11D48",
-		"sportIcon": "bike",
-		"title": "Intervalos de Umbral Z4",
-		"planLabel": "4x8min Z4 con 3min recuperación Z1",
-		"coachInitials": "JL",
-		"timeLabel": "Hoy · 18:00",
-		"metrics": [
-			{ "label": "Duración", "value": "1h 15m" },
-			{ "label": "Potencia Objetivo", "value": "265 W" },
-			{ "label": "TSS Estimado", "value": "78" }
-		],
-		"structure": [20, 50, 85, 50, 85, 50, 85, 50, 85, 30],
-		"structureLabel": "Bloque principal 4x8min en Z4",
-		"structureSublabel": "Cadencia recomendada 90-95 rpm"
-	},
-	"season": {
-		"id": "season-2026-vlc",
-		"name": "Maratón de Valencia 2026",
-		"goalLabel": "Objetivo: Sub 2h 45m",
-		"dateLabel": "7 de diciembre · Faltan 115 días",
-		"daysLeft": 115,
-		"phases": [
-			{ "label": "Base", "weight": 30 },
-			{ "label": "Especificidad", "weight": 45 },
-			{ "label": "Ajuste", "weight": 25 }
-		],
-		"phaseIndex": 1,
-		"weekLabel": "Semana 12 de 24",
-		"weekCounter": "12/24",
-		"progressLabel": "50% de la temporada completada",
-		"progressPct": 50,
-		"readiness": {
-			"forma": "68",
-			"fatiga": "74",
-			"estado": "+5",
-			"estadoTag": "Óptimo"
-		}
-	},
-	"trainingLoad": {
-		"rangeLabel": "Últimos 30 días",
-		"ctl": [45, 48, 50, 52, 55, 58, 60, 62, 65, 68],
-		"atl": [50, 55, 60, 65, 70, 72, 75, 71, 73, 74],
-		"forma": "68",
-		"fatiga": "74",
-		"estado": "+5",
-		"estadoTag": "Fresco",
-		"ratio": "1.08",
-		"ratioTag": "Seguro"
-	},
-	"feed": [
-		{
-			"id": "feed-1",
-			"author": "Marta Sánchez",
-			"initials": "MS",
-			"meta": "Carrera en ruta · 12.4 km",
-			"title": "Rodaje suave de recuperación tras el test de ayer",
-			"metrics": [
-				{ "label": "Ritmo", "value": "4:45 /km" },
-				{ "label": "FC Media", "value": "142 ppm" }
-			],
-			"series": [40, 50, 45, 60, 55, 50, 48],
-			"likes": 14,
-			"comments": 3,
-			"color": "#2563EB"
-		}
-	],
-	"week": {
-		"days": [
-			{
-				"label": "L",
-				"num": 10,
-				"today": false,
-				"done": true,
-				"sportIcon": "run"
-			},
-			{
-				"label": "M",
-				"num": 11,
-				"today": false,
-				"done": true,
-				"sportIcon": "bike"
-			},
-			{
-				"label": "X",
-				"num": 12,
-				"today": false,
-				"done": true,
-				"sportIcon": "swim"
-			},
-			{
-				"label": "J",
-				"num": 13,
-				"today": false,
-				"done": true,
-				"sportIcon": "run"
-			},
-			{
-				"label": "V",
-				"num": 14,
-				"today": true,
-				"done": false,
-				"sportIcon": "bike"
-			},
-			{
-				"label": "S",
-				"num": 15,
-				"today": false,
-				"done": false,
-				"sportIcon": "run"
-			},
-			{
-				"label": "D",
-				"num": 16,
-				"today": false,
-				"done": false,
-				"sportIcon": "rest"
-			}
-		],
-		"nextLabel": "Mañana",
-		"nextTitle": "Tirada larga 22 km Z2",
-		"volume": [40, 60, 50, 45, 75, 90, 0],
-		"sessions": "5 / 6",
-		"time": "7h 45m",
-		"load": "420 TSS",
-		"planPct": 85,
-		"trend": "▲ +12% vs sem. ant."
-	},
-	"messages": [
-		{
-			"id": "msg-1",
-			"from": "Javier López (Entrenador)",
-			"initials": "JL",
-			"tag": "Planificación",
-			"preview": "Recuerda hidratar bien antes de las series de esta tarde.",
-			"time": "10:30",
-			"unread": true,
-			"attachment": "Indicaciones Z4.pdf"
-		}
-	],
-	"objectives": [
-		{
-			"id": "obj-1",
-			"label": "Volumen mensual de carrera",
-			"pct": 78,
-			"caption": "156 / 200 km completados",
-			"detail": "156 km de 200 km"
-		}
-	],
-	"objectivesNote": "Quedan 17 días de mes",
-	"objectivesGlobalPct": 78,
-	"challenge": {
-		"id": "chal-1",
-		"title": "Reto Agosto · 100 km de Ciclismo",
-		"progressLabel": "78 / 100 km",
-		"progressPct": 78,
-		"statusTag": "EN CURSO",
-		"participants": "142 atletas"
-	},
-	"achievements": [],
-	"devices": [
-		{
-			"id": "garmin",
-			"icon": "watch",
-			"name": "Garmin Connect",
-			"detail": "Sincronizado hace 12 min",
-			"connected": true
-		},
-		{
-			"id": "strava",
-			"icon": "share-2",
-			"name": "Strava",
-			"detail": "Conectado",
-			"connected": true
-		}
-	],
-	"devicesSyncLabel": "Última sincronización hace 12 min",
-	"performance": {
-		"thresholdLabel": "FTP Actual",
-		"thresholdValue": "285 W",
-		"thresholdDelta": "+8 W desde el último test",
-		"lastTestLabel": "Último Test Rampa",
-		"lastTestValue": "285 W",
-		"lastTestDetail": "12 de julio de 2026",
-		"nextTestLabel": "Próximo Test",
-		"nextTestValue": "En 3 semanas",
-		"nextTestDetail": "Programado para 5 sep",
-		"marksLabel": "Marcas personales",
-		"marks": ["5k: 18:42", "10k: 38:15", "MM: 1h 24m"],
-		"zonesLabel": "Zonas de Frecuencia Cardíaca",
-		"zonesNote": "Basado en FC Max 188 ppm",
-		"zones": [
-			{ "zone": 1, "label": "Z1 Recuperación", "pct": 20 },
-			{ "zone": 2, "label": "Z2 Aeróbico", "pct": 45 },
-			{ "zone": 3, "label": "Z3 Tempo", "pct": 20 },
-			{ "zone": 4, "label": "Z4 Umbral", "pct": 10 },
-			{ "zone": 5, "label": "Z5 Máximo", "pct": 5 }
-		]
-	},
-	"coachAthletes": null,
-	"business": null,
-	"nextEvent": {
-		"day": "07",
-		"month": "DIC",
-		"title": "Maratón de Valencia 2026",
-		"location": "Valencia, España",
-		"attendees": [
-			{ "initials": "CR", "color": "#E11D48" },
-			{ "initials": "MS", "color": "#2563EB" }
-		],
-		"attendeesLabel": "2 compañeros inscritos",
-		"statusLabel": "Dorsal confirmado"
-	},
-	"community": {
-		"challengeTitle": "Desafío de Agosto: 100km Ciclismo",
-		"challengeStatus": "EN CURSO",
-		"progressPct": 78,
-		"progressLabel": "78% completado",
-		"participantsLabel": "142 participantes",
-		"clubLabel": "Club",
-		"clubValue": "Club Deportivo TrainingView"
-	},
-	"nextSession": null,
-	"coach": null,
-	"recentActivity": [],
-	"groupHighlight": null,
-	"challenges": []
+  "userName": "Carlos Ramírez",
+  "initials": "CR",
+  "greeting": {
+    "title": "Buenos días, Carlos",
+    "dateLabel": "Viernes 14 de agosto · Semana 32",
+    "streakDays": 5,
+    "streakLabel": "RACHA ACTUAL"
+  },
+  "siku": {
+    "message": "Tu TSB está en zona óptima. Buen día para completar la sesión clave de Z4 de hoy.",
+    "basis": "Sueño 7h 40m · Carga 7d +8% · FC reposo 48",
+    "ctaApply": "Aplicar ajuste recomendado",
+    "ctaWhy": "¿Por qué esta recomendación?"
+  },
+  "stats": [
+    {
+      "key": "ctl",
+      "label": "Estado de Forma (CTL)",
+      "value": "68",
+      "unit": "TSS/día",
+      "delta": "+4.2 vs. sem. ant.",
+      "deltaTone": "up",
+      "progressPct": 75,
+      "caption": "Objetivo mensual • 75%"
+    },
+    {
+      "key": "atl",
+      "label": "Fatiga Acumulada (ATL)",
+      "value": "74",
+      "unit": "TSS/día",
+      "delta": "+2.1 vs. sem. ant.",
+      "deltaTone": "neutral",
+      "progressPct": 60,
+      "caption": "Carga sostenible"
+    },
+    {
+      "key": "tsB",
+      "label": "Forma Relativa (TSB)",
+      "value": "+5",
+      "unit": "puntos",
+      "delta": "Óptimo",
+      "deltaTone": "up",
+      "progressPct": 85,
+      "caption": "Listo para competir"
+    },
+    {
+      "key": "volume",
+      "label": "Volumen Semanal",
+      "value": "8.5",
+      "unit": "horas",
+      "delta": "82% del plan",
+      "deltaTone": "up",
+      "progressPct": 82,
+      "caption": "Meta: 10h 20m"
+    }
+  ],
+  "todaySession": {
+    "sport": "Ciclismo",
+    "sportColor": "#E11D48",
+    "sportIcon": "bike",
+    "title": "Intervalos de Umbral Z4",
+    "planLabel": "4x8min Z4 con 3min recuperación Z1",
+    "coachInitials": "JL",
+    "timeLabel": "Hoy · 18:00",
+    "metrics": [
+      { "label": "Duración", "value": "1h 15m" },
+      { "label": "Potencia Objetivo", "value": "265 W" },
+      { "label": "TSS Estimado", "value": "78" }
+    ],
+    "structure": [20, 50, 85, 50, 85, 50, 85, 50, 85, 30],
+    "structureLabel": "Bloque principal 4x8min en Z4",
+    "structureSublabel": "Cadencia recomendada 90-95 rpm"
+  },
+  "todaySchedule": [
+    {
+      "id": "ts-1",
+      "title": "Intervalos de Umbral Z4",
+      "timeLabel": "18:00 - 19:15",
+      "color": "#E11D48"
+    },
+    {
+      "id": "ts-2",
+      "title": "Sesión de fuerza",
+      "timeLabel": "09:00 - 09:45",
+      "color": "#10B981"
+    }
+  ],
+  "referenceDate": "2026-08-14T08:00:00.000Z",
+  "season": {
+    "id": "season-2026-vlc",
+    "name": "Maratón de Valencia 2026",
+    "goalLabel": "Objetivo: Sub 2h 45m",
+    "dateLabel": "7 de diciembre · Faltan 115 días",
+    "daysLeft": 115,
+    "phases": [
+      { "label": "Base", "weight": 30 },
+      { "label": "Especificidad", "weight": 45 },
+      { "label": "Ajuste", "weight": 25 }
+    ],
+    "phaseIndex": 1,
+    "weekLabel": "Semana 12 de 24",
+    "weekCounter": "12/24",
+    "progressLabel": "50% de la temporada completada",
+    "progressPct": 50,
+    "readiness": {
+      "forma": "68",
+      "fatiga": "74",
+      "estado": "+5",
+      "estadoTag": "Óptimo"
+    }
+  },
+  "trainingLoad": {
+    "rangeLabel": "Últimos 30 días",
+    "ctl": [45, 48, 50, 52, 55, 58, 60, 62, 65, 68],
+    "atl": [50, 55, 60, 65, 70, 72, 75, 71, 73, 74],
+    "forma": "68",
+    "fatiga": "74",
+    "estado": "+5",
+    "estadoTag": "Fresco",
+    "ratio": "1.08",
+    "ratioTag": "Seguro"
+  },
+  "feed": [
+    {
+      "id": "feed-1",
+      "author": "Marta Sánchez",
+      "initials": "MS",
+      "meta": "Carrera en ruta · 12.4 km",
+      "title": "Rodaje suave de recuperación tras el test de ayer",
+      "metrics": [
+        { "label": "Ritmo", "value": "4:45 /km" },
+        { "label": "FC Media", "value": "142 ppm" }
+      ],
+      "series": [40, 50, 45, 60, 55, 50, 48],
+      "likes": 14,
+      "comments": 3,
+      "color": "#2563EB"
+    }
+  ],
+  "week": {
+    "days": [
+      {
+        "label": "L",
+        "num": 10,
+        "today": false,
+        "done": true,
+        "sportIcon": "run"
+      },
+      {
+        "label": "M",
+        "num": 11,
+        "today": false,
+        "done": true,
+        "sportIcon": "bike"
+      },
+      {
+        "label": "X",
+        "num": 12,
+        "today": false,
+        "done": true,
+        "sportIcon": "swim"
+      },
+      {
+        "label": "J",
+        "num": 13,
+        "today": false,
+        "done": true,
+        "sportIcon": "run"
+      },
+      {
+        "label": "V",
+        "num": 14,
+        "today": true,
+        "done": false,
+        "sportIcon": "bike"
+      },
+      {
+        "label": "S",
+        "num": 15,
+        "today": false,
+        "done": false,
+        "sportIcon": "run"
+      },
+      {
+        "label": "D",
+        "num": 16,
+        "today": false,
+        "done": false,
+        "sportIcon": "rest"
+      }
+    ],
+    "nextLabel": "Mañana",
+    "nextTitle": "Tirada larga 22 km Z2",
+    "volume": [40, 60, 50, 45, 75, 90, 0],
+    "sessions": "5 / 6",
+    "time": "7h 45m",
+    "load": "420 TSS",
+    "planPct": 85,
+    "trend": "▲ +12% vs sem. ant."
+  },
+  "messages": [
+    {
+      "id": "msg-1",
+      "from": "Javier López (Entrenador)",
+      "initials": "JL",
+      "tag": "Planificación",
+      "preview": "Recuerda hidratar bien antes de las series de esta tarde.",
+      "time": "10:30",
+      "unread": true,
+      "attachment": "Indicaciones Z4.pdf"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "obj-1",
+      "label": "Volumen mensual de carrera",
+      "pct": 78,
+      "caption": "156 / 200 km completados",
+      "detail": "156 km de 200 km"
+    }
+  ],
+  "objectivesNote": "Quedan 17 días de mes",
+  "objectivesGlobalPct": 78,
+  "challenge": {
+    "id": "chal-1",
+    "title": "Reto Agosto · 100 km de Ciclismo",
+    "progressLabel": "78 / 100 km",
+    "progressPct": 78,
+    "statusTag": "EN CURSO",
+    "participants": "142 atletas"
+  },
+  "achievements": [],
+  "devices": [
+    {
+      "id": "garmin",
+      "icon": "watch",
+      "name": "Garmin Connect",
+      "detail": "Sincronizado hace 12 min",
+      "connected": true
+    },
+    {
+      "id": "strava",
+      "icon": "share-2",
+      "name": "Strava",
+      "detail": "Conectado",
+      "connected": true
+    }
+  ],
+  "devicesSyncLabel": "Última sincronización hace 12 min",
+  "performance": {
+    "thresholdLabel": "FTP Actual",
+    "thresholdValue": "285 W",
+    "thresholdDelta": "+8 W desde el último test",
+    "lastTestLabel": "Último Test Rampa",
+    "lastTestValue": "285 W",
+    "lastTestDetail": "12 de julio de 2026",
+    "nextTestLabel": "Próximo Test",
+    "nextTestValue": "En 3 semanas",
+    "nextTestDetail": "Programado para 5 sep",
+    "marksLabel": "Marcas personales",
+    "marks": ["5k: 18:42", "10k: 38:15", "MM: 1h 24m"],
+    "zonesLabel": "Zonas de Frecuencia Cardíaca",
+    "zonesNote": "Basado en FC Max 188 ppm",
+    "zones": [
+      { "zone": 1, "label": "Z1 Recuperación", "pct": 20 },
+      { "zone": 2, "label": "Z2 Aeróbico", "pct": 45 },
+      { "zone": 3, "label": "Z3 Tempo", "pct": 20 },
+      { "zone": 4, "label": "Z4 Umbral", "pct": 10 },
+      { "zone": 5, "label": "Z5 Máximo", "pct": 5 }
+    ]
+  },
+  "coachAthletes": null,
+  "business": null,
+  "nextEvent": {
+    "day": "07",
+    "month": "DIC",
+    "title": "Maratón de Valencia 2026",
+    "location": "Valencia, España",
+    "attendees": [
+      { "initials": "CR", "color": "#E11D48" },
+      { "initials": "MS", "color": "#2563EB" }
+    ],
+    "attendeesLabel": "2 compañeros inscritos",
+    "statusLabel": "Dorsal confirmado"
+  },
+  "community": {
+    "challengeTitle": "Desafío de Agosto: 100km Ciclismo",
+    "challengeStatus": "EN CURSO",
+    "progressPct": 78,
+    "progressLabel": "78% completado",
+    "participantsLabel": "142 participantes",
+    "clubLabel": "Club",
+    "clubValue": "Club Deportivo TrainingView"
+  },
+  "nextSession": null,
+  "coach": null,
+  "recentActivity": [],
+  "groupHighlight": null,
+  "challenges": []
 }

@@ -16,65 +16,53 @@
 // ENDURECIDO strict-by-default: response schemas `.strict()`, casing único camelCase
 // end-to-end. `location` es `.optional()` (eventos virtuales sin ubicación física).
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
-export const EventSportSchema = z.enum([
-	"running",
-	"trail",
-	"cycling",
-	"swimming",
-	"triathlon",
-]);
+export const EventSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming', 'triathlon']);
 export type EventSport = z.infer<typeof EventSportSchema>;
 
-export const EventTypeSchema = z.enum(["race", "group_session", "clinic"]);
+export const EventTypeSchema = z.enum(['race', 'group_session', 'clinic']);
 export type EventType = z.infer<typeof EventTypeSchema>;
 
 // ─── GET social-training/events ─────────────────────────────────────
 export const TrainingEventSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		sport: EventSportSchema,
-		startAtUtc: z.string().datetime({ offset: true }),
-		location: z.string().optional(),
-		attendeeCount: z.number().int().min(0),
-		attending: z.boolean(),
-		type: EventTypeSchema,
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    sport: EventSportSchema,
+    startAtUtc: z.string().datetime({ offset: true }),
+    location: z.string().optional(),
+    attendeeCount: z.number().int().min(0),
+    attending: z.boolean(),
+    type: EventTypeSchema,
+  })
+  .strict();
 export type TrainingEvent = z.infer<typeof TrainingEventSchema>;
 
 export const TrainingEventsResponseSchema = z
-	.object({
-		events: z.array(TrainingEventSchema),
-	})
-	.strict();
-export type TrainingEventsResponse = z.infer<
-	typeof TrainingEventsResponseSchema
->;
+  .object({
+    events: z.array(TrainingEventSchema),
+  })
+  .strict();
+export type TrainingEventsResponse = z.infer<typeof TrainingEventsResponseSchema>;
 
 export async function getTrainingEvents(): Promise<TrainingEventsResponse> {
-	const response = await apiClient.get("social-training/events").json();
-	return TrainingEventsResponseSchema.parse(response);
+  const response = await apiClient.get('social-training/events').json();
+  return TrainingEventsResponseSchema.parse(response);
 }
 
 // ─── POST social-training/events/{id}/rsvp ──────────────────────────
 // Alterna la asistencia del usuario; el backend devuelve el evento actualizado.
 export const EventRsvpResponseSchema = z
-	.object({
-		event: TrainingEventSchema,
-	})
-	.strict();
+  .object({
+    event: TrainingEventSchema,
+  })
+  .strict();
 export type EventRsvpResponse = z.infer<typeof EventRsvpResponseSchema>;
 
-export async function rsvpTrainingEvent(
-	eventId: string,
-): Promise<EventRsvpResponse> {
-	const response = await apiClient
-		.post(`social-training/events/${eventId}/rsvp`)
-		.json();
-	return EventRsvpResponseSchema.parse(response);
+export async function rsvpTrainingEvent(eventId: string): Promise<EventRsvpResponse> {
+  const response = await apiClient.post(`social-training/events/${eventId}/rsvp`).json();
+  return EventRsvpResponseSchema.parse(response);
 }

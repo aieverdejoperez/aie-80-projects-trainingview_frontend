@@ -1,13 +1,13 @@
 {
-	"_mock_id": "MOCK-auth-sso-callback-google-needs-completion",
-	"_contract": "DTO-AuthSsoCallbackResponse",
-	"status": "needs_completion",
-	"signupToken": "sso_signup_mock_google_xY9zKpQrLm2sN8v4",
-	"providerProfile": {
-		"provider": "google",
-		"email": "marti.verdejo@gmail.com",
-		"emailVerified": true,
-		"fullName": "Marti Verdejo",
-		"avatarUrl": "https://lh3.googleusercontent.com/a/mock-google-avatar"
-	}
+  "_mock_id": "MOCK-auth-sso-callback-google-needs-completion",
+  "_contract": "DTO-AuthSsoCallbackResponse",
+  "status": "needs_completion",
+  "signupToken": "sso_signup_mock_google_xY9zKpQrLm2sN8v4",
+  "providerProfile": {
+    "provider": "google",
+    "email": "marti.verdejo@gmail.com",
+    "emailVerified": true,
+    "fullName": "Marti Verdejo",
+    "avatarUrl": "https://lh3.googleusercontent.com/a/mock-google-avatar"
+  }
 }

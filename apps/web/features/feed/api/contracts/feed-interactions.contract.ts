@@ -15,20 +15,20 @@
 //
 // Casing: camelCase. El host .NET serializa camelCase por defecto.
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
-import { FeedAuthorSchema } from "./feed.contract";
+import { FeedAuthorSchema } from './feed.contract';
 
 // ─── like ──────────────────────────────────────────────────────────────────
 
 /** Resultado del toggle de like sobre un item. */
 export const FeedLikeResponseSchema = z
-	.object({
-		liked: z.boolean(),
-		likeCount: z.number().int().min(0),
-	})
-	.strict();
+  .object({
+    liked: z.boolean(),
+    likeCount: z.number().int().min(0),
+  })
+  .strict();
 export type FeedLikeResponse = z.infer<typeof FeedLikeResponseSchema>;
 
 /**
@@ -36,31 +36,31 @@ export type FeedLikeResponse = z.infer<typeof FeedLikeResponseSchema>;
  * Devuelve el estado resultante (`liked`) y el contador actualizado.
  */
 export async function postFeedLike(itemId: string): Promise<FeedLikeResponse> {
-	const id = z.string().min(1).parse(itemId);
-	const response = await apiClient.post(`feed/${id}/like`).json();
-	return FeedLikeResponseSchema.parse(response);
+  const id = z.string().min(1).parse(itemId);
+  const response = await apiClient.post(`feed/${id}/like`).json();
+  return FeedLikeResponseSchema.parse(response);
 }
 
 // ─── comment (create) ────────────────────────────────────────────────────────
 
 /** Comentario de un item del feed. */
 export const FeedCommentSchema = z
-	.object({
-		id: z.string().min(1),
-		itemId: z.string().min(1),
-		author: FeedAuthorSchema,
-		text: z.string().min(1),
-		createdAtUtc: z.string().min(1),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    itemId: z.string().min(1),
+    author: FeedAuthorSchema,
+    text: z.string().min(1),
+    createdAtUtc: z.string().min(1),
+  })
+  .strict();
 export type FeedComment = z.infer<typeof FeedCommentSchema>;
 
 /** Body para crear un comentario. */
 export const FeedCommentRequestSchema = z
-	.object({
-		text: z.string().min(1).max(2000),
-	})
-	.strict();
+  .object({
+    text: z.string().min(1).max(2000),
+  })
+  .strict();
 export type FeedCommentRequest = z.infer<typeof FeedCommentRequestSchema>;
 
 /**
@@ -68,35 +68,31 @@ export type FeedCommentRequest = z.infer<typeof FeedCommentRequestSchema>;
  * Valida el body out-bound y parsea el comentario creado con el schema strict.
  */
 export async function postFeedComment(
-	itemId: string,
-	body: FeedCommentRequest,
+  itemId: string,
+  body: FeedCommentRequest,
 ): Promise<FeedComment> {
-	const id = z.string().min(1).parse(itemId);
-	const parsed = FeedCommentRequestSchema.parse(body);
-	const response = await apiClient
-		.post(`feed/${id}/comment`, { json: parsed })
-		.json();
-	return FeedCommentSchema.parse(response);
+  const id = z.string().min(1).parse(itemId);
+  const parsed = FeedCommentRequestSchema.parse(body);
+  const response = await apiClient.post(`feed/${id}/comment`, { json: parsed }).json();
+  return FeedCommentSchema.parse(response);
 }
 
 // ─── comments (list) ─────────────────────────────────────────────────────────
 
 /** Lista de comentarios de un item. */
 export const FeedCommentsResponseSchema = z
-	.object({
-		comments: z.array(FeedCommentSchema),
-	})
-	.strict();
+  .object({
+    comments: z.array(FeedCommentSchema),
+  })
+  .strict();
 export type FeedCommentsResponse = z.infer<typeof FeedCommentsResponseSchema>;
 
 /**
  * GET feed/{itemId}/comments — lista los comentarios del item.
  * Parsea la respuesta con el schema strict.
  */
-export async function getFeedComments(
-	itemId: string,
-): Promise<FeedCommentsResponse> {
-	const id = z.string().min(1).parse(itemId);
-	const response = await apiClient.get(`feed/${id}/comments`).json();
-	return FeedCommentsResponseSchema.parse(response);
+export async function getFeedComments(itemId: string): Promise<FeedCommentsResponse> {
+  const id = z.string().min(1).parse(itemId);
+  const response = await apiClient.get(`feed/${id}/comments`).json();
+  return FeedCommentsResponseSchema.parse(response);
 }

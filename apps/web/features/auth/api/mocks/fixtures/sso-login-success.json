@@ -1,19 +1,19 @@
 {
-	"_mock_id": "MOCK-auth-sso-callback-login-success",
-	"_contract": "DTO-AuthSsoCallbackResponse (logged_in path)",
-	"status": "logged_in",
-	"user": {
-		"id": "11111111-2222-3333-4444-555555555555",
-		"email": "marti.verdejo@gmail.com",
-		"displayName": "Marti Verdejo",
-		"role": "athlete",
-		"avatarUrl": null
-	},
-	"token": {
-		"access": "mock_sso_login_access_token_xY9zKpQrLm",
-		"refresh": "mock_sso_login_refresh_token_aB3cDfHjKl",
-		"expires_at": "2027-04-25T00:00:00.000Z"
-	},
-	"requires2fa": false,
-	"challengeToken": null
+  "_mock_id": "MOCK-auth-sso-callback-login-success",
+  "_contract": "DTO-AuthSsoCallbackResponse (logged_in path)",
+  "status": "logged_in",
+  "user": {
+    "id": "11111111-2222-3333-4444-555555555555",
+    "email": "marti.verdejo@gmail.com",
+    "displayName": "Marti Verdejo",
+    "role": "athlete",
+    "avatarUrl": null
+  },
+  "token": {
+    "access": "mock_sso_login_access_token_xY9zKpQrLm",
+    "refresh": "mock_sso_login_refresh_token_aB3cDfHjKl",
+    "expires_at": "2027-04-25T00:00:00.000Z"
+  },
+  "requires2fa": false,
+  "challengeToken": null
 }

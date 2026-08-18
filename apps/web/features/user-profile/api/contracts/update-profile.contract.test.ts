@@ -6,61 +6,59 @@
 // pasa, faltar `time_zone` lanza, casing erróneo (`timezone`) lanza por `.strict()`,
 // y campos opcionales (phone/avatar_url) admiten null/ausencia.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from 'vitest';
 
-import { UpdateProfileRequestSchema } from "./update-profile.contract";
+import { UpdateProfileRequestSchema } from './update-profile.contract';
 
 const validBody = {
-	first_name: "Martí",
-	last_name: "Verdejo",
-	birthdate: "1990-05-14",
-	time_zone: "Europe/Madrid",
+  first_name: 'Martí',
+  last_name: 'Verdejo',
+  birthdate: '1990-05-14',
+  time_zone: 'Europe/Madrid',
 };
 
-describe("user-profile · update-profile.contract", () => {
-	describe("UpdateProfileRequestSchema (request)", () => {
-		it("acepta un body válido mínimo (campos requeridos)", () => {
-			expect(() => UpdateProfileRequestSchema.parse(validBody)).not.toThrow();
-		});
+describe('user-profile · update-profile.contract', () => {
+  describe('UpdateProfileRequestSchema (request)', () => {
+    it('acepta un body válido mínimo (campos requeridos)', () => {
+      expect(() => UpdateProfileRequestSchema.parse(validBody)).not.toThrow();
+    });
 
-		it("acepta phone/avatar_url opcionales en null", () => {
-			expect(() =>
-				UpdateProfileRequestSchema.parse({
-					...validBody,
-					phone: null,
-					avatar_url: null,
-				}),
-			).not.toThrow();
-		});
+    it('acepta phone/avatar_url opcionales en null', () => {
+      expect(() =>
+        UpdateProfileRequestSchema.parse({
+          ...validBody,
+          phone: null,
+          avatar_url: null,
+        }),
+      ).not.toThrow();
+    });
 
-		it("rechaza si falta `time_zone` (requerido)", () => {
-			const { time_zone: _omit, ...withoutTimeZone } = validBody;
-			expect(() => UpdateProfileRequestSchema.parse(withoutTimeZone)).toThrow();
-		});
+    it('rechaza si falta `time_zone` (requerido)', () => {
+      const { time_zone: _omit, ...withoutTimeZone } = validBody;
+      expect(() => UpdateProfileRequestSchema.parse(withoutTimeZone)).toThrow();
+    });
 
-		it("rechaza el alias legacy `timezone` (casing único snake_case, `.strict()`)", () => {
-			const { time_zone: _omit, ...rest } = validBody;
-			expect(() =>
-				UpdateProfileRequestSchema.parse({
-					...rest,
-					timezone: "Europe/Madrid",
-				}),
-			).toThrow();
-		});
+    it('rechaza el alias legacy `timezone` (casing único snake_case, `.strict()`)', () => {
+      const { time_zone: _omit, ...rest } = validBody;
+      expect(() =>
+        UpdateProfileRequestSchema.parse({
+          ...rest,
+          timezone: 'Europe/Madrid',
+        }),
+      ).toThrow();
+    });
 
-		it("rechaza birthdate con formato inválido", () => {
-			expect(() =>
-				UpdateProfileRequestSchema.parse({
-					...validBody,
-					birthdate: "14/05/1990",
-				}),
-			).toThrow();
-		});
+    it('rechaza birthdate con formato inválido', () => {
+      expect(() =>
+        UpdateProfileRequestSchema.parse({
+          ...validBody,
+          birthdate: '14/05/1990',
+        }),
+      ).toThrow();
+    });
 
-		it("rechaza un campo inesperado (`.strict()`)", () => {
-			expect(() =>
-				UpdateProfileRequestSchema.parse({ ...validBody, __extra: 1 }),
-			).toThrow();
-		});
-	});
+    it('rechaza un campo inesperado (`.strict()`)', () => {
+      expect(() => UpdateProfileRequestSchema.parse({ ...validBody, __extra: 1 })).toThrow();
+    });
+  });
 });

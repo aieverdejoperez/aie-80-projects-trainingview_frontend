@@ -18,67 +18,58 @@
 // end-to-end. `surface` / `thumbnailUrl` son `.optional()` (ausentes en parte del
 // fixture: no toda ruta declara superficie ni miniatura).
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
-export const RouteSportSchema = z.enum([
-	"running",
-	"trail",
-	"cycling",
-	"swimming",
-]);
+export const RouteSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming']);
 export type RouteSport = z.infer<typeof RouteSportSchema>;
 
-export const RouteSurfaceSchema = z.enum(["road", "trail", "mixed"]);
+export const RouteSurfaceSchema = z.enum(['road', 'trail', 'mixed']);
 export type RouteSurface = z.infer<typeof RouteSurfaceSchema>;
 
 // ─── GET social-training/routes ─────────────────────────────────────
 export const SharedRouteSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		sport: RouteSportSchema,
-		distanceM: z.number().min(0),
-		elevationGainM: z.number().min(0),
-		surface: RouteSurfaceSchema.optional(),
-		savedByMe: z.boolean(),
-		thumbnailUrl: z.string().url().nullable().optional(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    sport: RouteSportSchema,
+    distanceM: z.number().min(0),
+    elevationGainM: z.number().min(0),
+    surface: RouteSurfaceSchema.optional(),
+    savedByMe: z.boolean(),
+    thumbnailUrl: z.string().url().nullable().optional(),
+  })
+  .strict();
 export type SharedRoute = z.infer<typeof SharedRouteSchema>;
 
 export const SharedRoutesResponseSchema = z
-	.object({
-		routes: z.array(SharedRouteSchema),
-	})
-	.strict();
+  .object({
+    routes: z.array(SharedRouteSchema),
+  })
+  .strict();
 export type SharedRoutesResponse = z.infer<typeof SharedRoutesResponseSchema>;
 
 export async function getSharedRoutes(): Promise<SharedRoutesResponse> {
-	const response = await apiClient.get("social-training/routes").json();
-	return SharedRoutesResponseSchema.parse(response);
+  const response = await apiClient.get('social-training/routes').json();
+  return SharedRoutesResponseSchema.parse(response);
 }
 
 // ─── POST social-training/routes/{id}/save · /unsave ────────────────
 // El backend devuelve la ruta con `savedByMe` actualizado.
 export const RouteSaveResponseSchema = z
-	.object({
-		route: SharedRouteSchema,
-	})
-	.strict();
+  .object({
+    route: SharedRouteSchema,
+  })
+  .strict();
 export type RouteSaveResponse = z.infer<typeof RouteSaveResponseSchema>;
 
 export async function saveRoute(routeId: string): Promise<RouteSaveResponse> {
-	const response = await apiClient
-		.post(`social-training/routes/${routeId}/save`)
-		.json();
-	return RouteSaveResponseSchema.parse(response);
+  const response = await apiClient.post(`social-training/routes/${routeId}/save`).json();
+  return RouteSaveResponseSchema.parse(response);
 }
 
 export async function unsaveRoute(routeId: string): Promise<RouteSaveResponse> {
-	const response = await apiClient
-		.post(`social-training/routes/${routeId}/unsave`)
-		.json();
-	return RouteSaveResponseSchema.parse(response);
+  const response = await apiClient.post(`social-training/routes/${routeId}/unsave`).json();
+  return RouteSaveResponseSchema.parse(response);
 }

@@ -22,10 +22,7 @@
 // desaparece, simplemente pasa de "enviando" a "enviado". Sin ese id habría que
 // adivinar por texto+timestamp, que falla con dos mensajes iguales seguidos.
 
-import type {
-	Message,
-	SendAttachment,
-} from "../api/contracts/messages.contract";
+import type { Message, SendAttachment } from '../api/contracts/messages.contract';
 
 /**
  * Estado de entrega de un mensaje MÍO. Los ajenos no tienen: llegan ya entregados.
@@ -33,30 +30,30 @@ import type {
  * `sending` → en vuelo · `failed` → el POST falló, se puede reintentar
  * `sent`    → el servidor lo tiene · `read` → el otro lo abrió
  */
-export type DeliveryState = "sending" | "failed" | "sent" | "read";
+export type DeliveryState = 'sending' | 'failed' | 'sent' | 'read';
 
 /** Un mensaje tal y como lo pinta la vista: el del contrato + su estado de entrega. */
 export interface ChatMessage extends Message {
-	deliveryState: DeliveryState;
-	/** true si es una entrada local aún no confirmada (no tiene id de servidor). */
-	pending: boolean;
+  deliveryState: DeliveryState;
+  /** true si es una entrada local aún no confirmada (no tiene id de servidor). */
+  pending: boolean;
 }
 
 /** Un envío en vuelo o fallido, retenido hasta que el servidor lo confirme. */
 export interface OutboxEntry {
-	clientMessageId: string;
-	threadId: string;
-	text: string;
-	attachment: SendAttachment | null;
-	/** Hora local del envío: es la que ordena la burbuja mientras no hay confirmación. */
-	createdAtUtc: string;
-	state: "sending" | "failed";
+  clientMessageId: string;
+  threadId: string;
+  text: string;
+  attachment: SendAttachment | null;
+  /** Hora local del envío: es la que ordena la burbuja mientras no hay confirmación. */
+  createdAtUtc: string;
+  state: 'sending' | 'failed';
 }
 
 /** Estado de entrega de un mensaje ya confirmado por el servidor. */
 function serverDeliveryState(message: Message): DeliveryState {
-	if (message.authorKind !== "me") return "sent";
-	return message.readAtUtc ? "read" : "sent";
+  if (message.authorKind !== 'me') return 'sent';
+  return message.readAtUtc ? 'read' : 'sent';
 }
 
 /**
@@ -66,37 +63,35 @@ function serverDeliveryState(message: Message): DeliveryState {
  * petición, revienta de forma evidente en vez de parecer un id de servidor válido.
  */
 export function outboxEntryToMessage(entry: OutboxEntry): ChatMessage {
-	const attachment = entry.attachment;
-	return {
-		id: `local:${entry.clientMessageId}`,
-		threadId: entry.threadId,
-		senderId: "me",
-		clientMessageId: entry.clientMessageId,
-		authorKind: "me",
-		authorName: null,
-		authorInitials: null,
-		kind: attachment ? attachment.kind : "text",
-		text: entry.text,
-		sentAtUtc: entry.createdAtUtc,
-		image: attachment?.kind === "image" ? { url: null, aspect: 2 } : null,
-		voice:
-			attachment?.kind === "voice"
-				? {
-						durationLabel: formatDuration(attachment.durationSec ?? 0),
-						durationSec: Math.max(1, attachment.durationSec ?? 1),
-						waveform: attachment.waveform?.length
-							? attachment.waveform
-							: [40, 60, 35, 70, 45],
-					}
-				: null,
-		file:
-			attachment?.kind === "file"
-				? { name: attachment.name, metaLabel: attachment.metaLabel, url: null }
-				: null,
-		plan: null,
-		deliveryState: entry.state,
-		pending: true,
-	};
+  const attachment = entry.attachment;
+  return {
+    id: `local:${entry.clientMessageId}`,
+    threadId: entry.threadId,
+    senderId: 'me',
+    clientMessageId: entry.clientMessageId,
+    authorKind: 'me',
+    authorName: null,
+    authorInitials: null,
+    kind: attachment ? attachment.kind : 'text',
+    text: entry.text,
+    sentAtUtc: entry.createdAtUtc,
+    image: attachment?.kind === 'image' ? { url: null, aspect: 2 } : null,
+    voice:
+      attachment?.kind === 'voice'
+        ? {
+            durationLabel: formatDuration(attachment.durationSec ?? 0),
+            durationSec: Math.max(1, attachment.durationSec ?? 1),
+            waveform: attachment.waveform?.length ? attachment.waveform : [40, 60, 35, 70, 45],
+          }
+        : null,
+    file:
+      attachment?.kind === 'file'
+        ? { name: attachment.name, metaLabel: attachment.metaLabel, url: null }
+        : null,
+    plan: null,
+    deliveryState: entry.state,
+    pending: true,
+  };
 }
 
 /**
@@ -112,51 +107,44 @@ export function outboxEntryToMessage(entry: OutboxEntry): ChatMessage {
  * pantalla y la que más barato sale testear.
  */
 export function mergeOutbox(
-	serverMessages: readonly Message[],
-	outbox: readonly OutboxEntry[],
-	threadId: string | null,
+  serverMessages: readonly Message[],
+  outbox: readonly OutboxEntry[],
+  threadId: string | null,
 ): ChatMessage[] {
-	const confirmed = new Set(
-		serverMessages
-			.map((m) => m.clientMessageId)
-			.filter((id): id is string => Boolean(id)),
-	);
+  const confirmed = new Set(
+    serverMessages.map((m) => m.clientMessageId).filter((id): id is string => Boolean(id)),
+  );
 
-	const merged: ChatMessage[] = serverMessages.map((message) => ({
-		...message,
-		deliveryState: serverDeliveryState(message),
-		pending: false,
-	}));
+  const merged: ChatMessage[] = serverMessages.map((message) => ({
+    ...message,
+    deliveryState: serverDeliveryState(message),
+    pending: false,
+  }));
 
-	for (const entry of outbox) {
-		if (threadId && entry.threadId !== threadId) continue;
-		if (confirmed.has(entry.clientMessageId)) continue;
-		merged.push(outboxEntryToMessage(entry));
-	}
+  for (const entry of outbox) {
+    if (threadId && entry.threadId !== threadId) continue;
+    if (confirmed.has(entry.clientMessageId)) continue;
+    merged.push(outboxEntryToMessage(entry));
+  }
 
-	// localeCompare sobre ISO-8601 en UTC ordena cronológicamente (todos comparten
-	// formato y zona). El desempate por id mantiene el orden estable entre renders.
-	merged.sort(
-		(a, b) =>
-			a.sentAtUtc.localeCompare(b.sentAtUtc) || a.id.localeCompare(b.id),
-	);
-	return merged;
+  // localeCompare sobre ISO-8601 en UTC ordena cronológicamente (todos comparten
+  // formato y zona). El desempate por id mantiene el orden estable entre renders.
+  merged.sort((a, b) => a.sentAtUtc.localeCompare(b.sentAtUtc) || a.id.localeCompare(b.id));
+  return merged;
 }
 
 /** Quita de la bandeja las entradas ya confirmadas por el servidor. */
 export function pruneConfirmed(
-	outbox: readonly OutboxEntry[],
-	serverMessages: readonly Message[],
+  outbox: readonly OutboxEntry[],
+  serverMessages: readonly Message[],
 ): OutboxEntry[] {
-	const confirmed = new Set(
-		serverMessages
-			.map((m) => m.clientMessageId)
-			.filter((id): id is string => Boolean(id)),
-	);
-	return outbox.filter((entry) => !confirmed.has(entry.clientMessageId));
+  const confirmed = new Set(
+    serverMessages.map((m) => m.clientMessageId).filter((id): id is string => Boolean(id)),
+  );
+  return outbox.filter((entry) => !confirmed.has(entry.clientMessageId));
 }
 
 function formatDuration(sec: number): string {
-	const s = Math.max(0, Math.round(sec));
-	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const s = Math.max(0, Math.round(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

@@ -1,326 +1,326 @@
 [
-	{
-		"id": "sess-swim-001",
-		"athleteId": "marti",
-		"seasonId": "tri-2024",
-		"date": "2026-06-08",
-		"time": "18:30",
-		"sportId": "swimming",
-		"specificSportId": "pool-25",
-		"intensityProfileId": "swim-pace-pool",
-		"materialProfileId": "swim-default",
-		"title": "Natacion · Bloques Z3",
-		"status": "draft",
-		"dirty": false,
-		"blocks": [
-			{
-				"id": "b-warmup",
-				"kind": "warmup",
-				"label": "800m · Z1 · Pull/Tabla",
-				"durationMin": 14,
-				"distanceM": 800,
-				"intensity": "Z1",
-				"expanded": true,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "wu-1",
-						"level": 1,
-						"kind": "exercise",
-						"volume": "800m",
-						"zone": "Z1",
-						"children": [
-							{
-								"id": "wu-1-pat",
-								"level": 2,
-								"kind": "info",
-								"prefix": "Patron",
-								"text": "(200m Crol / 100m PiesCrol+Tab / 100m PB) ×2"
-							}
-						]
-					}
-				]
-			},
-			{
-				"id": "b-main-1",
-				"kind": "mainset",
-				"label": "12×100m · Impares: Estilos / Pares: Crol",
-				"durationMin": 22,
-				"distanceM": 1200,
-				"intensity": "Z2",
-				"expanded": true,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "m1-1",
-						"level": 1,
-						"kind": "exercise",
-						"multiplier": "12x",
-						"volume": "100m"
-					}
-				]
-			},
-			{
-				"id": "b-cooldown",
-				"kind": "cooldown",
-				"label": "200m · Z0 · Regenerativo",
-				"durationMin": 4,
-				"distanceM": 200,
-				"intensity": "Z1",
-				"expanded": false,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "cd-1",
-						"level": 1,
-						"kind": "exercise",
-						"volume": "200m",
-						"exerciseType": "Suave",
-						"zone": "Z0"
-					}
-				]
-			}
-		],
-		"chat": [
-			{
-				"id": "m1",
-				"author": "user",
-				"time": "09:12",
-				"text": "¿Puedes crear esta sesion de natacion con calentamiento y 12×100m?"
-			},
-			{
-				"id": "m2",
-				"author": "siku",
-				"time": "09:12",
-				"text": "Perfecto, la genero respetando tus zonas Z1-Z3 y materiales."
-			}
-		]
-	},
-	{
-		"id": "sess-run-002",
-		"athleteId": "laia",
-		"seasonId": "tri-2025",
-		"date": "2026-06-10",
-		"time": "07:00",
-		"sportId": "running",
-		"specificSportId": "track",
-		"title": "Series 6x800 · Pista",
-		"status": "draft",
-		"dirty": false,
-		"blocks": [
-			{
-				"id": "r-warmup",
-				"kind": "warmup",
-				"label": "15' · Z2 · Rodaje suave",
-				"durationMin": 15,
-				"intensity": "Z2",
-				"expanded": true,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "rw-1",
-						"level": 1,
-						"kind": "exercise",
-						"volume": "15'",
-						"zone": "Z2"
-					}
-				]
-			},
-			{
-				"id": "r-main",
-				"kind": "mainset",
-				"label": "6×800m · Z4 · rec 2'",
-				"durationMin": 28,
-				"distanceM": 4800,
-				"intensity": "Z4",
-				"expanded": true,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "rm-1",
-						"level": 1,
-						"kind": "exercise",
-						"multiplier": "6x",
-						"volume": "800m",
-						"zone": "Z4",
-						"rest": { "mode": "d", "value": "2'" },
-						"pace": "3:20/km"
-					}
-				]
-			},
-			{
-				"id": "r-cooldown",
-				"kind": "cooldown",
-				"label": "10' · Z1 · Vuelta a la calma",
-				"durationMin": 10,
-				"intensity": "Z1",
-				"expanded": false,
-				"selected": false
-			}
-		],
-		"chat": []
-	},
-	{
-		"id": "sess-bike-003",
-		"athleteId": "nico",
-		"seasonId": "tri-2025",
-		"date": "2026-06-13",
-		"time": "09:00",
-		"sportId": "cycling",
-		"specificSportId": "trainer",
-		"title": "Rodillo · Sweet Spot 3×12'",
-		"status": "finished",
-		"dirty": false,
-		"blocks": [
-			{
-				"id": "c-warmup",
-				"kind": "warmup",
-				"label": "12' progresivo Z1→Z3",
-				"durationMin": 12,
-				"intensity": "Z2",
-				"expanded": true,
-				"selected": false
-			},
-			{
-				"id": "c-main",
-				"kind": "block",
-				"label": "3×12' Sweet Spot · rec 4'",
-				"durationMin": 48,
-				"intensity": "Z3",
-				"expanded": true,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "cm-1",
-						"level": 1,
-						"kind": "exercise",
-						"multiplier": "3x",
-						"volume": "12'",
-						"zone": "Z3",
-						"rest": { "mode": "d", "value": "4'" }
-					}
-				]
-			},
-			{
-				"id": "c-summary",
-				"kind": "notes",
-				"label": "Resumen · 72 min · TSS 78",
-				"expanded": false,
-				"selected": false,
-				"preview": {
-					"title": "Distribucion por zonas",
-					"subtitle": "TSS estimado · 78",
-					"bars": [
-						{ "label": "Z1", "value": 18, "tone": "training" },
-						{ "label": "Z2", "value": 24, "tone": "primary" },
-						{ "label": "Z3", "value": 48, "tone": "accent" }
-					]
-				}
-			}
-		],
-		"chat": []
-	},
-	{
-		"id": "sess-swim-004",
-		"athleteId": "marti",
-		"seasonId": "tri-2024",
-		"date": "2026-06-11",
-		"time": "07:15",
-		"sportId": "swimming",
-		"specificSportId": "open-water",
-		"intensityProfileId": "swim-pace-pool",
-		"materialProfileId": "swim-openwater",
-		"title": "Aguas abiertas · Umbral CSS",
-		"status": "draft",
-		"dirty": false,
-		"blocks": [
-			{
-				"id": "ow-warmup",
-				"kind": "warmup",
-				"label": "600m · Z1 · Técnica + sighting",
-				"durationMin": 12,
-				"distanceM": 600,
-				"intensity": "Z1",
-				"expanded": true,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "ow-wu-1",
-						"level": 1,
-						"kind": "exercise",
-						"volume": "600m",
-						"zone": "Z1",
-						"material": ["pull-buoy", "boya-seguridad"],
-						"children": [
-							{
-								"id": "ow-wu-1-pat",
-								"level": 2,
-								"kind": "info",
-								"prefix": "Patron",
-								"text": "(200m suave / 100m sighting cada 6 brazadas) ×2"
-							}
-						]
-					}
-				]
-			},
-			{
-				"id": "ow-main",
-				"kind": "mainset",
-				"label": "4×400m · Z3 · CSS · rec 30\"",
-				"durationMin": 26,
-				"distanceM": 1600,
-				"intensity": "Z3",
-				"expanded": true,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "ow-m-1",
-						"level": 1,
-						"kind": "exercise",
-						"multiplier": "4x",
-						"volume": "400m",
-						"zone": "Z3",
-						"exerciseType": "Prog",
-						"rest": { "mode": "c", "value": "30\"" },
-						"pace": "1:38/100m"
-					}
-				]
-			},
-			{
-				"id": "ow-cooldown",
-				"kind": "cooldown",
-				"label": "200m · Z0 · Suave a nado",
-				"durationMin": 4,
-				"distanceM": 200,
-				"intensity": "Z1",
-				"expanded": false,
-				"selected": false,
-				"nodes": [
-					{
-						"id": "ow-cd-1",
-						"level": 1,
-						"kind": "exercise",
-						"volume": "200m",
-						"exerciseType": "Suave",
-						"zone": "Z0"
-					}
-				]
-			}
-		],
-		"chat": [
-			{
-				"id": "ow-m1",
-				"author": "user",
-				"time": "08:40",
-				"text": "Pásame la de natación a aguas abiertas manteniendo el umbral CSS."
-			},
-			{
-				"id": "ow-m2",
-				"author": "siku",
-				"time": "08:40",
-				"text": "Hecho. Añado sighting en el calentamiento y boya de seguridad al material.",
-				"status": "sent"
-			}
-		]
-	}
+  {
+    "id": "sess-swim-001",
+    "athleteId": "marti",
+    "seasonId": "tri-2024",
+    "date": "2026-06-08",
+    "time": "18:30",
+    "sportId": "swimming",
+    "specificSportId": "pool-25",
+    "intensityProfileId": "swim-pace-pool",
+    "materialProfileId": "swim-default",
+    "title": "Natacion · Bloques Z3",
+    "status": "draft",
+    "dirty": false,
+    "blocks": [
+      {
+        "id": "b-warmup",
+        "kind": "warmup",
+        "label": "800m · Z1 · Pull/Tabla",
+        "durationMin": 14,
+        "distanceM": 800,
+        "intensity": "Z1",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "wu-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "800m",
+            "zone": "Z1",
+            "children": [
+              {
+                "id": "wu-1-pat",
+                "level": 2,
+                "kind": "info",
+                "prefix": "Patron",
+                "text": "(200m Crol / 100m PiesCrol+Tab / 100m PB) ×2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b-main-1",
+        "kind": "mainset",
+        "label": "12×100m · Impares: Estilos / Pares: Crol",
+        "durationMin": 22,
+        "distanceM": 1200,
+        "intensity": "Z2",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "m1-1",
+            "level": 1,
+            "kind": "exercise",
+            "multiplier": "12x",
+            "volume": "100m"
+          }
+        ]
+      },
+      {
+        "id": "b-cooldown",
+        "kind": "cooldown",
+        "label": "200m · Z0 · Regenerativo",
+        "durationMin": 4,
+        "distanceM": 200,
+        "intensity": "Z1",
+        "expanded": false,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "cd-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "200m",
+            "exerciseType": "Suave",
+            "zone": "Z0"
+          }
+        ]
+      }
+    ],
+    "chat": [
+      {
+        "id": "m1",
+        "author": "user",
+        "time": "09:12",
+        "text": "¿Puedes crear esta sesion de natacion con calentamiento y 12×100m?"
+      },
+      {
+        "id": "m2",
+        "author": "siku",
+        "time": "09:12",
+        "text": "Perfecto, la genero respetando tus zonas Z1-Z3 y materiales."
+      }
+    ]
+  },
+  {
+    "id": "sess-run-002",
+    "athleteId": "laia",
+    "seasonId": "tri-2025",
+    "date": "2026-06-10",
+    "time": "07:00",
+    "sportId": "running",
+    "specificSportId": "track",
+    "title": "Series 6x800 · Pista",
+    "status": "draft",
+    "dirty": false,
+    "blocks": [
+      {
+        "id": "r-warmup",
+        "kind": "warmup",
+        "label": "15' · Z2 · Rodaje suave",
+        "durationMin": 15,
+        "intensity": "Z2",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "rw-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "15'",
+            "zone": "Z2"
+          }
+        ]
+      },
+      {
+        "id": "r-main",
+        "kind": "mainset",
+        "label": "6×800m · Z4 · rec 2'",
+        "durationMin": 28,
+        "distanceM": 4800,
+        "intensity": "Z4",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "rm-1",
+            "level": 1,
+            "kind": "exercise",
+            "multiplier": "6x",
+            "volume": "800m",
+            "zone": "Z4",
+            "rest": { "mode": "d", "value": "2'" },
+            "pace": "3:20/km"
+          }
+        ]
+      },
+      {
+        "id": "r-cooldown",
+        "kind": "cooldown",
+        "label": "10' · Z1 · Vuelta a la calma",
+        "durationMin": 10,
+        "intensity": "Z1",
+        "expanded": false,
+        "selected": false
+      }
+    ],
+    "chat": []
+  },
+  {
+    "id": "sess-bike-003",
+    "athleteId": "nico",
+    "seasonId": "tri-2025",
+    "date": "2026-06-13",
+    "time": "09:00",
+    "sportId": "cycling",
+    "specificSportId": "trainer",
+    "title": "Rodillo · Sweet Spot 3×12'",
+    "status": "finished",
+    "dirty": false,
+    "blocks": [
+      {
+        "id": "c-warmup",
+        "kind": "warmup",
+        "label": "12' progresivo Z1→Z3",
+        "durationMin": 12,
+        "intensity": "Z2",
+        "expanded": true,
+        "selected": false
+      },
+      {
+        "id": "c-main",
+        "kind": "block",
+        "label": "3×12' Sweet Spot · rec 4'",
+        "durationMin": 48,
+        "intensity": "Z3",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "cm-1",
+            "level": 1,
+            "kind": "exercise",
+            "multiplier": "3x",
+            "volume": "12'",
+            "zone": "Z3",
+            "rest": { "mode": "d", "value": "4'" }
+          }
+        ]
+      },
+      {
+        "id": "c-summary",
+        "kind": "notes",
+        "label": "Resumen · 72 min · TSS 78",
+        "expanded": false,
+        "selected": false,
+        "preview": {
+          "title": "Distribucion por zonas",
+          "subtitle": "TSS estimado · 78",
+          "bars": [
+            { "label": "Z1", "value": 18, "tone": "training" },
+            { "label": "Z2", "value": 24, "tone": "primary" },
+            { "label": "Z3", "value": 48, "tone": "accent" }
+          ]
+        }
+      }
+    ],
+    "chat": []
+  },
+  {
+    "id": "sess-swim-004",
+    "athleteId": "marti",
+    "seasonId": "tri-2024",
+    "date": "2026-06-11",
+    "time": "07:15",
+    "sportId": "swimming",
+    "specificSportId": "open-water",
+    "intensityProfileId": "swim-pace-pool",
+    "materialProfileId": "swim-openwater",
+    "title": "Aguas abiertas · Umbral CSS",
+    "status": "draft",
+    "dirty": false,
+    "blocks": [
+      {
+        "id": "ow-warmup",
+        "kind": "warmup",
+        "label": "600m · Z1 · Técnica + sighting",
+        "durationMin": 12,
+        "distanceM": 600,
+        "intensity": "Z1",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "ow-wu-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "600m",
+            "zone": "Z1",
+            "material": ["pull-buoy", "boya-seguridad"],
+            "children": [
+              {
+                "id": "ow-wu-1-pat",
+                "level": 2,
+                "kind": "info",
+                "prefix": "Patron",
+                "text": "(200m suave / 100m sighting cada 6 brazadas) ×2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ow-main",
+        "kind": "mainset",
+        "label": "4×400m · Z3 · CSS · rec 30\"",
+        "durationMin": 26,
+        "distanceM": 1600,
+        "intensity": "Z3",
+        "expanded": true,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "ow-m-1",
+            "level": 1,
+            "kind": "exercise",
+            "multiplier": "4x",
+            "volume": "400m",
+            "zone": "Z3",
+            "exerciseType": "Prog",
+            "rest": { "mode": "c", "value": "30\"" },
+            "pace": "1:38/100m"
+          }
+        ]
+      },
+      {
+        "id": "ow-cooldown",
+        "kind": "cooldown",
+        "label": "200m · Z0 · Suave a nado",
+        "durationMin": 4,
+        "distanceM": 200,
+        "intensity": "Z1",
+        "expanded": false,
+        "selected": false,
+        "nodes": [
+          {
+            "id": "ow-cd-1",
+            "level": 1,
+            "kind": "exercise",
+            "volume": "200m",
+            "exerciseType": "Suave",
+            "zone": "Z0"
+          }
+        ]
+      }
+    ],
+    "chat": [
+      {
+        "id": "ow-m1",
+        "author": "user",
+        "time": "08:40",
+        "text": "Pásame la de natación a aguas abiertas manteniendo el umbral CSS."
+      },
+      {
+        "id": "ow-m2",
+        "author": "siku",
+        "time": "08:40",
+        "text": "Hecho. Añado sighting en el calentamiento y boya de seguridad al material.",
+        "status": "sent"
+      }
+    ]
+  }
 ]

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // my-coaches-with-messaging.tsx — CABLEADO entre Personal (R014) y Mensajería (R010).
 //
@@ -20,41 +20,39 @@
 // roster del entrenador — y se escribe igual a propósito: dos cableados distintos para la
 // misma acción acaban divergiendo (uno con `push`, otro con `replace`) en un mes.
 
-import { useOpenThreadMutation } from "@/features/messaging";
-import { MyCoachesContainer } from "@/features/planning/my-coaches";
-import { useLocalizedRouter } from "@/lib/i18n/navigation";
-import { ROUTES } from "@/lib/routes/gen";
-import { useCallback } from "react";
+import { useOpenThreadMutation } from '@/features/messaging';
+import { MyCoachesContainer } from '@/features/planning/my-coaches';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
+import { useCallback } from 'react';
 
 export function MyCoachesWithMessaging() {
-	const router = useLocalizedRouter();
+  const router = useLocalizedRouter();
 
-	const openThread = useOpenThreadMutation({
-		onSuccess: ({ thread }) => {
-			// El hilo viaja por la URL (`?thread=<id>`) y no por un store: así el enlace se
-			// puede compartir y el «atrás» del navegador devuelve a Personal, que es de donde
-			// venía. `push` y no `replace` por lo mismo.
-			router.push(
-				`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`,
-			);
-		},
-	});
+  const openThread = useOpenThreadMutation({
+    onSuccess: ({ thread }) => {
+      // El hilo viaja por la URL (`?thread=<id>`) y no por un store: así el enlace se
+      // puede compartir y el «atrás» del navegador devuelve a Personal, que es de donde
+      // venía. `push` y no `replace` por lo mismo.
+      router.push(`${ROUTES.app.messages()}?thread=${encodeURIComponent(thread.id)}`);
+    },
+  });
 
-	const onMessageCoach = useCallback(
-		(coachId: string) => {
-			// El endpoint es idempotente por participante: dos pulsaciones seguidas devuelven
-			// el MISMO hilo, así que no hace falta guarda de "ya está en vuelo" más allá de
-			// deshabilitar la fila mientras tanto.
-			openThread.mutate({ participantId: coachId });
-		},
-		[openThread],
-	);
+  const onMessageCoach = useCallback(
+    (coachId: string) => {
+      // El endpoint es idempotente por participante: dos pulsaciones seguidas devuelven
+      // el MISMO hilo, así que no hace falta guarda de "ya está en vuelo" más allá de
+      // deshabilitar la fila mientras tanto.
+      openThread.mutate({ participantId: coachId });
+    },
+    [openThread],
+  );
 
-	return (
-		<MyCoachesContainer
-			onMessageCoach={onMessageCoach}
-			messagingBusy={openThread.isPending}
-			messagingError={openThread.isError}
-		/>
-	);
+  return (
+    <MyCoachesContainer
+      onMessageCoach={onMessageCoach}
+      messagingBusy={openThread.isPending}
+      messagingError={openThread.isError}
+    />
+  );
 }

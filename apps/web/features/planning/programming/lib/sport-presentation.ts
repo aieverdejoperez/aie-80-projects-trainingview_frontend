@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // sport-presentation.ts — de qué color y con qué pictograma se pinta un evento del
 // programmingio.
@@ -29,48 +29,48 @@
 //     color en toda la pantalla; se mantiene el estilo sin color hasta saber.
 
 import {
-	NEUTRAL_SPORT_COLOR,
-	type Sport,
-	type SportDiscipline,
-	sportColor,
-	sportGlyphForCode,
-	useSportDisciplinesQuery,
-	useSportsQuery,
-} from "@/shared/sports-catalog";
-import type { SportGlyphName } from "@/shared/ui";
-import { useMemo } from "react";
+  NEUTRAL_SPORT_COLOR,
+  type Sport,
+  type SportDiscipline,
+  sportColor,
+  sportGlyphForCode,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
+import type { SportGlyphName } from '@/shared/ui';
+import { useMemo } from 'react';
 
 /** Cómo se pinta un evento: pictograma del deporte padre + color del catálogo. */
 export interface ProgrammingSportPresentation {
-	/** Glyph del set oficial, o `null` si el FE no tiene pictograma para ese deporte. */
-	sport: SportGlyphName | null;
-	/** Color del catálogo, el neutro, o `null` mientras el catálogo no ha llegado. */
-	sportColor: string | null;
-	/** Identidad del deporte padre para agregados; null si la modalidad no resuelve. */
-	sportId?: string | null;
-	/** Nombre del catálogo que se muestra en agregados; null si no hay relación válida. */
-	sportLabel?: string | null;
+  /** Glyph del set oficial, o `null` si el FE no tiene pictograma para ese deporte. */
+  sport: SportGlyphName | null;
+  /** Color del catálogo, el neutro, o `null` mientras el catálogo no ha llegado. */
+  sportColor: string | null;
+  /** Identidad del deporte padre para agregados; null si la modalidad no resuelve. */
+  sportId?: string | null;
+  /** Nombre del catálogo que se muestra en agregados; null si no hay relación válida. */
+  sportLabel?: string | null;
 }
 
 /** Catálogo todavía en vuelo: no se sabe el color, así que no se pinta ninguno. */
 export const PENDING_SPORT_PRESENTATION: ProgrammingSportPresentation = {
-	sport: null,
-	sportColor: null,
-	sportId: null,
-	sportLabel: null,
+  sport: null,
+  sportColor: null,
+  sportId: null,
+  sportLabel: null,
 };
 
 /** Catálogo disponible pero la modalidad no resuelve: neutro, nunca una aproximación. */
 export const NEUTRAL_SPORT_PRESENTATION: ProgrammingSportPresentation = {
-	sport: null,
-	sportColor: NEUTRAL_SPORT_COLOR,
-	sportId: null,
-	sportLabel: null,
+  sport: null,
+  sportColor: NEUTRAL_SPORT_COLOR,
+  sportId: null,
+  sportLabel: null,
 };
 
 /** Traduce el `sportDisciplineId` de un evento a su presentación. */
 export type SportPresentationResolver = (
-	sportDisciplineId: string | null | undefined,
+  sportDisciplineId: string | null | undefined,
 ) => ProgrammingSportPresentation;
 
 /**
@@ -79,7 +79,7 @@ export type SportPresentationResolver = (
  * sobre la cadena cruda.
  */
 function normalizeId(id: string): string {
-	return id.trim().toLowerCase();
+  return id.trim().toLowerCase();
 }
 
 /**
@@ -88,37 +88,33 @@ function normalizeId(id: string): string {
  * única forma de no pintar un color que luego cambia.
  */
 export function buildSportPresentationResolver(options: {
-	sports: readonly Sport[];
-	disciplines: readonly SportDiscipline[];
-	ready: boolean;
+  sports: readonly Sport[];
+  disciplines: readonly SportDiscipline[];
+  ready: boolean;
 }): SportPresentationResolver {
-	if (!options.ready) return () => PENDING_SPORT_PRESENTATION;
+  if (!options.ready) return () => PENDING_SPORT_PRESENTATION;
 
-	const sportById = new Map<string, Sport>();
-	for (const sport of options.sports)
-		sportById.set(normalizeId(sport.id), sport);
+  const sportById = new Map<string, Sport>();
+  for (const sport of options.sports) sportById.set(normalizeId(sport.id), sport);
 
-	const byDisciplineId = new Map<string, ProgrammingSportPresentation>();
-	for (const discipline of options.disciplines) {
-		const parent = sportById.get(normalizeId(discipline.sportId));
-		// Modalidad huérfana (su deporte no está en el catálogo): no hay color legítimo
-		// que darle, así que ni siquiera se indexa y cae al neutro como cualquier otra.
-		if (!parent) continue;
-		byDisciplineId.set(normalizeId(discipline.id), {
-			sport: sportGlyphForCode(parent.code) ?? null,
-			sportColor: sportColor(parent),
-			sportId: parent.id,
-			sportLabel: parent.name,
-		});
-	}
+  const byDisciplineId = new Map<string, ProgrammingSportPresentation>();
+  for (const discipline of options.disciplines) {
+    const parent = sportById.get(normalizeId(discipline.sportId));
+    // Modalidad huérfana (su deporte no está en el catálogo): no hay color legítimo
+    // que darle, así que ni siquiera se indexa y cae al neutro como cualquier otra.
+    if (!parent) continue;
+    byDisciplineId.set(normalizeId(discipline.id), {
+      sport: sportGlyphForCode(parent.code) ?? null,
+      sportColor: sportColor(parent),
+      sportId: parent.id,
+      sportLabel: parent.name,
+    });
+  }
 
-	return (sportDisciplineId) => {
-		if (!sportDisciplineId) return NEUTRAL_SPORT_PRESENTATION;
-		return (
-			byDisciplineId.get(normalizeId(sportDisciplineId)) ??
-			NEUTRAL_SPORT_PRESENTATION
-		);
-	};
+  return (sportDisciplineId) => {
+    if (!sportDisciplineId) return NEUTRAL_SPORT_PRESENTATION;
+    return byDisciplineId.get(normalizeId(sportDisciplineId)) ?? NEUTRAL_SPORT_PRESENTATION;
+  };
 }
 
 /**
@@ -131,24 +127,24 @@ export function buildSportPresentationResolver(options: {
  * el catálogo no va a llegar y el programmingio no se queda esperando para siempre.
  */
 export function useSportPresentationResolver(): SportPresentationResolver {
-	// `historical`: este resolver no ofrece nada, INTERPRETA lo ya guardado. Una actividad
-	// de hace tres semanas cuya modalidad se dio de baja después sigue siendo de ese deporte
-	// y conserva su pictograma y su color; con el catálogo vigente se quedaba sin ninguno de
-	// los dos, porque el índice de abajo solo conoce lo que recibe.
-	const sportsQuery = useSportsQuery();
-	const disciplinesQuery = useSportDisciplinesQuery();
+  // `historical`: este resolver no ofrece nada, INTERPRETA lo ya guardado. Una actividad
+  // de hace tres semanas cuya modalidad se dio de baja después sigue siendo de ese deporte
+  // y conserva su pictograma y su color; con el catálogo vigente se quedaba sin ninguno de
+  // los dos, porque el índice de abajo solo conoce lo que recibe.
+  const sportsQuery = useSportsQuery();
+  const disciplinesQuery = useSportDisciplinesQuery();
 
-	const sports = sportsQuery.data;
-	const disciplines = disciplinesQuery.data;
-	const ready = !sportsQuery.isPending && !disciplinesQuery.isPending;
+  const sports = sportsQuery.data;
+  const disciplines = disciplinesQuery.data;
+  const ready = !sportsQuery.isPending && !disciplinesQuery.isPending;
 
-	return useMemo(
-		() =>
-			buildSportPresentationResolver({
-				sports: sports ?? [],
-				disciplines: disciplines ?? [],
-				ready,
-			}),
-		[sports, disciplines, ready],
-	);
+  return useMemo(
+    () =>
+      buildSportPresentationResolver({
+        sports: sports ?? [],
+        disciplines: disciplines ?? [],
+        ready,
+      }),
+    [sports, disciplines, ready],
+  );
 }

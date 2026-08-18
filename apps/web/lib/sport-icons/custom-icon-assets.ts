@@ -46,16 +46,16 @@
  *   CUSTOM_ICONS['nu-plan']    // ni siquiera es deporte
  */
 export const CUSTOM_ICONS: Record<string, string> = {
-	trail: "/sport-icons/trail.svg",
-	running: "/sport-icons/running.svg",
-	cycling: "/sport-icons/cycling.svg",
-	mtb: "/sport-icons/mtb.svg",
-	"swim-pool": "/sport-icons/swim-pool.svg",
-	kayak: "/sport-icons/kayak.svg",
-	strength: "/sport-icons/strength.svg",
-	triathlon: "/sport-icons/triathlon.svg",
-	supplementation: "/sport-icons/supplementation.svg",
-	alimentacion: "/sport-icons/alimentacion.svg",
+  trail: '/sport-icons/trail.svg',
+  running: '/sport-icons/running.svg',
+  cycling: '/sport-icons/cycling.svg',
+  mtb: '/sport-icons/mtb.svg',
+  'swim-pool': '/sport-icons/swim-pool.svg',
+  kayak: '/sport-icons/kayak.svg',
+  strength: '/sport-icons/strength.svg',
+  triathlon: '/sport-icons/triathlon.svg',
+  supplementation: '/sport-icons/supplementation.svg',
+  alimentacion: '/sport-icons/alimentacion.svg',
 };
 
 /**
@@ -65,7 +65,7 @@ export const CUSTOM_ICONS: Record<string, string> = {
  * @returns `true` si CUSTOM_ICONS tiene una entrada para ese id
  */
 export function hasCustomIcon(id: string): boolean {
-	return id in CUSTOM_ICONS;
+  return id in CUSTOM_ICONS;
 }
 
 /**
@@ -89,16 +89,16 @@ export function hasCustomIcon(id: string): boolean {
  *   ACTIVITY_TO_CUSTOM_ICON['sp-gravel']   // undefined (sin icono custom todavía)
  */
 export const ACTIVITY_TO_CUSTOM_ICON: Record<string, string> = {
-	"sp-running": "running",
-	"sp-trail": "trail",
-	"sp-cycling": "cycling",
-	"sp-mtb": "mtb",
-	"sp-swim-pool": "swim-pool",
-	"sp-kayak": "kayak",
-	"hf-strength": "strength",
-	"sp-triathlon": "triathlon",
-	"nu-session": "supplementation",
-	"nu-plan": "alimentacion",
+  'sp-running': 'running',
+  'sp-trail': 'trail',
+  'sp-cycling': 'cycling',
+  'sp-mtb': 'mtb',
+  'sp-swim-pool': 'swim-pool',
+  'sp-kayak': 'kayak',
+  'hf-strength': 'strength',
+  'sp-triathlon': 'triathlon',
+  'nu-session': 'supplementation',
+  'nu-plan': 'alimentacion',
 };
 
 /**
@@ -120,5 +120,5 @@ export const ACTIVITY_TO_CUSTOM_ICON: Record<string, string> = {
  *   />
  */
 export function getActivityCustomIcon(activityId: string): string | undefined {
-	return ACTIVITY_TO_CUSTOM_ICON[activityId];
+  return ACTIVITY_TO_CUSTOM_ICON[activityId];
 }

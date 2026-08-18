@@ -54,9 +54,9 @@
 // ⚠️ SHAPE PRELIMINAR — validar con diseño (Laurent) antes de cerrar el contrato.
 // Casing camelCase end-to-end. Importes monetarios en *Cents (entero) + currency ISO-4217.
 
-import { apiClient } from "@/lib/api/client";
-import { HTTPError } from "ky";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { HTTPError } from 'ky';
+import { z } from 'zod';
 
 /** Fecha-hora ISO 8601 con offset (siempre UTC en las respuestas). */
 const IsoDateTime = z.string().datetime({ offset: true });
@@ -65,57 +65,46 @@ const IsoDateTime = z.string().datetime({ offset: true });
  * Ciclo de vida comercial del cliente. El orden del enum ES el orden del embudo y la
  * vista lo respeta para pintar los pasos: nadie llega a `active` sin pasar por delante.
  */
-export const ClientStatusSchema = z.enum([
-	"lead",
-	"trial",
-	"active",
-	"paused",
-	"churned",
-]);
+export const ClientStatusSchema = z.enum(['lead', 'trial', 'active', 'paused', 'churned']);
 export type ClientStatus = z.infer<typeof ClientStatusSchema>;
 
 /** Riesgo de fuga estimado por el backend. Tres niveles: más granularidad no se accionaría. */
-export const ClientRiskSchema = z.enum(["low", "medium", "high"]);
+export const ClientRiskSchema = z.enum(['low', 'medium', 'high']);
 export type ClientRisk = z.infer<typeof ClientRiskSchema>;
 
 /** Periodicidad de cobro del plan contratado. */
-export const BillingCycleSchema = z.enum([
-	"one_off",
-	"monthly",
-	"quarterly",
-	"yearly",
-]);
+export const BillingCycleSchema = z.enum(['one_off', 'monthly', 'quarterly', 'yearly']);
 export type BillingCycle = z.infer<typeof BillingCycleSchema>;
 
 /** Cliente del coach (forma de listado y de detalle: shape lean común). */
 export const BusinessClientSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		email: z.string().email(),
-		avatarUrl: z.string().url().nullable(),
-		/** Paso del ciclo de vida en el que está ahora mismo. */
-		status: ClientStatusSchema,
-		/** Nombre del plan/servicio contratado, o null si aún no tiene (lead). */
-		plan: z.string().nullable(),
-		/** Precio del plan en céntimos, o null si no tiene plan. */
-		planPriceCents: z.number().int().min(0).nullable(),
-		/** Periodicidad del plan, o null si no tiene plan. */
-		billingCycle: BillingCycleSchema.nullable(),
-		/** Alta del cliente (primer contacto), ISO 8601 en UTC. Base de la antigüedad. */
-		joinedAtUtc: IsoDateTime,
-		/** Próxima renovación, o null si no procede (lead / baja / pago único consumido). */
-		renewsOnUtc: IsoDateTime.nullable(),
-		/** Última actividad registrada (sesión, mensaje, pago), o null si nunca hubo. */
-		lastActivityUtc: IsoDateTime.nullable(),
-		/** Valor total aportado por el cliente desde el alta, en céntimos (LTV). */
-		lifetimeValueCents: z.number().int().min(0),
-		/** Riesgo de fuga estimado por el backend. */
-		churnRisk: ClientRiskSchema,
-		/** Sesiones completadas en los últimos 30 días (evidencia del riesgo). */
-		sessionsLast30: z.number().int().min(0),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    email: z.string().email(),
+    avatarUrl: z.string().url().nullable(),
+    /** Paso del ciclo de vida en el que está ahora mismo. */
+    status: ClientStatusSchema,
+    /** Nombre del plan/servicio contratado, o null si aún no tiene (lead). */
+    plan: z.string().nullable(),
+    /** Precio del plan en céntimos, o null si no tiene plan. */
+    planPriceCents: z.number().int().min(0).nullable(),
+    /** Periodicidad del plan, o null si no tiene plan. */
+    billingCycle: BillingCycleSchema.nullable(),
+    /** Alta del cliente (primer contacto), ISO 8601 en UTC. Base de la antigüedad. */
+    joinedAtUtc: IsoDateTime,
+    /** Próxima renovación, o null si no procede (lead / baja / pago único consumido). */
+    renewsOnUtc: IsoDateTime.nullable(),
+    /** Última actividad registrada (sesión, mensaje, pago), o null si nunca hubo. */
+    lastActivityUtc: IsoDateTime.nullable(),
+    /** Valor total aportado por el cliente desde el alta, en céntimos (LTV). */
+    lifetimeValueCents: z.number().int().min(0),
+    /** Riesgo de fuga estimado por el backend. */
+    churnRisk: ClientRiskSchema,
+    /** Sesiones completadas en los últimos 30 días (evidencia del riesgo). */
+    sessionsLast30: z.number().int().min(0),
+  })
+  .strict();
 export type BusinessClient = z.infer<typeof BusinessClientSchema>;
 
 /**
@@ -123,33 +112,31 @@ export type BusinessClient = z.infer<typeof BusinessClientSchema>;
  * un `Record<status, number>`) para que el contrato sea explícito y `.strict()` sirva de algo.
  */
 export const ClientsSummarySchema = z
-	.object({
-		total: z.number().int().min(0),
-		lead: z.number().int().min(0),
-		trial: z.number().int().min(0),
-		active: z.number().int().min(0),
-		paused: z.number().int().min(0),
-		churned: z.number().int().min(0),
-		/** Ingreso recurrente mensual que aporta la cartera activa, en céntimos. */
-		mrrCents: z.number().int().min(0),
-		/** Clientes con churnRisk = 'high'. Es el número que dispara el trabajo de hoy. */
-		atRisk: z.number().int().min(0),
-	})
-	.strict();
+  .object({
+    total: z.number().int().min(0),
+    lead: z.number().int().min(0),
+    trial: z.number().int().min(0),
+    active: z.number().int().min(0),
+    paused: z.number().int().min(0),
+    churned: z.number().int().min(0),
+    /** Ingreso recurrente mensual que aporta la cartera activa, en céntimos. */
+    mrrCents: z.number().int().min(0),
+    /** Clientes con churnRisk = 'high'. Es el número que dispara el trabajo de hoy. */
+    atRisk: z.number().int().min(0),
+  })
+  .strict();
 export type ClientsSummary = z.infer<typeof ClientsSummarySchema>;
 
 /** Respuesta del listado: clientes + moneda + resumen de cartera. */
 export const BusinessClientsResponseSchema = z
-	.object({
-		clients: z.array(BusinessClientSchema),
-		/** Moneda ISO-4217 (p.ej. "EUR"). Aplica a todos los *Cents de la respuesta. */
-		currency: z.string().length(3),
-		summary: ClientsSummarySchema,
-	})
-	.strict();
-export type BusinessClientsResponse = z.infer<
-	typeof BusinessClientsResponseSchema
->;
+  .object({
+    clients: z.array(BusinessClientSchema),
+    /** Moneda ISO-4217 (p.ej. "EUR"). Aplica a todos los *Cents de la respuesta. */
+    currency: z.string().length(3),
+    summary: ClientsSummarySchema,
+  })
+  .strict();
+export type BusinessClientsResponse = z.infer<typeof BusinessClientsResponseSchema>;
 
 /**
  * Request de alta de cliente.
@@ -159,33 +146,33 @@ export type BusinessClientsResponse = z.infer<
  * escrito a mano en el alta sería dinero inventado en la cifra de cartera.
  */
 export const CreateClientRequestSchema = z
-	.object({
-		name: z.string().min(1),
-		email: z.string().email(),
-		/**
-		 * `true` → además de crearlo, se le envía una invitación para que se registre y
-		 * complete su ficha. `false` → alta manual: los datos son los que teclea el coach.
-		 * En los dos casos el cliente existe ya y nace `lead`.
-		 */
-		invite: z.boolean(),
-	})
-	.strict();
+  .object({
+    name: z.string().min(1),
+    email: z.string().email(),
+    /**
+     * `true` → además de crearlo, se le envía una invitación para que se registre y
+     * complete su ficha. `false` → alta manual: los datos son los que teclea el coach.
+     * En los dos casos el cliente existe ya y nace `lead`.
+     */
+    invite: z.boolean(),
+  })
+  .strict();
 export type CreateClientRequest = z.infer<typeof CreateClientRequestSchema>;
 
 /** Request de actualización parcial: estado del ciclo de vida, plan y/o riesgo. */
 export const UpdateClientRequestSchema = z
-	.object({
-		status: ClientStatusSchema.optional(),
-		plan: z.string().optional(),
-		churnRisk: ClientRiskSchema.optional(),
-	})
-	.strict();
+  .object({
+    status: ClientStatusSchema.optional(),
+    plan: z.string().optional(),
+    churnRisk: ClientRiskSchema.optional(),
+  })
+  .strict();
 export type UpdateClientRequest = z.infer<typeof UpdateClientRequestSchema>;
 
 /** GET business/clients → cartera del coach + resumen del embudo. */
 export async function getBusinessClients(): Promise<BusinessClientsResponse> {
-	const response = await apiClient.get("business/clients").json();
-	return BusinessClientsResponseSchema.parse(response);
+  const response = await apiClient.get('business/clients').json();
+  return BusinessClientsResponseSchema.parse(response);
 }
 
 /**
@@ -196,44 +183,42 @@ export async function getBusinessClients(): Promise<BusinessClientsResponse> {
  * Duplicar una persona en la cartera parte su historial en dos y descuadra el LTV.
  */
 export class ClientEmailTakenError extends Error {
-	constructor() {
-		super("A client with that email already exists");
-		this.name = "ClientEmailTakenError";
-	}
+  constructor() {
+    super('A client with that email already exists');
+    this.name = 'ClientEmailTakenError';
+  }
 }
 
 /** POST business/clients → da de alta un cliente (nace `lead`). 409 si el email ya existe. */
-export async function createBusinessClient(
-	body: CreateClientRequest,
-): Promise<BusinessClient> {
-	try {
-		const response = await apiClient
-			.post("business/clients", { json: CreateClientRequestSchema.parse(body) })
-			.json();
-		return BusinessClientSchema.parse(response);
-	} catch (error) {
-		if (error instanceof HTTPError && error.response.status === 409) {
-			throw new ClientEmailTakenError();
-		}
-		throw error;
-	}
+export async function createBusinessClient(body: CreateClientRequest): Promise<BusinessClient> {
+  try {
+    const response = await apiClient
+      .post('business/clients', { json: CreateClientRequestSchema.parse(body) })
+      .json();
+    return BusinessClientSchema.parse(response);
+  } catch (error) {
+    if (error instanceof HTTPError && error.response.status === 409) {
+      throw new ClientEmailTakenError();
+    }
+    throw error;
+  }
 }
 
 /** GET business/clients/{id} → detalle de un cliente. */
 export async function getBusinessClient(id: string): Promise<BusinessClient> {
-	const response = await apiClient.get(`business/clients/${id}`).json();
-	return BusinessClientSchema.parse(response);
+  const response = await apiClient.get(`business/clients/${id}`).json();
+  return BusinessClientSchema.parse(response);
 }
 
 /** PATCH business/clients/{id} → actualización parcial (status / plan / churnRisk). */
 export async function updateBusinessClient(
-	id: string,
-	body: UpdateClientRequest,
+  id: string,
+  body: UpdateClientRequest,
 ): Promise<BusinessClient> {
-	const response = await apiClient
-		.patch(`business/clients/${id}`, {
-			json: UpdateClientRequestSchema.parse(body),
-		})
-		.json();
-	return BusinessClientSchema.parse(response);
+  const response = await apiClient
+    .patch(`business/clients/${id}`, {
+      json: UpdateClientRequestSchema.parse(body),
+    })
+    .json();
+  return BusinessClientSchema.parse(response);
 }

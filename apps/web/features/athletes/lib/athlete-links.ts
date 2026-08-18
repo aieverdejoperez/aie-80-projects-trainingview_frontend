@@ -8,8 +8,8 @@
 // Ninguno escribe una ruta literal: todos salen de los builders de `ROUTES` (regla B9),
 // incluidos los comentarios — el guard también los caza ahí (CLAUDE.md §2).
 
-import { subjectHref } from "@/lib/coaching/subject";
-import { ROUTES } from "@/lib/routes/gen";
+import { subjectHref } from '@/lib/coaching/subject';
+import { ROUTES } from '@/lib/routes/gen';
 
 /**
  * Ficha del atleta en el roster. El roster despliega en su propia lista, así que el
@@ -17,12 +17,12 @@ import { ROUTES } from "@/lib/routes/gen";
  * en la query y no en el path.
  */
 export function athleteHref(athleteId: string): string {
-	return `${ROUTES.app.athletes()}?athlete=${athleteId}`;
+  return `${ROUTES.app.athletes()}?athlete=${athleteId}`;
 }
 
 /** Detalle de un grupo. El builder da la raíz y el id se cuelga detrás. */
 export function groupHref(groupId: string): string {
-	return `${ROUTES.app.athletes.groups()}/${groupId}`;
+  return `${ROUTES.app.athletes.groups()}/${groupId}`;
 }
 
 /**
@@ -32,7 +32,7 @@ export function groupHref(groupId: string): string {
  * identifica por `?id`, que es lo que lee el editor.
  */
 export function sessionHref(sessionId: string): string {
-	return `${ROUTES.app.season.sessions.editor()}?id=${encodeURIComponent(sessionId)}`;
+  return `${ROUTES.app.season.sessions.editor()}?id=${encodeURIComponent(sessionId)}`;
 }
 
 /**
@@ -46,19 +46,15 @@ export function sessionHref(sessionId: string): string {
  * Builders sin slug por el mismo motivo que `sessionHref`. Los puentes sin slug redirigen
  * a la temporada activa CONSERVANDO el query string, así que el sujeto sobrevive al salto.
  */
-function subjectSearchHref(
-	pathname: string,
-	athleteId: string,
-	extra?: URLSearchParams,
-): string {
-	return subjectHref(pathname, extra ?? new URLSearchParams(), {
-		kind: "athlete",
-		id: athleteId,
-	});
+function subjectSearchHref(pathname: string, athleteId: string, extra?: URLSearchParams): string {
+  return subjectHref(pathname, extra ?? new URLSearchParams(), {
+    kind: 'athlete',
+    id: athleteId,
+  });
 }
 
 export function assignPlanHref(athleteId: string): string {
-	return subjectSearchHref(ROUTES.app.season.plan(), athleteId);
+  return subjectSearchHref(ROUTES.app.season.plan(), athleteId);
 }
 
 /**
@@ -68,15 +64,15 @@ export function assignPlanHref(athleteId: string): string {
  * hace igualmente cuando no la recibe, y así el modal abre con algo visible.
  */
 export function scheduleHref(athleteId: string, todayISO: string): string {
-	return subjectSearchHref(
-		ROUTES.app.season.programming(),
-		athleteId,
-		new URLSearchParams({ new: "1", date: todayISO }),
-	);
+  return subjectSearchHref(
+    ROUTES.app.season.programming(),
+    athleteId,
+    new URLSearchParams({ new: '1', date: todayISO }),
+  );
 }
 
 export function reportHref(athleteId: string): string {
-	return subjectSearchHref(ROUTES.app.season.performance(), athleteId);
+  return subjectSearchHref(ROUTES.app.season.performance(), athleteId);
 }
 
 /**
@@ -97,7 +93,7 @@ export function reportHref(athleteId: string): string {
  * otro Marc Ferrer.
  */
 export function invoicesHref(clientId: string): string {
-	return `${ROUTES.app.business.billing()}?client=${encodeURIComponent(clientId)}`;
+  return `${ROUTES.app.business.billing()}?client=${encodeURIComponent(clientId)}`;
 }
 
 /**
@@ -107,10 +103,8 @@ export function invoicesHref(clientId: string): string {
  * domingo por la noche en Madrid ya es lunes en UTC y la "semana siguiente" se saltaría una.
  */
 export function nextMondayISO(from: Date): string {
-	const d = new Date(
-		Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()),
-	);
-	const dow = (d.getUTCDay() + 6) % 7; // 0 = lunes
-	d.setUTCDate(d.getUTCDate() - dow + 7);
-	return d.toISOString().slice(0, 10);
+  const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));
+  const dow = (d.getUTCDay() + 6) % 7; // 0 = lunes
+  d.setUTCDate(d.getUTCDate() - dow + 7);
+  return d.toISOString().slice(0, 10);
 }

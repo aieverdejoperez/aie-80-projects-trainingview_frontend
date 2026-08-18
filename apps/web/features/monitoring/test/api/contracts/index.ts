@@ -1,2 +1,2 @@
 // Barrel de contracts — monitoring/test.
-export * from "./test-protocols.contract";
+export * from './test-protocols.contract';

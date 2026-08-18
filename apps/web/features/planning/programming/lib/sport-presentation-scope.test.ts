@@ -8,43 +8,43 @@
 // pictograma y sin color. El scope es lo único que separa las dos lecturas, así que se
 // vigila el cableado, no solo el join.
 
-import type { Sport, SportDiscipline } from "@/shared/sports-catalog";
-import { describe, expect, it } from "vitest";
-import { buildSportPresentationResolver } from "./sport-presentation";
+import type { Sport, SportDiscipline } from '@/shared/sports-catalog';
+import { describe, expect, it } from 'vitest';
+import { buildSportPresentationResolver } from './sport-presentation';
 
-describe("una modalidad dada de baja conserva su identidad", () => {
-	const DE_BAJA_COLOR = "#8B5CF6";
+describe('una modalidad dada de baja conserva su identidad', () => {
+  const DE_BAJA_COLOR = '#8B5CF6';
 
-	// Lo que devuelve el backend con includeInactive=true: el deporte sigue ahí, con su
-	// color y su code, marcado como no elegible.
-	const ciclismoDeBaja: Sport = {
-		id: "a1b2c3d4-0009-4e5f-8a6b-7c8d9e0f1a2b",
-		code: "ciclismo",
-		name: "Ciclismo",
-		type: "Deportiva",
-		isActive: false,
-		colorHex: DE_BAJA_COLOR,
-	};
+  // Lo que devuelve el backend con includeInactive=true: el deporte sigue ahí, con su
+  // color y su code, marcado como no elegible.
+  const ciclismoDeBaja: Sport = {
+    id: 'a1b2c3d4-0009-4e5f-8a6b-7c8d9e0f1a2b',
+    code: 'ciclismo',
+    name: 'Ciclismo',
+    type: 'Deportiva',
+    isActive: false,
+    colorHex: DE_BAJA_COLOR,
+  };
 
-	const rodillo: SportDiscipline = {
-		id: "d1d2d3d4-0009-4e5f-8a6b-7c8d9e0f1a2b",
-		sportId: ciclismoDeBaja.id,
-		code: "rodillo",
-		name: "Rodillo",
-		isActive: false,
-	};
+  const rodillo: SportDiscipline = {
+    id: 'd1d2d3d4-0009-4e5f-8a6b-7c8d9e0f1a2b',
+    sportId: ciclismoDeBaja.id,
+    code: 'rodillo',
+    name: 'Rodillo',
+    isActive: false,
+  };
 
-	it("la actividad histórica sigue pintándose con el color y el pictograma de su deporte", () => {
-		const resolve = buildSportPresentationResolver({
-			sports: [ciclismoDeBaja],
-			disciplines: [rodillo],
-			ready: true,
-		});
+  it('la actividad histórica sigue pintándose con el color y el pictograma de su deporte', () => {
+    const resolve = buildSportPresentationResolver({
+      sports: [ciclismoDeBaja],
+      disciplines: [rodillo],
+      ready: true,
+    });
 
-		const presentation = resolve(rodillo.id);
+    const presentation = resolve(rodillo.id);
 
-		expect(presentation.sportColor).toBe(DE_BAJA_COLOR);
-		expect(presentation.sport).toBe("cycling");
-		expect(presentation.sportLabel).toBe("Ciclismo");
-	});
+    expect(presentation.sportColor).toBe(DE_BAJA_COLOR);
+    expect(presentation.sport).toBe('cycling');
+    expect(presentation.sportLabel).toBe('Ciclismo');
+  });
 });

@@ -20,8 +20,8 @@
 // 3. Los totales viajan calculados por día y por semana: la vista no suma. Igual que en el
 //    roster, un total derivado en el cliente acaba discrepando en cuanto haya paginación.
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 /**
  * QUIÉN es el sujeto de la semana.
@@ -53,25 +53,25 @@ import { z } from "zod";
  * petición manda `groupId`. Sin él el servidor no puede comprobar el vínculo y debe
  * responder 403 — no 200 con datos vacíos, que se leería como "no entrena".
  */
-export const WeekSubjectKindSchema = z.enum(["athlete", "group", "member"]);
+export const WeekSubjectKindSchema = z.enum(['athlete', 'group', 'member']);
 export type WeekSubjectKind = z.infer<typeof WeekSubjectKindSchema>;
 
 /** Una sesión colocada en un día concreto de la semana. */
 export const WeekSessionSchema = z
-	.object({
-		id: z.string().min(1),
-		title: z.string().min(1),
-		/** `code` del catálogo deportivo. Nunca un enum cerrado. */
-		sport: z.string().min(1),
-		durationMin: z.number().int().positive(),
-		/** Carga de la sesión (TSS). Ausente cuando todavía no está estimada. */
-		tss: z.number().int().nonnegative().optional(),
-		/** Resumen de una línea: "2000 m · Z1-Z2". */
-		summary: z.string().optional(),
-		/** `true` cuando el atleta ya la ha completado. */
-		done: z.boolean(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    title: z.string().min(1),
+    /** `code` del catálogo deportivo. Nunca un enum cerrado. */
+    sport: z.string().min(1),
+    durationMin: z.number().int().positive(),
+    /** Carga de la sesión (TSS). Ausente cuando todavía no está estimada. */
+    tss: z.number().int().nonnegative().optional(),
+    /** Resumen de una línea: "2000 m · Z1-Z2". */
+    summary: z.string().optional(),
+    /** `true` cuando el atleta ya la ha completado. */
+    done: z.boolean(),
+  })
+  .strict();
 export type WeekSession = z.infer<typeof WeekSessionSchema>;
 
 /**
@@ -80,64 +80,60 @@ export type WeekSession = z.infer<typeof WeekSessionSchema>;
  * distinto porque significan cosas distintas.
  */
 export const WeekDaySchema = z
-	.object({
-		dateUtc: z.string().datetime({ offset: true }),
-		rest: z.boolean(),
-		sessions: z.array(WeekSessionSchema),
-		/** Carga total del día, ya sumada por el servidor. */
-		loadTss: z.number().int().nonnegative(),
-	})
-	.strict();
+  .object({
+    dateUtc: z.string().datetime({ offset: true }),
+    rest: z.boolean(),
+    sessions: z.array(WeekSessionSchema),
+    /** Carga total del día, ya sumada por el servidor. */
+    loadTss: z.number().int().nonnegative(),
+  })
+  .strict();
 export type WeekDay = z.infer<typeof WeekDaySchema>;
 
 export const WeekTotalsSchema = z
-	.object({
-		sessions: z.number().int().nonnegative(),
-		minutes: z.number().int().nonnegative(),
-		loadTss: z.number().int().nonnegative(),
-		/** Carga que el plan preveía para la semana: da escala a `loadTss`. */
-		plannedTss: z.number().int().nonnegative(),
-	})
-	.strict();
+  .object({
+    sessions: z.number().int().nonnegative(),
+    minutes: z.number().int().nonnegative(),
+    loadTss: z.number().int().nonnegative(),
+    /** Carga que el plan preveía para la semana: da escala a `loadTss`. */
+    plannedTss: z.number().int().nonnegative(),
+  })
+  .strict();
 export type WeekTotals = z.infer<typeof WeekTotalsSchema>;
 
 export const AthleteWeekSchema = z
-	.object({
-		subjectId: z.string().min(1),
-		subjectKind: WeekSubjectKindSchema,
-		/** Lunes de la semana pintada, en ISO. */
-		weekStartUtc: z.string().datetime({ offset: true }),
-		days: z.array(WeekDaySchema).length(7),
-		totals: WeekTotalsSchema,
-	})
-	.strict();
+  .object({
+    subjectId: z.string().min(1),
+    subjectKind: WeekSubjectKindSchema,
+    /** Lunes de la semana pintada, en ISO. */
+    weekStartUtc: z.string().datetime({ offset: true }),
+    days: z.array(WeekDaySchema).length(7),
+    totals: WeekTotalsSchema,
+  })
+  .strict();
 export type AthleteWeek = z.infer<typeof AthleteWeekSchema>;
 
 export interface AthleteWeekParams {
-	subject: WeekSubjectKind;
-	id: string;
-	/** Lunes de la semana pedida (YYYY-MM-DD). Sin él, la semana en curso. */
-	week?: string;
-	/**
-	 * Grupo por el que se pide, OBLIGATORIO cuando `subject` es `member`: es lo que autoriza
-	 * la lectura (ver la semana de alguien que no es tuyo sólo se permite si compartís
-	 * grupo). Se ignora en los otros dos casos.
-	 */
-	groupId?: string;
+  subject: WeekSubjectKind;
+  id: string;
+  /** Lunes de la semana pedida (YYYY-MM-DD). Sin él, la semana en curso. */
+  week?: string;
+  /**
+   * Grupo por el que se pide, OBLIGATORIO cuando `subject` es `member`: es lo que autoriza
+   * la lectura (ver la semana de alguien que no es tuyo sólo se permite si compartís
+   * grupo). Se ignora en los otros dos casos.
+   */
+  groupId?: string;
 }
 
 /** GET athletes/week → la semana del atleta, del grupo o del miembro indicado. */
-export async function getAthleteWeek(
-	params: AthleteWeekParams,
-): Promise<AthleteWeek> {
-	const searchParams: Record<string, string> = {
-		subject: params.subject,
-		id: params.id,
-	};
-	if (params.week) searchParams.week = params.week;
-	if (params.groupId) searchParams.groupId = params.groupId;
-	const response = await apiClient
-		.get("athletes/week", { searchParams })
-		.json();
-	return AthleteWeekSchema.parse(response);
+export async function getAthleteWeek(params: AthleteWeekParams): Promise<AthleteWeek> {
+  const searchParams: Record<string, string> = {
+    subject: params.subject,
+    id: params.id,
+  };
+  if (params.week) searchParams.week = params.week;
+  if (params.groupId) searchParams.groupId = params.groupId;
+  const response = await apiClient.get('athletes/week', { searchParams }).json();
+  return AthleteWeekSchema.parse(response);
 }
