@@ -34,6 +34,10 @@ export const Events = {
     category: 'analytics',
     description: 'User retried loading the season list',
   },
+  'planning.season.not_found_fallback': {
+    category: 'analytics',
+    description: 'User clicked to go to fallback season from not-found page',
+  },
   'siku.admin.kill_switch': {
     category: 'analytics',
     description: 'Admin toggled the SIKU kill switch',

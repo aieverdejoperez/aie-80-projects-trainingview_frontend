@@ -133,6 +133,7 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
           variant="secondary"
           eventId="planning.season.retry_load"
           className="mt-4"
+          eventId="planning.season.not_found_fallback"
           onClick={() => {
             const fallback = available.find((p) => p.id === activeSeason.id) ?? available[0];
             if (fallback && pathname) {
