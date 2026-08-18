@@ -1,10 +1,21 @@
 'use client';
 
+import { useNavLayoutStore } from '@/lib/nav/layout-store';
+import { cn } from '@/shared/utils/cn';
 import { Calendar, Check, ChevronRight, PlaySquare, User, X, Zap } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function OnboardingQuickStart() {
   const [open, setOpen] = useState(false);
+
+  const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
+  const isSikuActive = useNavLayoutStore((s) => s.isSikuActive);
+  const setIsOnboardingActive = useNavLayoutStore((s) => s.setIsOnboardingActive);
+
+  useEffect(() => {
+    setIsOnboardingActive(true);
+    return () => setIsOnboardingActive(false);
+  }, [setIsOnboardingActive]);
 
   const steps = [
     {
@@ -45,13 +56,19 @@ export function OnboardingQuickStart() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir asistente de inicio"
-          className="fixed bottom-6 right-24 z-30 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
+          className={cn(
+            'fixed z-[35] md:bottom-6 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-5 sm:px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
+            hasSubNav
+              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+            isSikuActive ? 'right-[76px] sm:right-24' : 'right-4 sm:right-6',
+          )}
         >
           <Zap className="h-5 w-5 fill-current" />
           <span className="font-semibold tracking-wide">Empezar</span>
 
           {/* Badge */}
-          <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-text-strong)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
+          <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
             1
           </div>
         </button>
@@ -61,7 +78,12 @@ export function OnboardingQuickStart() {
       {open && (
         <section
           aria-label="Progreso de inicio"
-          className="fixed bottom-24 right-6 z-30 flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+          className={cn(
+            'fixed right-4 sm:right-6 md:bottom-24 z-[38] flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]',
+            hasSubNav
+              ? 'bottom-[calc(208px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(156px+env(safe-area-inset-bottom))]',
+          )}
         >
           {/* Header oscurecido como en la imagen */}
           <header className="flex items-center justify-between bg-[color:var(--color-text-strong)] px-5 py-4 text-[color:var(--color-surface)]">
@@ -114,7 +136,7 @@ export function OnboardingQuickStart() {
                   </div>
 
                   {step.completed ? (
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)]">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]">
                       <Check className="h-4 w-4" strokeWidth={3} />
                     </div>
                   ) : (

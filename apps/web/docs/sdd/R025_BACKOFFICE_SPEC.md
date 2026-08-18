@@ -1,6 +1,6 @@
 # R025 — BACKOFFICE / ADMIN PORTAL — Spec Canónica
 
-> **Fila Figma:** R025 · **Página:** `3 — Backoffice` · **Frames:** 19 (R25.C01–C19) · **Subdomain:** `admin.trainingview.com` (prod) / `admin.trainingview.dev` (dev) · **Stack:** Next.js 15 App Router · ruta `app/(auth-admin)/*` · monorepo único · desktop only · **Audiencia técnica:** ingenieros frontend que NO han tocado el código antes.
+> **Fila Figma:** R025 · **Página:** `3 — Backoffice` · **Frames:** 19 (R25.C01–C19) · **Subdomain:** `admin.trainingview.es` (prod) / `admin.trainingview.dev` (dev) · **Stack:** Next.js 15 App Router · ruta `app/(auth-admin)/*` · monorepo único · desktop only · **Audiencia técnica:** ingenieros frontend que NO han tocado el código antes.
 >
 > **Jerarquía de fuentes** (CLAUDE.md§3): Vision → MVP → PRD → UIUX Master Spec → SQL → Master Guide → SubMódulos → registry.json. Q&A old sobrescribe PRD/UIUX si divergen. Este documento es síntesis ejecutable, NO sustituye fuentes; cuando hay divergencia → leer PRD §22.3 + Q&A old.
 
@@ -41,7 +41,7 @@
 
 ## 1 · Decisiones arquitectónicas vinculantes (no negociables)
 
-1. **Subdomain separado** `admin.trainingview.com` con frontend independiente pero **mismo monorepo** (`app/(auth-admin)/`). Middleware Next.js detecta host y enruta. Cookie JWT en `domain=.trainingview.com` (SSO cross-subdomain).
+1. **Subdomain separado** `admin.trainingview.es` con frontend independiente pero **mismo monorepo** (`app/(auth-admin)/`). Middleware Next.js detecta host y enruta. Cookie JWT en `domain=.trainingview.es` (SSO cross-subdomain).
 2. **Login estricto anti-enumeración**: `401 invalid_credentials` genérico tanto si email no existe como si password mala como si rol no es admin.
 3. **2FA TOTP obligatorio** sin excepción (160-bit secret · Google Authenticator/Authy/1Password · 10 recovery codes single-use bcrypt).
 4. **Step-up auth** al entrar a admin desde sesión global (re-2FA sin invalidar sesión app principal).
@@ -84,7 +84,7 @@
 | `/admin/login/2fa` | R-admin.C002 (nuevo) | TOTP 6 dígitos auto-focus + link recovery |
 | `/admin/login/recovery` | R-admin.C003 (nuevo) | Recovery code 8 chars |
 | `/admin/login/locked` | R-admin.C004 (nuevo) | Cuenta bloqueada (5 intentos fallidos) |
-| `/admin/logout` | n/a (server route) | Limpia HttpOnly cookie + revoke refresh + redirect `https://trainingview.com/?logout=1` |
+| `/admin/logout` | n/a (server route) | Limpia HttpOnly cookie + revoke refresh + redirect `https://trainingview.es/?logout=1` |
 
 ### 3.2 Shell admin (Sidebar + TopHeader autenticado)
 - **Sidebar** 240px fijo (NO collapsible 64px como app principal — admin siempre full).
@@ -303,7 +303,7 @@ Aprobación eventos publicados.
 - **Prefijo:** `/api/v1/admin/*` con middleware `requireRole(['super_admin','platform_admin'])` (excepción sub-roles para endpoints específicos).
 - **Auth:** JWT Bearer + cookie HttpOnly.
 - **Rate limit:** Tier Admin 120 req/min global · endpoints sensibles 5–30/min.
-- **CORS:** `Origin: https://admin.trainingview.com` whitelist.
+- **CORS:** `Origin: https://admin.trainingview.es` whitelist.
 - **Response shape:** `{ ok: true, data: T }` o `{ ok: false, code, message, details? }` (RFC 7807).
 - **Cursor pagination:** `?cursor=xxx&limit=50` · response `{ items, next_cursor, total_count? }`.
 

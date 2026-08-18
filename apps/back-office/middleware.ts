@@ -41,7 +41,7 @@ const DASHBOARD_NO_LOCALE = ADMIN_ROUTES.dashboard().slice(ADMIN_PREFIX.length);
 // defaults son los dominios conocidos; el enforcement de producción solo se activa
 // cuando ops define ADMIN_HOSTS explícitamente (así no rompe si el dominio real difiere).
 const ADMIN_HOSTS_ENV = process.env.ADMIN_HOSTS;
-const ADMIN_HOSTS = (ADMIN_HOSTS_ENV ?? 'admin.trainingview.com,admin.trainingview.dev')
+const ADMIN_HOSTS = (ADMIN_HOSTS_ENV ?? 'admin.trainingview.es,admin.trainingview.dev')
   .split(',')
   .map((h) => h.trim())
   .filter(Boolean);

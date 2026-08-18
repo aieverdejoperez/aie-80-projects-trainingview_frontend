@@ -1,12 +1,12 @@
 'use client';
 
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
+import { useNavLayoutStore } from '@/lib/nav/layout-store';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
-import { X } from 'lucide-react';
-import { ChevronLeft, Settings } from 'lucide-react';
-import { BarChart3 } from 'lucide-react';
+import { cn } from '@/shared/utils/cn';
+import { BarChart3, ChevronLeft, Settings, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { SikuContext } from '../store';
 import { useSikuStore } from '../store';
 import { SikuAdminConfig } from './siku-admin-config';
@@ -19,6 +19,20 @@ export function SikuGlobalWidget() {
   const pathname = usePathname();
   const [showMobileList, setShowMobileList] = useState(false);
   const [activeTab, setActiveTab] = useState<'chat' | 'config' | 'dashboard'>('chat');
+
+  const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
+  const setIsSikuActive = useNavLayoutStore((s) => s.setIsSikuActive);
+
+  const isHidden = pathname?.includes('/plan') || pathname?.includes('/sessions/editor');
+
+  useEffect(() => {
+    if (isHidden) {
+      setIsSikuActive(false);
+      return;
+    }
+    setIsSikuActive(true);
+    return () => setIsSikuActive(false);
+  }, [isHidden, setIsSikuActive]);
 
   // Enriquecer el contexto del store con los campos obligatorios del backend
   // (userId, sport, currentRoute) que el widget global no conocía hasta ahora.
@@ -35,7 +49,7 @@ export function SikuGlobalWidget() {
 
   // Ocultar si estamos en una ruta que ya tiene su propio SIKU widget especializado
   // (evita duplicación del botón flotante en /plan o conflictos en /sessions/editor)
-  if (pathname?.includes('/plan') || pathname?.includes('/sessions/editor')) return null;
+  if (isHidden) return null;
 
   return (
     <>
@@ -44,7 +58,12 @@ export function SikuGlobalWidget() {
         <button
           type="button"
           onClick={() => openGlobalSiku()}
-          className="fixed bottom-6 right-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all"
+          className={cn(
+            'fixed right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all',
+            hasSubNav
+              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+          )}
         >
           <BrandLogo aria-label="Abrir SIKU" className="h-7 w-7" />
         </button>

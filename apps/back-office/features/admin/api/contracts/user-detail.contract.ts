@@ -11,13 +11,13 @@ export const UserProfileSportSchema = z
     sportId: z.number().int(),
     sportCode: z.string().min(1),
     isPrimary: z.boolean(),
-    level: z.string().nullable(),
-    weeklySessionsTarget: z.number().int().nullable(),
-    preferredSessionDurationMin: z.number().int().nullable(),
-    primaryGoal: z.string().nullable(),
-    experienceYears: z.number().int().nullable(),
+    level: z.string().nullable().default(null),
+    weeklySessionsTarget: z.number().int().nullable().default(null),
+    preferredSessionDurationMin: z.number().int().nullable().default(null),
+    primaryGoal: z.string().nullable().default(null),
+    experienceYears: z.number().int().nullable().default(null),
   })
-  .strict();
+  .passthrough();
 export type UserProfileSport = z.infer<typeof UserProfileSportSchema>;
 
 export const UserProfileTabProfileSchema = z
@@ -25,13 +25,19 @@ export const UserProfileTabProfileSchema = z
     userId: z.string().uuid(),
     firstName: z.string(),
     lastName: z.string(),
-    birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    phone: z.string().nullable(),
-    avatarUrl: z.string().min(1).nullable(),
+    birthDate: z.string(),
+    phone: z.string().nullable().default(null),
+    avatarUrl: z.string().nullable().default(null),
     timeZone: z.string().min(1),
-    sports: z.array(UserProfileSportSchema),
+    bio: z.string().nullable().default(null),
+    city: z.string().nullable().default(null),
+    country: z.string().nullable().default(null),
+    locale: z.string().optional(),
+    pwaInstallPromptCount: z.number().int().optional(),
+    lastPwaInstallPromptAt: z.string().nullable().default(null),
+    sports: z.array(UserProfileSportSchema).default([]),
   })
-  .strict();
+  .passthrough();
 export type UserProfileTabProfile = z.infer<typeof UserProfileTabProfileSchema>;
 
 export const UserRoleAssignmentSchema = z
@@ -39,26 +45,26 @@ export const UserRoleAssignmentSchema = z
     roleCode: z.string(),
     isVerified: z.boolean(),
     isActive: z.boolean(),
-    assignedAt: z.string().datetime(),
-    deactivatedAt: z.string().datetime().nullable(),
+    assignedAt: z.string(),
+    deactivatedAt: z.string().nullable().default(null),
   })
-  .strict();
+  .passthrough();
 export type UserRoleAssignment = z.infer<typeof UserRoleAssignmentSchema>;
 
 export const UserProfileTabResponseSchema = z
   .object({
     access: BackofficeMeResponseSchema,
-    profile: UserProfileTabProfileSchema.nullable(),
+    profile: UserProfileTabProfileSchema.nullable().optional(),
   })
-  .strict();
+  .passthrough();
 export type UserProfileTabResponse = z.infer<typeof UserProfileTabResponseSchema>;
 
 export const UserRoleAssignmentsTabResponseSchema = z
   .object({
     userId: z.string().uuid(),
-    roleAssignments: z.array(UserRoleAssignmentSchema),
+    roleAssignments: z.array(UserRoleAssignmentSchema).default([]),
   })
-  .strict();
+  .passthrough();
 export type UserRoleAssignmentsTabResponse = z.infer<typeof UserRoleAssignmentsTabResponseSchema>;
 
 export const UserAuditLogPageResponseSchema = z
@@ -66,9 +72,9 @@ export const UserAuditLogPageResponseSchema = z
     skip: z.number().int().nonnegative(),
     take: z.number().int().positive(),
     hasMore: z.boolean(),
-    items: z.array(AuditLogViewSchema),
+    items: z.array(AuditLogViewSchema).default([]),
   })
-  .strict();
+  .passthrough();
 export type UserAuditLogPageResponse = z.infer<typeof UserAuditLogPageResponseSchema>;
 
 const UserDetailUnavailableTabBaseSchema = z.object({
@@ -86,10 +92,9 @@ export type UserDetailUnavailableTabResponse = z.infer<
 
 export const UserSubscriptionsTabResponseSchema = z
   .object({
-    userId: z.string().uuid(),
-    subscriptions: z.array(SubscriptionRowSchema),
+    subscriptions: z.array(SubscriptionRowSchema).default([]),
   })
-  .strict();
+  .passthrough();
 export type UserSubscriptionsTabResponse = z.infer<typeof UserSubscriptionsTabResponseSchema>;
 
 export async function fetchAdminUserProfileTab(id: string): Promise<UserProfileTabResponse> {
@@ -173,11 +178,22 @@ export async function fetchAdminUserNotesTab(
 
 export const PushSubscriptionViewSchema = z
   .object({
-    endpoint: z.string().url(),
-    createdAt: z.string().datetime(),
+    endpoint: z.string(),
+    createdAt: z.string(),
   })
-  .strict();
+  .passthrough();
 export type PushSubscriptionView = z.infer<typeof PushSubscriptionViewSchema>;
+
+export const PushPermissionResponseViewSchema = z
+  .object({
+    id: z.string().uuid(),
+    deviceId: z.string(),
+    permission: z.string(),
+    respondedAt: z.string(),
+    userAgent: z.string().nullable().optional(),
+  })
+  .passthrough();
+export type PushPermissionResponseView = z.infer<typeof PushPermissionResponseViewSchema>;
 
 export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushSubscriptionView[]> {
   const response = await apiClient.get(`backoffice/users/${id}/push-subscriptions`, {
@@ -191,9 +207,46 @@ export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushS
   return z.array(PushSubscriptionViewSchema).parse(payload);
 }
 
+export async function fetchAdminUserPushPermissionResponses(
+  id: string,
+): Promise<PushPermissionResponseView[]> {
+  const response = await apiClient.get(`backoffice/users/${id}/push-permission-responses`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar las respuestas de permisos push.',
+    'No tienes permisos para ver las respuestas de permisos push de este usuario.',
+  );
+  return z.array(PushPermissionResponseViewSchema).parse(payload);
+}
+
+export interface PushNotificationActionDto {
+  action: string;
+  title: string;
+  icon?: string;
+}
+
+export interface SendAdminPushNotificationCommand {
+  title: string;
+  message: string;
+  url?: string;
+  image?: string;
+  badge?: string;
+  tag?: string;
+  renotify?: boolean;
+  silent?: boolean;
+  requireInteraction?: boolean;
+  vibrate?: number[];
+  actions?: PushNotificationActionDto[];
+  actionUrls?: Record<string, string>;
+  badgeCount?: number;
+  extraData?: Record<string, unknown>;
+}
+
 export async function sendAdminUserPushNotification(
   id: string,
-  command: { title: string; message: string },
+  command: SendAdminPushNotificationCommand,
 ): Promise<void> {
   const response = await apiClient.post(`backoffice/users/${id}/push-notifications`, {
     json: command,

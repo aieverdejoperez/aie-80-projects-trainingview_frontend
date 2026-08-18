@@ -102,7 +102,7 @@ function AdminLockedContent() {
             Volver al login
           </button>
           <a
-            href="mailto:super.admin@trainingview.com?subject=Solicitud%20desbloqueo%20cuenta%20admin"
+            href="mailto:super.admin@trainingview.es?subject=Solicitud%20desbloqueo%20cuenta%20admin"
             className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-body-hint-size)] text-[var(--brand-v2-color-text-primary)] transition-opacity hover:opacity-90"
           >
             Contactar super_admin

@@ -25,6 +25,9 @@ const hankenGrotesk = Hanken_Grotesk({
 export const metadata: Metadata = {
   title: 'TrainingView Backoffice',
   description: 'Backoffice de plataforma para administración y operación',
+  icons: {
+    icon: [{ url: '/trainingview-logo.svg', type: 'image/svg+xml' }],
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

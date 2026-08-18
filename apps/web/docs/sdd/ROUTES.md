@@ -101,7 +101,7 @@ Resumen legible de la matriz de rutas + reglas de auth + convenciones mock.
 - El backoffice vive como app independiente en `apps/backoffice`.
 - La app pública no sirve `/admin/*`; el backoffice se abre por su propia URL/subdominio y su propio entorno.
 - El entrypoint de desarrollo recomendado es `npm run dev:all` para levantar web + backoffice a la vez.
-- `admin.trainingview.dev` y `admin.trainingview.com` apuntan al backoffice, con login estricto y desktop only.
+- `admin.trainingview.dev` y `admin.trainingview.es` apuntan al backoffice, con login estricto y desktop only.
 - Login estricto rechaza no-admins con error genérico (anti-enumeración).
 - Super-admin único, insertado vía script init DB. Puede crear/eliminar otros admins.
 - **Pendiente (FASE 2D):** la migración de slugs a inglés + builders del backoffice se hace en su propia fase; su nav aún no pasa por el guard B9.

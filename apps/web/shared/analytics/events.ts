@@ -22,9 +22,29 @@ export const Events = {
     category: 'analytics',
     description: 'User clicked to install the PWA',
   },
+  'app.pwa.dismiss': {
+    category: 'analytics',
+    description: 'User dismissed the PWA install prompt',
+  },
+  'app.pwa.close': {
+    category: 'analytics',
+    description: 'User closed the PWA install prompt',
+  },
+  'push_prompt.activate': {
+    category: 'analytics',
+    description: 'User clicked activate on the push notification prompt',
+  },
+  'push_prompt.dismiss': {
+    category: 'analytics',
+    description: 'User clicked not now on the push notification prompt',
+  },
   'planning.season.retry_load': {
     category: 'analytics',
     description: 'User retried loading the season list',
+  },
+  'planning.season.not_found_fallback': {
+    category: 'analytics',
+    description: 'User clicked to go to fallback season from not-found page',
   },
   'siku.admin.kill_switch': {
     category: 'analytics',
@@ -268,6 +288,10 @@ export const Events = {
   'settings.notifications.update': {
     category: 'analytics',
     description: 'Notification preferences updated.',
+  },
+  'settings.notifications.push.toggle': {
+    category: 'analytics',
+    description: 'User toggled web push notifications subscription on this device.',
   },
   'settings.preferences.update': {
     category: 'analytics',

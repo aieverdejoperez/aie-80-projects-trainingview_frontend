@@ -84,7 +84,7 @@ TV-R025 (Epic master · R025 Backoffice 19 frames)
 
 - CSP Report-Only inventario dominios → enforce 1 sprint posterior.
 - Lighthouse CI staging tras Carles config.
-- Frontend admin split (repo separado o sub-app) cuando admin.trainingview.com subdomain arranque.
+- Frontend admin split (repo separado o sub-app) cuando admin.trainingview.es subdomain arranque.
 
 ---
 

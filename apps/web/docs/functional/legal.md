@@ -31,7 +31,7 @@ Cumplimiento legal y de transparencia de TrainingView (prestador VERDEJO PEREZ A
 
 ## Conexiones
 
-- **Fuente de contenido**: estática en `lib/data/legal.ts` (`LEGAL_DOCS: Record<slug, LegalDoc>`). Los datos del responsable (razón social `VERDEJO PEREZ AIE`, `CIF`, domicilio) son **constantes con valores TBD/placeholder** en ese archivo; emails `dpo@trainingview.com` y `security@trainingview.com`. No hay fetch ni contrato Zod ni MSW.
+- **Fuente de contenido**: estática en `lib/data/legal.ts` (`LEGAL_DOCS: Record<slug, LegalDoc>`). Los datos del responsable (razón social `VERDEJO PEREZ AIE`, `CIF`, domicilio) son **constantes con valores TBD/placeholder** en ese archivo; emails `dpo@trainingview.es` y `security@trainingview.es`. No hay fetch ni contrato Zod ni MSW.
 - **Rutas**: `ROUTES.landing.legal.privacy/terms/cookies/notice()` (declaradas en `lib/routes/config.ts` bajo `legal`, todas `meta.sitemap: true` con `sitemapChangeFreq: 'yearly'`).
 - **Navegación saliente**: breadcrumb a `/` y `ROUTES.landing.legal.notice()`; CTA de contacto a `ROUTES.landing.contact()`.
 - **Layout**: TopBar + Footer + CookieBanner del grupo `(landing)`. El footer enlaza estas páginas.

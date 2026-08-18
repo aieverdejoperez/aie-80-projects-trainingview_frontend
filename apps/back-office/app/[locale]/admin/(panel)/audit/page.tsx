@@ -17,6 +17,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 // Búsqueda + paginación EN CLIENTE sobre el array completo (50 eventos/página).
 
 const PAGE_SIZE = 50;
+const ZERO_GUID = '00000000-0000-0000-0000-000000000000';
+
+function extractEmail(text: string | null | undefined): string | null {
+  if (!text) return null;
+  const match = text.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+  return match?.[1] ?? null;
+}
 
 export default function AdminAuditPage() {
   useRequirePermission('audit.read');
@@ -103,7 +110,11 @@ export default function AdminAuditPage() {
       if (categoryFilter && e.category !== categoryFilter) return false;
       if (eventTypeFilter && e.eventType !== eventTypeFilter) return false;
       if (!q) return true;
-      const resolved = e.actorUserId ? actorMap[e.actorUserId] : undefined;
+      const isZero = e.actorUserId === ZERO_GUID;
+      const effId = isZero ? null : e.actorUserId;
+      const resolved = effId ? actorMap[effId] : undefined;
+      const extracted = extractEmail(e.message) ?? '';
+      const isUnregistered = isZero || !effId || e.eventType.includes('login_failed');
       return [
         e.eventType,
         e.category,
@@ -112,7 +123,9 @@ export default function AdminAuditPage() {
         e.actorEmail ?? '',
         resolved?.name ?? '',
         resolved?.email ?? '',
-        e.actorUserId ?? '',
+        extracted,
+        isUnregistered ? 'no registrado anonimo no-registrado' : '',
+        effId ?? '',
         e.ipAddress ?? '',
       ]
         .join(' ')
@@ -139,15 +152,29 @@ export default function AdminAuditPage() {
 
   function exportCsv() {
     const rows = [
-      ['created_at', 'category', 'event_type', 'actor_user_id', 'message', 'ip_address'],
-      ...filtered.map((e) => [
-        e.createdAt,
-        e.category,
-        e.eventType,
-        e.actorUserId ?? '',
-        e.message,
-        formatIp(e.ipAddress),
-      ]),
+      ['created_at', 'category', 'event_type', 'actor', 'message', 'ip_address'],
+      ...filtered.map((e) => {
+        const isZero = e.actorUserId === ZERO_GUID;
+        const effId = isZero ? null : e.actorUserId;
+        const resolved = effId ? actorMap[effId] : undefined;
+        const extracted = extractEmail(e.message);
+        const actorDisplay =
+          e.actorEmail ??
+          e.actorName ??
+          resolved?.email ??
+          resolved?.name ??
+          (extracted
+            ? `${extracted} (no registrado)`
+            : (effId ?? (e.eventType.includes('login_failed') ? 'no registrado' : 'sistema')));
+        return [
+          e.createdAt,
+          e.category,
+          e.eventType,
+          actorDisplay,
+          e.message,
+          formatIp(e.ipAddress),
+        ];
+      }),
     ];
     const csv = rows
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
@@ -428,10 +455,13 @@ export default function AdminAuditPage() {
 }
 
 /** Actor legible. Orden de prioridad:
- *  1. actorName del DTO (cuando el backend lo envíe desde el JOIN con accounts).
- *  2. Email resuelto de la lista de usuarios (actorMap).
- *  3. actorEmail del DTO (si el backend lo envía).
- *  4. UUID corto con tooltip → "sistema" si no hay actor. */
+ *  1. Si es un intento de login fallido / no registrado / 00000000...:
+ *     - Extrae el email intentado (de actorEmail o del mensaje).
+ *     - Muestra un badge en ROJO destacando que el intento fue con cuenta no registrada o fallida.
+ *  2. actorName del DTO (cuando el backend lo envíe desde el JOIN con accounts).
+ *  3. Email resuelto de la lista de usuarios (actorMap).
+ *  4. actorEmail del DTO (si el backend lo envía).
+ *  5. UUID corto con tooltip (nunca 00000000...) → "sistema" si no hay actor. */
 function ActorCell({
   entry,
   actorMap,
@@ -441,21 +471,60 @@ function ActorCell({
   actorMap: Record<string, { name: string; email: string }>;
   onClick?: (id: string) => void;
 }) {
-  const resolved = entry.actorUserId ? actorMap[entry.actorUserId] : undefined;
+  const isZeroGuid = entry.actorUserId === ZERO_GUID;
+  const effectiveActorId = isZeroGuid ? null : entry.actorUserId;
+  const isAuthFailure =
+    entry.eventType.includes('login_failed') ||
+    entry.eventType.includes('2fa_login_failed') ||
+    entry.message.toLowerCase().includes('no registrado') ||
+    isZeroGuid;
 
-  // actorName viene del backend cuando incluye el JOIN con accounts (o resuelto desde actorMap).
+  const resolved = effectiveActorId ? actorMap[effectiveActorId] : undefined;
   const displayName = entry.actorName ?? resolved?.name;
   const displayEmail = entry.actorEmail ?? resolved?.email;
+  const extractedEmail = extractEmail(entry.message) ?? entry.actorEmail;
 
   let content: React.ReactNode = null;
 
-  if (displayName) {
+  if (isAuthFailure) {
+    if (extractedEmail && (!effectiveActorId || !resolved)) {
+      content = (
+        <span
+          title={`Intento de acceso con cuenta no registrada (${extractedEmail})`}
+          className="inline-flex items-center gap-1 rounded bg-[color:var(--color-danger)]/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[color:var(--color-danger)] border border-[color:var(--color-danger)]/20"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-danger)] shrink-0" />
+          {extractedEmail}
+        </span>
+      );
+    } else if (!effectiveActorId || !resolved) {
+      content = (
+        <span
+          title="Intento de acceso de cuenta no registrada o anónima"
+          className="inline-flex items-center gap-1 rounded bg-[color:var(--color-danger)]/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[color:var(--color-danger)] border border-[color:var(--color-danger)]/20"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-danger)] shrink-0" />
+          No registrado
+        </span>
+      );
+    } else {
+      content = (
+        <span
+          title={`Intento de login fallido para usuario registrado (${displayEmail ?? displayName})`}
+          className="inline-flex items-center gap-1 rounded bg-[color:var(--color-danger)]/10 px-1.5 py-0.5 text-[11px] font-medium text-[color:var(--color-danger)] border border-[color:var(--color-danger)]/20"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-danger)] shrink-0" />
+          {displayName || displayEmail}
+        </span>
+      );
+    }
+  } else if (displayName) {
     content = (
       <span
         title={
           displayEmail && displayEmail !== displayName
             ? displayEmail
-            : (entry.actorUserId ?? undefined)
+            : (effectiveActorId ?? undefined)
         }
         className="text-[11px] text-[color:var(--color-text)]"
       >
@@ -465,30 +534,30 @@ function ActorCell({
   } else if (displayEmail) {
     content = (
       <span
-        title={entry.actorUserId ?? undefined}
+        title={effectiveActorId ?? undefined}
         className="text-[11px] text-[color:var(--color-text)]"
       >
         {displayEmail}
       </span>
     );
-  } else if (entry.actorUserId) {
+  } else if (effectiveActorId) {
     content = (
       <span
-        title={entry.actorUserId}
+        title={effectiveActorId}
         className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]"
       >
-        {shortenId(entry.actorUserId)}
+        {shortenId(effectiveActorId)}
       </span>
     );
   } else {
     content = <span className="text-[color:var(--color-text-faint)]">sistema</span>;
   }
 
-  if (entry.actorUserId && onClick) {
+  if (effectiveActorId && onClick && !isAuthFailure) {
     return (
       <button
         type="button"
-        onClick={() => onClick(entry.actorUserId!)}
+        onClick={() => onClick(effectiveActorId)}
         className="text-left hover:text-[color:var(--color-primary)] underline decoration-dotted underline-offset-4 transition-colors"
       >
         {content}

@@ -728,7 +728,7 @@
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8454:70",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
-      "notes": "Detalle job dinámico via slug. Apply CTA = mailto:carreras@trainingview.com con subject prefilled."
+      "notes": "Detalle job dinámico via slug. Apply CTA = mailto:carreras@trainingview.es con subject prefilled."
     },
     "R001.C018": {
       "name": "Soporte/HelpHub — centro ayuda + 6 categorías + KB articles",
@@ -850,7 +850,7 @@
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:18",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
-      "notes": "Press kit ZIP downloadable + logos PNG/SVG bundle + contact prensa@trainingview.com."
+      "notes": "Press kit ZIP downloadable + logos PNG/SVG bundle + contact prensa@trainingview.es."
     },
     "R001.C024": {
       "name": "Legal/Privacy — política privacidad RGPD",
@@ -934,7 +934,7 @@
       "figma": "YYxnM1ZL3VM9VXW3c0NPYj",
       "figma_node": "8455:38",
       "status": "fase-3-implemented-figma-fiel-2026-04-25",
-      "notes": "Datos VERDEJO PEREZ AIE (CIF + dirección + registro mercantil). DPO contact privacy@trainingview.com."
+      "notes": "Datos VERDEJO PEREZ AIE (CIF + dirección + registro mercantil). DPO contact privacy@trainingview.es."
     },
     "R004.C001": {
       "name": "Onboarding atleta — Step 1 Bienvenida (RN-A-000)",
@@ -2269,7 +2269,7 @@
       "from": "R001.C017",
       "to": "external email",
       "trigger": "click 'Aplicar'",
-      "side_effects": ["window.location.href = mailto:carreras@trainingview.com?subject=…"]
+      "side_effects": ["window.location.href = mailto:carreras@trainingview.es?subject=…"]
     },
     "FLW-R001.C018-search": {
       "from": "R001.C018",
@@ -2341,7 +2341,7 @@
       "from": "R001.C022",
       "to": "external email",
       "trigger": "click 'Contacto prensa'",
-      "side_effects": ["window.location.href = mailto:prensa@trainingview.com"]
+      "side_effects": ["window.location.href = mailto:prensa@trainingview.es"]
     },
     "FLW-R001.C026-reopen-cookie-banner": {
       "from": "R001.C026",

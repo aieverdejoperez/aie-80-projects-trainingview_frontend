@@ -11,7 +11,7 @@
 - Quick facts (`CMP-LND-QuickFactCard`): grid de 4 tarjetas de `QUICK_FACTS` — Fundada (2025), HQ (Valencia, ES), Sector (Sport-Tech), Estado (Beta abierta).
 - Recursos descargables (`CMP-LND-PressAssetRow`): 5 filas de `PRESS_ASSETS` (logo pack, screenshots HD, fact sheet, biografías, guía de marca) con emoji, título, descripción y botón "↓ Descargar".
 - Boilerplate corporativo (`CMP-LND-BoilerplateBlock`): texto `PRESS_BOILERPLATE` + botón "Copiar texto" que usa `navigator.clipboard.writeText`; el botón cambia a "✓ Copiado al portapapeles" durante 2s (`useState` + `setTimeout`).
-- Contacto prensa: bloque final con `prensa@trainingview.com` y botón `mailto:` "Enviar email".
+- Contacto prensa: bloque final con `prensa@trainingview.es` y botón `mailto:` "Enviar email".
 
 ## Propósito
 - Centralizar los recursos de prensa/partners: datos rápidos de empresa, activos de marca descargables, boilerplate corporativo copiable y un canal de contacto de prensa.
@@ -19,12 +19,12 @@
 
 ## Comportamiento esperado
 - "Copiar texto" copia el boilerplate al portapapeles y da feedback temporal (2s); si la Clipboard API falla, se ignora silenciosamente (`try/catch` vacío).
-- "Enviar email" abre el cliente de correo hacia prensa@trainingview.com.
+- "Enviar email" abre el cliente de correo hacia prensa@trainingview.es.
 
 ## Conexiones
 - Datos 100% locales en `lib/data/company.ts` (`QUICK_FACTS`, `PRESS_ASSETS`, `PRESS_BOILERPLATE`). Sin contrato Zod ni MSW.
 - API del navegador: Clipboard (`navigator.clipboard`).
-- Enlace `mailto:` a prensa@trainingview.com.
+- Enlace `mailto:` a prensa@trainingview.es.
 
 ## Estado actual
 - Página completa a nivel visual y de contenido, pero las **descargas no están implementadas**: el botón "↓ Descargar" ejecuta `alert('Descarga signed URL pendiente — POST /api/v1/press/assets/[id]')`. Es un placeholder explícito.

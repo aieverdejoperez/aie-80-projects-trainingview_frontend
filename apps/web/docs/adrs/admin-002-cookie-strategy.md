@@ -5,15 +5,15 @@
 
 ## Contexto
 
-Q&A old (línea 29669) establece SSO total cross-subdomain: cookie JWT en `domain=.trainingview.com` válida para `app.trainingview.com`, `admin.trainingview.com`, `partner.trainingview.com`, etc. Logout desde cualquier subdomain revoca refresh token global. Step-up auth opcional al entrar a admin (re-2FA sin invalidar sesión global).
+Q&A old (línea 29669) establece SSO total cross-subdomain: cookie JWT en `domain=.trainingview.es` válida para `app.trainingview.es`, `admin.trainingview.es`, `partner.trainingview.es`, etc. Logout desde cualquier subdomain revoca refresh token global. Step-up auth opcional al entrar a admin (re-2FA sin invalidar sesión global).
 
 Esta decisión choca con dev path-based local (`localhost:3100/admin/*`) donde no hay subdomain ni HTTPS.
 
 ## Decisión
 
 **Producción/staging:**
-- Cookie auth `tv_session` (HttpOnly · Secure · SameSite=Lax · `domain=.trainingview.com`).
-- Cookie 2FA verified `tv_2fa_admin` (HttpOnly · Secure · SameSite=Strict · `domain=admin.trainingview.com`) → válida solo en subdomain admin para forzar step-up.
+- Cookie auth `tv_session` (HttpOnly · Secure · SameSite=Lax · `domain=.trainingview.es`).
+- Cookie 2FA verified `tv_2fa_admin` (HttpOnly · Secure · SameSite=Strict · `domain=admin.trainingview.es`) → válida solo en subdomain admin para forzar step-up.
 - Logout cualquier subdomain → POST `/api/v1/auth/logout` revoca refresh token global → cookies `tv_session` + `tv_2fa_admin` clear.
 
 **Dev local:**
@@ -54,7 +54,7 @@ Encoded como `encodeURIComponent(JSON.stringify(...))`. Middleware lee y parsea.
 **Negativas:**
 - Dos cookies (sesión + 2FA admin) requieren manejo coordinado en logout.
 - Riesgo XSS en admin → mitigado HttpOnly + CSP estricto.
-- Cookie cross-subdomain expone surface attack si subdomain comprometido → mitigado domain `.trainingview.com` no `.test/.dev`.
+- Cookie cross-subdomain expone surface attack si subdomain comprometido → mitigado domain `.trainingview.es` no `.test/.dev`.
 
 ## Tests
 

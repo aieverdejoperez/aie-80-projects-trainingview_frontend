@@ -290,11 +290,11 @@ Submit:
 
 | Icon | Title (Inter Bold 13, navy) | Email/línea (Inter Regular 13, navy) | Helper (Inter Regular 11, muted) |
 |---|---|---|---|
-| 📧 | `Soporte general` | `soporte@trainingview.com` | `Respuesta <24h laborables` |
-| 🤝 | `Comercial / Demos` | `ventas@trainingview.com` | `Demos personalizadas para clubs y federaciones` |
-| 📰 | `Prensa` | `prensa@trainingview.com` | `Press kit y entrevistas con CEO` |
-| 🔒 | `Privacidad / DPO` | `[dpo@trainingview.com TBD]` | `RGPD, derechos ARCO` |
-| 🛡️ | `Seguridad` | `security@trainingview.com` | `RFC 9116 · responsible disclosure` |
+| 📧 | `Soporte general` | `soporte@trainingview.es` | `Respuesta <24h laborables` |
+| 🤝 | `Comercial / Demos` | `ventas@trainingview.es` | `Demos personalizadas para clubs y federaciones` |
+| 📰 | `Prensa` | `prensa@trainingview.es` | `Press kit y entrevistas con CEO` |
+| 🔒 | `Privacidad / DPO` | `[dpo@trainingview.es TBD]` | `RGPD, derechos ARCO` |
+| 🛡️ | `Seguridad` | `security@trainingview.es` | `RFC 9116 · responsible disclosure` |
 
 Card layout: 24×24 icon en chip 48×48 mint `#5eead4` radius 8 left, text 344 wide right.
 
@@ -786,7 +786,7 @@ type ConsentCookie = {
 | OQ-LOTE1B-004 | P1 | C004 routing | ¿`/faq` y `/help` son alias o páginas distintas? PRD §21.2.3 dice `/help`, CLAUDE.md §7 dice `/soporte`. Recomendación: `/faq` página dedicada FAQ pre-venta + `/help` redirect a `/faq` + `/soporte` (post-MVP) HelpHub completo con KB. |
 | OQ-LOTE1B-005 | P2 | C004 contenido | ¿12 items hardcoded i18n o vienen de `support_kb_articles` con `is_public=true`? MVP recomendado: hardcoded en `lib/data/faq.ts`; migrar a API en Fase 4 cuando KB exista. |
 | OQ-LOTE1B-006 | P1 | C005 anti-spam | reCAPTCHA v3 (CLAUDE.md §6 auth) NO está en el frame Figma C005 — se asume hCaptcha invisible (RN-21-007) que se activa tras 2º intento. ¿Confirmar que MVP usa hCaptcha invisible y no v3? |
-| OQ-LOTE1B-007 | P2 | C005 contenido sidebar | El email `dpo@trainingview.com` aparece en Figma como `[dpo@trainingview.com TBD]`. ¿Hay email DPO real o se mantiene el `soporte@` con etiqueta provisional? |
+| OQ-LOTE1B-007 | P2 | C005 contenido sidebar | El email `dpo@trainingview.es` aparece en Figma como `[dpo@trainingview.es TBD]`. ¿Hay email DPO real o se mantiene el `soporte@` con etiqueta provisional? |
 | OQ-LOTE1B-008 | P2 | C005 routing reasons | `reason=privacy` redirige a `/legal/privacy` (CA-21-015) — ¿inmediato `onChange` del select o tras submit? Recomendación: banner inline "Este motivo se gestiona vía DPO. Visita /legal/privacy" + auto-fill empresa con datos DPO; permitir continuar formulario normal. |
 | OQ-LOTE1B-009 | P3 | C006 visibilidad | Si solo se usa Plausible (cookieless), banner C006 NO debería aparecer nunca. ¿Implementar banner "fantasma" listo para futuras integraciones tracking, o saltar implementación hasta que se añada Hotjar/GA? Recomendación: implementar componentes pero `enabled=false` en config hasta tracking adicional. |
 | OQ-LOTE1B-010 | P2 | C007 botón Aceptar todas | El frame Figma C007 muestra solo `Rechazar todo` + `Guardar preferencias`. ¿Falta `Aceptar todas` para cumplir simetría RGPD recomendada (1 click acepta vs 1 click rechaza)? Recomendación: añadir como tercer botón (60×40 ghost teal) entre Rechazar y Guardar para evitar dark pattern. |

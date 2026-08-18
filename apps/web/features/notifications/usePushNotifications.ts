@@ -1,11 +1,35 @@
-import { useState } from 'react';
+import { apiClient } from '@/lib/api/client';
+import { useEffect, useState } from 'react';
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_KEY || '';
 
 export function usePushNotifications() {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      !('serviceWorker' in navigator) ||
+      !('PushManager' in window)
+    ) {
+      return;
+    }
+
+    navigator.serviceWorker.ready
+      .then((registration) => registration.pushManager.getSubscription())
+      .then((sub) => {
+        if (sub) {
+          setSubscription(sub);
+          setIsSubscribed(true);
+        }
+      })
+      .catch((err) => {
+        console.debug('ServiceWorker no está listo para push', err);
+      });
+  }, []);
 
   const urlBase64ToUint8Array = (base64String: string) => {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -21,40 +45,59 @@ export function usePushNotifications() {
   };
 
   const subscribe = async () => {
+    setLoading(true);
+    setError(null);
+
     try {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        throw new Error('El navegador no soporta Push Notifications');
+        throw new Error('Tu navegador no soporta Notificaciones Push.');
+      }
+
+      if (!VAPID_PUBLIC_KEY) {
+        throw new Error(
+          'Las notificaciones push no están disponibles en este momento. ' +
+            'Contacta con el administrador.',
+        );
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        throw new Error('Permiso de notificaciones denegado por el usuario.');
       }
 
       const registration = await navigator.serviceWorker.ready;
 
-      const sub = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
+      let sub = await registration.pushManager.getSubscription();
+      if (!sub) {
+        sub = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        });
+      }
 
       setSubscription(sub);
       setIsSubscribed(true);
 
-      // Convertir la suscripción a los datos necesarios para el backend
-      const subscriptionData = JSON.parse(JSON.stringify(sub));
+      const subscriptionJson = sub.toJSON();
+      if (!subscriptionJson.endpoint || !subscriptionJson.keys) {
+        throw new Error('Suscripción generada no válida');
+      }
 
-      await fetch('/api/v1/notifications/push-subscriptions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      await apiClient.post('notifications/push-subscriptions', {
+        json: {
+          endpoint: subscriptionJson.endpoint,
+          p256dh: subscriptionJson.keys.p256dh,
+          auth: subscriptionJson.keys.auth,
         },
-        body: JSON.stringify({
-          endpoint: subscriptionData.endpoint,
-          p256dh: subscriptionData.keys.p256dh,
-          auth: subscriptionData.keys.auth,
-        }),
       });
     } catch (err: unknown) {
-      setError(err as Error);
+      const errorObj = err instanceof Error ? err : new Error(String(err));
+      setError(errorObj);
       console.error('Error suscribiendo a notificaciones push', err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  return { isSubscribed, subscription, error, subscribe };
+  return { isSubscribed, subscription, loading, error, subscribe };
 }

@@ -23,6 +23,7 @@ import {
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { Button } from '@/shared/ui';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
@@ -80,13 +81,13 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
     if (!resolvedId) {
       // La lista es caché hasta que responde el servidor: un slug que aún no
       // resuelve puede ser de una temporada que está por llegar. Se espera a
-      // `hydrated` antes de dar el slug por inválido y rebotar a la activa.
+      // `hydrated` antes de dar el slug por inválido.
       if (!hydrated) return;
       // Sin temporadas no se navega: lo resuelve el estado vacío del render.
       if (available.length === 0) return;
-      // Destino: la activa si sigue en la lista; si no, la primera disponible.
-      const fallback = available.find((p) => p.id === activeSeason.id) ?? available[0];
-      if (fallback) replaceTo(buildSeasonSlug(fallback));
+      // Si llegamos aquí, el slug no pertenece a ninguna temporada visible
+      // para el usuario. No redirigimos en silencio a la activa para evitar
+      // confusión; se renderizará un error en la UI.
       return;
     }
 
@@ -111,6 +112,40 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
   ]);
 
   if (hasNoSeasons) return <SeasonEmptyState />;
+
+  const isSeasonNotFound =
+    hydrated && available.length > 0 && !resolveSeasonIdFromSlug(params.seasonSlug, available);
+
+  if (isSeasonNotFound) {
+    return (
+      <div
+        className="flex min-h-[400px] flex-col items-center justify-center gap-4 text-center p-6"
+        role="alert"
+      >
+        <h1 className="text-xl font-bold text-[color:var(--color-text-strong)]">
+          Temporada no encontrada
+        </h1>
+        <p className="text-sm text-[color:var(--color-text-muted)] max-w-md">
+          Esta temporada no existe o no tienes permisos para verla. Comprueba que el enlace es
+          correcto.
+        </p>
+        <Button
+          variant="secondary"
+          className="mt-4"
+          eventId="planning.season.not_found_fallback"
+          onClick={() => {
+            const fallback = available.find((p) => p.id === activeSeason.id) ?? available[0];
+            if (fallback && pathname) {
+              const href = replaceSeasonSlugInUrl(pathname, buildSeasonSlug(fallback), search);
+              router.replace(href);
+            }
+          }}
+        >
+          Ir a mi temporada activa
+        </Button>
+      </div>
+    );
+  }
 
   // El carril se monta AQUÍ y no en cada pantalla: plan, calendario y sesión cuelgan
   // las tres de este segmento, así que hay un único punto de montaje y ninguna de las

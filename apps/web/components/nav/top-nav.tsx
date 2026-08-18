@@ -3,6 +3,7 @@
 import { Icon } from '@/components/ui/icon';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { UserProfile } from '@/features/account/api/contracts';
+import { useAthleteGroupsQuery, useAthletesQuery } from '@/features/athletes';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import {
   DEFAULT_SEASON_ID,
@@ -19,12 +20,15 @@ import {
   useSubjectSeasons,
   withSeasonSlug,
 } from '@/features/planning/seasons';
+import { type Subject, subjectHref } from '@/lib/coaching/subject';
 import { useSubject } from '@/lib/coaching/use-subject';
+import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { Link } from '@/lib/i18n/link';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
+import { useNavLayoutStore } from '@/lib/nav/layout-store';
 import {
   NAV_ROLE_LABEL,
   type NavRole,
@@ -38,7 +42,7 @@ import {
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { BrandLockup } from '@/shared/ui';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 // CMP-R007-NAV-TopNav — barra de navegación superior + sub-nav contextual.
@@ -88,10 +92,17 @@ export function TopNav({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const seasonSlug = buildSeasonSlug(activeSeason);
+  const searchParams = useSearchParams();
   const resolveNavRoute = (route: string): string => {
-    if (!route.includes(SEASON_SLUG_TOKEN)) return route;
-    if (!mounted || !seasonSlug) return route.replace(`/${SEASON_SLUG_TOKEN}`, '');
-    return withSeasonSlug(route, seasonSlug);
+    let target = route;
+    if (target.includes(SEASON_SLUG_TOKEN)) {
+      if (!mounted || !seasonSlug) {
+        target = target.replace(`/${SEASON_SLUG_TOKEN}`, '');
+      } else {
+        target = withSeasonSlug(target, seasonSlug);
+      }
+    }
+    return subjectHref(target, searchParams, subject);
   };
 
   // Estado vacío de la sección "Temporada" (id 'calendario'): el Figma del vacío NO
@@ -103,6 +114,11 @@ export function TopNav({
   const hideSeasonSubNav =
     isSeasonSection && seasonsList.isSuccess && seasonsList.data.seasons.length === 0;
   const showSubNav = Boolean(active?.sub && active.sub.length > 0) && !hideSeasonSubNav;
+
+  const setHasSubNav = useNavLayoutStore((s) => s.setHasSubNav);
+  useEffect(() => {
+    setHasSubNav(showSubNav);
+  }, [showSubNav, setHasSubNav]);
 
   const displayName =
     authUser?.username?.trim() ||
@@ -135,8 +151,8 @@ export function TopNav({
             aria-label="TrainingView, ir a inicio"
             className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
           >
-            {/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
-            <BrandLockup wordmarkClassName="hidden sm:inline" />
+            {/* El wordmark se muestra en móviles mientras haya espacio (>=360px, iPhones/Androids) y solo se oculta en pantallas ultra-estrechas (<360px) para no colisionar con las acciones. */}
+            <BrandLockup wordmarkClassName="hidden min-[360px]:inline" />
           </Link>
 
           {/* Secciones primarias — centradas, scroll horizontal si no caben */}
@@ -160,9 +176,31 @@ export function TopNav({
 
           <div className="flex-1 md:hidden" />
 
-          {/* Acciones a la derecha — sparkle (SIKU) · buscar · notificaciones · rol · avatar */}
+          {/* Acciones a la derecha — buscar · notificaciones · rol · avatar */}
           <div className="flex shrink-0 items-center gap-2">
-            <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
+            <div className="hidden md:block">
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Buscar (Cmd+K)"
+                className="group flex h-9 w-48 lg:w-64 cursor-pointer items-center gap-2 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] pl-3 pr-1.5 transition-all duration-150 hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+              >
+                <Icon
+                  name="search"
+                  size={15}
+                  className="text-[color:var(--color-text-muted)] transition-colors group-hover:text-[color:var(--color-text-strong)]"
+                />
+                <span className="flex-1 text-left text-xs font-medium text-[color:var(--color-text-faint)]">
+                  Buscar...
+                </span>
+                <kbd className="hidden lg:inline-flex h-5 items-center rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-1.5 font-mono text-[10px] font-medium text-[color:var(--color-text-muted)]">
+                  ⌘K
+                </kbd>
+              </button>
+            </div>
+            <div className="md:hidden">
+              <ActionButton icon="search" label="Buscar (Cmd+K)" onClick={onOpenSearch} />
+            </div>
             <ActionButton icon="bell" label="Notificaciones" onClick={onOpenNotif} dot />
             <RoleSwitcher role={role} onChange={setRole} />
             <button
@@ -207,29 +245,36 @@ export function TopNav({
       </header>
 
       {/* MOBILE BOTTOM NAV */}
-      <nav
-        // `overflow-x-auto`: la sub-navegación de temporada tiene SEIS entradas y a 390 px
-        // sumaban 151 px más que la pantalla — la última quedaba fuera, sin forma de
-        // llegar a ella. La barra de escritorio (`SubNavList`) ya se desliza así; ésta no,
-        // y era el mismo problema. `justify-around` sigue repartiendo cuando caben todas y
-        // deja de aplicar en cuanto desbordan, que es justo lo que hace falta.
-        className="fixed bottom-0 left-0 right-0 z-30 flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.05)] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
-        aria-label="Navegación principal móvil"
-        data-component-id="CMP-R007-NAV-MobileBottom"
-      >
-        {showSubNav && active?.sub ? (
-          <SubNavListMobile items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
-        ) : (
-          sections.map((section) => (
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-col md:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+        {showSubNav && active?.sub && (
+          <nav
+            className="flex h-12 items-center justify-center gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Sub-navegación móvil"
+          >
+            <div className="flex items-center justify-center gap-1 min-w-fit mx-auto">
+              <SubNavListMobile
+                items={active.sub}
+                pathname={pathname}
+                resolveRoute={resolveNavRoute}
+              />
+            </div>
+          </nav>
+        )}
+        <nav
+          className="flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label="Navegación principal móvil"
+          data-component-id="CMP-R007-NAV-MobileBottom"
+        >
+          {sections.map((section) => (
             <PrimaryItem
               key={section.id}
               section={section}
               active={active?.id === section.id}
               onClick={() => router.push(resolveNavRoute(section.route))}
             />
-          ))
-        )}
-      </nav>
+          ))}
+        </nav>
+      </div>
     </>
   );
 }
@@ -257,7 +302,7 @@ function SubNavListMobile({
               // `shrink-0`: dentro de un carril que se desliza, un elemento que puede
               // encogerse lo hace hasta partir su propio rótulo en vez de dejar que la
               // barra se desplace.
-              'group flex shrink-0 flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+              'group flex shrink-0 flex-col items-center justify-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition text-center',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
               isActive
                 ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
@@ -268,15 +313,11 @@ function SubNavListMobile({
               name={item.icon}
               size={20}
               strokeWidth={1.75}
-              className={
-                isActive
-                  ? 'text-[color:var(--color-primary)]'
-                  : 'text-[color:var(--color-text-strong)]'
-              }
+              className="text-[color:var(--color-text-strong)]"
             />
             <span
               className={cn(
-                'whitespace-nowrap text-2xs leading-none',
+                'whitespace-nowrap text-2xs leading-none text-center',
                 isActive
                   ? 'font-bold text-[color:var(--color-text-strong)]'
                   : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
@@ -412,8 +453,6 @@ function ActionButton({
   );
 }
 
-import type { Subject } from '@/lib/coaching/subject';
-
 // Selector de temporada de la sub-nav (Figma 17213:17199): pill con icono de
 // personitas + nombre de la temporada activa + chevron. Lista las temporadas del
 // SERVIDOR (season-store, hidratado desde `GET season/list` — F2); al elegir una
@@ -423,6 +462,7 @@ import type { Subject } from '@/lib/coaching/subject';
 function SeasonSelector({ userId, subject }: { userId: string | null; subject: Subject }) {
   const router = useLocalizedRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [newModalOpen, setNewModalOpen] = useState(false);
   const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(null);
@@ -433,6 +473,9 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
   const upsertSeason = useSeasonStore((s) => s.upsertSeason);
   const removeSeason = useSeasonStore((s) => s.removeSeason);
+  const { isCoach } = useViewerRole();
+  const athletesQuery = useAthletesQuery();
+  const groupsQuery = useAthleteGroupsQuery();
 
   const createMutation = useCreateSeasonMutation({
     onSuccess: (created) => {
@@ -440,10 +483,19 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
         id: created.id,
         name: created.name,
         sportId: created.sport_id ?? undefined,
+        athlete_id: created.athlete_id,
+        group_id: created.group_id,
       });
       setActiveSeason(created.id);
       const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
-      router.push(base);
+
+      const newSubject: Subject = created.athlete_id
+        ? { kind: 'athlete', id: created.athlete_id }
+        : created.group_id
+          ? { kind: 'group', id: created.group_id }
+          : { kind: 'self' };
+
+      router.push(subjectHref(base, searchParams, newSubject));
       setNewModalOpen(false);
     },
   });
@@ -456,7 +508,7 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
       const remainingSeasons = seasons.filter((s) => s.id !== deleteModalSeasonId);
       if (remainingSeasons.length === 0) {
         setDeleteModalSeasonId(null);
-        router.push(ROUTES.app.season.bySeason());
+        router.push(subjectHref(ROUTES.app.season.bySeason(), searchParams, subject));
         return;
       }
       if (deleteModalSeasonId === activeId) {
@@ -467,7 +519,7 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
         };
         setActiveSeason(nextActive.id);
         const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(nextActive));
-        router.push(base);
+        router.push(subjectHref(base, searchParams, subject));
       }
       setDeleteModalSeasonId(null);
     },
@@ -544,7 +596,7 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
                           ROUTES.app.season.bySeason(),
                           buildSeasonSlug(p),
                         );
-                        router.push(`${base}/${subpath}`);
+                        router.push(subjectHref(`${base}/${subpath}`, searchParams, subject));
                       }}
                       className={cn(
                         'flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-sm font-medium transition rounded-[var(--radius-md)]',
@@ -569,10 +621,10 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
                           e.stopPropagation();
                           setDeleteModalSeasonId(p.id);
                         }}
-                        aria-label={`Eliminar ${p.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-danger)] opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 hover:bg-red-50 focus-visible:outline-2"
+                        aria-label={`Eliminar temporada ${p.name}`}
+                        className="opacity-0 group-hover/row:opacity-100 p-1.5 rounded-md hover:bg-red-50 text-slate-400 hover:text-red-600 transition focus:opacity-100"
                       >
-                        <Icon name="trash" size={13} className="text-[color:var(--color-danger)]" />
+                        <Icon name="trash" size={13} />
                       </button>
                     )}
                   </div>
@@ -599,7 +651,16 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
         open={newModalOpen}
         onOpenChange={setNewModalOpen}
         submitting={createMutation.isPending}
-        submitError={createMutation.isError}
+        submitError={createMutation.error}
+        initialAthleteId={subject.kind === 'athlete' ? subject.id : null}
+        initialGroupId={subject.kind === 'group' ? subject.id : null}
+        athletes={athletesQuery.data?.athletes?.map((a) => ({ id: a.id, name: a.name }))}
+        groups={groupsQuery.data?.groups?.map((g) => ({
+          id: g.id,
+          name: g.name,
+          countBadge: `+${g.memberCount}`,
+        }))}
+        isCoach={isCoach}
         onSubmit={(body) => createMutation.mutate(body)}
       />
 

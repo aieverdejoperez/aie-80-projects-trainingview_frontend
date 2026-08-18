@@ -38,7 +38,7 @@ const t = useDict(AUTH_DICTIONARIES);
 
 // ❌ MAL — copy hardcodeada
 <h1>Supera tus límites.</h1>
-<input placeholder="usuario@trainingview.com" aria-label="Email" />
+<input placeholder="usuario@trainingview.es" aria-label="Email" />
 ```
 
 - ¿Necesitas copy nueva? **Añade la key al diccionario** (`lib/i18n/dictionaries/<x>.ts`) en los 7 locales, y úsala con `t.…`. **Nunca** la dejes hardcodeada "temporalmente".

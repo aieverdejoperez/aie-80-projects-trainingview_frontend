@@ -36,7 +36,7 @@
 ## Conexiones
 - **No hay contrato Zod ni handler MSW ni endpoint** para el envío del formulario: confirmado que no existe ningún `*contact*.contract.ts` ni `*contact*.handlers.ts` en `apps/web`. La sumisión es un mock inline (`new Promise(setTimeout)`), pendiente de cablear contra backend.
 - Datos locales: `lib/data/contact.ts` (`CONTACT_REASONS`, `CONTACT_CHANNELS`).
-- Enlaces salientes: política de privacidad (`ROUTES.landing.legal.privacy()`); 5 enlaces `mailto:` (soporte@, ventas@, prensa@, dpo@, security@trainingview.com).
+- Enlaces salientes: política de privacidad (`ROUTES.landing.legal.privacy()`); 5 enlaces `mailto:` (soporte@, ventas@, prensa@, dpo@, security@trainingview.es).
 
 ## Estado actual
 - Página y formulario completos a nivel de UI/UX y validación, pero el **envío es mock-only** (no persiste ni llega a backend).

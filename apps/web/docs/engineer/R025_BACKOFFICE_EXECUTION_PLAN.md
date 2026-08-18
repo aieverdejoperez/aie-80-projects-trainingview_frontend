@@ -14,7 +14,7 @@
 
 - [ ] Spike TV-276 cerrado (super-admin model + DB seed script ejecutado).
 - [ ] Backend confirma extensión `users.role` enum: `super_admin | platform_admin | compliance_officer | dpo` + tabla `portal_team_members`.
-- [ ] Cookie domain `.trainingview.com` (prod) / `.localhost` (dev) configurada.
+- [ ] Cookie domain `.trainingview.es` (prod) / `.localhost` (dev) configurada.
 - [ ] DNS dev: `admin.localhost:3100` resuelve (`/etc/hosts` o equiv. Windows).
 - [ ] `frontend/lib/components/admin/` directorio creado.
 - [ ] `frontend/app/(auth-admin)/` directorio creado con `_middleware.ts` skeleton.
@@ -69,7 +69,7 @@ Levantar la infraestructura mínima para que cualquier ruta `/admin/*` funcione:
 
 **T01.02** — Crear `app/(auth-admin)/_middleware.ts` (server middleware) con:
 - Detect `host` header.
-- Si host !== `admin.trainingview.com` (prod) / `admin.localhost:3100` (dev) → 404.
+- Si host !== `admin.trainingview.es` (prod) / `admin.localhost:3100` (dev) → 404.
 - Lectura cookie HttpOnly `tv_session`.
 - Verificación rol via `/api/v1/auth/whoami` (role check `super_admin|platform_admin|compliance_officer|dpo|media_ops|partner_ops|sales_internal`).
 - Si NO admin → redirect `/admin/login` con flag `?reason=invalid_role` (NO se distingue al usuario, es genérico).
@@ -162,7 +162,7 @@ export const AdminLoginResponse = z.discriminatedUnion('ok', [
 ```
 
 **T02.02** — MSW handler `lib/mocks/handlers/admin-auth.ts`:
-- `super.admin@trainingview.com` + `Test1234!` → `{ok:true, requires2FA:true, challenge:'mock-challenge'}`
+- `super.admin@trainingview.es` + `Test1234!` → `{ok:true, requires2FA:true, challenge:'mock-challenge'}`
 - cualquier otro → `{ok:false, code:'invalid_credentials', message:'Invalid credentials'}` (genérico)
 - Tras 5 fallos en 15min → `account_locked` 900s
 
@@ -861,7 +861,7 @@ export const AdminImpersonateResponse = z.object({
 - Screenshots/GIFs por frame
 
 **T18.08** — Actualizar `CLAUDE.md` §10 Updates globales con bullet:
-> "2026-XX-XX · R025 Backoffice completo (19 frames C01–C19) · subdomain admin.trainingview.com · 2FA obligatorio · maker-checker · audit_log universal · RGPD panel 18.14 · Stripe Connect billing · referencia [`R025_BACKOFFICE_SPEC.md`](frontend/docs/R025_BACKOFFICE_SPEC.md)."
+> "2026-XX-XX · R025 Backoffice completo (19 frames C01–C19) · subdomain admin.trainingview.es · 2FA obligatorio · maker-checker · audit_log universal · RGPD panel 18.14 · Stripe Connect billing · referencia [`R025_BACKOFFICE_SPEC.md`](frontend/docs/R025_BACKOFFICE_SPEC.md)."
 
 **T18.09** — PR review request a CTO supervisor + backend owner.
 

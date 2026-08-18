@@ -6,7 +6,7 @@
 
 ## Contexto
 
-El backoffice (R025 · 19 frames) requiere acceso aislado del producto principal. PRD §22.3 + Q&A old establecen `admin.trainingview.com` como subdominio canónico. El frontend dev local (`http://localhost:3100`) no puede usar subdominios reales sin configuración manual cara (entrada en `hosts` file, certificados auto-signed).
+El backoffice (R025 · 19 frames) requiere acceso aislado del producto principal. PRD §22.3 + Q&A old establecen `admin.trainingview.es` como subdominio canónico. El frontend dev local (`http://localhost:3100`) no puede usar subdominios reales sin configuración manual cara (entrada en `hosts` file, certificados auto-signed).
 
 Tres opciones se evaluaron:
 
@@ -20,7 +20,7 @@ Tres opciones se evaluaron:
 
 - **Dev local:** `http://localhost:3100/admin/*` (path-based · cero setup ingenieros).
 - **Staging:** `https://admin.trainingview.dev` (subdomain real · proxy reverso a misma app Next.js).
-- **Prod:** `https://admin.trainingview.com` (subdomain real).
+- **Prod:** `https://admin.trainingview.es` (subdomain real).
 
 Middleware Next.js (`frontend/middleware.ts`) detecta:
 1. Si `pathname.startsWith('/admin')` → modo path-based dev (NO requiere host check).
@@ -49,7 +49,7 @@ Middleware Next.js (`frontend/middleware.ts`) detecta:
 
 ```ts
 const ADMIN_PREFIX = '/admin';
-const ADMIN_HOSTS = ['admin.trainingview.com', 'admin.trainingview.dev'];
+const ADMIN_HOSTS = ['admin.trainingview.es', 'admin.trainingview.dev'];
 
 const host = request.headers.get('host') ?? '';
 const isAdminPath = pathname.startsWith(ADMIN_PREFIX);
