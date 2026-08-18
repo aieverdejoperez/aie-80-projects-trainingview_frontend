@@ -19,11 +19,13 @@ import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
+import librarySessionsFixture from '../../library/api/mocks/fixtures/library-sessions.json';
 import { useLibrarySessionsQuery } from '../../library/api/queries/use-library';
 import { useActivePlanQuery } from '../../seasons/api/queries/use-planning';
 import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
 import { useSeasonsHydrated, useSubjectSeasons } from '../../seasons/season-store';
+import { LIBRARY_ITEMS_BY_SPORT } from '../../sessions/api/mocks/weekly-planner-fixtures';
 import { useProgrammingViewQuery } from '../api/queries';
 import {
   useActivityVisibilityQuery,
@@ -541,41 +543,73 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     onExpandDay,
     onCreate,
     onCreateFromTemplate: (templateId: string, dateISO: string) => {
+      // 1. Buscar en React Query
       const librarySessions = librarySessionsQuery.data?.sessions ?? [];
+      let foundName: string | undefined;
+      let foundSport: string | undefined;
+      let foundDuration: number = 60;
+
       const session = librarySessions.find((s) => s.id === templateId);
-      if (!session) {
-        console.error('ProgrammingContainer: session not found', templateId);
-        fetch('/api/telemetry', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            context: 'ProgrammingContainer: session not found',
-            error: 'La sesión no se encontró en la caché de React Query (librarySessionsQuery)',
-            payload: { templateId, dateISO },
-          }),
-          keepalive: true,
-        }).catch(() => {});
-        return;
+      if (session) {
+        foundName = session.name;
+        foundSport = session.activities?.[0]?.sport;
+        foundDuration = session.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60;
+      }
+
+      // 2. Buscar en fixtures de biblioteca si no está en React Query
+      if (!foundName) {
+        const fixtureSession = librarySessionsFixture.sessions?.find((s) => s.id === templateId);
+        if (fixtureSession) {
+          foundName = fixtureSession.name;
+          foundSport = fixtureSession.activities?.[0]?.sport;
+          foundDuration =
+            fixtureSession.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60;
+        }
+      }
+
+      // 3. Buscar en items por deporte (LIBRARY_ITEMS_BY_SPORT)
+      if (!foundName) {
+        const allItems = Object.values(LIBRARY_ITEMS_BY_SPORT).flat();
+        const foundItem = allItems.find((item) => item.id === templateId);
+        if (foundItem) {
+          foundName = foundItem.title;
+          foundSport = foundItem.sportId;
+          const matchMin = foundItem.detail?.match(/(\d+)\s*min/);
+          foundDuration = matchMin ? parseInt(matchMin[1]!, 10) : 60;
+        }
+      }
+
+      // 4. Buscar en eventos del calendario (filteredEvents)
+      if (!foundName) {
+        const calEvent = filteredEvents.find(
+          (e) => e.sessionId === templateId || e.eventId === templateId,
+        );
+        if (calEvent) {
+          foundName = calEvent.title ?? undefined;
+          foundSport = calEvent.sportDisciplineId
+            ? resolveSportPresentation(calEvent.sportDisciplineId).sport || 'running'
+            : 'running';
+          foundDuration = calEvent.sessionPlan?.durationMinutes || calEvent.durationMin || 60;
+        }
       }
 
       const disciplines = disciplinesQuery.data ?? [];
       const sports = sportsQuery.data ?? [];
-      const rawSport = session.activities?.[0]?.sport;
-      const normalizedRaw = rawSport ? normalizeSportCode(rawSport) : '';
+      const normalizedRaw = foundSport ? normalizeSportCode(foundSport) : '';
 
       let match = disciplines.find(
         (d) =>
-          d.id === rawSport ||
-          d.code === rawSport ||
+          d.id === foundSport ||
+          d.code === foundSport ||
           normalizeSportCode(d.code) === normalizedRaw ||
           normalizeSportCode(d.name) === normalizedRaw,
       );
 
-      if (!match && rawSport) {
+      if (!match && foundSport) {
         const matchingSport = sports.find(
           (s) =>
-            s.id === rawSport ||
-            s.code === rawSport ||
+            s.id === foundSport ||
+            s.code === foundSport ||
             normalizeSportCode(s.code) === normalizedRaw ||
             normalizeSportCode(s.name) === normalizedRaw,
         );
@@ -584,8 +618,8 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
         }
       }
 
-      if (!match && session.name) {
-        const normName = normalizeSportCode(session.name);
+      if (!match && foundName) {
+        const normName = normalizeSportCode(foundName);
         const matchingSport = sports.find(
           (s) =>
             normName.includes(normalizeSportCode(s.name)) ||
@@ -598,7 +632,6 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
 
       const sportDisciplineId =
         match?.id || disciplines[0]?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01';
-      const duration = session.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) || 60;
 
       console.log('ProgrammingContainer: dispatching create activity for template', {
         templateId,
@@ -612,9 +645,9 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
           seasonId: seasonId ?? undefined,
           sessionPlan: {
             sportDisciplineId,
-            name: session.name || 'Nueva sesión',
+            name: foundName || 'Nueva sesión',
             type: 'aerobic',
-            durationMinutes: Math.max(1, Math.round(duration)),
+            durationMinutes: Math.max(1, Math.round(foundDuration)),
             intensity: 'moderate',
             description: '',
           },
@@ -661,6 +694,8 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     librarySlot: (
       <ProgrammingLibraryTab
         activeCalendarSports={activeCalendarSports}
+        calendarEvents={filteredEvents}
+        resolveSportPresentation={resolveSportPresentation}
         onCreateSession={(item) => {
           if (!item) return;
           const params = new URLSearchParams(search);
