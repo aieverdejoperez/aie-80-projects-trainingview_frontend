@@ -21,8 +21,8 @@ export interface LegalDoc {
 const RESPONSIBLE = 'VERDEJO PEREZ AIE';
 const CIF = '[CIF TBD]';
 const DOMICILIO = '[Domicilio fiscal Valencia, España TBD]';
-const DPO = 'dpo@trainingview.com';
-const SECURITY = 'security@trainingview.com';
+const DPO = 'dpo@trainingview.es';
+const SECURITY = 'security@trainingview.es';
 
 export const LEGAL_DOCS: Record<LegalDoc['slug'], LegalDoc> = {
   privacy: {
@@ -265,7 +265,7 @@ export const LEGAL_DOCS: Record<LegalDoc['slug'], LegalDoc> = {
           `CIF: ${CIF}`,
           `Domicilio fiscal: ${DOMICILIO}`,
           'Teléfono: [TBD]',
-          'Email: hola@trainingview.com',
+          'Email: hola@trainingview.es',
           'Inscrita en el Registro Mercantil de Valencia [Tomo TBD, Folio TBD, Hoja TBD]',
         ],
       },

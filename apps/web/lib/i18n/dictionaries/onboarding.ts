@@ -515,7 +515,7 @@ const es: OnboardingDictionary = {
         'Legible y sin recortes',
       ],
       legal_note:
-        'Stripe actúa como procesador KYC bajo nuestro contrato DPA · Cumplimiento GDPR Art.9, PSD2 SCA · Dudas: kyc@trainingview.com',
+        'Stripe actúa como procesador KYC bajo nuestro contrato DPA · Cumplimiento GDPR Art.9, PSD2 SCA · Dudas: kyc@trainingview.es',
       trust: [
         { title: 'Pagos seguros', body: 'Cobra vía Stripe sin riesgos' },
         { title: 'Cumplimiento legal', body: 'GDPR Art.9 y PSD2 SCA' },
@@ -1052,7 +1052,7 @@ const en: OnboardingDictionary = {
         'Legible and not cropped',
       ],
       legal_note:
-        'Stripe acts as KYC processor under our DPA agreement · GDPR Art.9, PSD2 SCA compliance · Questions: kyc@trainingview.com',
+        'Stripe acts as KYC processor under our DPA agreement · GDPR Art.9, PSD2 SCA compliance · Questions: kyc@trainingview.es',
       trust: [
         { title: 'Secure payments', body: 'Get paid via Stripe with no risk' },
         { title: 'Legal compliance', body: 'GDPR Art.9 and PSD2 SCA' },
@@ -1564,7 +1564,7 @@ const ca: OnboardingDictionary = {
         'Llegible i sense retalls',
       ],
       legal_note:
-        'Stripe actua com a processador KYC sota el nostre contracte DPA · Compliment GDPR Art.9, PSD2 SCA · Dubtes: kyc@trainingview.com',
+        'Stripe actua com a processador KYC sota el nostre contracte DPA · Compliment GDPR Art.9, PSD2 SCA · Dubtes: kyc@trainingview.es',
       trust: [
         { title: 'Pagaments segurs', body: 'Cobra via Stripe sense riscos' },
         { title: 'Compliment legal', body: 'GDPR Art.9 i PSD2 SCA' },
@@ -2093,7 +2093,7 @@ const fr: OnboardingDictionary = {
         'Lisible et non recadré',
       ],
       legal_note:
-        'Stripe agit comme processeur KYC dans le cadre de notre contrat DPA · Conformité RGPD Art.9, PSD2 SCA · Questions : kyc@trainingview.com',
+        'Stripe agit comme processeur KYC dans le cadre de notre contrat DPA · Conformité RGPD Art.9, PSD2 SCA · Questions : kyc@trainingview.es',
       trust: [
         {
           title: 'Paiements sécurisés',
@@ -2641,7 +2641,7 @@ const de: OnboardingDictionary = {
         'Lesbar und nicht beschnitten',
       ],
       legal_note:
-        'Stripe fungiert als KYC-Verarbeiter im Rahmen unseres DPA-Vertrags · Konformität DSGVO Art.9, PSD2 SCA · Fragen: kyc@trainingview.com',
+        'Stripe fungiert als KYC-Verarbeiter im Rahmen unseres DPA-Vertrags · Konformität DSGVO Art.9, PSD2 SCA · Fragen: kyc@trainingview.es',
       trust: [
         {
           title: 'Sichere Zahlungen',
@@ -3181,7 +3181,7 @@ const it: OnboardingDictionary = {
         'Leggibile e non ritagliato',
       ],
       legal_note:
-        "Stripe agisce come processore KYC nell'ambito del nostro contratto DPA · Conformità GDPR Art.9, PSD2 SCA · Domande: kyc@trainingview.com",
+        "Stripe agisce come processore KYC nell'ambito del nostro contratto DPA · Conformità GDPR Art.9, PSD2 SCA · Domande: kyc@trainingview.es",
       trust: [
         {
           title: 'Pagamenti sicuri',
@@ -3718,7 +3718,7 @@ const pt: OnboardingDictionary = {
         'Legível e sem cortes',
       ],
       legal_note:
-        'A Stripe atua como processador KYC ao abrigo do nosso contrato DPA · Conformidade RGPD Art.9, PSD2 SCA · Dúvidas: kyc@trainingview.com',
+        'A Stripe atua como processador KYC ao abrigo do nosso contrato DPA · Conformidade RGPD Art.9, PSD2 SCA · Dúvidas: kyc@trainingview.es',
       trust: [
         { title: 'Pagamentos seguros', body: 'Recebe via Stripe sem riscos' },
         { title: 'Conformidade legal', body: 'RGPD Art.9 e PSD2 SCA' },

@@ -253,7 +253,7 @@ ALTER TABLE users DROP COLUMN initial_intent;
 1. Portal Azure → Microsoft Entra ID → App registrations → New
 2. Display name: `TrainingView Production` (otro app para staging)
 3. Supported account types: depende de SP01 (recommended: common = multi-tenant + personal)
-4. Redirect URI: `https://api.trainingview.com/v1/auth/sso/callback?provider=microsoft`
+4. Redirect URI: `https://api.trainingview.es/v1/auth/sso/callback?provider=microsoft`
 5. Generar `client_secret` (rotación 6 meses)
 6. Persistir en Secrets Manager:
    - `AZURE_AD_CLIENT_ID`

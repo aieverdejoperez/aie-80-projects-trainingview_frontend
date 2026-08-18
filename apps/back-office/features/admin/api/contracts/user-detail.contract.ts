@@ -185,6 +185,17 @@ export const PushSubscriptionViewSchema = z
   .passthrough();
 export type PushSubscriptionView = z.infer<typeof PushSubscriptionViewSchema>;
 
+export const PushPermissionResponseViewSchema = z
+  .object({
+    id: z.string().uuid(),
+    deviceId: z.string(),
+    permission: z.string(),
+    respondedAt: z.string(),
+    userAgent: z.string().nullable().optional(),
+  })
+  .passthrough();
+export type PushPermissionResponseView = z.infer<typeof PushPermissionResponseViewSchema>;
+
 export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushSubscriptionView[]> {
   const response = await apiClient.get(`backoffice/users/${id}/push-subscriptions`, {
     throwHttpErrors: false,
@@ -195,6 +206,20 @@ export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushS
     'No tienes permisos para ver las suscripciones push de este usuario.',
   );
   return z.array(PushSubscriptionViewSchema).parse(payload);
+}
+
+export async function fetchAdminUserPushPermissionResponses(
+  id: string,
+): Promise<PushPermissionResponseView[]> {
+  const response = await apiClient.get(`backoffice/users/${id}/push-permission-responses`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar las respuestas de permisos push.',
+    'No tienes permisos para ver las respuestas de permisos push de este usuario.',
+  );
+  return z.array(PushPermissionResponseViewSchema).parse(payload);
 }
 
 export interface PushNotificationActionDto {

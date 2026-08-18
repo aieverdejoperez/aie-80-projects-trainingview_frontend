@@ -178,7 +178,7 @@ llegada en todo el producto**.
   reaparece**. Es literalmente lo que el comentario de `my-coaches.handlers.ts:128-131`
   llama *«el peor de los dos mundos»*.
 - **No existe ruta de token.** Las únicas `[token]` de `app/` son de login y recuperación.
-  El onboarding genera un enlace `https://trainingview.com/inv/{code}`
+  El onboarding genera un enlace `https://trainingview.es/inv/{code}`
   (`features/onboarding/api/mocks/handlers.ts:134`) y **`/inv/{code}` no existe en la
   aplicación**: se copia, se comparte por WhatsApp y no lleva a ninguna parte.
 - `resendAthleteInvitation` y `cancelAthleteInvitation`

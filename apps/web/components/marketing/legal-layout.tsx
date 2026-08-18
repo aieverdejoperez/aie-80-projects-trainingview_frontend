@@ -188,7 +188,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
               ¿Dudas sobre este documento?
             </h3>
             <p className="text-sm text-[var(--color-text)]">
-              Contacta con nuestro equipo en dpo@trainingview.com y te respondemos en 24-48 h.
+              Contacta con nuestro equipo en dpo@trainingview.es y te respondemos en 24-48 h.
             </p>
           </div>
           <Link

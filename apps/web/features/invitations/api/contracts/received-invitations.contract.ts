@@ -17,7 +17,7 @@
 // NO HABÍA NINGUNA PANTALLA DE LLEGADA. Ni bandeja de invitaciones recibidas, ni ruta que
 // consumiese un token, ni forma de aceptar: la única aceptación que existía era in-app,
 // por id de solicitud, y sólo dentro de la pantalla donde la solicitud nacía. El
-// onboarding llegaba a generar un enlace `https://trainingview.com/inv/{code}` que se
+// onboarding llegaba a generar un enlace `https://trainingview.es/inv/{code}` que se
 // copiaba, se mandaba por WhatsApp y NO LLEVABA A NINGUNA PARTE porque esa URL no existía
 // en la aplicación. Todo el circuito de alta terminaba en un correo.
 //

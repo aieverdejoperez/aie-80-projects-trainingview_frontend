@@ -129,7 +129,7 @@ export const onboardingHandlers = [
 
   // ─── R005 coach invite (primer deportista) ───────────────────────────
   // TODO(Pedro): backend transport-only stub (branch TV-NNN_MOCK_FRONTEND) per CLAUDE.md §4.
-  // El enlace apuntaba a `https://trainingview.com/inv/{code}`, y esa URL NO EXISTÍA en la
+  // El enlace apuntaba a `https://trainingview.es/inv/{code}`, y esa URL NO EXISTÍA en la
   // aplicación: se copiaba, se mandaba por WhatsApp y terminaba en un 404. Era la vía de
   // alta más abierta del producto y no llevaba a ninguna parte
   // (docs/specs/PERSONAL_Y_TEAMS_ANALISIS.md §7, punto 15).

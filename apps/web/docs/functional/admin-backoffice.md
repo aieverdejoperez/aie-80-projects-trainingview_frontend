@@ -5,7 +5,7 @@
 
 ## Funciones
 
-- **App Next.js independiente** (`apps/back-office`), separada de la app de producto (`apps/web`). Tiene su propio `middleware.ts`, su propio i18n (`lib/i18n-admin`), su propio árbol de rutas (`routes-config.ts`) y su propio dominio en producción (`admin.trainingview.com` / `admin.trainingview.dev`). Consume la app de producto **solo** vía `@shared/*` (primitivas UI, cliente HTTP, auth/token compartido); no hay acoplamiento de código de aplicación.
+- **App Next.js independiente** (`apps/back-office`), separada de la app de producto (`apps/web`). Tiene su propio `middleware.ts`, su propio i18n (`lib/i18n-admin`), su propio árbol de rutas (`routes-config.ts`) y su propio dominio en producción (`admin.trainingview.es` / `admin.trainingview.dev`). Consume la app de producto **solo** vía `@shared/*` (primitivas UI, cliente HTTP, auth/token compartido); no hay acoplamiento de código de aplicación.
 - **Routing locale-prefixed** `/{locale}/...` (`localePrefix: 'always'`, hoy solo `es`). Dos superficies bajo el locale:
   - **AUTH (público)**: directo bajo `/{locale}` — `/es/login`, `/es/login/2fa`, `/es/login/locked`, `/es/login/recovery`, `/es/forbidden`.
   - **PANEL (autenticado)**: bajo el segmento `admin` — `/es/admin/dashboard`, `/es/admin/users`, … El literal `admin` vive como `prefix` del módulo `panel` en `routes-config.ts` (única fuente).

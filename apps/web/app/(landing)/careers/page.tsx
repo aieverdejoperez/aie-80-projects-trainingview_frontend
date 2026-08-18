@@ -115,7 +115,7 @@ export default function CarrerasPage() {
             </p>
           </div>
           <a
-            href="mailto:carreras@trainingview.com?subject=CV%20espontáneo"
+            href="mailto:carreras@trainingview.es?subject=CV%20espontáneo"
             className="flex h-[48px] w-[220px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             Envía tu CV

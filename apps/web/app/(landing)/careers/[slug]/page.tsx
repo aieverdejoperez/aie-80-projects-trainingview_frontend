@@ -109,7 +109,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ slug
               Tarda menos de 5 minutos. Te respondemos en 7 días.
             </p>
             <a
-              href={`mailto:carreras@trainingview.com?subject=Aplicación%20${encodeURIComponent(job.title)}`}
+              href={`mailto:carreras@trainingview.es?subject=Aplicación%20${encodeURIComponent(job.title)}`}
               className="flex h-[48px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
             >
               Enviar candidatura →

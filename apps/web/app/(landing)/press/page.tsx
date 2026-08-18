@@ -157,10 +157,10 @@ export default function PressPage() {
           Contacto prensa
         </h3>
         <p className="text-sm text-[var(--color-text)]">
-          prensa@trainingview.com · Respuesta &lt;24h laborables
+          prensa@trainingview.es · Respuesta &lt;24h laborables
         </p>
         <a
-          href="mailto:prensa@trainingview.com"
+          href="mailto:prensa@trainingview.es"
           className="flex h-[44px] w-[180px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-sm font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Enviar email

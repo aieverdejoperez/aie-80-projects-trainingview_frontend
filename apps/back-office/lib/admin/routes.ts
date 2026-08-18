@@ -210,13 +210,13 @@ export const ADMIN_HOME: string = ADMIN_ROUTES.dashboard();
  * URL ABSOLUTA completa. Lee `NEXT_PUBLIC_BACKOFFICE_URL` (env app-local que
  * Next inlinea en build). Por defecto `''` → devuelve el path relativo
  * (mismo-origen), y la URL pasa a ser absoluta en cuanto se setea el dominio
- * del backoffice (p.ej. `https://admin.trainingview.com`).
+ * del backoffice (p.ej. `https://admin.trainingview.es`).
  *
  * Úsalo cuando necesites la URL completa fuera del navegador del propio
  * backoffice: enlaces en emails, `<link rel="canonical">`, o referencias
  * cross-service. Para navegación interna basta con `ADMIN_ROUTES.*` (relativo).
  *
- * @example adminUrl(ADMIN_ROUTES.login.recovery()) // → 'https://admin.trainingview.com/es/login/recovery'
+ * @example adminUrl(ADMIN_ROUTES.login.recovery()) // → 'https://admin.trainingview.es/es/login/recovery'
  */
 /**
  * Helper para construir la URL del callback de verificación del magic-link.
