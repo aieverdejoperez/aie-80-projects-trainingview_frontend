@@ -57,7 +57,7 @@ export function useLocalSikuStream({
       setError(null);
 
       try {
-        const { CreateWebWorkerMLCEngine, hasWebGPU } = await import('@mlc-ai/web-llm');
+        const { CreateMLCEngine, hasWebGPU } = await import('@mlc-ai/web-llm');
 
         const isWebGPUSupported = await hasWebGPU();
         if (!isWebGPUSupported) {
@@ -68,12 +68,7 @@ export function useLocalSikuStream({
           return;
         }
 
-        const worker = new Worker(new URL('../web-llm/worker.ts', import.meta.url), {
-          type: 'module',
-        });
-
-        const engine = await CreateWebWorkerMLCEngine(
-          worker,
+        const engine = await CreateMLCEngine(
           'Llama-3.2-1B-Instruct-q4f16_1-MLC', // q4f16_1 usa ~600MB en vez de 800MB
           {
             initProgressCallback: (progress) => {
