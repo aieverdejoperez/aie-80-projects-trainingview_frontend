@@ -1,8 +1,0 @@
-{
-  "_mock_id": "MOCK-auth-register-success",
-  "_contract": "DTO-AuthRegisterResponse",
-  "userId": "22222222-2222-4222-8222-222222222222",
-  "email": "nuevo@trainingview.dev",
-  "verificationRequired": true,
-  "verificationCode": "123456"
-}

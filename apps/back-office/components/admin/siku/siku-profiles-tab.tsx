@@ -1,18 +1,16 @@
 'use client';
 
+import {
+  type SikuAdminProfile,
+  deleteSikuAdminProfile,
+  fetchSikuAdminProfiles,
+  updateSikuAdminProfile,
+} from '@/features/admin/api/contracts/siku-admin.contract';
 import { useRequirePermission } from '@/lib/admin/use-require-permission';
 import { Button } from '@shared/ui';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-interface ChatProfile {
-  id: string;
-  name: string;
-  system_prompt: string;
-  enabled_skills: string[];
-}
-
-// Todos los tools registrados en Siku para poder elegirlos.
 const AVAILABLE_SKILLS = [
   'session.generate',
   'session.refine',
@@ -33,19 +31,26 @@ const AVAILABLE_SKILLS = [
   'nav.open_modal',
 ];
 
+const MODEL_PRESETS = [
+  { label: 'Gemini 1.5 Flash (Google - Rápido & Económico)', value: 'gemini-1.5-flash' },
+  { label: 'Gemini 1.5 Pro (Google - Razonamiento Avanzado)', value: 'gemini-1.5-pro' },
+  { label: 'Gemini 3.5 Pro (Google - Alta Capacidad)', value: 'gemini-3.5-pro' },
+  { label: 'GPT-4o Mini (OpenAI - Ligero)', value: 'gpt-4o-mini' },
+  { label: 'GPT-4o (OpenAI - Multimodal Avanzado)', value: 'gpt-4o' },
+  { label: 'Claude 3.5 Sonnet (Anthropic - Alta Precisión)', value: 'claude-3-5-sonnet' },
+  { label: 'Claude 3.5 Haiku (Anthropic - Latencia Baja)', value: 'claude-3-5-haiku' },
+];
+
 export function SikuProfilesTab() {
-  // Require siku.write permission
   const { allowed } = useRequirePermission('siku.write');
-  const [profiles, setProfiles] = useState<ChatProfile[]>([]);
+  const [profiles, setProfiles] = useState<SikuAdminProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingProfile, setEditingProfile] = useState<ChatProfile | null>(null);
+  const [editingProfile, setEditingProfile] = useState<SikuAdminProfile | null>(null);
 
   async function fetchProfiles() {
     try {
       setLoading(true);
-      const res = await fetch('/bff-siku/api/siku/admin/profiles');
-      if (!res.ok) throw new Error('Error fetching profiles');
-      const data = await res.json();
+      const data = await fetchSikuAdminProfiles();
       setProfiles(data);
     } catch (err) {
       toast.error('No se pudieron cargar los perfiles de chat');
@@ -66,14 +71,9 @@ export function SikuProfilesTab() {
     );
   }
 
-  async function saveProfile(profile: ChatProfile) {
+  async function saveProfile(profile: SikuAdminProfile) {
     try {
-      const res = await fetch('/bff-siku/api/siku/admin/profiles', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(profile),
-      });
-      if (!res.ok) throw new Error('Error saving profile');
+      await updateSikuAdminProfile(profile);
       toast.success('Perfil guardado con éxito');
       setEditingProfile(null);
       fetchProfiles();
@@ -85,10 +85,7 @@ export function SikuProfilesTab() {
   async function deleteProfile(id: string) {
     if (!confirm('¿Seguro que quieres eliminar este perfil?')) return;
     try {
-      const res = await fetch(`/bff-siku/api/siku/admin/profiles/${id}`, {
-        method: 'DELETE',
-      });
-      if (!res.ok) throw new Error('Error deleting profile');
+      await deleteSikuAdminProfile(id);
       toast.success('Perfil eliminado');
       fetchProfiles();
     } catch (err) {
@@ -97,21 +94,29 @@ export function SikuProfilesTab() {
   }
 
   if (editingProfile) {
+    const isPreset =
+      !editingProfile.llm_config?.model ||
+      MODEL_PRESETS.some((p) => p.value === editingProfile.llm_config?.model);
+
     return (
-      <div className="flex flex-col gap-4 bg-[color:var(--color-surface)] p-4 rounded-md border border-[color:var(--color-border-soft)]">
-        <h3 className="font-semibold">{editingProfile.id ? 'Editar Perfil' : 'Nuevo Perfil'}</h3>
+      <div className="flex flex-col gap-4 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4">
+        <h3 className="font-semibold">
+          {editingProfile.id ? 'Editar Perfil / Acción' : 'Nuevo Perfil'}
+        </h3>
+
         <div className="flex flex-col gap-2">
           <label className="text-[12px] font-medium text-[color:var(--color-text-muted)]">
-            ID del Chat (ej. general_chat)
+            ID del Chat o Acción (ej. general_chat)
           </label>
           <input
             type="text"
-            disabled={!!editingProfile.id && profiles.some((p) => p.id === editingProfile.id)} // disable if editing existing
+            disabled={!!editingProfile.id && profiles.some((p) => p.id === editingProfile.id)}
             value={editingProfile.id}
             onChange={(e) => setEditingProfile({ ...editingProfile, id: e.target.value })}
-            className="border rounded px-2 py-1 text-sm bg-transparent"
+            className="rounded border bg-transparent px-2 py-1 text-sm outline-none focus:border-[color:var(--color-primary)]"
           />
         </div>
+
         <div className="flex flex-col gap-2">
           <label className="text-[12px] font-medium text-[color:var(--color-text-muted)]">
             Nombre descriptivo
@@ -120,9 +125,116 @@ export function SikuProfilesTab() {
             type="text"
             value={editingProfile.name}
             onChange={(e) => setEditingProfile({ ...editingProfile, name: e.target.value })}
-            className="border rounded px-2 py-1 text-sm bg-transparent"
+            className="rounded border bg-transparent px-2 py-1 text-sm outline-none focus:border-[color:var(--color-primary)]"
           />
         </div>
+
+        {/* LLM Config */}
+        <div className="flex flex-col gap-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-3">
+          <h4 className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">
+            Configuración de LLM para esta Acción
+          </h4>
+          <div className="flex flex-col gap-2">
+            <label className="text-[11px] font-medium text-[color:var(--color-text-muted)]">
+              Modelo
+            </label>
+            <div className="flex gap-2">
+              <select
+                value={isPreset ? editingProfile.llm_config?.model || 'gemini-1.5-flash' : 'custom'}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val !== 'custom') {
+                    setEditingProfile({
+                      ...editingProfile,
+                      llm_config: {
+                        model: val,
+                        max_tokens: editingProfile.llm_config?.max_tokens ?? 4096,
+                        temperature: editingProfile.llm_config?.temperature ?? 0.7,
+                      },
+                    });
+                  }
+                }}
+                className="w-full rounded border bg-[color:var(--color-surface)] px-2 py-1.5 text-sm outline-none focus:border-[color:var(--color-primary)]"
+              >
+                {MODEL_PRESETS.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+                <option value="custom">Otro modelo personalizado…</option>
+              </select>
+              {!isPreset && (
+                <input
+                  type="text"
+                  value={editingProfile.llm_config?.model || ''}
+                  onChange={(e) =>
+                    setEditingProfile({
+                      ...editingProfile,
+                      llm_config: {
+                        model: e.target.value,
+                        max_tokens: editingProfile.llm_config?.max_tokens ?? 4096,
+                        temperature: editingProfile.llm_config?.temperature ?? 0.7,
+                      },
+                    })
+                  }
+                  placeholder="ej: my-custom-llm"
+                  className="w-48 rounded border bg-[color:var(--color-surface)] px-2 py-1.5 text-sm outline-none focus:border-[color:var(--color-primary)]"
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-medium text-[color:var(--color-text-muted)]">
+                Max Tokens
+              </label>
+              <input
+                type="number"
+                min="1"
+                step="100"
+                value={editingProfile.llm_config?.max_tokens || 4096}
+                onChange={(e) =>
+                  setEditingProfile({
+                    ...editingProfile,
+                    llm_config: {
+                      ...editingProfile.llm_config,
+                      model: editingProfile.llm_config?.model || 'gemini-1.5-flash',
+                      max_tokens: Number.parseInt(e.target.value, 10) || 4096,
+                    },
+                  })
+                }
+                className="w-32 rounded border bg-[color:var(--color-surface)] px-2 py-1.5 text-sm outline-none focus:border-[color:var(--color-primary)]"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-medium text-[color:var(--color-text-muted)]">
+                Temperatura
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="2"
+                step="0.1"
+                value={editingProfile.llm_config?.temperature ?? 0.7}
+                onChange={(e) =>
+                  setEditingProfile({
+                    ...editingProfile,
+                    llm_config: {
+                      ...editingProfile.llm_config,
+                      model: editingProfile.llm_config?.model || 'gemini-1.5-flash',
+                      max_tokens: editingProfile.llm_config?.max_tokens ?? 4096,
+                      temperature: Number.parseFloat(e.target.value),
+                    },
+                  })
+                }
+                className="w-32 rounded border bg-[color:var(--color-surface)] px-2 py-1.5 text-sm outline-none focus:border-[color:var(--color-primary)]"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="flex flex-col gap-2">
           <label className="text-[12px] font-medium text-[color:var(--color-text-muted)]">
             Prompt del Sistema Adicional
@@ -136,7 +248,7 @@ export function SikuProfilesTab() {
                 system_prompt: e.target.value,
               })
             }
-            className="border rounded px-2 py-1 text-sm bg-transparent font-mono"
+            className="rounded border bg-transparent px-2 py-1 font-mono text-sm outline-none focus:border-[color:var(--color-primary)]"
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -158,13 +270,14 @@ export function SikuProfilesTab() {
                       enabled_skills: Array.from(set),
                     });
                   }}
+                  className="accent-[color:var(--color-primary)]"
                 />
-                <code className="bg-[color:var(--color-surface-hover)] px-1 rounded">{skill}</code>
+                <code className="rounded bg-[color:var(--color-surface-hover)] px-1">{skill}</code>
               </label>
             ))}
           </div>
         </div>
-        <div className="flex gap-2 mt-4">
+        <div className="mt-4 flex gap-2">
           <Button eventId="siku.admin.save_config" onClick={() => saveProfile(editingProfile)}>
             Guardar
           </Button>
@@ -182,8 +295,8 @@ export function SikuProfilesTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-[14px] font-semibold">Perfiles de Chat Configurables</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-[14px] font-semibold">Perfiles y Acciones Siku</h2>
         <Button
           eventId="siku.admin.profile.create"
           onClick={() =>
@@ -192,35 +305,42 @@ export function SikuProfilesTab() {
               name: '',
               system_prompt: '',
               enabled_skills: [],
+              llm_config: { model: 'gemini-1.5-flash', max_tokens: 4096, temperature: 0.7 },
             })
           }
         >
-          Crear Perfil
+          Crear Acción / Perfil
         </Button>
       </div>
       {loading ? (
         <div className="text-[13px] text-[color:var(--color-text-muted)]">Cargando...</div>
       ) : profiles.length === 0 ? (
-        <div className="text-[13px] text-[color:var(--color-text-muted)]">No hay perfiles.</div>
+        <div className="text-[13px] text-[color:var(--color-text-muted)]">
+          No hay perfiles configurados.
+        </div>
       ) : (
         <div className="grid gap-3">
           {profiles.map((p) => (
             <div
               key={p.id}
-              className="flex items-center justify-between p-3 rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]"
+              className="flex items-center justify-between rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3"
             >
               <div className="flex flex-col gap-1">
-                <div className="font-medium text-[14px] flex items-center gap-2">
+                <div className="flex items-center gap-2 text-[14px] font-medium">
                   {p.name}{' '}
-                  <code className="text-[11px] bg-[color:var(--color-surface-hover)] px-1 py-0.5 rounded text-[color:var(--color-text-muted)]">
+                  <code className="rounded bg-[color:var(--color-surface-hover)] px-1 py-0.5 text-[11px] text-[color:var(--color-text-muted)]">
                     {p.id}
                   </code>
                 </div>
-                <div className="text-[12px] text-[color:var(--color-text-muted)] line-clamp-1">
-                  {p.system_prompt}
+                <div className="line-clamp-1 text-[12px] text-[color:var(--color-text-muted)]">
+                  {p.system_prompt || <span className="italic">Sin prompt adicional</span>}
                 </div>
-                <div className="text-[11px] text-[color:var(--color-text-muted)]">
-                  {p.enabled_skills.length} skills habilitadas
+                <div className="flex items-center gap-2 text-[11px] text-[color:var(--color-text-muted)]">
+                  <span className="font-semibold text-[color:var(--color-text-strong)]">
+                    {p.llm_config?.model || 'Heredado'}
+                  </span>
+                  <span>·</span>
+                  <span>{p.enabled_skills.length} skills habilitadas</span>
                 </div>
               </div>
               <div className="flex gap-2">

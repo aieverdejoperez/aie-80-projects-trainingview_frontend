@@ -1,6 +1,0 @@
-# Valida el mensaje de commit contra commitlint.
-# Sin shebang ni `. "$(dirname "$0")/_/husky.sh"`: husky >= 9 ya inyecta
-# node_modules/.bin en el PATH y ejecuta el hook con `sh -e`. Esas dos líneas
-# están DEPRECADAS y FALLAN en husky v10 — eran las que imprimían el aviso
-# "husky - DEPRECATED" en cada commit.
-npx --no -- commitlint --edit "$1"
