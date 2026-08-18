@@ -1,5 +1,6 @@
 import { Providers } from '@/components/providers';
 import { PwaSetup } from '@/features/notifications/PwaSetup';
+import { PushPromptBanner } from '@/features/notifications/components/PushPromptBanner';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales';
 import type { Metadata, Viewport } from 'next';
 import { Hanken_Grotesk, Montserrat } from 'next/font/google';
@@ -70,6 +71,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <Providers initialLocale={locale}>
             {children}
             <PwaSetup />
+            <PushPromptBanner />
           </Providers>
         </NuqsAdapter>
       </body>

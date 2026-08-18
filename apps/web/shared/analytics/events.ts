@@ -30,6 +30,14 @@ export const Events = {
     category: 'analytics',
     description: 'User closed the PWA install prompt',
   },
+  'push_prompt.activate': {
+    category: 'analytics',
+    description: 'User clicked activate on the push notification prompt',
+  },
+  'push_prompt.dismiss': {
+    category: 'analytics',
+    description: 'User clicked not now on the push notification prompt',
+  },
   'planning.season.retry_load': {
     category: 'analytics',
     description: 'User retried loading the season list',
