@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // Query hooks del feature MESSAGING (mensajería coach ↔ atleta, R010).
 //
@@ -9,36 +9,36 @@
 // 📘 Guía de integración: `apps/web/docs/specs/MESSAGING_BACKEND_ALIGNMENT.md`.
 
 import {
-	type InfiniteData,
-	useInfiniteQuery,
-	useMutation,
-	useQuery,
-	useQueryClient,
-} from "@tanstack/react-query";
-import type { QueryClient } from "@tanstack/react-query";
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 
 import {
-	MESSAGES_PAGE_SIZE,
-	type MarkThreadReadResponse,
-	type Message,
-	type OpenThreadRequest,
-	type OpenThreadResult,
-	type SendMessageRequest,
-	type Thread,
-	type ThreadMessagesResponse,
-	type ThreadsResponse,
-	type UploadedAttachment,
-	getThreadMessages,
-	getThreads,
-	openThread,
-	postMessage,
-	postThreadRead,
-	postThreadTyping,
-	setThreadMuted,
-	uploadMessagingAttachment,
-} from "../contracts";
-import { isMessagingStreamEnabled } from "../contracts/stream.contract";
-import { messagingKeys } from "./query-keys";
+  MESSAGES_PAGE_SIZE,
+  type MarkThreadReadResponse,
+  type Message,
+  type OpenThreadRequest,
+  type OpenThreadResult,
+  type SendMessageRequest,
+  type Thread,
+  type ThreadMessagesResponse,
+  type ThreadsResponse,
+  type UploadedAttachment,
+  getThreadMessages,
+  getThreads,
+  openThread,
+  postMessage,
+  postThreadRead,
+  postThreadTyping,
+  setThreadMuted,
+  uploadMessagingAttachment,
+} from '../contracts';
+import { isMessagingStreamEnabled } from '../contracts/stream.contract';
+import { messagingKeys } from './query-keys';
 
 /**
  * Cadencia del sondeo cuando NO hay canal en vivo (que es hoy: el endpoint SSE no
@@ -50,7 +50,7 @@ export const LIVE_POLL_MS = 5000;
 
 /** Sólo se sondea si no hay canal en vivo: con SSE, sondear además sería tráfico tirado. */
 function pollInterval(): number | false {
-	return isMessagingStreamEnabled() ? false : LIVE_POLL_MS;
+  return isMessagingStreamEnabled() ? false : LIVE_POLL_MS;
 }
 
 /**
@@ -59,13 +59,13 @@ function pollInterval(): number | false {
  * use-messaging-stream.ts). Así se sondea una sola cosa ligera en vez del histórico.
  */
 export function useThreadsQuery() {
-	return useQuery<ThreadsResponse>({
-		queryKey: messagingKeys.threads(),
-		queryFn: getThreads,
-		staleTime: 15 * 1000,
-		refetchInterval: pollInterval(),
-		refetchOnWindowFocus: true,
-	});
+  return useQuery<ThreadsResponse>({
+    queryKey: messagingKeys.threads(),
+    queryFn: getThreads,
+    staleTime: 15 * 1000,
+    refetchInterval: pollInterval(),
+    refetchOnWindowFocus: true,
+  });
 }
 
 /**
@@ -77,50 +77,47 @@ export function useThreadsQuery() {
  * sin tope un hilo muy scrolleado dispararía diez peticiones por refresco.
  */
 export function useThreadMessagesQuery(threadId: string) {
-	return useInfiniteQuery<
-		ThreadMessagesResponse,
-		Error,
-		InfiniteData<ThreadMessagesResponse>,
-		ReturnType<typeof messagingKeys.messages>,
-		string | null
-	>({
-		queryKey: messagingKeys.messages(threadId),
-		queryFn: ({ pageParam }) =>
-			getThreadMessages(threadId, {
-				before: pageParam,
-				limit: MESSAGES_PAGE_SIZE,
-			}),
-		initialPageParam: null,
-		getNextPageParam: (last) =>
-			last.hasMore ? (last.nextCursor ?? undefined) : undefined,
-		enabled: Boolean(threadId),
-		staleTime: 15 * 1000,
-		maxPages: 6,
-		refetchOnWindowFocus: true,
-	});
+  return useInfiniteQuery<
+    ThreadMessagesResponse,
+    Error,
+    InfiniteData<ThreadMessagesResponse>,
+    ReturnType<typeof messagingKeys.messages>,
+    string | null
+  >({
+    queryKey: messagingKeys.messages(threadId),
+    queryFn: ({ pageParam }) =>
+      getThreadMessages(threadId, {
+        before: pageParam,
+        limit: MESSAGES_PAGE_SIZE,
+      }),
+    initialPageParam: null,
+    getNextPageParam: (last) => (last.hasMore ? (last.nextCursor ?? undefined) : undefined),
+    enabled: Boolean(threadId),
+    staleTime: 15 * 1000,
+    maxPages: 6,
+    refetchOnWindowFocus: true,
+  });
 }
 
 /** Aplana las páginas a un histórico ascendente (más antiguo primero). */
-export function flattenMessages(
-	data: InfiniteData<ThreadMessagesResponse> | undefined,
-): Message[] {
-	if (!data) return [];
-	// pages[0] es la más reciente → se invierte para que el resultado sea cronológico.
-	return [...data.pages].reverse().flatMap((page) => page.messages);
+export function flattenMessages(data: InfiniteData<ThreadMessagesResponse> | undefined): Message[] {
+  if (!data) return [];
+  // pages[0] es la más reciente → se invierte para que el resultado sea cronológico.
+  return [...data.pages].reverse().flatMap((page) => page.messages);
 }
 
 /** `currentUserId` viaja en cada página; cualquiera sirve. */
 export function currentUserIdOf(
-	data: InfiniteData<ThreadMessagesResponse> | undefined,
+  data: InfiniteData<ThreadMessagesResponse> | undefined,
 ): string | null {
-	return data?.pages[0]?.currentUserId ?? null;
+  return data?.pages[0]?.currentUserId ?? null;
 }
 
 /** Etiqueta de "está escribiendo" servida por la última página cargada. */
 export function peerTypingLabelOf(
-	data: InfiniteData<ThreadMessagesResponse> | undefined,
+  data: InfiniteData<ThreadMessagesResponse> | undefined,
 ): string | null {
-	return data?.pages[0]?.peerTypingLabel ?? null;
+  return data?.pages[0]?.peerTypingLabel ?? null;
 }
 
 /**
@@ -132,83 +129,69 @@ export function peerTypingLabelOf(
  * sólo puede pintarse una.
  */
 export function upsertMessageInCache(
-	queryClient: QueryClient,
-	threadId: string,
-	message: Message,
+  queryClient: QueryClient,
+  threadId: string,
+  message: Message,
 ): void {
-	queryClient.setQueryData<InfiniteData<ThreadMessagesResponse>>(
-		messagingKeys.messages(threadId),
-		(current) => {
-			if (!current || current.pages.length === 0) return current;
+  queryClient.setQueryData<InfiniteData<ThreadMessagesResponse>>(
+    messagingKeys.messages(threadId),
+    (current) => {
+      if (!current || current.pages.length === 0) return current;
 
-			const matches = (m: Message) =>
-				m.id === message.id ||
-				(Boolean(message.clientMessageId) &&
-					m.clientMessageId === message.clientMessageId);
+      const matches = (m: Message) =>
+        m.id === message.id ||
+        (Boolean(message.clientMessageId) && m.clientMessageId === message.clientMessageId);
 
-			const existsSomewhere = current.pages.some((page) =>
-				page.messages.some(matches),
-			);
+      const existsSomewhere = current.pages.some((page) => page.messages.some(matches));
 
-			// Ya está: se reemplaza en su sitio (p. ej. el recibo de lectura ha cambiado).
-			if (existsSomewhere) {
-				return {
-					...current,
-					pages: current.pages.map((page) => ({
-						...page,
-						messages: page.messages.map((m) => (matches(m) ? message : m)),
-					})),
-				};
-			}
+      // Ya está: se reemplaza en su sitio (p. ej. el recibo de lectura ha cambiado).
+      if (existsSomewhere) {
+        return {
+          ...current,
+          pages: current.pages.map((page) => ({
+            ...page,
+            messages: page.messages.map((m) => (matches(m) ? message : m)),
+          })),
+        };
+      }
 
-			// Nuevo: va a la página MÁS RECIENTE, que es la 0.
-			const [newest, ...rest] = current.pages;
-			if (!newest) return current;
-			return {
-				...current,
-				pages: [
-					{ ...newest, messages: [...newest.messages, message] },
-					...rest,
-				],
-			};
-		},
-	);
+      // Nuevo: va a la página MÁS RECIENTE, que es la 0.
+      const [newest, ...rest] = current.pages;
+      if (!newest) return current;
+      return {
+        ...current,
+        pages: [{ ...newest, messages: [...newest.messages, message] }, ...rest],
+      };
+    },
+  );
 }
 
 /** Marca como leídos los mensajes indicados dentro de la caché de un hilo. */
 export function markMessagesReadInCache(
-	queryClient: QueryClient,
-	threadId: string,
-	messageIds: readonly string[],
-	readAtUtc: string,
+  queryClient: QueryClient,
+  threadId: string,
+  messageIds: readonly string[],
+  readAtUtc: string,
 ): void {
-	const ids = new Set(messageIds);
-	queryClient.setQueryData<InfiniteData<ThreadMessagesResponse>>(
-		messagingKeys.messages(threadId),
-		(current) =>
-			current
-				? {
-						...current,
-						pages: current.pages.map((page) => ({
-							...page,
-							messages: page.messages.map((m) =>
-								ids.has(m.id) ? { ...m, readAtUtc } : m,
-							),
-						})),
-					}
-				: current,
-	);
+  const ids = new Set(messageIds);
+  queryClient.setQueryData<InfiniteData<ThreadMessagesResponse>>(
+    messagingKeys.messages(threadId),
+    (current) =>
+      current
+        ? {
+            ...current,
+            pages: current.pages.map((page) => ({
+              ...page,
+              messages: page.messages.map((m) => (ids.has(m.id) ? { ...m, readAtUtc } : m)),
+            })),
+          }
+        : current,
+  );
 }
 
 export interface UseSendMessageMutationOptions {
-	onSuccess?: (
-		data: Message,
-		variables: { threadId: string; body: SendMessageRequest },
-	) => void;
-	onError?: (
-		error: unknown,
-		variables: { threadId: string; body: SendMessageRequest },
-	) => void;
+  onSuccess?: (data: Message, variables: { threadId: string; body: SendMessageRequest }) => void;
+  onError?: (error: unknown, variables: { threadId: string; body: SendMessageRequest }) => void;
 }
 
 /**
@@ -223,39 +206,31 @@ export interface UseSendMessageMutationOptions {
  * algo que la librería deba hacer a su aire. El backend es idempotente por
  * `clientMessageId`, así que reintentar es seguro cuando se decida hacerlo.
  */
-export function useSendMessageMutation(
-	options: UseSendMessageMutationOptions = {},
-) {
-	return useMutation<
-		Message,
-		unknown,
-		{ threadId: string; body: SendMessageRequest }
-	>({
-		mutationFn: ({ threadId, body }) => postMessage(threadId, body),
-		retry: false,
-		onSuccess: options.onSuccess,
-		onError: options.onError,
-	});
+export function useSendMessageMutation(options: UseSendMessageMutationOptions = {}) {
+  return useMutation<Message, unknown, { threadId: string; body: SendMessageRequest }>({
+    mutationFn: ({ threadId, body }) => postMessage(threadId, body),
+    retry: false,
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
 }
 
 export interface UseMarkThreadReadMutationOptions {
-	onSuccess?: (data: MarkThreadReadResponse) => void;
-	onError?: (error: unknown) => void;
+  onSuccess?: (data: MarkThreadReadResponse) => void;
+  onError?: (error: unknown) => void;
 }
 
-export function useMarkThreadReadMutation(
-	options: UseMarkThreadReadMutationOptions = {},
-) {
-	return useMutation<MarkThreadReadResponse, unknown, { threadId: string }>({
-		mutationFn: ({ threadId }) => postThreadRead(threadId),
-		onSuccess: options.onSuccess,
-		onError: options.onError,
-	});
+export function useMarkThreadReadMutation(options: UseMarkThreadReadMutationOptions = {}) {
+  return useMutation<MarkThreadReadResponse, unknown, { threadId: string }>({
+    mutationFn: ({ threadId }) => postThreadRead(threadId),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
 }
 
 export interface UseOpenThreadMutationOptions {
-	onSuccess?: (result: OpenThreadResult, variables: OpenThreadRequest) => void;
-	onError?: (error: unknown, variables: OpenThreadRequest) => void;
+  onSuccess?: (result: OpenThreadResult, variables: OpenThreadRequest) => void;
+  onError?: (error: unknown, variables: OpenThreadRequest) => void;
 }
 
 /**
@@ -268,21 +243,19 @@ export interface UseOpenThreadMutationOptions {
  * Invalida la bandeja SOLO cuando ha creado el hilo: si ya existía, la lista que hay
  * en caché ya lo contiene y refrescarla sería una petición para no cambiar nada.
  */
-export function useOpenThreadMutation(
-	options: UseOpenThreadMutationOptions = {},
-) {
-	const queryClient = useQueryClient();
-	return useMutation<OpenThreadResult, unknown, OpenThreadRequest>({
-		mutationFn: (body) => openThread(body),
-		retry: false,
-		onSuccess: (result, variables) => {
-			if (result.created) {
-				queryClient.invalidateQueries({ queryKey: messagingKeys.threads() });
-			}
-			options.onSuccess?.(result, variables);
-		},
-		onError: options.onError,
-	});
+export function useOpenThreadMutation(options: UseOpenThreadMutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<OpenThreadResult, unknown, OpenThreadRequest>({
+    mutationFn: (body) => openThread(body),
+    retry: false,
+    onSuccess: (result, variables) => {
+      if (result.created) {
+        queryClient.invalidateQueries({ queryKey: messagingKeys.threads() });
+      }
+      options.onSuccess?.(result, variables);
+    },
+    onError: options.onError,
+  });
 }
 
 /**
@@ -290,10 +263,10 @@ export function useOpenThreadMutation(
  * es una cortesía, no una operación de la que el usuario deba enterarse.
  */
 export function useTypingMutation() {
-	return useMutation<void, unknown, { threadId: string }>({
-		mutationFn: ({ threadId }) => postThreadTyping(threadId),
-		retry: false,
-	});
+  return useMutation<void, unknown, { threadId: string }>({
+    mutationFn: ({ threadId }) => postThreadTyping(threadId),
+    retry: false,
+  });
 }
 
 /**
@@ -306,20 +279,16 @@ export function useTypingMutation() {
  * que se sustituye completo en vez de parchear el booleano.
  */
 export function useSetThreadMutedMutation() {
-	const queryClient = useQueryClient();
-	return useMutation<Thread, unknown, { threadId: string; muted: boolean }>({
-		mutationFn: ({ threadId, muted }) => setThreadMuted(threadId, muted),
-		retry: false,
-		onSuccess: (updated) => {
-			queryClient.setQueryData<ThreadsResponse>(
-				messagingKeys.threads(),
-				(current) =>
-					current?.map((thread) =>
-						thread.id === updated.id ? updated : thread,
-					),
-			);
-		},
-	});
+  const queryClient = useQueryClient();
+  return useMutation<Thread, unknown, { threadId: string; muted: boolean }>({
+    mutationFn: ({ threadId, muted }) => setThreadMuted(threadId, muted),
+    retry: false,
+    onSuccess: (updated) => {
+      queryClient.setQueryData<ThreadsResponse>(messagingKeys.threads(), (current) =>
+        current?.map((thread) => (thread.id === updated.id ? updated : thread)),
+      );
+    },
+  });
 }
 
 /**
@@ -329,8 +298,8 @@ export function useSetThreadMutedMutation() {
  * gasta su datos sin decírselo. Si falla, se le dice y vuelve a elegir el fichero.
  */
 export function useUploadAttachmentMutation() {
-	return useMutation<UploadedAttachment, unknown, { file: File }>({
-		mutationFn: ({ file }) => uploadMessagingAttachment(file),
-		retry: false,
-	});
+  return useMutation<UploadedAttachment, unknown, { file: File }>({
+    mutationFn: ({ file }) => uploadMessagingAttachment(file),
+    retry: false,
+  });
 }

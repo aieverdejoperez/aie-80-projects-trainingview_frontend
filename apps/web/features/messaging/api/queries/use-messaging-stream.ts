@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // useMessagingLiveSync — la costura de TIEMPO REAL de la mensajería.
 //
@@ -22,135 +22,120 @@
 //
 // 📘 Guía de integración: `apps/web/docs/specs/MESSAGING_BACKEND_ALIGNMENT.md`.
 
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 
-import type { Thread, ThreadsResponse } from "../contracts";
-import {
-	isMessagingStreamEnabled,
-	subscribeToMessagingStream,
-} from "../contracts/stream.contract";
-import { messagingKeys } from "./query-keys";
-import { markMessagesReadInCache, upsertMessageInCache } from "./use-messaging";
+import type { Thread, ThreadsResponse } from '../contracts';
+import { isMessagingStreamEnabled, subscribeToMessagingStream } from '../contracts/stream.contract';
+import { messagingKeys } from './query-keys';
+import { markMessagesReadInCache, upsertMessageInCache } from './use-messaging';
 
 interface TypingSignal {
-	threadId: string;
-	label: string;
-	expiresAtMs: number;
+  threadId: string;
+  label: string;
+  expiresAtMs: number;
 }
 
 export interface UseMessagingLiveSyncParams {
-	threads: readonly Thread[];
-	activeThreadId: string | null;
+  threads: readonly Thread[];
+  activeThreadId: string | null;
 }
 
 export interface MessagingLiveSync {
-	/** "Ana está escribiendo…" para el hilo abierto, o null. */
-	typingLabel: string | null;
-	/** Estado del canal. `polling` cuando no hay SSE — útil para depurar, no se pinta. */
-	status: "polling" | "live" | "reconnecting";
+  /** "Ana está escribiendo…" para el hilo abierto, o null. */
+  typingLabel: string | null;
+  /** Estado del canal. `polling` cuando no hay SSE — útil para depurar, no se pinta. */
+  status: 'polling' | 'live' | 'reconnecting';
 }
 
 export function useMessagingLiveSync({
-	threads,
-	activeThreadId,
+  threads,
+  activeThreadId,
 }: UseMessagingLiveSyncParams): MessagingLiveSync {
-	const queryClient = useQueryClient();
-	const streamEnabled = isMessagingStreamEnabled();
+  const queryClient = useQueryClient();
+  const streamEnabled = isMessagingStreamEnabled();
 
-	const [typing, setTyping] = useState<TypingSignal | null>(null);
-	const [connected, setConnected] = useState(false);
+  const [typing, setTyping] = useState<TypingSignal | null>(null);
+  const [connected, setConnected] = useState(false);
 
-	// ── ① Canal en vivo ────────────────────────────────────────────────────────
-	useEffect(() => {
-		if (!streamEnabled) return;
+  // ── ① Canal en vivo ────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!streamEnabled) return;
 
-		return subscribeToMessagingStream({
-			onStatus: (status) => setConnected(status === "open"),
-			onEvent: (event) => {
-				switch (event.type) {
-					case "message.created":
-						upsertMessageInCache(queryClient, event.threadId, event.message);
-						// La fila de la bandeja (última línea, no leídos) la recalcula el servidor.
-						queryClient.invalidateQueries({
-							queryKey: messagingKeys.threads(),
-						});
-						break;
+    return subscribeToMessagingStream({
+      onStatus: (status) => setConnected(status === 'open'),
+      onEvent: (event) => {
+        switch (event.type) {
+          case 'message.created':
+            upsertMessageInCache(queryClient, event.threadId, event.message);
+            // La fila de la bandeja (última línea, no leídos) la recalcula el servidor.
+            queryClient.invalidateQueries({
+              queryKey: messagingKeys.threads(),
+            });
+            break;
 
-					case "message.read":
-						markMessagesReadInCache(
-							queryClient,
-							event.threadId,
-							event.messageIds,
-							event.readAtUtc,
-						);
-						break;
+          case 'message.read':
+            markMessagesReadInCache(queryClient, event.threadId, event.messageIds, event.readAtUtc);
+            break;
 
-					case "thread.typing":
-						setTyping({
-							threadId: event.threadId,
-							label: event.label,
-							expiresAtMs: Date.parse(event.expiresAtUtc),
-						});
-						break;
+          case 'thread.typing':
+            setTyping({
+              threadId: event.threadId,
+              label: event.label,
+              expiresAtMs: Date.parse(event.expiresAtUtc),
+            });
+            break;
 
-					case "thread.updated":
-						queryClient.setQueryData<ThreadsResponse>(
-							messagingKeys.threads(),
-							(current) =>
-								current
-									? current.map((t) =>
-											t.id === event.thread.id ? event.thread : t,
-										)
-									: current,
-						);
-						break;
-				}
-			},
-		});
-	}, [queryClient, streamEnabled]);
+          case 'thread.updated':
+            queryClient.setQueryData<ThreadsResponse>(messagingKeys.threads(), (current) =>
+              current ? current.map((t) => (t.id === event.thread.id ? event.thread : t)) : current,
+            );
+            break;
+        }
+      },
+    });
+  }, [queryClient, streamEnabled]);
 
-	// El aviso de "escribiendo" caduca solo: el evento de "ha dejado de escribir" es
-	// justo el que se pierde cuando se cae la conexión, y dejaría el indicador colgado.
-	useEffect(() => {
-		if (!typing) return;
-		const ms = typing.expiresAtMs - Date.now();
-		if (ms <= 0) {
-			setTyping(null);
-			return;
-		}
-		const timer = window.setTimeout(() => setTyping(null), ms);
-		return () => window.clearTimeout(timer);
-	}, [typing]);
+  // El aviso de "escribiendo" caduca solo: el evento de "ha dejado de escribir" es
+  // justo el que se pierde cuando se cae la conexión, y dejaría el indicador colgado.
+  useEffect(() => {
+    if (!typing) return;
+    const ms = typing.expiresAtMs - Date.now();
+    if (ms <= 0) {
+      setTyping(null);
+      return;
+    }
+    const timer = window.setTimeout(() => setTyping(null), ms);
+    return () => window.clearTimeout(timer);
+  }, [typing]);
 
-	// ── ② Sondeo: `updatedAtUtc` del hilo abierto como disparador ──────────────
-	const activeUpdatedAt = activeThreadId
-		? (threads.find((t) => t.id === activeThreadId)?.updatedAtUtc ?? null)
-		: null;
-	const seen = useRef<{ threadId: string; updatedAt: string } | null>(null);
+  // ── ② Sondeo: `updatedAtUtc` del hilo abierto como disparador ──────────────
+  const activeUpdatedAt = activeThreadId
+    ? (threads.find((t) => t.id === activeThreadId)?.updatedAtUtc ?? null)
+    : null;
+  const seen = useRef<{ threadId: string; updatedAt: string } | null>(null);
 
-	useEffect(() => {
-		if (streamEnabled) return;
-		if (!activeThreadId || !activeUpdatedAt) return;
+  useEffect(() => {
+    if (streamEnabled) return;
+    if (!activeThreadId || !activeUpdatedAt) return;
 
-		const previous = seen.current;
-		seen.current = { threadId: activeThreadId, updatedAt: activeUpdatedAt };
+    const previous = seen.current;
+    seen.current = { threadId: activeThreadId, updatedAt: activeUpdatedAt };
 
-		// Primera lectura de este hilo: la query ya está trayendo su histórico, revalidar
-		// ahora sería pedir dos veces lo mismo.
-		if (!previous || previous.threadId !== activeThreadId) return;
-		if (previous.updatedAt === activeUpdatedAt) return;
+    // Primera lectura de este hilo: la query ya está trayendo su histórico, revalidar
+    // ahora sería pedir dos veces lo mismo.
+    if (!previous || previous.threadId !== activeThreadId) return;
+    if (previous.updatedAt === activeUpdatedAt) return;
 
-		queryClient.invalidateQueries({
-			queryKey: messagingKeys.messages(activeThreadId),
-		});
-	}, [activeThreadId, activeUpdatedAt, queryClient, streamEnabled]);
+    queryClient.invalidateQueries({
+      queryKey: messagingKeys.messages(activeThreadId),
+    });
+  }, [activeThreadId, activeUpdatedAt, queryClient, streamEnabled]);
 
-	const typingLabel =
-		typing && typing.threadId === activeThreadId ? typing.label : null;
+  const typingLabel = typing && typing.threadId === activeThreadId ? typing.label : null;
 
-	return {
-		typingLabel,
-		status: streamEnabled ? (connected ? "live" : "reconnecting") : "polling",
-	};
+  return {
+    typingLabel,
+    status: streamEnabled ? (connected ? 'live' : 'reconnecting') : 'polling',
+  };
 }

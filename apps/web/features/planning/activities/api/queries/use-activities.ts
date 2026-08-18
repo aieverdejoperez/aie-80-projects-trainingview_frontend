@@ -9,26 +9,26 @@
 // las funciones tipadas del contrato. Los side effects viven en el container vía
 // onSuccess/onError.
 
-"use client";
+'use client';
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { ProgrammingEvent } from "../../../programming/api/contracts/programming-view.contract";
+import type { ProgrammingEvent } from '../../../programming/api/contracts/programming-view.contract';
 import {
-	type ActivitiesCatalogResponse,
-	type CreateActivityRequest,
-	type ScheduleActivityRequest,
-	type ScheduleActivityResponse,
-	createActivityRequest,
-	getActivitiesCatalog,
-	scheduleActivityRequest,
-} from "../contracts/activities.contract";
+  type ActivitiesCatalogResponse,
+  type CreateActivityRequest,
+  type ScheduleActivityRequest,
+  type ScheduleActivityResponse,
+  createActivityRequest,
+  getActivitiesCatalog,
+  scheduleActivityRequest,
+} from '../contracts/activities.contract';
 import {
-	type ActivityResultView,
-	type RecordActivityResultRequest,
-	recordActivityResultRequest,
-	removeActivityResultRequest,
-} from "../contracts/activity-result.contract";
+  type ActivityResultView,
+  type RecordActivityResultRequest,
+  recordActivityResultRequest,
+  removeActivityResultRequest,
+} from '../contracts/activity-result.contract';
 
 /**
  * Prefijo de la query del calendario (useCalendarViewQuery usa
@@ -36,19 +36,19 @@ import {
  * estado derivado (completed ↔ planned) que viaja en esa proyección, así que se
  * invalida entera. Mismo precedente que use-activity-visibility.ts.
  */
-export const CALENDAR_QUERY_KEY = ["planning", "calendar"] as const;
+export const CALENDAR_QUERY_KEY = ['planning', 'calendar'] as const;
 
 export function useActivitiesCatalogQuery() {
-	return useQuery<ActivitiesCatalogResponse>({
-		queryKey: ["planning", "activities", "catalog"],
-		queryFn: getActivitiesCatalog,
-		staleTime: 60 * 1000,
-	});
+  return useQuery<ActivitiesCatalogResponse>({
+    queryKey: ['planning', 'activities', 'catalog'],
+    queryFn: getActivitiesCatalog,
+    staleTime: 60 * 1000,
+  });
 }
 
 export interface UseCreateActivityMutationOptions {
-	onSuccess?: (data: ProgrammingEvent) => void;
-	onError?: (error: unknown) => void;
+  onSuccess?: (data: ProgrammingEvent) => void;
+  onError?: (error: unknown) => void;
 }
 
 /**
@@ -59,10 +59,10 @@ export interface UseCreateActivityMutationOptions {
  * lista de claves (ni necesitar un QueryClient propio en la capa de composición).
  */
 const CREATE_ACTIVITY_INVALIDATED_KEYS = [
-	CALENDAR_QUERY_KEY,
-	["planning", "programming"],
-	["planning", "day"],
-	["planning", "sessions"],
+  CALENDAR_QUERY_KEY,
+  ['planning', 'programming'],
+  ['planning', 'day'],
+  ['planning', 'sessions'],
 ] as const;
 
 /**
@@ -71,45 +71,40 @@ const CREATE_ACTIVITY_INVALIDATED_KEYS = [
  * la refactor CQRS). El 201 es la MISMA ProgrammingEventHeader que /calendar, así
  * que se invalidan las queries de planning para que el evento aparezca sin recarga.
  */
-export function useCreateActivityMutation(
-	options: UseCreateActivityMutationOptions = {},
-) {
-	const queryClient = useQueryClient();
-	return useMutation<ProgrammingEvent, unknown, CreateActivityRequest>({
-		mutationFn: (input) => createActivityRequest(input),
-		onSuccess: (data) => {
-			for (const queryKey of CREATE_ACTIVITY_INVALIDATED_KEYS) {
-				void queryClient.invalidateQueries({ queryKey });
-			}
-			options.onSuccess?.(data);
-		},
-		onError: options.onError,
-	});
+export function useCreateActivityMutation(options: UseCreateActivityMutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<ProgrammingEvent, unknown, CreateActivityRequest>({
+    mutationFn: (input) => createActivityRequest(input),
+    onSuccess: (data) => {
+      for (const queryKey of CREATE_ACTIVITY_INVALIDATED_KEYS) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
 }
 
 export interface UseScheduleActivityMutationOptions {
-	onSuccess?: (data: ScheduleActivityResponse) => void;
-	onError?: (error: unknown) => void;
+  onSuccess?: (data: ScheduleActivityResponse) => void;
+  onError?: (error: unknown) => void;
 }
 
-export function useScheduleActivityMutation(
-	options: UseScheduleActivityMutationOptions = {},
-) {
-	return useMutation<
-		ScheduleActivityResponse,
-		unknown,
-		{ activityId: string; body: ScheduleActivityRequest }
-	>({
-		mutationFn: ({ activityId, body }) =>
-			scheduleActivityRequest(activityId, body),
-		onSuccess: options.onSuccess,
-		onError: options.onError,
-	});
+export function useScheduleActivityMutation(options: UseScheduleActivityMutationOptions = {}) {
+  return useMutation<
+    ScheduleActivityResponse,
+    unknown,
+    { activityId: string; body: ScheduleActivityRequest }
+  >({
+    mutationFn: ({ activityId, body }) => scheduleActivityRequest(activityId, body),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
 }
 
 export interface UseRecordActivityResultMutationOptions {
-	onSuccess?: (data: ActivityResultView) => void;
-	onError?: (error: unknown) => void;
+  onSuccess?: (data: ActivityResultView) => void;
+  onError?: (error: unknown) => void;
 }
 
 /**
@@ -119,30 +114,29 @@ export interface UseRecordActivityResultMutationOptions {
  * `completed` derivado aparezca en la siguiente lectura.
  */
 export function useRecordActivityResultMutation(
-	options: UseRecordActivityResultMutationOptions = {},
+  options: UseRecordActivityResultMutationOptions = {},
 ) {
-	const queryClient = useQueryClient();
-	return useMutation<
-		ActivityResultView,
-		unknown,
-		{ activityId: string; body?: RecordActivityResultRequest }
-	>({
-		mutationFn: ({ activityId, body }) =>
-			recordActivityResultRequest(activityId, body ?? {}),
-		onSuccess: (data) => {
-			void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
-			void queryClient.invalidateQueries({
-				queryKey: ["planning", "programming"],
-			});
-			options.onSuccess?.(data);
-		},
-		onError: options.onError,
-	});
+  const queryClient = useQueryClient();
+  return useMutation<
+    ActivityResultView,
+    unknown,
+    { activityId: string; body?: RecordActivityResultRequest }
+  >({
+    mutationFn: ({ activityId, body }) => recordActivityResultRequest(activityId, body ?? {}),
+    onSuccess: (data) => {
+      void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'programming'],
+      });
+      options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
 }
 
 export interface UseRemoveActivityResultMutationOptions {
-	onSuccess?: () => void;
-	onError?: (error: unknown) => void;
+  onSuccess?: () => void;
+  onError?: (error: unknown) => void;
 }
 
 /**
@@ -151,18 +145,18 @@ export interface UseRemoveActivityResultMutationOptions {
  * calendario: la actividad vuelve a `planned` derivado en la siguiente lectura.
  */
 export function useRemoveActivityResultMutation(
-	options: UseRemoveActivityResultMutationOptions = {},
+  options: UseRemoveActivityResultMutationOptions = {},
 ) {
-	const queryClient = useQueryClient();
-	return useMutation<void, unknown, { activityId: string }>({
-		mutationFn: ({ activityId }) => removeActivityResultRequest(activityId),
-		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
-			void queryClient.invalidateQueries({
-				queryKey: ["planning", "programming"],
-			});
-			options.onSuccess?.();
-		},
-		onError: options.onError,
-	});
+  const queryClient = useQueryClient();
+  return useMutation<void, unknown, { activityId: string }>({
+    mutationFn: ({ activityId }) => removeActivityResultRequest(activityId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'programming'],
+      });
+      options.onSuccess?.();
+    },
+    onError: options.onError,
+  });
 }

@@ -7,23 +7,22 @@
 // schema and answers 202 (fire-and-forget contract) or 400. Persistence is server-side
 // only — nothing to mock beyond the acknowledgment.
 
-import { env } from "@/lib/env";
-import { FeedbackEventSchema } from "@tv/siku-contracts";
-import { http, HttpResponse } from "msw";
+import { env } from '@/lib/env';
+import { FeedbackEventSchema } from '@tv/siku-contracts';
+import { http, HttpResponse } from 'msw';
 
 // Mismo fallback que use-siku-stream.ts / feedback.ts.
-const SIKU_SERVICE_URL =
-	env.NEXT_PUBLIC_SIKU_SERVICE_URL || "http://localhost:3300";
+const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
 
 export const sikuFeedbackHandlers = [
-	http.post(`${SIKU_SERVICE_URL}/api/siku/feedback`, async ({ request }) => {
-		const body = FeedbackEventSchema.safeParse(await request.json());
-		if (!body.success) {
-			return HttpResponse.json(
-				{ error: "Invalid feedback event", issues: body.error.issues },
-				{ status: 400 },
-			);
-		}
-		return HttpResponse.json({ accepted: true }, { status: 202 });
-	}),
+  http.post(`${SIKU_SERVICE_URL}/api/siku/feedback`, async ({ request }) => {
+    const body = FeedbackEventSchema.safeParse(await request.json());
+    if (!body.success) {
+      return HttpResponse.json(
+        { error: 'Invalid feedback event', issues: body.error.issues },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({ accepted: true }, { status: 202 });
+  }),
 ];

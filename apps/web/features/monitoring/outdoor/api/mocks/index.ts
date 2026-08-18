@@ -1,2 +1,2 @@
 // Barrel — handlers MSW de monitoring/outdoor.
-export { outdoorHandlers } from "./outdoor.handlers";
+export { outdoorHandlers } from './outdoor.handlers';

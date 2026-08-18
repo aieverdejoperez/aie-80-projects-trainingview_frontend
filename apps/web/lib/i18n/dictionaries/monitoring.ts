@@ -7,37 +7,37 @@
 // Fallback honesto: en/ca/fr/de/it/pt = es hasta traducción real (TV-559). El
 // i18n:audit los marca como deuda pendiente — no se inventan traducciones.
 
-import type { Locale } from "../locales";
+import type { Locale } from '../locales';
 
 export type MonitoringDict = {
-	metric_time: string;
-	metric_distance: string;
-	metric_heart_rate: string;
-	metric_power: string;
-	metric_cadence: string;
-	metric_pace: string;
-	metric_speed: string;
-	unit_pace: string;
+  metric_time: string;
+  metric_distance: string;
+  metric_heart_rate: string;
+  metric_power: string;
+  metric_cadence: string;
+  metric_pace: string;
+  metric_speed: string;
+  unit_pace: string;
 };
 
 const es: MonitoringDict = {
-	metric_time: "Tiempo",
-	metric_distance: "Distancia",
-	metric_heart_rate: "Frecuencia cardíaca",
-	metric_power: "Potencia",
-	metric_cadence: "Cadencia",
-	metric_pace: "Ritmo",
-	metric_speed: "Velocidad",
-	unit_pace: "/km",
+  metric_time: 'Tiempo',
+  metric_distance: 'Distancia',
+  metric_heart_rate: 'Frecuencia cardíaca',
+  metric_power: 'Potencia',
+  metric_cadence: 'Cadencia',
+  metric_pace: 'Ritmo',
+  metric_speed: 'Velocidad',
+  unit_pace: '/km',
 };
 
 // Fallback honesto a `es` (deuda de traducción, ver cabecera + i18n:audit).
 export const MONITORING_DICTIONARIES: Record<Locale, MonitoringDict> = {
-	es,
-	en: es,
-	ca: es,
-	fr: es,
-	de: es,
-	it: es,
-	pt: es,
+  es,
+  en: es,
+  ca: es,
+  fr: es,
+  de: es,
+  it: es,
+  pt: es,
 };

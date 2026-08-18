@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // Hooks TanStack Query del feature user-profile.
 //
@@ -10,22 +10,20 @@
 // El feature expone hoy un único endpoint (PUT /users/me/profile → void).
 // Cuando se añadan más, cada uno tendrá su contract + su hook aquí.
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation } from '@tanstack/react-query';
 
-import { type UpdateProfileRequest, updateProfileRequest } from "../contracts";
+import { type UpdateProfileRequest, updateProfileRequest } from '../contracts';
 
 export interface UseUpdateProfileMutationOptions {
-	onSuccess?: (vars: UpdateProfileRequest) => void;
-	onError?: (error: unknown) => void;
+  onSuccess?: (vars: UpdateProfileRequest) => void;
+  onError?: (error: unknown) => void;
 }
 
 /** PUT /users/me/profile — actualiza el perfil del usuario autenticado. */
-export function useUpdateProfileMutation(
-	options: UseUpdateProfileMutationOptions = {},
-) {
-	return useMutation<void, unknown, UpdateProfileRequest>({
-		mutationFn: (input) => updateProfileRequest(input),
-		onSuccess: (_data, vars) => options.onSuccess?.(vars),
-		onError: options.onError,
-	});
+export function useUpdateProfileMutation(options: UseUpdateProfileMutationOptions = {}) {
+  return useMutation<void, unknown, UpdateProfileRequest>({
+    mutationFn: (input) => updateProfileRequest(input),
+    onSuccess: (_data, vars) => options.onSuccess?.(vars),
+    onError: options.onError,
+  });
 }

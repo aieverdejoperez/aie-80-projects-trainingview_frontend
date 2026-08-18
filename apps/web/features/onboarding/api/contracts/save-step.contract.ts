@@ -18,29 +18,29 @@
 //   La navegación al siguiente paso la deriva el cliente del store local
 //   (onboarding-store: nextStepOf), no del response. Ver TV-705.
 
-import { normalizeApiError } from "@/lib/api/api-error";
-import { apiClient } from "@/lib/api/client";
+import { normalizeApiError } from '@/lib/api/api-error';
+import { apiClient } from '@/lib/api/client';
 
 import {
-	type OnboardingProgressView,
-	OnboardingProgressViewSchema,
-	type OnboardingStepPayload,
-	OnboardingStepPayloadSchema,
-} from "./_shared";
+  type OnboardingProgressView,
+  OnboardingProgressViewSchema,
+  type OnboardingStepPayload,
+  OnboardingStepPayloadSchema,
+} from './_shared';
 
 export const OnboardingSaveStepResponseSchema = OnboardingProgressViewSchema;
 export type OnboardingSaveStepResponse = OnboardingProgressView;
 
 export async function saveOnboardingStep(
-	payload: OnboardingStepPayload,
+  payload: OnboardingStepPayload,
 ): Promise<OnboardingSaveStepResponse> {
-	const parsed = OnboardingStepPayloadSchema.parse(payload);
-	try {
-		const response = await apiClient
-			.put(`onboarding/step/${parsed.step}`, { json: parsed.data })
-			.json();
-		return OnboardingSaveStepResponseSchema.parse(response);
-	} catch (error) {
-		throw await normalizeApiError(error);
-	}
+  const parsed = OnboardingStepPayloadSchema.parse(payload);
+  try {
+    const response = await apiClient
+      .put(`onboarding/step/${parsed.step}`, { json: parsed.data })
+      .json();
+    return OnboardingSaveStepResponseSchema.parse(response);
+  } catch (error) {
+    throw await normalizeApiError(error);
+  }
 }

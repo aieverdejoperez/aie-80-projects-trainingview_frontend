@@ -9,21 +9,21 @@
 // El tipo rico EditorTab vive en lib/data/session-editor-types (capa de dominio del
 // editor, no api/).
 
-import type { ProgrammingSessionPlanSnapshot } from "@/features/planning/programming/api/contracts/programming-view.contract";
-import type { EditorTab } from "@/lib/data/session-editor-types";
+import type { ProgrammingSessionPlanSnapshot } from '@/features/planning/programming/api/contracts/programming-view.contract';
+import type { EditorTab } from '@/lib/data/session-editor-types';
 
 /** Estado del fetch del contrato GET training-sessions/{id} (capa API-ready). */
-export type SessionApiSync = "idle" | "loading" | "ready" | "error";
+export type SessionApiSync = 'idle' | 'loading' | 'ready' | 'error';
 
 export interface SessionEditorViewProps {
-	/** Tab activa del panel derecho (training/activity/exercises/tracks/report). */
-	activeTab: EditorTab;
-	/** UI flags */
-	isChatOpen: boolean;
-	isLibraryOpen: boolean;
-	/** Estado del contrato GET training-sessions/{id} (MSW en dev, backend real con flag). */
-	apiSync: SessionApiSync;
-	/** Copy del fallo cuando `apiSync === 'error'` (404 session_not_found, etc.). */
-	apiErrorMessage?: string;
-	sessionPlan?: ProgrammingSessionPlanSnapshot | null;
+  /** Tab activa del panel derecho (training/activity/exercises/tracks/report). */
+  activeTab: EditorTab;
+  /** UI flags */
+  isChatOpen: boolean;
+  isLibraryOpen: boolean;
+  /** Estado del contrato GET training-sessions/{id} (MSW en dev, backend real con flag). */
+  apiSync: SessionApiSync;
+  /** Copy del fallo cuando `apiSync === 'error'` (404 session_not_found, etc.). */
+  apiErrorMessage?: string;
+  sessionPlan?: ProgrammingSessionPlanSnapshot | null;
 }

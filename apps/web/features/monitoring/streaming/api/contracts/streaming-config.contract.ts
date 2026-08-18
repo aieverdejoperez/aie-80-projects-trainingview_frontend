@@ -9,22 +9,20 @@
 //   GET monitoring/streaming/config → StreamingConfigResponse
 //     `provider` / `streamUrl` solo presentes cuando `available` es true.
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 export const StreamingConfigResponseSchema = z
-	.object({
-		available: z.boolean(),
-		provider: z.string().min(1).optional(),
-		streamUrl: z.string().url().nullable().optional(),
-	})
-	.strict();
-export type StreamingConfigResponse = z.infer<
-	typeof StreamingConfigResponseSchema
->;
+  .object({
+    available: z.boolean(),
+    provider: z.string().min(1).optional(),
+    streamUrl: z.string().url().nullable().optional(),
+  })
+  .strict();
+export type StreamingConfigResponse = z.infer<typeof StreamingConfigResponseSchema>;
 
 /** GET monitoring/streaming/config — configuración de streaming en vivo. */
 export async function getStreamingConfig(): Promise<StreamingConfigResponse> {
-	const response = await apiClient.get("monitoring/streaming/config").json();
-	return StreamingConfigResponseSchema.parse(response);
+  const response = await apiClient.get('monitoring/streaming/config').json();
+  return StreamingConfigResponseSchema.parse(response);
 }

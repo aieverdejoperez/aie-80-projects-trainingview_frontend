@@ -114,7 +114,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
       }
 
       todaySchedule.push({
-        id: a.id || `act-${i}`,
+        id: a.activityId || `act-${i}`,
         title: a.title || 'Sesión programada',
         timeLabel,
         color: 'var(--color-primary)',
@@ -164,7 +164,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     stats,
     todaySession,
     todaySchedule,
-    referenceDate: dto.referenceDate,
+    referenceDate: dto.referenceDate ?? undefined,
     season,
     trainingLoad: null,
     feed: [],

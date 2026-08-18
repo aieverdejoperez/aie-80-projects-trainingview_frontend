@@ -18,7 +18,7 @@
 // el backend en cada petición (ver `docs/specs/PERMISSIONS_BACKEND_ALIGNMENT.md`): un
 // permiso comprobado en el navegador se salta editando `localStorage`.
 
-import { z } from "zod";
+import { z } from 'zod';
 
 /**
  * QUÉ se concede. Cuatro ámbitos separados y no un booleano "tiene acceso", porque son
@@ -28,21 +28,11 @@ import { z } from "zod";
  * El orden es el de sensibilidad creciente y la interfaz lo respeta al pintarlos: el
  * último es el que hay que mirar dos veces antes de conceder.
  */
-export const AccessScopeSchema = z.enum([
-	"plan",
-	"activities",
-	"metrics",
-	"health",
-]);
+export const AccessScopeSchema = z.enum(['plan', 'activities', 'metrics', 'health']);
 export type AccessScope = z.infer<typeof AccessScopeSchema>;
 
 /** Los cuatro ámbitos, en orden de sensibilidad. Para pintar listas sin escribirlas a mano. */
-export const ACCESS_SCOPES = [
-	"plan",
-	"activities",
-	"metrics",
-	"health",
-] as const;
+export const ACCESS_SCOPES = ['plan', 'activities', 'metrics', 'health'] as const;
 
 /**
  * Ámbitos que son CATEGORÍA ESPECIAL de datos (salud, RGPD art. 9).
@@ -52,10 +42,10 @@ export const ACCESS_SCOPES = [
  * peso, el sueño y las lesiones de un atleta sin que quede rastro en ninguna parte, y
  * eso es lo que este array marca como distinto.
  */
-export const SENSITIVE_SCOPES: readonly AccessScope[] = ["health"];
+export const SENSITIVE_SCOPES: readonly AccessScope[] = ['health'];
 
 export function isSensitiveScope(scope: AccessScope): boolean {
-	return SENSITIVE_SCOPES.includes(scope);
+  return SENSITIVE_SCOPES.includes(scope);
 }
 
 /**
@@ -65,10 +55,7 @@ export function isSensitiveScope(scope: AccessScope): boolean {
  * un acto, no una omisión. Es el mismo criterio que ya seguía el modal de invitar coach
  * y ahora es el de todo el producto.
  */
-export const DEFAULT_ACCESS_SCOPES: readonly AccessScope[] = [
-	"plan",
-	"activities",
-];
+export const DEFAULT_ACCESS_SCOPES: readonly AccessScope[] = ['plan', 'activities'];
 
 /**
  * Ámbito que cada lectura de datos ajenos CONSUME. Es la tabla que traduce "esta
@@ -79,20 +66,20 @@ export const DEFAULT_ACCESS_SCOPES: readonly AccessScope[] = [
  * parámetros, tal y como se escriben en los contratos.
  */
 export const SCOPE_BY_READ: Readonly<Record<string, AccessScope>> = {
-	// El plan y todo lo que lo edita.
-	"season/plan-detail": "plan",
-	"season/plan-versions": "plan",
-	"planning/sessions": "plan",
-	"planning/calendar-view": "plan",
-	"athletes/{id}/week": "plan",
-	// Lo que el atleta ha hecho de verdad.
-	activities: "activities",
-	"athletes/{id}": "activities",
-	athletes: "activities",
-	// Umbrales y curvas.
-	performance: "metrics",
-	"user-profile/zones": "metrics",
-	// Categoría especial.
-	"monitoring/live/{pin}": "health",
-	wellness: "health",
+  // El plan y todo lo que lo edita.
+  'season/plan-detail': 'plan',
+  'season/plan-versions': 'plan',
+  'planning/sessions': 'plan',
+  'planning/calendar-view': 'plan',
+  'athletes/{id}/week': 'plan',
+  // Lo que el atleta ha hecho de verdad.
+  activities: 'activities',
+  'athletes/{id}': 'activities',
+  athletes: 'activities',
+  // Umbrales y curvas.
+  performance: 'metrics',
+  'user-profile/zones': 'metrics',
+  // Categoría especial.
+  'monitoring/live/{pin}': 'health',
+  wellness: 'health',
 };

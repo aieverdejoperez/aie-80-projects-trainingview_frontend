@@ -1,112 +1,112 @@
 {
-	"products": [
-		{
-			"id": "prod-nutri-gel-001",
-			"name": "Gel energético Endurance (caja 12)",
-			"description": "Gel de carbohidratos 2:1 con electrolitos para esfuerzos largos. Sabor cítrico.",
-			"priceCents": 2490,
-			"currency": "EUR",
-			"category": "nutrition",
-			"imageUrl": "https://cdn.trainingview.com/marketplace/gel-endurance.jpg",
-			"rating": 4.6,
-			"inStock": true
-		},
-		{
-			"id": "prod-nutri-protein-002",
-			"name": "Proteína whey aislada 1kg",
-			"description": "Aislado de suero con 27g de proteína por toma. Sabor chocolate.",
-			"priceCents": 3990,
-			"currency": "EUR",
-			"category": "nutrition",
-			"imageUrl": "https://cdn.trainingview.com/marketplace/whey-isolate.jpg",
-			"rating": 4.8,
-			"inStock": true
-		},
-		{
-			"id": "prod-gear-bottle-003",
-			"name": "Bidón isotérmico 750ml",
-			"description": "Bidón de doble pared que mantiene la temperatura durante 4 horas.",
-			"priceCents": 1890,
-			"currency": "EUR",
-			"category": "gear",
-			"imageUrl": "https://cdn.trainingview.com/marketplace/bottle-750.jpg",
-			"rating": 4.3,
-			"inStock": true
-		},
-		{
-			"id": "prod-gear-roller-004",
-			"name": "Rodillo de masaje muscular",
-			"description": "Foam roller de densidad media para recuperación y movilidad post-sesión.",
-			"priceCents": 2790,
-			"currency": "EUR",
-			"category": "gear",
-			"imageUrl": "https://cdn.trainingview.com/marketplace/foam-roller.jpg",
-			"inStock": false
-		},
-		{
-			"id": "prod-plan-marathon-005",
-			"name": "Plan de maratón 16 semanas",
-			"description": "Plan estructurado de 16 semanas para correr tu primer maratón sub-4h.",
-			"priceCents": 4900,
-			"currency": "EUR",
-			"category": "training_plan",
-			"rating": 4.9,
-			"inStock": true
-		},
-		{
-			"id": "prod-plan-tri-006",
-			"name": "Plan triatlón olímpico 12 semanas",
-			"description": "Plan multideporte de natación, ciclismo y carrera para distancia olímpica.",
-			"priceCents": 5900,
-			"currency": "EUR",
-			"category": "training_plan",
-			"rating": 4.7,
-			"inStock": true
-		},
-		{
-			"id": "prod-apparel-jersey-007",
-			"name": "Maillot ciclismo aero TrainingView",
-			"description": "Maillot de competición con tejido aerodinámico y tres bolsillos traseros.",
-			"priceCents": 6990,
-			"currency": "EUR",
-			"category": "apparel",
-			"imageUrl": "https://cdn.trainingview.com/marketplace/jersey-aero.jpg",
-			"rating": 4.5,
-			"inStock": true
-		},
-		{
-			"id": "prod-apparel-socks-008",
-			"name": "Calcetines técnicos de running (pack 3)",
-			"description": "Calcetines de compresión ligera con zonas de ventilación.",
-			"priceCents": 1590,
-			"currency": "EUR",
-			"category": "apparel",
-			"imageUrl": "https://cdn.trainingview.com/marketplace/running-socks.jpg",
-			"rating": 4.2,
-			"inStock": true
-		},
-		{
-			"id": "prod-acc-strap-009",
-			"name": "Banda de frecuencia cardíaca HR-Pro",
-			"description": "Banda pectoral Bluetooth/ANT+ compatible con la app de TrainingView.",
-			"priceCents": 5490,
-			"currency": "EUR",
-			"category": "accessory",
-			"imageUrl": "https://cdn.trainingview.com/marketplace/hr-strap.jpg",
-			"rating": 4.4,
-			"inStock": true
-		},
-		{
-			"id": "prod-acc-bag-010",
-			"name": "Mochila transición triatlón 40L",
-			"description": "Mochila con compartimentos para casco, neopreno y zapatillas.",
-			"priceCents": 8900,
-			"currency": "EUR",
-			"category": "accessory",
-			"imageUrl": "https://cdn.trainingview.com/marketplace/tri-bag.jpg",
-			"rating": 4.1,
-			"inStock": false
-		}
-	],
-	"categories": ["nutrition", "gear", "training_plan", "apparel", "accessory"]
+  "products": [
+    {
+      "id": "prod-nutri-gel-001",
+      "name": "Gel energético Endurance (caja 12)",
+      "description": "Gel de carbohidratos 2:1 con electrolitos para esfuerzos largos. Sabor cítrico.",
+      "priceCents": 2490,
+      "currency": "EUR",
+      "category": "nutrition",
+      "imageUrl": "https://cdn.trainingview.com/marketplace/gel-endurance.jpg",
+      "rating": 4.6,
+      "inStock": true
+    },
+    {
+      "id": "prod-nutri-protein-002",
+      "name": "Proteína whey aislada 1kg",
+      "description": "Aislado de suero con 27g de proteína por toma. Sabor chocolate.",
+      "priceCents": 3990,
+      "currency": "EUR",
+      "category": "nutrition",
+      "imageUrl": "https://cdn.trainingview.com/marketplace/whey-isolate.jpg",
+      "rating": 4.8,
+      "inStock": true
+    },
+    {
+      "id": "prod-gear-bottle-003",
+      "name": "Bidón isotérmico 750ml",
+      "description": "Bidón de doble pared que mantiene la temperatura durante 4 horas.",
+      "priceCents": 1890,
+      "currency": "EUR",
+      "category": "gear",
+      "imageUrl": "https://cdn.trainingview.com/marketplace/bottle-750.jpg",
+      "rating": 4.3,
+      "inStock": true
+    },
+    {
+      "id": "prod-gear-roller-004",
+      "name": "Rodillo de masaje muscular",
+      "description": "Foam roller de densidad media para recuperación y movilidad post-sesión.",
+      "priceCents": 2790,
+      "currency": "EUR",
+      "category": "gear",
+      "imageUrl": "https://cdn.trainingview.com/marketplace/foam-roller.jpg",
+      "inStock": false
+    },
+    {
+      "id": "prod-plan-marathon-005",
+      "name": "Plan de maratón 16 semanas",
+      "description": "Plan estructurado de 16 semanas para correr tu primer maratón sub-4h.",
+      "priceCents": 4900,
+      "currency": "EUR",
+      "category": "training_plan",
+      "rating": 4.9,
+      "inStock": true
+    },
+    {
+      "id": "prod-plan-tri-006",
+      "name": "Plan triatlón olímpico 12 semanas",
+      "description": "Plan multideporte de natación, ciclismo y carrera para distancia olímpica.",
+      "priceCents": 5900,
+      "currency": "EUR",
+      "category": "training_plan",
+      "rating": 4.7,
+      "inStock": true
+    },
+    {
+      "id": "prod-apparel-jersey-007",
+      "name": "Maillot ciclismo aero TrainingView",
+      "description": "Maillot de competición con tejido aerodinámico y tres bolsillos traseros.",
+      "priceCents": 6990,
+      "currency": "EUR",
+      "category": "apparel",
+      "imageUrl": "https://cdn.trainingview.com/marketplace/jersey-aero.jpg",
+      "rating": 4.5,
+      "inStock": true
+    },
+    {
+      "id": "prod-apparel-socks-008",
+      "name": "Calcetines técnicos de running (pack 3)",
+      "description": "Calcetines de compresión ligera con zonas de ventilación.",
+      "priceCents": 1590,
+      "currency": "EUR",
+      "category": "apparel",
+      "imageUrl": "https://cdn.trainingview.com/marketplace/running-socks.jpg",
+      "rating": 4.2,
+      "inStock": true
+    },
+    {
+      "id": "prod-acc-strap-009",
+      "name": "Banda de frecuencia cardíaca HR-Pro",
+      "description": "Banda pectoral Bluetooth/ANT+ compatible con la app de TrainingView.",
+      "priceCents": 5490,
+      "currency": "EUR",
+      "category": "accessory",
+      "imageUrl": "https://cdn.trainingview.com/marketplace/hr-strap.jpg",
+      "rating": 4.4,
+      "inStock": true
+    },
+    {
+      "id": "prod-acc-bag-010",
+      "name": "Mochila transición triatlón 40L",
+      "description": "Mochila con compartimentos para casco, neopreno y zapatillas.",
+      "priceCents": 8900,
+      "currency": "EUR",
+      "category": "accessory",
+      "imageUrl": "https://cdn.trainingview.com/marketplace/tri-bag.jpg",
+      "rating": 4.1,
+      "inStock": false
+    }
+  ],
+  "categories": ["nutrition", "gear", "training_plan", "apparel", "accessory"]
 }

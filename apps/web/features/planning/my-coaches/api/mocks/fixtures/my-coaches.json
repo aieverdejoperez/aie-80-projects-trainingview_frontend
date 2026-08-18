@@ -1,164 +1,164 @@
 {
-	"coaches": [
-		{
-			"id": "coach-ana-trail",
-			"name": "Ana Ferrández",
-			"avatarUrl": "https://cdn.trainingview.test/avatars/coach-ana.png",
-			"sports": ["running", "trailrunning"],
-			"sportLabels": ["Running", "Trail running"],
-			"role": "Coach principal",
-			"relationship": "active",
-			"grants": [
-				{
-					"id": "grant-ana-coaching",
-					"target": {
-						"kind": "coaching",
-						"seasonId": null,
-						"seasonName": null
-					},
-					"access": {
-						"plan": true,
-						"activities": true,
-						"health": true,
-						"metrics": true
-					}
-				}
-			],
-			"sessionsPlanned": 128,
-			"since": "2025-09-01T00:00:00+00:00",
-			"lastActivityAtUtc": "2026-08-06T17:20:00+00:00",
-			"professionalKind": "head_coach"
-		},
-		{
-			"id": "coach-david-physio",
-			"name": "David Mora",
-			"sports": [],
-			"sportLabels": [],
-			"role": "Fisioterapeuta",
-			"relationship": "active",
-			"grants": [
-				{
-					"id": "grant-david-coaching",
-					"target": {
-						"kind": "coaching",
-						"seasonId": null,
-						"seasonName": null
-					},
-					"access": {
-						"plan": false,
-						"activities": true,
-						"health": true,
-						"metrics": false
-					}
-				}
-			],
-			"sessionsPlanned": 0,
-			"since": "2026-02-10T00:00:00+00:00",
-			"lastActivityAtUtc": "2026-08-05T11:00:00+00:00",
-			"professionalKind": "physio"
-		},
-		{
-			"id": "coach-marc-cycling",
-			"name": "Marc Oliveras",
-			"avatarUrl": "https://cdn.trainingview.test/avatars/coach-marc.png",
-			"sports": ["ciclismo"],
-			"sportLabels": ["Ciclismo"],
-			"role": "Ciclismo y transiciones",
-			"relationship": "active",
-			"grants": [
-				{
-					"id": "grant-marc-triatlon-2026",
-					"target": {
-						"kind": "season",
-						"seasonId": "season-triatlon-2026",
-						"seasonName": "Planning anual triatlón 2026"
-					},
-					"access": {
-						"plan": true,
-						"activities": true,
-						"health": false,
-						"metrics": true
-					}
-				},
-				{
-					"id": "grant-marc-invierno-2025",
-					"target": {
-						"kind": "season",
-						"seasonId": "season-invierno-2025",
-						"seasonName": "Base de invierno 2025"
-					},
-					"access": {
-						"plan": false,
-						"activities": true,
-						"health": false,
-						"metrics": false
-					}
-				}
-			],
-			"sessionsPlanned": 46,
-			"since": "2026-01-15T00:00:00+00:00",
-			"lastActivityAtUtc": "2026-08-04T09:05:00+00:00",
-			"professionalKind": "strength_coach"
-		},
-		{
-			"id": "coach-laia-swim",
-			"name": "Laia Puig",
-			"sports": ["natacion"],
-			"sportLabels": ["Natación"],
-			"role": "Técnica de nado",
-			"relationship": "invited",
-			"grants": [
-				{
-					"id": "grant-laia-triatlon-2026",
-					"target": {
-						"kind": "season",
-						"seasonId": "season-triatlon-2026",
-						"seasonName": "Planning anual triatlón 2026"
-					},
-					"access": {
-						"plan": true,
-						"activities": true,
-						"health": false,
-						"metrics": false
-					}
-				}
-			],
-			"sessionsPlanned": 0,
-			"invitedAtUtc": "2026-08-01T10:00:00+00:00",
-			"expiresAtUtc": "2026-08-15T10:00:00+00:00",
-			"email": "laia.puig@trainingview.test",
-			"professionalKind": "assistant_coach"
-		},
-		{
-			"id": "coach-jordi-strength",
-			"name": "Jordi Roca",
-			"avatarUrl": "https://cdn.trainingview.test/avatars/coach-jordi.png",
-			"sports": ["gimnasio"],
-			"sportLabels": ["Gimnasio"],
-			"role": "Fuerza",
-			"relationship": "past",
-			"grants": [],
-			"sessionsPlanned": 212,
-			"since": "2024-03-10T00:00:00+00:00",
-			"email": "jordi.roca@trainingview.test",
-			"endedAtUtc": "2026-05-30T00:00:00+00:00",
-			"professionalKind": "strength_coach"
-		}
-	],
-	"requests": [
-		{
-			"id": "coach-req-sergi",
-			"name": "Sergi Bonet",
-			"avatarUrl": "https://cdn.trainingview.test/avatars/coach-sergi.png",
-			"sports": ["triatlon"],
-			"sportLabels": ["Triatlón"],
-			"createdAtUtc": "2026-08-05T08:30:00+00:00",
-			"message": "Vi tu progresión en el medio de Calella. Trabajo la transición bici-carrera con grupo reducido en Barcelona y creo que puedo ayudarte a bajar de 4:45 en el próximo.",
-			"athleteCount": 14,
-			"mutualCount": 3,
-			"city": "Barcelona",
-			"requestedScopes": ["plan", "activities", "metrics"],
-			"expiresAtUtc": "2026-09-04T08:30:00+00:00"
-		}
-	]
+  "coaches": [
+    {
+      "id": "coach-ana-trail",
+      "name": "Ana Ferrández",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/coach-ana.png",
+      "sports": ["running", "trailrunning"],
+      "sportLabels": ["Running", "Trail running"],
+      "role": "Coach principal",
+      "relationship": "active",
+      "grants": [
+        {
+          "id": "grant-ana-coaching",
+          "target": {
+            "kind": "coaching",
+            "seasonId": null,
+            "seasonName": null
+          },
+          "access": {
+            "plan": true,
+            "activities": true,
+            "health": true,
+            "metrics": true
+          }
+        }
+      ],
+      "sessionsPlanned": 128,
+      "since": "2025-09-01T00:00:00+00:00",
+      "lastActivityAtUtc": "2026-08-06T17:20:00+00:00",
+      "professionalKind": "head_coach"
+    },
+    {
+      "id": "coach-david-physio",
+      "name": "David Mora",
+      "sports": [],
+      "sportLabels": [],
+      "role": "Fisioterapeuta",
+      "relationship": "active",
+      "grants": [
+        {
+          "id": "grant-david-coaching",
+          "target": {
+            "kind": "coaching",
+            "seasonId": null,
+            "seasonName": null
+          },
+          "access": {
+            "plan": false,
+            "activities": true,
+            "health": true,
+            "metrics": false
+          }
+        }
+      ],
+      "sessionsPlanned": 0,
+      "since": "2026-02-10T00:00:00+00:00",
+      "lastActivityAtUtc": "2026-08-05T11:00:00+00:00",
+      "professionalKind": "physio"
+    },
+    {
+      "id": "coach-marc-cycling",
+      "name": "Marc Oliveras",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/coach-marc.png",
+      "sports": ["ciclismo"],
+      "sportLabels": ["Ciclismo"],
+      "role": "Ciclismo y transiciones",
+      "relationship": "active",
+      "grants": [
+        {
+          "id": "grant-marc-triatlon-2026",
+          "target": {
+            "kind": "season",
+            "seasonId": "season-triatlon-2026",
+            "seasonName": "Planning anual triatlón 2026"
+          },
+          "access": {
+            "plan": true,
+            "activities": true,
+            "health": false,
+            "metrics": true
+          }
+        },
+        {
+          "id": "grant-marc-invierno-2025",
+          "target": {
+            "kind": "season",
+            "seasonId": "season-invierno-2025",
+            "seasonName": "Base de invierno 2025"
+          },
+          "access": {
+            "plan": false,
+            "activities": true,
+            "health": false,
+            "metrics": false
+          }
+        }
+      ],
+      "sessionsPlanned": 46,
+      "since": "2026-01-15T00:00:00+00:00",
+      "lastActivityAtUtc": "2026-08-04T09:05:00+00:00",
+      "professionalKind": "strength_coach"
+    },
+    {
+      "id": "coach-laia-swim",
+      "name": "Laia Puig",
+      "sports": ["natacion"],
+      "sportLabels": ["Natación"],
+      "role": "Técnica de nado",
+      "relationship": "invited",
+      "grants": [
+        {
+          "id": "grant-laia-triatlon-2026",
+          "target": {
+            "kind": "season",
+            "seasonId": "season-triatlon-2026",
+            "seasonName": "Planning anual triatlón 2026"
+          },
+          "access": {
+            "plan": true,
+            "activities": true,
+            "health": false,
+            "metrics": false
+          }
+        }
+      ],
+      "sessionsPlanned": 0,
+      "invitedAtUtc": "2026-08-01T10:00:00+00:00",
+      "expiresAtUtc": "2026-08-15T10:00:00+00:00",
+      "email": "laia.puig@trainingview.test",
+      "professionalKind": "assistant_coach"
+    },
+    {
+      "id": "coach-jordi-strength",
+      "name": "Jordi Roca",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/coach-jordi.png",
+      "sports": ["gimnasio"],
+      "sportLabels": ["Gimnasio"],
+      "role": "Fuerza",
+      "relationship": "past",
+      "grants": [],
+      "sessionsPlanned": 212,
+      "since": "2024-03-10T00:00:00+00:00",
+      "email": "jordi.roca@trainingview.test",
+      "endedAtUtc": "2026-05-30T00:00:00+00:00",
+      "professionalKind": "strength_coach"
+    }
+  ],
+  "requests": [
+    {
+      "id": "coach-req-sergi",
+      "name": "Sergi Bonet",
+      "avatarUrl": "https://cdn.trainingview.test/avatars/coach-sergi.png",
+      "sports": ["triatlon"],
+      "sportLabels": ["Triatlón"],
+      "createdAtUtc": "2026-08-05T08:30:00+00:00",
+      "message": "Vi tu progresión en el medio de Calella. Trabajo la transición bici-carrera con grupo reducido en Barcelona y creo que puedo ayudarte a bajar de 4:45 en el próximo.",
+      "athleteCount": 14,
+      "mutualCount": 3,
+      "city": "Barcelona",
+      "requestedScopes": ["plan", "activities", "metrics"],
+      "expiresAtUtc": "2026-09-04T08:30:00+00:00"
+    }
+  ]
 }

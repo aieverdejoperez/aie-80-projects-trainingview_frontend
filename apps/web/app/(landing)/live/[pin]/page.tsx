@@ -1,4 +1,4 @@
-import { LiveContainer } from "@/features/monitoring/live";
+import { LiveContainer } from '@/features/monitoring/live';
 
 // Visor PÚBLICO de telemetría en vivo por PIN (/{locale}/live/{pin}).
 //
@@ -7,17 +7,15 @@ import { LiveContainer } from "@/features/monitoring/live";
 // En Next 15 App Router `params` es una Promise → hay que await.
 
 export const metadata = {
-	title: "TrainingView — Monitorización en vivo",
-	description: "Telemetría de entrenamiento en tiempo real.",
-	robots: { index: false, follow: false },
+  title: 'TrainingView — Monitorización en vivo',
+  description: 'Telemetría de entrenamiento en tiempo real.',
+  robots: { index: false, follow: false },
 };
 
 // Telemetría en vivo: nada que cachear ni prerender.
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
-export default async function LivePage({
-	params,
-}: { params: Promise<{ pin: string }> }) {
-	const { pin } = await params;
-	return <LiveContainer pin={pin} />;
+export default async function LivePage({ params }: { params: Promise<{ pin: string }> }) {
+  const { pin } = await params;
+  return <LiveContainer pin={pin} />;
 }
