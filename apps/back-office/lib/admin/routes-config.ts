@@ -185,7 +185,15 @@ export const adminRoutesConfig = {
           },
         },
         coupons: { path: 'coupons', section: 'finance' },
-        kyc: { path: 'kyc', section: 'finance' },
+        verification: {
+          path: 'verification',
+          section: 'finance',
+          children: {
+            kyb: { path: 'kyb', section: 'finance' },
+            kyc: { path: 'kyc', section: 'finance' },
+            kybc: { path: 'kybc', section: 'finance' },
+          },
+        },
         tickets: { path: 'tickets', section: 'support' },
         events: { path: 'events', section: 'platform' },
       },

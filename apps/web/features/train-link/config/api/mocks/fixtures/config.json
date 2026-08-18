@@ -1,7 +1,0 @@
-{
-  "acceptingClients": true,
-  "hourlyRateCents": 5000,
-  "currency": "EUR",
-  "sports": ["running", "cycling", "triathlon"],
-  "autoAcceptProposals": false
-}

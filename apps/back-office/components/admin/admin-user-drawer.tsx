@@ -18,11 +18,13 @@ import {
   type PushSubscriptionView,
   type UserAuditLogPageResponse,
   type UserDetailUnavailableTabResponse,
+  type UserDeviceView,
   type UserProfileTabResponse,
   type UserRoleAssignment,
   type UserRoleAssignmentsTabResponse,
   type UserSubscriptionsTabResponse,
   fetchAdminUserAuditLogPage,
+  fetchAdminUserDevices,
   fetchAdminUserNotesTab,
   fetchAdminUserProfileTab,
   fetchAdminUserPushSubscriptions,
@@ -100,6 +102,9 @@ export function AdminUserDrawer({
   const [pushState, setPushState] = useState<LoadState<PushSubscriptionView[]>>(() =>
     createLoadState<PushSubscriptionView[]>(),
   );
+  const [devicesState, setDevicesState] = useState<LoadState<UserDeviceView[]>>(() =>
+    createLoadState<UserDeviceView[]>(),
+  );
   const [notesState, setNotesState] = useState<LoadState<UserDetailUnavailableTabResponse>>(() =>
     createLoadState<UserDetailUnavailableTabResponse>(),
   );
@@ -133,6 +138,7 @@ export function AdminUserDrawer({
       setRoleAssignmentsState(createLoadState<UserRoleAssignmentsTabResponse>());
       setSubscriptionsState(createLoadState<UserSubscriptionsTabResponse>());
       setPushState(createLoadState<PushSubscriptionView[]>());
+      setDevicesState(createLoadState<UserDeviceView[]>());
       setAuditState(createLoadState<UserAuditLogPageResponse>());
       setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
       setRoleCatalogState(createLoadState<RoleCatalogTextRecord[]>());
@@ -339,25 +345,23 @@ export function AdminUserDrawer({
 
     let cancelled = false;
     setPushState({ status: 'loading', data: null, error: null });
-    void fetchAdminUserPushSubscriptions(userId)
-      .then((data) => {
-        if (!cancelled) {
-          setPushState({ status: 'ready', data, error: null });
-        }
-      })
-      .catch((err) => {
+    setDevicesState({ status: 'loading', data: null, error: null });
+
+    void Promise.all([
+      fetchAdminUserPushSubscriptions(userId).catch((err) => {
         logError('admin-user-push-tab', err);
-        if (!cancelled) {
-          setPushState({
-            status: 'error',
-            data: null,
-            error:
-              err instanceof Error
-                ? err.message
-                : 'No se pudo cargar la pestaña Push Notifications.',
-          });
-        }
-      });
+        return [];
+      }),
+      fetchAdminUserDevices(userId).catch((err) => {
+        logError('admin-user-devices-tab', err);
+        return [];
+      }),
+    ]).then(([pushData, devicesData]) => {
+      if (!cancelled) {
+        setPushState({ status: 'ready', data: pushData, error: null });
+        setDevicesState({ status: 'ready', data: devicesData, error: null });
+      }
+    });
 
     return () => {
       cancelled = true;
@@ -671,7 +675,9 @@ export function AdminUserDrawer({
                 />
               )}
 
-              {userId && tab === 'push' && <PushTab state={pushState} userId={userId} />}
+              {userId && tab === 'push' && (
+                <PushTab state={pushState} devicesState={devicesState} userId={userId} />
+              )}
 
               {userId && tab === 'audit' && (
                 <AuditTab
@@ -1406,9 +1412,11 @@ function AuditTab({
 
 function PushTab({
   state,
+  devicesState,
   userId,
 }: {
   state: LoadState<PushSubscriptionView[]>;
+  devicesState: LoadState<UserDeviceView[]>;
   userId: string;
 }) {
   const [title, setTitle] = useState('');
@@ -1433,8 +1441,8 @@ function PushTab({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  if (state.status === 'loading' || state.status === 'idle') {
-    return <SectionLoader label="Cargando suscripciones push..." />;
+  if (state.status === 'loading' || state.status === 'idle' || devicesState.status === 'loading') {
+    return <SectionLoader label="Cargando suscripciones push y dispositivos..." />;
   }
 
   if (state.status === 'error') {
@@ -1442,6 +1450,7 @@ function PushTab({
   }
 
   const subscriptions = state.data ?? [];
+  const devices = devicesState.data ?? [];
 
   const QUICK_EMOJIS = ['🚨', '🏆', '🚴‍♂️', '🏃‍♀️', '🏊‍♂️', '⚡', '💬', '🔔', '📅', '🎯', '🔥'];
 
@@ -1570,6 +1579,131 @@ function PushTab({
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Sección 1: Dispositivos e Instalaciones PWA */}
+      <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              Dispositivos e Instalaciones PWA
+            </div>
+            <div className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              Hardware, navegadores e historial de instalación capturados por telemetría.
+            </div>
+          </div>
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
+            {devices.length} {devices.length === 1 ? 'dispositivo' : 'dispositivos'}
+          </span>
+        </div>
+
+        {devices.length === 0 ? (
+          <EmptyState>Sin dispositivos registrados aún</EmptyState>
+        ) : (
+          <div className="grid grid-cols-1 gap-2.5">
+            {devices.map((device) => {
+              const wasInstalledBeforeRegistration =
+                device.installedAt && device.linkedAt
+                  ? new Date(device.installedAt).getTime() < new Date(device.linkedAt).getTime()
+                  : false;
+
+              return (
+                <div
+                  key={device.id}
+                  className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 shadow-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">
+                        {device.platform === 'iOS' || device.deviceType === 'mobile'
+                          ? '📱'
+                          : device.deviceType === 'tablet'
+                            ? '📟'
+                            : '💻'}
+                      </span>
+                      <div className="flex flex-col">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-[13px] text-[color:var(--color-text-strong)]">
+                            {device.platform} · {device.browser}
+                          </span>
+                          {device.isStandalone ? (
+                            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              ⚡ PWA Standalone (Instalada)
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-slate-500/10 px-2 py-0.5 text-[10px] font-medium text-[color:var(--color-text-muted)]">
+                              🌐 Navegador Web
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
+                          ID: {device.deviceId}
+                        </span>
+                      </div>
+                    </div>
+
+                    {device.pushEndpoint && (
+                      <span className="rounded bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+                        🔔 Push Activo
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[color:var(--color-border-soft)] text-[11.5px] text-[color:var(--color-text-muted)]">
+                    <div>
+                      <span className="text-[color:var(--color-text-faint)] block text-[10px]">
+                        Instalación PWA:
+                      </span>
+                      <span className="font-medium text-[color:var(--color-text)]">
+                        {device.installedAt
+                          ? new Date(device.installedAt).toLocaleString('es-ES')
+                          : 'No instalada'}
+                      </span>
+                      {device.installedAt && (
+                        <span className="block text-[10px] text-[color:var(--color-text-faint)]">
+                          {wasInstalledBeforeRegistration
+                            ? '⚡ Instalada ANTES de registrarse'
+                            : `Vía ${device.installationSource || 'App'}`}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <span className="text-[color:var(--color-text-faint)] block text-[10px]">
+                        Primer acceso:
+                      </span>
+                      <span className="font-medium text-[color:var(--color-text)]">
+                        {new Date(device.firstSeenAt).toLocaleString('es-ES')}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-[color:var(--color-text-faint)] block text-[10px]">
+                        Última actividad:
+                      </span>
+                      <span className="font-medium text-[color:var(--color-text)]">
+                        {new Date(device.lastSeenAt).toLocaleString('es-ES')}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-[color:var(--color-text-faint)] block text-[10px]">
+                        Pantalla y Región:
+                      </span>
+                      <span className="font-medium text-[color:var(--color-text)]">
+                        {device.screenResolution || '—'} · {device.language || 'es'}
+                      </span>
+                      <span className="block text-[10px] text-[color:var(--color-text-faint)] truncate">
+                        {device.timeZone || '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Sección 2: Suscripciones Push */}
       <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
         <div className="flex items-center justify-between gap-3">
           <div>
