@@ -233,22 +233,21 @@ describe('buildDayDetail', () => {
     });
   });
 
-  it('presentationOf deriva el deporte a partir del prefijo del título si coincide', () => {
-    const resolver = (input: string | null | undefined) => {
-      if (input === 'Carrera') return { sport: 'running' as const, sportColor: '#FF7A00' };
-      if (input === 'Natación') return { sport: 'swimming' as const, sportColor: '#0EA5E9' };
-      if (input === 'Ciclismo') return { sport: 'cycling' as const, sportColor: '#8B5CF6' };
+  it('presentationOf resuelve el deporte y color estrictamente a partir del sportDisciplineId', () => {
+    const resolver = (id: string | null | undefined) => {
+      if (id === 'disc-carrera') return { sport: 'running' as const, sportColor: '#FF7A00' };
+      if (id === 'disc-natacion') return { sport: 'swimming' as const, sportColor: '#0EA5E9' };
+      if (id === 'disc-ciclismo') return { sport: 'cycling' as const, sportColor: '#8B5CF6' };
       return { sport: 'triathlon' as const, sportColor: '#EC4899' };
     };
 
-    const evCarrera = makeEvent({ title: 'Carrera · Series 6×800' });
-    const evNatacion = makeEvent({ title: 'Natación · Umbral 4×200' });
-    const evCiclismo = makeEvent({ title: 'Ciclismo · Intervalos FTP' });
-    const evGenerico = makeEvent({ title: 'Rodaje suave Z2' });
+    const evCarrera = makeEvent({ sportDisciplineId: 'disc-carrera' });
+    const evNatacion = makeEvent({ sportDisciplineId: 'disc-natacion' });
+    const evCiclismo = makeEvent({ sportDisciplineId: 'disc-ciclismo' });
 
     expect(presentationOf(evCarrera, resolver).sport).toBe('running');
+    expect(presentationOf(evCarrera, resolver).sportColor).toBe('#FF7A00');
     expect(presentationOf(evNatacion, resolver).sport).toBe('swimming');
     expect(presentationOf(evCiclismo, resolver).sport).toBe('cycling');
-    expect(presentationOf(evGenerico, resolver).sport).toBe('triathlon');
   });
 });
