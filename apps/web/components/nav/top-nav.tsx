@@ -209,29 +209,30 @@ export function TopNav({
       </header>
 
       {/* MOBILE BOTTOM NAV */}
-      <nav
-        // `overflow-x-auto`: la sub-navegación de temporada tiene SEIS entradas y a 390 px
-        // sumaban 151 px más que la pantalla — la última quedaba fuera, sin forma de
-        // llegar a ella. La barra de escritorio (`SubNavList`) ya se desliza así; ésta no,
-        // y era el mismo problema. `justify-around` sigue repartiendo cuando caben todas y
-        // deja de aplicar en cuanto desbordan, que es justo lo que hace falta.
-        className="fixed bottom-0 left-0 right-0 z-30 flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.05)] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
-        aria-label="Navegación principal móvil"
-        data-component-id="CMP-R007-NAV-MobileBottom"
-      >
-        {showSubNav && active?.sub ? (
-          <SubNavListMobile items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
-        ) : (
-          sections.map((section) => (
+      <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-col md:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+        {showSubNav && active?.sub && (
+          <nav
+            className="flex h-12 items-center gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Sub-navegación móvil"
+          >
+            <SubNavListMobile items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
+          </nav>
+        )}
+        <nav
+          className="flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label="Navegación principal móvil"
+          data-component-id="CMP-R007-NAV-MobileBottom"
+        >
+          {sections.map((section) => (
             <PrimaryItem
               key={section.id}
               section={section}
               active={active?.id === section.id}
               onClick={() => router.push(resolveNavRoute(section.route))}
             />
-          ))
-        )}
-      </nav>
+          ))}
+        </nav>
+      </div>
     </>
   );
 }

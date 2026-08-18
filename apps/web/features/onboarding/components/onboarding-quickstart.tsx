@@ -45,7 +45,7 @@ export function OnboardingQuickStart() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir asistente de inicio"
-          className="fixed bottom-6 right-24 z-30 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
+          className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] right-24 z-[90] md:bottom-6 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
         >
           <Zap className="h-5 w-5 fill-current" />
           <span className="font-semibold tracking-wide">Empezar</span>
@@ -61,7 +61,7 @@ export function OnboardingQuickStart() {
       {open && (
         <section
           aria-label="Progreso de inicio"
-          className="fixed bottom-24 right-6 z-30 flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+          className="fixed bottom-[calc(210px+env(safe-area-inset-bottom))] md:bottom-24 right-6 z-30 flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
         >
           {/* Header oscurecido como en la imagen */}
           <header className="flex items-center justify-between bg-[color:var(--color-text-strong)] px-5 py-4 text-[color:var(--color-surface)]">
@@ -86,7 +86,7 @@ export function OnboardingQuickStart() {
                   style={{ width: '75%' }}
                 />
               </div>
-              <span className="text-sm font-medium text-[color:var(--color-on-primary)]">75%</span>
+              <span className="text-sm font-medium text-[color:var(--color-text-strong)]">75%</span>
             </div>
 
             {/* Lista de pasos */}
@@ -100,12 +100,12 @@ export function OnboardingQuickStart() {
                       : 'cursor-pointer bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-border-soft)]'
                   }`}
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-on-primary)] shadow-sm">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm">
                     <step.icon className="h-4 w-4" />
                   </div>
 
                   <div className="flex flex-1 flex-col">
-                    <span className="text-sm font-semibold text-[color:var(--color-on-primary)]">
+                    <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
                       {step.title}
                     </span>
                     <span className="text-xs text-[color:var(--color-text-muted)]">
