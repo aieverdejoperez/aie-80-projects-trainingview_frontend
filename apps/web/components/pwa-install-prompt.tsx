@@ -1,6 +1,7 @@
 'use client';
 
 import { useNavLayoutStore } from '@/lib/nav/layout-store';
+import { initDeviceTracker, markInstallationEvent } from '@/lib/telemetry/device-tracker';
 import { Button } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { useQueryClient } from '@tanstack/react-query';
@@ -34,6 +35,8 @@ export function PwaInstallPrompt() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    initDeviceTracker();
+
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
@@ -44,8 +47,9 @@ export function PwaInstallPrompt() {
   }, []);
 
   useEffect(() => {
-    if (!profile || isLoading || !deferredPrompt) return;
+    if (isLoading || !profile || !deferredPrompt) return;
 
+    // Check prompt constraints
     const count = profile.pwa_install_prompt_count || 0;
     const lastPromptDate = profile.last_pwa_install_prompt_at
       ? new Date(profile.last_pwa_install_prompt_at)
@@ -84,6 +88,7 @@ export function PwaInstallPrompt() {
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === 'accepted') {
+      markInstallationEvent('pwa_prompt');
       setDeferredPrompt(null);
     }
   };

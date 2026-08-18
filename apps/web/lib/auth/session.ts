@@ -158,9 +158,20 @@ export function purgeTvLocalStorage(): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
     const keysToRemove: string[] = [];
+    const preservedKeys = new Set([
+      'tv_device_id',
+      'tv_first_seen_at',
+      'tv_installed_at',
+      'tv_installation_source',
+    ]);
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && (key.startsWith('tv_') || key.startsWith('tv:'))) {
+      if (
+        key &&
+        (key.startsWith('tv_') || key.startsWith('tv:')) &&
+        !preservedKeys.has(key) &&
+        !key.startsWith('tv_device_')
+      ) {
         keysToRemove.push(key);
       }
     }
