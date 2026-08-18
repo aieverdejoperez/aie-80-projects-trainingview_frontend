@@ -22,6 +22,14 @@ export const Events = {
     category: 'analytics',
     description: 'User clicked to install the PWA',
   },
+  'app.pwa.dismiss': {
+    category: 'analytics',
+    description: 'User dismissed the PWA install prompt',
+  },
+  'app.pwa.close': {
+    category: 'analytics',
+    description: 'User closed the PWA install prompt',
+  },
   'planning.season.retry_load': {
     category: 'analytics',
     description: 'User retried loading the season list',
