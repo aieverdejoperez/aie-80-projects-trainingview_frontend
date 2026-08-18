@@ -22,24 +22,24 @@
 //   (quedan undefined) y el mock los rellena. PENDIENTE backend: incluir el
 //   nombre/email del actor en el DTO de auditoría (resolución del user_id).
 
-import { apiClient } from '@shared/api';
-import { z } from 'zod';
+import { apiClient } from "@shared/api";
+import { z } from "zod";
 
 export const AuditLogViewSchema = z
-  .object({
-    auditId: z.string().uuid(),
-    actorUserId: z.string().uuid().nullable(),
-    /** Identidad legible del actor (FE-first; backend pendiente). */
-    actorName: z.string().nullish(),
-    actorEmail: z.string().nullish(),
-    eventType: z.string(),
-    category: z.string(),
-    message: z.string(),
-    createdAt: z.string().datetime(),
-    ipAddress: z.string().nullable(),
-    userAgent: z.string().nullable(),
-  })
-  .strict();
+	.object({
+		auditId: z.string().uuid(),
+		actorUserId: z.string().uuid().nullable(),
+		/** Identidad legible del actor (FE-first; backend pendiente). */
+		actorName: z.string().nullish(),
+		actorEmail: z.string().nullish(),
+		eventType: z.string(),
+		category: z.string(),
+		message: z.string(),
+		createdAt: z.string().datetime(),
+		ipAddress: z.string().nullable(),
+		userAgent: z.string().nullable(),
+	})
+	.strict();
 export type AuditLogView = z.infer<typeof AuditLogViewSchema>;
 
 export const AuditLogListResponseSchema = z.array(AuditLogViewSchema);
@@ -50,10 +50,10 @@ export type AuditLogListResponse = z.infer<typeof AuditLogListResponseSchema>;
  * Sin query params: el backend real no los soporta; el filtrado vive en cliente.
  */
 export async function fetchAuditLog(): Promise<AuditLogListResponse> {
-  const response = await apiClient
-    .get('backoffice/audits', {
-      throwHttpErrors: false,
-    })
-    .json();
-  return AuditLogListResponseSchema.parse(response);
+	const response = await apiClient
+		.get("backoffice/audits", {
+			throwHttpErrors: false,
+		})
+		.json();
+	return AuditLogListResponseSchema.parse(response);
 }

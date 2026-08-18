@@ -7,6 +7,7 @@ import { TopNav } from '@/components/nav/top-nav';
 import { SikuPlanChat } from '@/components/seasons/siku-plan-chat';
 import { useMeProfileQuery } from '@/features/account/api/queries';
 import { useAuthMeQuery } from '@/features/auth/api/queries';
+import { OnboardingQuickStart } from '@/features/onboarding/components/onboarding-quickstart';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessTokenExpiresAt } from '@/lib/auth/session';
 import { usePathname } from 'next/navigation';
@@ -98,6 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         onClose={() => setAvAnchor(null)}
       />
       <SikuPlanChat />
+      <OnboardingQuickStart />
     </div>
   );
 }

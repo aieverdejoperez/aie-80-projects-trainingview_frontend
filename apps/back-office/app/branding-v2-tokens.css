@@ -24,7 +24,7 @@
  * ========================================================================== */
 
 @theme {
-  /* ==========================================================================
+	/* ==========================================================================
    * Colors
    * ==========================================================================
    * Roles: surface | primary | text | border | danger | warn
@@ -32,36 +32,36 @@
    * como tokens separados para preservar la semantica de uso.
    * ------------------------------------------------------------------------ */
 
-  /* Colores = ALIAS a los tokens canónicos (theme.css). Single-source: si cambia
+	/* Colores = ALIAS a los tokens canónicos (theme.css). Single-source: si cambia
      la marca, el back-office la sigue sin tocar este fichero. Solo se mantienen
      hardcoded los tints específicos sin equivalente canónico (danger-bg, warning-bg). */
 
-  /* Surfaces */
-  --brand-v2-color-surface-page: var(--color-surface);
-  --brand-v2-color-surface-hero-bg: var(--color-bg);
-  --brand-v2-color-surface-muted: var(--color-surface-muted);
+	/* Surfaces */
+	--brand-v2-color-surface-page: var(--color-surface);
+	--brand-v2-color-surface-hero-bg: var(--color-bg);
+	--brand-v2-color-surface-muted: var(--color-surface-muted);
 
-  /* Primary (accent / CTA) */
-  --brand-v2-color-primary: var(--color-primary);
+	/* Primary (accent / CTA) */
+	--brand-v2-color-primary: var(--color-primary);
 
-  /* Text */
-  --brand-v2-color-text-primary: var(--color-text-strong);
-  --brand-v2-color-text-secondary: var(--color-text-muted);
-  --brand-v2-color-text-caption: var(--color-text-muted);
+	/* Text */
+	--brand-v2-color-text-primary: var(--color-text-strong);
+	--brand-v2-color-text-secondary: var(--color-text-muted);
+	--brand-v2-color-text-caption: var(--color-text-muted);
 
-  /* Borders */
-  --brand-v2-color-border-divider: var(--color-border-soft);
-  --brand-v2-color-border-checkbox: var(--color-border);
+	/* Borders */
+	--brand-v2-color-border-divider: var(--color-border-soft);
+	--brand-v2-color-border-checkbox: var(--color-border);
 
-  /* Danger */
-  --brand-v2-color-danger: var(--color-danger);
-  --brand-v2-color-danger-bg: #fdeaea; /* tint suave sin equivalente canónico */
-  --brand-v2-color-danger-text: var(--color-danger);
+	/* Danger */
+	--brand-v2-color-danger: var(--color-danger);
+	--brand-v2-color-danger-bg: #fdeaea; /* tint suave sin equivalente canónico */
+	--brand-v2-color-danger-text: var(--color-danger);
 
-  /* Warning */
-  --brand-v2-color-warning-bg: #fffbeb; /* tint suave sin equivalente canónico */
+	/* Warning */
+	--brand-v2-color-warning-bg: #fffbeb; /* tint suave sin equivalente canónico */
 
-  /* ==========================================================================
+	/* ==========================================================================
    * Typography
    * ==========================================================================
    * Dos familias: Montserrat (display / caption) y Hanken Grotesk (body).
@@ -70,106 +70,106 @@
    * Tamaños en px segun el branding (no rem) para fidelidad con Figma.
    * ------------------------------------------------------------------------ */
 
-  /* Families
+	/* Families
    * Las CSS vars `--brand-v2-font-montserrat` y `--brand-v2-font-hanken` las
    * inyecta next/font/google en `app/layout.tsx` (subsets latin, display swap).
    * Fallback a "Montserrat"/"Hanken Grotesk" literal por si el layout no se
    * monta (SSR error / tests jsdom) o el FOUT muestra la familia nombrada.
    * TODO futuro: si se decide consolidar a una sola familia o cambiar a
    * alternativas mas ligeras, actualizar AQUI + `app/layout.tsx`. */
-  --brand-v2-font-family-display: var(--font-display), system-ui, sans-serif;
-  --brand-v2-font-family-body: var(--font-body), system-ui, sans-serif;
+	--brand-v2-font-family-display: var(--font-display), system-ui, sans-serif;
+	--brand-v2-font-family-body: var(--font-body), system-ui, sans-serif;
 
-  /* Wordmark */
-  --brand-v2-text-wordmark-font: var(--brand-v2-font-family-display);
-  --brand-v2-text-wordmark-weight: 800;
-  --brand-v2-text-wordmark-size: 16px;
-  --brand-v2-text-wordmark-line-height: normal;
-  --brand-v2-text-wordmark-letter-spacing: -0.8px;
+	/* Wordmark */
+	--brand-v2-text-wordmark-font: var(--brand-v2-font-family-display);
+	--brand-v2-text-wordmark-weight: 800;
+	--brand-v2-text-wordmark-size: 16px;
+	--brand-v2-text-wordmark-line-height: normal;
+	--brand-v2-text-wordmark-letter-spacing: -0.8px;
 
-  /* Display hero
+	/* Display hero
    * Desktop = nodos Figma desktop (64/56/-2px). Mobile = nodos Figma mobile
    * 9405:59 etc. (26/32/-0.5px). Cambio mediante Tailwind responsive prefix
    * en el consumidor: `text-[length:var(--...mobile)] lg:text-[length:var(--...)]`.
    * Mantener un solo CSS para 100 % responsive — sin breakpoint hardcoded en
    * el token (la decisión de breakpoint vive en el JSX). */
-  --brand-v2-text-display-hero-font: var(--brand-v2-font-family-display);
-  --brand-v2-text-display-hero-weight: 800;
-  --brand-v2-text-display-hero-size: 64px;
-  --brand-v2-text-display-hero-line-height: 56px;
-  --brand-v2-text-display-hero-letter-spacing: -2px;
-  --brand-v2-text-display-hero-size-mobile: 26px;
-  --brand-v2-text-display-hero-line-height-mobile: 32px;
-  --brand-v2-text-display-hero-letter-spacing-mobile: -0.5px;
+	--brand-v2-text-display-hero-font: var(--brand-v2-font-family-display);
+	--brand-v2-text-display-hero-weight: 800;
+	--brand-v2-text-display-hero-size: 64px;
+	--brand-v2-text-display-hero-line-height: 56px;
+	--brand-v2-text-display-hero-letter-spacing: -2px;
+	--brand-v2-text-display-hero-size-mobile: 26px;
+	--brand-v2-text-display-hero-line-height-mobile: 32px;
+	--brand-v2-text-display-hero-letter-spacing-mobile: -0.5px;
 
-  /* Title H1 */
-  --brand-v2-text-title-h1-font: var(--brand-v2-font-family-display);
-  --brand-v2-text-title-h1-weight: 700;
-  --brand-v2-text-title-h1-size: 26px;
-  --brand-v2-text-title-h1-line-height: 32px;
+	/* Title H1 */
+	--brand-v2-text-title-h1-font: var(--brand-v2-font-family-display);
+	--brand-v2-text-title-h1-weight: 700;
+	--brand-v2-text-title-h1-size: 26px;
+	--brand-v2-text-title-h1-line-height: 32px;
 
-  /* Title status */
-  --brand-v2-text-title-status-font: var(--brand-v2-font-family-display);
-  --brand-v2-text-title-status-weight: 800;
-  --brand-v2-text-title-status-size: 28px;
-  --brand-v2-text-title-status-line-height: normal;
+	/* Title status */
+	--brand-v2-text-title-status-font: var(--brand-v2-font-family-display);
+	--brand-v2-text-title-status-weight: 800;
+	--brand-v2-text-title-status-size: 28px;
+	--brand-v2-text-title-status-line-height: normal;
 
-  /* Body */
-  --brand-v2-text-body-font: var(--brand-v2-font-family-body);
-  --brand-v2-text-body-weight: 400;
-  --brand-v2-text-body-size: 15px;
-  --brand-v2-text-body-line-height: 22px;
+	/* Body */
+	--brand-v2-text-body-font: var(--brand-v2-font-family-body);
+	--brand-v2-text-body-weight: 400;
+	--brand-v2-text-body-size: 15px;
+	--brand-v2-text-body-line-height: 22px;
 
-  /* Body hint */
-  --brand-v2-text-body-hint-font: var(--brand-v2-font-family-body);
-  --brand-v2-text-body-hint-weight: 400;
-  --brand-v2-text-body-hint-size: 13px;
+	/* Body hint */
+	--brand-v2-text-body-hint-font: var(--brand-v2-font-family-body);
+	--brand-v2-text-body-hint-weight: 400;
+	--brand-v2-text-body-hint-size: 13px;
 
-  /* Input value */
-  --brand-v2-text-input-value-font: var(--brand-v2-font-family-body);
-  --brand-v2-text-input-value-weight: 400;
-  --brand-v2-text-input-value-size: 14px;
+	/* Input value */
+	--brand-v2-text-input-value-font: var(--brand-v2-font-family-body);
+	--brand-v2-text-input-value-weight: 400;
+	--brand-v2-text-input-value-size: 14px;
 
-  /* Checkbox label */
-  --brand-v2-text-checkbox-label-font: var(--brand-v2-font-family-body);
-  --brand-v2-text-checkbox-label-weight: 500;
-  --brand-v2-text-checkbox-label-size: 14px;
+	/* Checkbox label */
+	--brand-v2-text-checkbox-label-font: var(--brand-v2-font-family-body);
+	--brand-v2-text-checkbox-label-weight: 500;
+	--brand-v2-text-checkbox-label-size: 14px;
 
-  /* Button label */
-  --brand-v2-text-button-label-font: var(--brand-v2-font-family-body);
-  --brand-v2-text-button-label-weight: 700;
-  --brand-v2-text-button-label-size: 16px;
+	/* Button label */
+	--brand-v2-text-button-label-font: var(--brand-v2-font-family-body);
+	--brand-v2-text-button-label-weight: 700;
+	--brand-v2-text-button-label-size: 16px;
 
-  /* Input label */
-  --brand-v2-text-input-label-font: var(--brand-v2-font-family-display);
-  --brand-v2-text-input-label-weight: 400;
-  --brand-v2-text-input-label-size: 13px;
+	/* Input label */
+	--brand-v2-text-input-label-font: var(--brand-v2-font-family-display);
+	--brand-v2-text-input-label-weight: 400;
+	--brand-v2-text-input-label-size: 13px;
 
-  /* Caption tight */
-  --brand-v2-text-caption-tight-font: var(--brand-v2-font-family-display);
-  --brand-v2-text-caption-tight-weight: 400;
-  --brand-v2-text-caption-tight-size: 11px;
-  --brand-v2-text-caption-tight-line-height: 17.6px;
-  --brand-v2-text-caption-tight-letter-spacing: 1.98px;
+	/* Caption tight */
+	--brand-v2-text-caption-tight-font: var(--brand-v2-font-family-display);
+	--brand-v2-text-caption-tight-weight: 400;
+	--brand-v2-text-caption-tight-size: 11px;
+	--brand-v2-text-caption-tight-line-height: 17.6px;
+	--brand-v2-text-caption-tight-letter-spacing: 1.98px;
 
-  /* Caption wide */
-  --brand-v2-text-caption-wide-font: var(--brand-v2-font-family-display);
-  --brand-v2-text-caption-wide-weight: 400;
-  --brand-v2-text-caption-wide-size: 10px;
-  --brand-v2-text-caption-wide-line-height: 16px;
-  --brand-v2-text-caption-wide-letter-spacing: 0.6px;
+	/* Caption wide */
+	--brand-v2-text-caption-wide-font: var(--brand-v2-font-family-display);
+	--brand-v2-text-caption-wide-weight: 400;
+	--brand-v2-text-caption-wide-size: 10px;
+	--brand-v2-text-caption-wide-line-height: 16px;
+	--brand-v2-text-caption-wide-letter-spacing: 0.6px;
 
-  /* Meter helper */
-  --brand-v2-text-meter-helper-font: var(--brand-v2-font-family-body);
-  --brand-v2-text-meter-helper-weight: 600;
-  --brand-v2-text-meter-helper-size: 11.5px;
+	/* Meter helper */
+	--brand-v2-text-meter-helper-font: var(--brand-v2-font-family-body);
+	--brand-v2-text-meter-helper-weight: 600;
+	--brand-v2-text-meter-helper-size: 11.5px;
 
-  /* Input helper / error */
-  --brand-v2-text-input-helper-error-font: var(--brand-v2-font-family-body);
-  --brand-v2-text-input-helper-error-weight: 400;
-  --brand-v2-text-input-helper-error-size: 12px;
+	/* Input helper / error */
+	--brand-v2-text-input-helper-error-font: var(--brand-v2-font-family-body);
+	--brand-v2-text-input-helper-error-weight: 400;
+	--brand-v2-text-input-helper-error-size: 12px;
 
-  /* ==========================================================================
+	/* ==========================================================================
    * Spacing & Sizing
    * ==========================================================================
    * Incluye paddings, gaps de stack, dimensiones fijas (input height, iconos,
@@ -177,62 +177,62 @@
    * porque comparten origen (medidas en px del branding consolidado).
    * ------------------------------------------------------------------------ */
 
-  /* Hero layout
+	/* Hero layout
    * Desktop: padding lateral 72px + vertical 60px en hero-left, 64px en hero-right.
    * Mobile: padding lateral 28px + vertical 32px (medidas Figma nodos 9405:*).
    * Aplicar mobile-first en el consumidor con responsive prefix Tailwind. */
-  --brand-v2-space-hero-x: 72px;
-  --brand-v2-space-hero-y: 60px;
-  --brand-v2-space-hero-right: 64px;
-  --brand-v2-space-hero-stack: 16px;
-  --brand-v2-space-mobile-x: 28px;
-  --brand-v2-space-mobile-y: 32px;
+	--brand-v2-space-hero-x: 72px;
+	--brand-v2-space-hero-y: 60px;
+	--brand-v2-space-hero-right: 64px;
+	--brand-v2-space-hero-stack: 16px;
+	--brand-v2-space-mobile-x: 28px;
+	--brand-v2-space-mobile-y: 32px;
 
-  /* Form layout */
-  --brand-v2-space-form-column-width: 420px;
-  --brand-v2-space-form-stack: 24px;
-  --brand-v2-space-title-gap: 12px;
-  --brand-v2-space-input-stack: 6px;
-  --brand-v2-space-checkbox-row: 8px;
-  --brand-v2-space-divider-gap: 12px;
-  --brand-v2-space-oauth-row: 16px;
-  --brand-v2-space-progress-hint: 8px;
-  --brand-v2-space-meter-bars: 6px;
-  --brand-v2-space-meter-group: 8px;
+	/* Form layout */
+	--brand-v2-space-form-column-width: 420px;
+	--brand-v2-space-form-stack: 24px;
+	--brand-v2-space-title-gap: 12px;
+	--brand-v2-space-input-stack: 6px;
+	--brand-v2-space-checkbox-row: 8px;
+	--brand-v2-space-divider-gap: 12px;
+	--brand-v2-space-oauth-row: 16px;
+	--brand-v2-space-progress-hint: 8px;
+	--brand-v2-space-meter-bars: 6px;
+	--brand-v2-space-meter-group: 8px;
 
-  /* Component paddings */
-  --brand-v2-space-input-px: 12px;
-  --brand-v2-space-input-py: 10px;
-  --brand-v2-space-button-px: 20px;
-  --brand-v2-space-button-py: 14px;
-  --brand-v2-space-pill-px: 12px;
-  --brand-v2-space-pill-py: 4px;
+	/* Component paddings */
+	--brand-v2-space-input-px: 12px;
+	--brand-v2-space-input-py: 10px;
+	--brand-v2-space-button-px: 20px;
+	--brand-v2-space-button-py: 14px;
+	--brand-v2-space-pill-px: 12px;
+	--brand-v2-space-pill-py: 4px;
 
-  /* Fixed sizes */
-  --brand-v2-size-input-height: 40px;
-  --brand-v2-size-social: 48px;
-  --brand-v2-size-brand-badge: 96px;
-  --brand-v2-size-brand-badge-icon: 54px;
-  --brand-v2-size-icon-sm: 16px;
-  --brand-v2-size-icon-md: 20px;
-  --brand-v2-size-accent-line-w: 96px;
-  --brand-v2-size-accent-line-h: 4px;
-  --brand-v2-size-meter-bar-h: 5px;
+	/* Fixed sizes */
+	--brand-v2-size-input-height: 40px;
+	--brand-v2-size-social: 48px;
+	--brand-v2-size-brand-badge: 96px;
+	--brand-v2-size-brand-badge-icon: 54px;
+	--brand-v2-size-icon-sm: 16px;
+	--brand-v2-size-icon-md: 20px;
+	--brand-v2-size-accent-line-w: 96px;
+	--brand-v2-size-accent-line-h: 4px;
+	--brand-v2-size-meter-bar-h: 5px;
 
-  /* Opacity */
-  --brand-v2-opacity-button-loading: 0.85;
+	/* Opacity */
+	--brand-v2-opacity-button-loading: 0.85;
 
-  /* ==========================================================================
+	/* ==========================================================================
    * Radii
    * ==========================================================================
    * `--brand-v2-radius-badge` se deriva de --brand-v2-size-brand-badge / 2
    * (96 / 2 = 48px) para mantener forma de circulo perfecto.
    * ------------------------------------------------------------------------ */
-  --brand-v2-radius-pill: 9999px;
-  --brand-v2-radius-checkbox: 4px;
-  --brand-v2-radius-badge: 48px;
+	--brand-v2-radius-pill: 9999px;
+	--brand-v2-radius-checkbox: 4px;
+	--brand-v2-radius-badge: 48px;
 
-  /* ==========================================================================
+	/* ==========================================================================
    * Shadows
    * ==========================================================================
    * Sistema PLANO declarado por diseño: shadows = [] en todos los nodos del

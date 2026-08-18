@@ -110,7 +110,10 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
         const end = new Date(startDate.getTime() + a.durationMinutes * 60000);
         timeLabel = `${startDate.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${end.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`;
       } else if (startDate) {
-        timeLabel = startDate.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        timeLabel = startDate.toLocaleTimeString('es-ES', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
       }
 
       todaySchedule.push({
