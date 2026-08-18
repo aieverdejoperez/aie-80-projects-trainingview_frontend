@@ -178,18 +178,40 @@ export async function fetchAdminUserNotesTab(
 
 export const PushSubscriptionViewSchema = z
   .object({
-    endpoint: z.string(),
-    createdAt: z.string(),
+    endpoint: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? ''),
+    createdAt: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? new Date().toISOString()),
   })
   .passthrough();
 export type PushSubscriptionView = z.infer<typeof PushSubscriptionViewSchema>;
 
 export const PushPermissionResponseViewSchema = z
   .object({
-    id: z.string().uuid(),
-    deviceId: z.string(),
-    permission: z.string(),
-    respondedAt: z.string(),
+    id: z
+      .string()
+      .nullish()
+      .transform(
+        (val) =>
+          val ??
+          (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'temp-id'),
+      ),
+    deviceId: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? ''),
+    permission: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? 'default'),
+    respondedAt: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? new Date().toISOString()),
     userAgent: z.string().nullable().optional(),
   })
   .passthrough();
@@ -199,12 +221,20 @@ export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushS
   const response = await apiClient.get(`backoffice/users/${id}/push-subscriptions`, {
     throwHttpErrors: false,
   });
+  if (response.status === 404) {
+    return [];
+  }
   const payload = await readBackofficeJson<unknown>(
     response,
     'No se pudieron cargar las suscripciones push.',
     'No tienes permisos para ver las suscripciones push de este usuario.',
   );
-  return z.array(PushSubscriptionViewSchema).parse(payload);
+  const rawList = Array.isArray(payload)
+    ? payload
+    : Array.isArray((payload as { items?: unknown[] })?.items)
+      ? (payload as { items: unknown[] }).items
+      : [];
+  return z.array(PushSubscriptionViewSchema).parse(rawList);
 }
 
 export async function fetchAdminUserPushPermissionResponses(
@@ -213,12 +243,20 @@ export async function fetchAdminUserPushPermissionResponses(
   const response = await apiClient.get(`backoffice/users/${id}/push-permission-responses`, {
     throwHttpErrors: false,
   });
+  if (response.status === 404) {
+    return [];
+  }
   const payload = await readBackofficeJson<unknown>(
     response,
     'No se pudieron cargar las respuestas de permisos push.',
     'No tienes permisos para ver las respuestas de permisos push de este usuario.',
   );
-  return z.array(PushPermissionResponseViewSchema).parse(payload);
+  const rawList = Array.isArray(payload)
+    ? payload
+    : Array.isArray((payload as { items?: unknown[] })?.items)
+      ? (payload as { items: unknown[] }).items
+      : [];
+  return z.array(PushPermissionResponseViewSchema).parse(rawList);
 }
 
 export interface PushNotificationActionDto {
