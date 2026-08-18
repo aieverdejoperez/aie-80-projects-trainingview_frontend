@@ -47,8 +47,10 @@ export interface SeasonStoreState {
   seasons: SeasonRef[];
   activeSeasonId: string;
   hydrated: boolean;
+  error: string | null;
   ownerUserId: string | null;
   setSeasons: (seasons: SeasonRef[], ownerUserId?: string | null) => void;
+  setError: (error: string | null) => void;
   clearSeasonSession: () => void;
   setActiveSeason: (seasonId: string) => void;
   upsertSeason: (season: SeasonRef) => void;
@@ -62,17 +64,21 @@ export const useSeasonStore = create<SeasonStoreState>()(
       seasons: INITIAL_SEASONS,
       activeSeasonId: INITIAL_ACTIVE_SEASON_ID,
       hydrated: false,
+      error: null,
       ownerUserId: null,
 
       setSeasons: (seasons, ownerUserId = null) =>
         set((s) => ({
           seasons,
           hydrated: true,
+          error: null,
           ownerUserId,
           activeSeasonId: seasons.some((x) => x.id === s.activeSeasonId)
             ? s.activeSeasonId
             : (seasons[0]?.id ?? ''),
         })),
+
+      setError: (error) => set({ error, hydrated: true }),
 
       clearSeasonSession: () => {
         usePlanningCreatorStore.getState().reset();
@@ -81,6 +87,7 @@ export const useSeasonStore = create<SeasonStoreState>()(
           seasons: [],
           activeSeasonId: '',
           hydrated: false,
+          error: null,
           ownerUserId: null,
         });
       },
@@ -173,6 +180,12 @@ export function useSeasonsHydrated(userId?: string | null): boolean {
   return hydrated && (userId === undefined || ownerUserId === userId);
 }
 
+export function useSeasonsError(userId?: string | null): string | null {
+  const error = useSeasonStore((s) => s.error);
+  const ownerUserId = useSeasonStore((s) => s.ownerUserId);
+  return userId === undefined || ownerUserId === userId ? error : null;
+}
+
 export function useActiveSeason(userId?: string | null): SeasonRef {
   const activeSeasonId = useSeasonStore((s) => s.activeSeasonId);
   const ownerUserId = useSeasonStore((s) => s.ownerUserId);
@@ -206,6 +219,7 @@ export function useSubjectActiveSeason(subject: Subject, userId?: string | null)
 export function useHydrateSeasons(userId: string | null = null) {
   const query = useSeasonListQuery(userId);
   const setSeasons = useSeasonStore((s) => s.setSeasons);
+  const setError = useSeasonStore((s) => s.setError);
   const clearSeasonSession = useSeasonStore((s) => s.clearSeasonSession);
   const ownerUserId = useSeasonStore((s) => s.ownerUserId);
 
@@ -213,6 +227,24 @@ export function useHydrateSeasons(userId: string | null = null) {
     if (!userId) return;
     if (ownerUserId !== null && ownerUserId !== userId) {
       clearSeasonSession();
+    }
+    if (query.isError) {
+      const errMsg = query.error instanceof Error ? query.error.message : 'Error desconocido';
+      setError('No se pudieron cargar las temporadas. Inténtalo de nuevo más tarde.');
+      fetch('/api/telemetry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          context: 'useHydrateSeasons: fetching seasons failed',
+          error:
+            query.error instanceof Error
+              ? { message: query.error.message, stack: query.error.stack }
+              : query.error,
+          payload: { userId },
+        }),
+        keepalive: true,
+      }).catch(() => {});
+      return;
     }
     if (!query.data) return;
     setSeasons(
@@ -228,7 +260,16 @@ export function useHydrateSeasons(userId: string | null = null) {
       })),
       userId,
     );
-  }, [clearSeasonSession, ownerUserId, query.data, setSeasons, userId]);
+  }, [
+    clearSeasonSession,
+    ownerUserId,
+    query.data,
+    query.isError,
+    query.error,
+    setSeasons,
+    setError,
+    userId,
+  ]);
 
   return query;
 }

@@ -326,7 +326,10 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       const insertUnder = (nodes: ReadonlyArray<V6ExerciseNode>, depth: number): V6ExerciseNode[] =>
         nodes.map((n) => {
           if (n.id === parentNodeId) {
-            return { ...n, children: [...(n.children ?? []), build(clampLevel(depth + 1))] };
+            return {
+              ...n,
+              children: [...(n.children ?? []), build(clampLevel(depth + 1))],
+            };
           }
           if (n.children && n.children.length > 0) {
             return { ...n, children: insertUnder(n.children, depth + 1) };

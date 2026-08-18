@@ -266,7 +266,11 @@ function TurnDetailDrawer({
   turnId,
   userMap,
   onClose,
-}: { turnId: string; userMap: Map<string, string> | null; onClose: () => void }) {
+}: {
+  turnId: string;
+  userMap: Map<string, string> | null;
+  onClose: () => void;
+}) {
   const [detail, setDetail] = useState<SikuAdminTurnDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showRawRequest, setShowRawRequest] = useState(false);

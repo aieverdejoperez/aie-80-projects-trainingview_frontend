@@ -74,7 +74,6 @@ export function useLocalSikuStream({
             // Optimizaciones de RAM (KV Cache) limitando la ventana de contexto
             context_window_size: 2048,
             sliding_window_size: 1024,
-            max_tokens: 512,
           },
         );
 
@@ -128,7 +127,10 @@ export function useLocalSikuStream({
               .map((c) => (c as { text: string }).text)
               .join('\n');
           }
-          return { role: m.role as 'user' | 'assistant' | 'system', content: text };
+          return {
+            role: m.role as 'user' | 'assistant' | 'system',
+            content: text,
+          };
         });
 
         // Add system prompt

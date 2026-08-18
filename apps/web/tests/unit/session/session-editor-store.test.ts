@@ -120,9 +120,11 @@ describe('editor de sesión · añadir/borrar/mover/duplicar nodos', () => {
     const bloque = useSessionEditorStore.getState().draft.blocks.at(-1);
     expect(bloque?.nodes).toHaveLength(0);
 
-    useSessionEditorStore
-      .getState()
-      .addNode(bloque?.id ?? '', null, { kind: 'exercise', volume: '400m', zone: 'Z2' });
+    useSessionEditorStore.getState().addNode(bloque?.id ?? '', null, {
+      kind: 'exercise',
+      volume: '400m',
+      zone: 'Z2',
+    });
 
     const despues = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === bloque?.id);
     expect(despues?.nodes).toHaveLength(1);
@@ -146,7 +148,15 @@ describe('editor de sesión · añadir/borrar/mover/duplicar nodos', () => {
       kind: 'exercise',
       volume: '25m',
       // level de relleno deliberadamente incorrecto, para probar que el store lo ignora.
-      children: [{ id: 'placeholder', level: 1, kind: 'info', prefix: 'Nota', text: 'control' }],
+      children: [
+        {
+          id: 'placeholder',
+          level: 1,
+          kind: 'info',
+          prefix: 'Nota',
+          text: 'control',
+        },
+      ],
     });
 
     const hijoNuevo = useSessionEditorStore

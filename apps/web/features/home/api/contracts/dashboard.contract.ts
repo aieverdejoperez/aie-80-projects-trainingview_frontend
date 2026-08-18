@@ -178,6 +178,17 @@ export const HomeTodaySessionSchema = z
   .strict();
 export type HomeTodaySession = z.infer<typeof HomeTodaySessionSchema>;
 
+/** Sesión programada para la agenda del día. */
+export const HomeScheduleSessionSchema = z
+  .object({
+    id: z.string().min(1),
+    title: z.string().min(1),
+    timeLabel: z.string(),
+    color: z.string(),
+  })
+  .strict();
+export type HomeScheduleSession = z.infer<typeof HomeScheduleSessionSchema>;
+
 /**
  * Temporada activa — contexto del plan (bloque "Tu temporada" del dashboard).
  *
@@ -492,6 +503,8 @@ export const HomeDashboardResponseSchema = z
     siku: HomeSikuSchema.nullable(),
     stats: z.array(HomeStatSchema),
     todaySession: HomeTodaySessionSchema.nullable(),
+    todaySchedule: z.array(HomeScheduleSessionSchema).default([]),
+    referenceDate: z.string().optional(),
     season: HomeSeasonSchema.nullable(),
     /**
      * Series CTL/ATL. Ya NO se pinta en la home (el bloque "Carga de entrenamiento"

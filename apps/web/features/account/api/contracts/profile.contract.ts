@@ -106,6 +106,8 @@ export const UserProfileViewSchema = z
     city: dtoNullable(z.string()),
     country: dtoNullable(z.string()),
     locale: dtoNullable(z.string()),
+    pwaInstallPromptCount: z.number().default(0),
+    lastPwaInstallPromptAt: dtoNullable(z.string()),
   })
   .strict();
 export type UserProfileView = z.infer<typeof UserProfileViewSchema>;
@@ -142,6 +144,8 @@ export interface UserProfile {
   is_minor: boolean;
   two_factor_enabled: boolean;
   created_at: string;
+  pwa_install_prompt_count: number;
+  last_pwa_install_prompt_at: string | null;
   sports: UserSportProfileView[];
 }
 
@@ -181,6 +185,8 @@ export function composeUserProfile(
     is_minor: extras.is_minor,
     two_factor_enabled: extras.two_factor_enabled,
     created_at: extras.created_at,
+    pwa_install_prompt_count: view.pwaInstallPromptCount,
+    last_pwa_install_prompt_at: view.lastPwaInstallPromptAt,
     sports: view.sports,
   };
 }
@@ -427,4 +433,8 @@ export async function checkHandleAvailability(handle: string): Promise<HandleAva
     .get(`users/handle-availability?handle=${encodeURIComponent(handle)}`)
     .json();
   return HandleAvailabilitySchema.parse(response);
+}
+
+export async function markPwaInstallPrompt(): Promise<void> {
+  await apiClient.patch('users/me/pwa-prompt');
 }

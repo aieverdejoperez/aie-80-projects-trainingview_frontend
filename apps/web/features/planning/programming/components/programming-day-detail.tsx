@@ -239,7 +239,11 @@ export function DayDetail({
 }
 
 function SessionLegend() {
-  const items: { label: string; tileClass: string; tileStyle?: React.CSSProperties }[] = [
+  const items: {
+    label: string;
+    tileClass: string;
+    tileStyle?: React.CSSProperties;
+  }[] = [
     {
       label: 'Programada',
       tileClass:

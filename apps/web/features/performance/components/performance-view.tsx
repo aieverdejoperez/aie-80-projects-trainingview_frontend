@@ -769,7 +769,10 @@ function ZoneBars({
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
               <span
                 className="block h-full rounded-full"
-                style={{ width: `${(z.pct / maxPct) * 100}%`, backgroundColor: z.colorVar }}
+                style={{
+                  width: `${(z.pct / maxPct) * 100}%`,
+                  backgroundColor: z.colorVar,
+                }}
               />
             </span>
             <span className="w-9 text-right font-mono font-semibold tabular-nums text-[color:var(--color-text-strong)]">

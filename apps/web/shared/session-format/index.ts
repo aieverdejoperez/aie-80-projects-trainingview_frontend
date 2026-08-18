@@ -22,5 +22,8 @@ export { RepeatRail, WorkLine, WorkSep, WorkSet, railTint } from './work-line';
 export type { WorkBlockRailVM, WorkLineVM } from './work-line';
 
 // Campos del formulario de creación de un paso, por deporte.
-export { resolveSportFieldConfig, sportHasStepEditor } from './sport-field-catalog';
+export {
+  resolveSportFieldConfig,
+  sportHasStepEditor,
+} from './sport-field-catalog';
 export type { SportFieldConfig, VolumeUnit } from './sport-field-catalog';

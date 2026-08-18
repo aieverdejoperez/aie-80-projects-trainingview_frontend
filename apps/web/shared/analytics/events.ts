@@ -18,6 +18,14 @@ interface EventSpec {
 }
 
 export const Events = {
+  'app.pwa.install': {
+    category: 'analytics',
+    description: 'User clicked to install the PWA',
+  },
+  'planning.season.retry_load': {
+    category: 'analytics',
+    description: 'User retried loading the season list',
+  },
   'siku.admin.kill_switch': {
     category: 'analytics',
     description: 'Admin toggled the SIKU kill switch',

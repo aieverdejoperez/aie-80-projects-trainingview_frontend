@@ -70,8 +70,9 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     unit: 'días',
   });
 
-  // Mapeo de todaySession
+  // Mapeo de todaySession y todaySchedule
   let todaySession = null;
+  const todaySchedule = [];
   if (dto.todayActivities && dto.todayActivities.length > 0) {
     const act = dto.todayActivities[0];
     if (act) {
@@ -86,7 +87,10 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
           ? `HOY · ${new Date(act.startAtUtc).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`
           : 'HOY',
         metrics: [
-          { label: 'Duración', value: act.durationMinutes ? `${act.durationMinutes} min` : '—' },
+          {
+            label: 'Duración',
+            value: act.durationMinutes ? `${act.durationMinutes} min` : '—',
+          },
           ...(act.plan?.distanceKm
             ? [{ label: 'Distancia', value: `${act.plan.distanceKm} km` }]
             : []),
@@ -94,6 +98,30 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
         structure: act.plan?.zones?.map((z) => Math.min(100, Math.max(0, z.minutes || 0))) || [],
         structureLabel: 'Estructura de sesión',
       };
+    }
+
+    for (let i = 0; i < dto.todayActivities.length; i++) {
+      const a = dto.todayActivities[i];
+      if (!a) continue;
+
+      const startDate = a.startAtUtc ? new Date(a.startAtUtc) : null;
+      let timeLabel = 'HOY';
+      if (startDate && a.durationMinutes) {
+        const end = new Date(startDate.getTime() + a.durationMinutes * 60000);
+        timeLabel = `${startDate.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${end.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`;
+      } else if (startDate) {
+        timeLabel = startDate.toLocaleTimeString('es-ES', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      }
+
+      todaySchedule.push({
+        id: a.activityId || `act-${i}`,
+        title: a.title || 'Sesión programada',
+        timeLabel,
+        color: 'var(--color-primary)',
+      });
     }
   }
 
@@ -138,6 +166,8 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     siku: null,
     stats,
     todaySession,
+    todaySchedule,
+    referenceDate: dto.referenceDate ?? undefined,
     season,
     trainingLoad: null,
     feed: [],

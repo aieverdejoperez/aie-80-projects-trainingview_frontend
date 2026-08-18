@@ -53,7 +53,10 @@ export function useSportsCatalogIntensityZones({
   const [rows, setRows] = useState<ZoneDraftRow[]>([]);
   const [expandedZones, setExpandedZones] = useState<Record<number, boolean>>({});
   const [activeCell, setActiveCell] = useState<ActiveCell | null>(null);
-  const [activeDraft, setActiveDraft] = useState<ZoneMetricDraft>({ from: '', to: '' });
+  const [activeDraft, setActiveDraft] = useState<ZoneMetricDraft>({
+    from: '',
+    to: '',
+  });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

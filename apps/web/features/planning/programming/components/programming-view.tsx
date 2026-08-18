@@ -399,7 +399,9 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                 {sidebarTab === 'siku' &&
                   (isValidElement(sikuSlot)
                     ? cloneElement(
-                        sikuSlot as React.ReactElement<{ contextElement?: React.ReactNode }>,
+                        sikuSlot as React.ReactElement<{
+                          contextElement?: React.ReactNode;
+                        }>,
                         {
                           contextElement: selectedSessionDetail ? (
                             <div className="pointer-events-none mb-1">

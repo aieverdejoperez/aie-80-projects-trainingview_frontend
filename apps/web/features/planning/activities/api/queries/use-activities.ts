@@ -125,7 +125,9 @@ export function useRecordActivityResultMutation(
     mutationFn: ({ activityId, body }) => recordActivityResultRequest(activityId, body ?? {}),
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'programming'],
+      });
       options.onSuccess?.(data);
     },
     onError: options.onError,
@@ -150,7 +152,9 @@ export function useRemoveActivityResultMutation(
     mutationFn: ({ activityId }) => removeActivityResultRequest(activityId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'programming'],
+      });
       options.onSuccess?.();
     },
     onError: options.onError,

@@ -117,7 +117,10 @@ export const userProfileHandlers = [
     const sportProfileId = String(params.sportProfileId);
     if (!zonesState[sportProfileId]) {
       return HttpResponse.json(
-        { errorCode: 'sport_profile_not_found', errorMessage: 'El deporte no existe.' },
+        {
+          errorCode: 'sport_profile_not_found',
+          errorMessage: 'El deporte no existe.',
+        },
         { status: 400 },
       );
     }
@@ -129,7 +132,10 @@ export const userProfileHandlers = [
     const sportProfileId = String(params.sportProfileId);
     if (!zonesState[sportProfileId]) {
       return HttpResponse.json(
-        { errorCode: 'sport_profile_not_found', errorMessage: 'El deporte no existe.' },
+        {
+          errorCode: 'sport_profile_not_found',
+          errorMessage: 'El deporte no existe.',
+        },
         { status: 400 },
       );
     }

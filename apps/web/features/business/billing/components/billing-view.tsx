@@ -549,7 +549,10 @@ function InvoiceDocument({
         {(detail.rectifies !== null || detail.rectifiedBy !== null) && (
           <p
             className="mb-4 flex items-start gap-2 rounded-[10px] px-3 py-2 text-xs"
-            style={{ background: 'var(--color-warn-soft)', color: 'var(--color-warn-strong)' }}
+            style={{
+              background: 'var(--color-warn-soft)',
+              color: 'var(--color-warn-strong)',
+            }}
           >
             <FileWarning size={14} className="mt-0.5 shrink-0" aria-hidden />
             <span>

@@ -55,7 +55,9 @@ export const CreateDistributorResponseSchema = z.object({
 export type CreateDistributorResponse = z.infer<typeof CreateDistributorResponseSchema>;
 
 export async function fetchDistributors(): Promise<DistributorView[]> {
-  const response = await apiClient.get(KYC_DISTRIBUTORS, { throwHttpErrors: false });
+  const response = await apiClient.get(KYC_DISTRIBUTORS, {
+    throwHttpErrors: false,
+  });
   const payload = await readBackofficeJson<unknown>(
     response,
     'No se pudieron cargar los distribuidores.',

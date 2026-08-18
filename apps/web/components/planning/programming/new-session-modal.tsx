@@ -689,7 +689,11 @@ function BrowseStep({
   const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
 
   const displaySports = useMemo(() => {
-    const isProfessionalOrService = (s: { label: string; type: string; mapsTo: string }) => {
+    const isProfessionalOrService = (s: {
+      label: string;
+      type: string;
+      mapsTo: string;
+    }) => {
       if (s.type === 'Profesional') return true;
       const label = s.label.toLowerCase();
       const code = s.mapsTo.toLowerCase();

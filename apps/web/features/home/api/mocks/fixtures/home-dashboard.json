@@ -72,6 +72,21 @@
     "structureLabel": "Bloque principal 4x8min en Z4",
     "structureSublabel": "Cadencia recomendada 90-95 rpm"
   },
+  "todaySchedule": [
+    {
+      "id": "ts-1",
+      "title": "Intervalos de Umbral Z4",
+      "timeLabel": "18:00 - 19:15",
+      "color": "#E11D48"
+    },
+    {
+      "id": "ts-2",
+      "title": "Sesión de fuerza",
+      "timeLabel": "09:00 - 09:45",
+      "color": "#10B981"
+    }
+  ],
+  "referenceDate": "2026-08-14T08:00:00.000Z",
   "season": {
     "id": "season-2026-vlc",
     "name": "Maratón de Valencia 2026",
@@ -125,13 +140,55 @@
   ],
   "week": {
     "days": [
-      { "label": "L", "num": 10, "today": false, "done": true, "sportIcon": "run" },
-      { "label": "M", "num": 11, "today": false, "done": true, "sportIcon": "bike" },
-      { "label": "X", "num": 12, "today": false, "done": true, "sportIcon": "swim" },
-      { "label": "J", "num": 13, "today": false, "done": true, "sportIcon": "run" },
-      { "label": "V", "num": 14, "today": true, "done": false, "sportIcon": "bike" },
-      { "label": "S", "num": 15, "today": false, "done": false, "sportIcon": "run" },
-      { "label": "D", "num": 16, "today": false, "done": false, "sportIcon": "rest" }
+      {
+        "label": "L",
+        "num": 10,
+        "today": false,
+        "done": true,
+        "sportIcon": "run"
+      },
+      {
+        "label": "M",
+        "num": 11,
+        "today": false,
+        "done": true,
+        "sportIcon": "bike"
+      },
+      {
+        "label": "X",
+        "num": 12,
+        "today": false,
+        "done": true,
+        "sportIcon": "swim"
+      },
+      {
+        "label": "J",
+        "num": 13,
+        "today": false,
+        "done": true,
+        "sportIcon": "run"
+      },
+      {
+        "label": "V",
+        "num": 14,
+        "today": true,
+        "done": false,
+        "sportIcon": "bike"
+      },
+      {
+        "label": "S",
+        "num": 15,
+        "today": false,
+        "done": false,
+        "sportIcon": "run"
+      },
+      {
+        "label": "D",
+        "num": 16,
+        "today": false,
+        "done": false,
+        "sportIcon": "rest"
+      }
     ],
     "nextLabel": "Mañana",
     "nextTitle": "Tirada larga 22 km Z2",

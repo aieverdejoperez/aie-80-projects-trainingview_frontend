@@ -177,7 +177,9 @@ export function EmailTranslationsManager({
                               value={translation.locale}
                               ref={registerFieldRef(`translation-locale-${index}`)}
                               onChange={(e) =>
-                                onUpdateTranslation(index, { locale: e.target.value })
+                                onUpdateTranslation(index, {
+                                  locale: e.target.value,
+                                })
                               }
                               placeholder="es, en, ca"
                               className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 font-mono text-xs font-semibold text-[color:var(--color-text-strong)] uppercase outline-none focus:border-[color:var(--color-primary)]"
@@ -203,7 +205,9 @@ export function EmailTranslationsManager({
                               ref={registerFieldRef(`translation-subject-${index}`)}
                               onFocus={() => onFocusField(`translation-subject-${index}`)}
                               onChange={(e) =>
-                                onUpdateTranslation(index, { subject: e.target.value })
+                                onUpdateTranslation(index, {
+                                  subject: e.target.value,
+                                })
                               }
                               placeholder="Asunto en este idioma..."
                               className="w-full rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-xs text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)]"
@@ -228,7 +232,11 @@ export function EmailTranslationsManager({
                             value={translation.body}
                             ref={registerFieldRef(`translation-body-${index}`)}
                             onFocus={() => onFocusField(`translation-body-${index}`)}
-                            onChange={(e) => onUpdateTranslation(index, { body: e.target.value })}
+                            onChange={(e) =>
+                              onUpdateTranslation(index, {
+                                body: e.target.value,
+                              })
+                            }
                             placeholder="Contenido HTML del correo traducido..."
                             className="min-h-[140px] w-full resize-y rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 font-mono text-xs text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-primary)]"
                           />

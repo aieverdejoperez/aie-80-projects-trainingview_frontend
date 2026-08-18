@@ -22,6 +22,7 @@ export type {
   HomeStat,
   HomeTrainingLoad,
   HomeWeek,
+  HomeScheduleSession,
 } from '../api/contracts';
 
 export interface HomeViewProps {

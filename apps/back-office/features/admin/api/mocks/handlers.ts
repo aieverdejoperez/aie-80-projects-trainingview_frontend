@@ -1611,7 +1611,9 @@ export const adminAuthHandlers = [
   // ─── R025.C13 Billing admin (EJ-12) ────────────────────────────
   http.get(`${API}/backoffice/billing`, () => HttpResponse.json(MOCK_BILLING_ADMIN)),
   http.post(`${API}/backoffice/billing/refunds/:id/decide`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as { decision?: string } | null;
+    const body = (await request.json().catch(() => null)) as {
+      decision?: string;
+    } | null;
     const ref = MOCK_BILLING_ADMIN.refunds.find((r) => r.id === params.id);
     if (ref && body?.decision) {
       ref.status = body.decision === 'approve' ? 'approved' : 'rejected';
@@ -1619,7 +1621,9 @@ export const adminAuthHandlers = [
     return HttpResponse.json({ ok: true });
   }),
   http.post(`${API}/backoffice/billing/subscriptions/:id/override`, async ({ params, request }) => {
-    const body = (await request.json().catch(() => null)) as { newPlan?: BillingPlan } | null;
+    const body = (await request.json().catch(() => null)) as {
+      newPlan?: BillingPlan;
+    } | null;
     const sub = MOCK_BILLING_ADMIN.subscriptions.find((s) => s.id === params.id);
     if (sub && body?.newPlan) {
       sub.plan = body.newPlan;
@@ -2047,7 +2051,9 @@ export const adminAuthHandlers = [
   http.put(`${API}/backoffice/sports-catalog/faqs/:id/active`, async ({ params, request }) => {
     const existing = MOCK_FAQS.find((f) => f.id === params.id);
     if (!existing) return HttpResponse.json({ error: 'not_found' }, { status: 404 });
-    const body = (await request.json().catch(() => ({}))) as { isActive?: boolean };
+    const body = (await request.json().catch(() => ({}))) as {
+      isActive?: boolean;
+    };
     existing.isActive = Boolean(body.isActive);
     existing.updatedAt = new Date().toISOString();
     return HttpResponse.json(existing);

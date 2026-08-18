@@ -123,6 +123,29 @@ export function installGlobalErrorReporting(): void {
   installed = true;
 
   window.addEventListener('error', (event: ErrorEvent) => {
+    // Detectar ChunkLoadError o fallos de Next.js al cargar un chunk.
+    // Esto ocurre porque el router-cache en cliente tiene un mapeo viejo y el servidor
+    // ya no sirve el archivo tras un despliegue.
+    const isChunkLoadError =
+      event.error?.name === 'ChunkLoadError' ||
+      (typeof event.message === 'string' &&
+        (/Loading chunk .* failed/i.test(event.message) ||
+          /fetch failed/i.test(event.message) ||
+          /not found/i.test(event.message)));
+
+    if (isChunkLoadError) {
+      const RECOVERY_KEY = 'tv:chunk-error-recovery';
+      const lastRecovery = Number(sessionStorage.getItem(RECOVERY_KEY) || '0');
+
+      // Evitar loop infinito si el F5 no lo arregla (max 1 vez cada 10s)
+      if (Date.now() - lastRecovery > 10000) {
+        sessionStorage.setItem(RECOVERY_KEY, Date.now().toString());
+        // Reload ignorando caché en navegadores que lo soportan
+        window.location.reload();
+        return;
+      }
+    }
+
     // `event.error` es el objeto real cuando existe; si no (errores de carga de
     // recurso de otro origen) sirve el mensaje, que es lo único que el navegador da.
     reportClientError({ error: event.error ?? event.message, scope: 'window' });

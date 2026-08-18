@@ -28,8 +28,12 @@ export function useUpdateSessionBlocks() {
       return response.json();
     },
     onSuccess: (data, payload) => {
-      void queryClient.invalidateQueries({ queryKey: ['session-detail', payload.sessionId] });
-      void queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['session-detail', payload.sessionId],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'programming'],
+      });
     },
   });
 }

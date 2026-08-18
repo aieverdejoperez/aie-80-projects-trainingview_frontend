@@ -13,13 +13,28 @@ import { useEffect, useState } from 'react';
 import { SikuBadge, SikuCard, SikuStateBlock, fmtTokens, useSikuFetch } from './siku-shared';
 
 const MODEL_PRESETS = [
-  { label: 'Gemini 1.5 Flash (Google - Rápido & Económico)', value: 'gemini-1.5-flash' },
-  { label: 'Gemini 1.5 Pro (Google - Razonamiento Avanzado)', value: 'gemini-1.5-pro' },
-  { label: 'Gemini 3.5 Pro (Google - Alta Capacidad)', value: 'gemini-3.5-pro' },
+  {
+    label: 'Gemini 1.5 Flash (Google - Rápido & Económico)',
+    value: 'gemini-1.5-flash',
+  },
+  {
+    label: 'Gemini 1.5 Pro (Google - Razonamiento Avanzado)',
+    value: 'gemini-1.5-pro',
+  },
+  {
+    label: 'Gemini 3.5 Pro (Google - Alta Capacidad)',
+    value: 'gemini-3.5-pro',
+  },
   { label: 'GPT-4o Mini (OpenAI - Ligero)', value: 'gpt-4o-mini' },
   { label: 'GPT-4o (OpenAI - Multimodal Avanzado)', value: 'gpt-4o' },
-  { label: 'Claude 3.5 Sonnet (Anthropic - Alta Precisión)', value: 'claude-3-5-sonnet' },
-  { label: 'Claude 3.5 Haiku (Anthropic - Latencia Baja)', value: 'claude-3-5-haiku' },
+  {
+    label: 'Claude 3.5 Sonnet (Anthropic - Alta Precisión)',
+    value: 'claude-3-5-sonnet',
+  },
+  {
+    label: 'Claude 3.5 Haiku (Anthropic - Latencia Baja)',
+    value: 'claude-3-5-haiku',
+  },
 ];
 
 export function SikuAgentTab() {
@@ -61,13 +76,22 @@ function SikuAgentForm({
       list.push({ model: config.llm_primary, max_tokens: globalMax });
     }
     if (config?.llm_fallback_1) {
-      list.push({ model: config.llm_fallback_1, max_tokens: Math.min(globalMax * 2, 8192) });
+      list.push({
+        model: config.llm_fallback_1,
+        max_tokens: Math.min(globalMax * 2, 8192),
+      });
     }
     if (config?.llm_fallback_2) {
-      list.push({ model: config.llm_fallback_2, max_tokens: Math.min(globalMax * 3, 16384) });
+      list.push({
+        model: config.llm_fallback_2,
+        max_tokens: Math.min(globalMax * 3, 16384),
+      });
     }
     if (config?.llm_fallback_3) {
-      list.push({ model: config.llm_fallback_3, max_tokens: Math.min(globalMax * 4, 32768) });
+      list.push({
+        model: config.llm_fallback_3,
+        max_tokens: Math.min(globalMax * 4, 32768),
+      });
     }
 
     if (list.length === 0) {
@@ -93,7 +117,10 @@ function SikuAgentForm({
   const addStep = () => {
     setPipeline((prev) => [
       ...prev,
-      { model: 'gemini-1.5-flash', max_tokens: (prev[prev.length - 1]?.max_tokens ?? 2000) * 2 },
+      {
+        model: 'gemini-1.5-flash',
+        max_tokens: (prev[prev.length - 1]?.max_tokens ?? 2000) * 2,
+      },
     ]);
   };
 

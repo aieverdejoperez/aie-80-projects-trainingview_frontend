@@ -75,9 +75,9 @@ export interface SessionCardVM {
 /** Geometría de la caja por densidad. El color no vive aquí: es el mismo en las dos. */
 const BOX: Record<SessionCardDensity, string> = {
   comfortable:
-    'w-full text-left px-3 py-2.5 rounded-xl min-h-[48px] flex items-center gap-3 focus:outline-none select-none',
+    'w-full text-left pl-4 pr-3 py-2.5 rounded-xl min-h-[48px] flex items-center gap-3 focus:outline-none select-none relative overflow-hidden',
   compact:
-    'w-full text-left px-1.5 py-1.5 rounded-[9px] flex items-center gap-1.5 focus:outline-none select-none',
+    'w-full text-left pl-2.5 pr-1.5 py-1.5 rounded-[9px] flex items-center gap-1.5 focus:outline-none select-none relative overflow-hidden',
 };
 
 const TITLE_SIZE: Record<SessionCardDensity, string> = {
@@ -253,12 +253,34 @@ export function SessionCard({
   const glyph = glyphOf(session.sport);
   const tilePx = TILE_PX[density];
 
+  const sportColor =
+    session.sport !== null
+      ? session.colorHex || defaultSportColor(glyph ?? session.sport)
+      : session.colorHex || NEUTRAL_SPORT_COLOR;
+
   const content: ReactNode = (
     <>
+      {session.sport !== null && (
+        <div
+          className="absolute left-0 top-0 bottom-0"
+          style={{
+            width: density === 'compact' ? '4px' : '6px',
+            background: `linear-gradient(to bottom, ${sportColor}, color-mix(in srgb, ${sportColor} 40%, transparent))`,
+          }}
+        />
+      )}
+      {session.sport !== null && (
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: `linear-gradient(to right, color-mix(in srgb, ${sportColor} 12%, transparent) 0%, transparent 60%)`,
+          }}
+        />
+      )}
       {styles.useTileBadge ? (
         <span
           className={cn(
-            'flex shrink-0 items-center justify-center rounded-md shadow-2xs',
+            'flex shrink-0 items-center justify-center rounded-md shadow-2xs relative z-10',
             styles.tileClassName,
           )}
           style={{
@@ -279,11 +301,11 @@ export function SessionCard({
         <SportGlyph
           name={glyph}
           size={GLYPH_PX[density]}
-          className={cn('shrink-0 mt-0.5 self-start', styles.iconClassName)}
+          className={cn('shrink-0 mt-0.5 self-start relative z-10', styles.iconClassName)}
           style={styles.iconStyle}
         />
       )}
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col relative z-10">
         <span
           className={cn('capitalize truncate font-extrabold leading-snug', styles.titleClassName)}
           style={styles.titleStyle}
@@ -300,7 +322,7 @@ export function SessionCard({
       {session.isPlayable && (
         <button
           type="button"
-          className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer"
+          className="flex shrink-0 items-center justify-center ml-1 p-1 rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)] transition-colors cursor-pointer relative z-10"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();

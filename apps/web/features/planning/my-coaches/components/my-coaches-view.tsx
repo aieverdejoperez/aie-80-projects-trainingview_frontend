@@ -502,7 +502,12 @@ function personSections(people: Coach[], t: Dict): PersonSection[] {
             grant: {
               id: `${coach.id}-sin-acceso`,
               target: { kind: 'coaching', seasonId: null, seasonName: null },
-              access: { plan: false, activities: false, health: false, metrics: false },
+              access: {
+                plan: false,
+                activities: false,
+                health: false,
+                metrics: false,
+              },
             },
           },
         ],

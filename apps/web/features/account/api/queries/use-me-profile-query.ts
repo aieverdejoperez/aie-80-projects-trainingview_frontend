@@ -3,7 +3,7 @@
 //
 // Migrado de `lib/api/queries/me-profile.query.ts` en TV-528.
 
-import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import {
@@ -92,4 +92,10 @@ export function getProfileInitials(profile: UserProfile | null | undefined): str
   }
 
   return 'TV';
+}
+
+export function useMarkPwaInstallPromptMutation() {
+  return useMutation({
+    mutationFn: () => import('../contracts').then((m) => m.markPwaInstallPrompt()),
+  });
 }

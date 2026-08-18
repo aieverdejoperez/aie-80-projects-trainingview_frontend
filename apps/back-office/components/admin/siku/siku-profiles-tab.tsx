@@ -131,7 +131,10 @@ export function SikuProfilesTab() {
             rows={5}
             value={editingProfile.system_prompt}
             onChange={(e) =>
-              setEditingProfile({ ...editingProfile, system_prompt: e.target.value })
+              setEditingProfile({
+                ...editingProfile,
+                system_prompt: e.target.value,
+              })
             }
             className="border rounded px-2 py-1 text-sm bg-transparent font-mono"
           />
@@ -184,7 +187,12 @@ export function SikuProfilesTab() {
         <Button
           eventId="siku.admin.profile.create"
           onClick={() =>
-            setEditingProfile({ id: '', name: '', system_prompt: '', enabled_skills: [] })
+            setEditingProfile({
+              id: '',
+              name: '',
+              system_prompt: '',
+              enabled_skills: [],
+            })
           }
         >
           Crear Perfil

@@ -58,7 +58,10 @@ export function SessionNodeCreateForm({
   const [shape, setShape] = useState<NodeShape>('series');
   const [multiplier, setMultiplier] = useState<string | undefined>(undefined);
   const [restOn, setRestOn] = useState(false);
-  const [rest, setRest] = useState<{ mode: V6RestMode; value: string }>({ mode: 'd', value: '' });
+  const [rest, setRest] = useState<{ mode: V6RestMode; value: string }>({
+    mode: 'd',
+    value: '',
+  });
   const [zone, setZone] = useState<string | undefined>(undefined);
   const [volumeUnit, setVolumeUnit] = useState<VolumeUnit>(catalog.volumeUnits[0]);
   const [volumeRaw, setVolumeRaw] = useState('');
@@ -133,13 +136,21 @@ export function SessionNodeCreateForm({
         <div className="flex gap-1.5">
           {(
             [
-              { id: 'series' as const, label: 'Serie', hint: 'Una línea de trabajo' },
+              {
+                id: 'series' as const,
+                label: 'Serie',
+                hint: 'Una línea de trabajo',
+              },
               {
                 id: 'round' as const,
                 label: 'Grupo que se repite (Ronda)',
                 hint: 'Contiene series',
               },
-            ] satisfies ReadonlyArray<{ id: NodeShape; label: string; hint: string }>
+            ] satisfies ReadonlyArray<{
+              id: NodeShape;
+              label: string;
+              hint: string;
+            }>
           ).map((opt) => (
             <button
               key={opt.id}

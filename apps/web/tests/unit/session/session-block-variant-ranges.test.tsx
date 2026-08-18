@@ -37,9 +37,11 @@ function crearBloqueConCabeceraQueRepite(): string {
   // `addNode` habría escrito sobre el bloque equivocado (el último del array viejo).
   useSessionEditorStore.getState().addBlock('mainset');
   const blockId = useSessionEditorStore.getState().draft.blocks.at(-1)?.id ?? '';
-  useSessionEditorStore
-    .getState()
-    .addNode(blockId, null, { kind: 'exercise', multiplier: '6x', volume: '50m' });
+  useSessionEditorStore.getState().addNode(blockId, null, {
+    kind: 'exercise',
+    multiplier: '6x',
+    volume: '50m',
+  });
   return blockId;
 }
 

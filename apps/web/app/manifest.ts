@@ -18,11 +18,11 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   return {
     name: 'TrainingView',
     short_name: 'TrainingView',
-    description: 'Gestión y planificación deportiva',
+    description: 'Plataforma para la gestión deportiva de atletas y entrenadores',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
-    theme_color: '#000000',
+    background_color: '#09090b',
+    theme_color: '#09090b',
     icons: [
       {
         src: '/icon-192x192.png',

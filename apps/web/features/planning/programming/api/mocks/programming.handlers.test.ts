@@ -48,7 +48,10 @@ function weekRange() {
  * (`lib/coaching/subject.ts` → `toProgrammingSearchParams`). Se usa el camino real y no un
  * fetch a pelo para que el test también cubra la traducción sujeto → query.
  */
-async function programmingFor(subject: { kind: 'athlete' | 'group'; id: string }) {
+async function programmingFor(subject: {
+  kind: 'athlete' | 'group';
+  id: string;
+}) {
   const events = await contract.getProgrammingView({ ...weekRange(), subject });
   // El contrato es strict y exige GUID: si la proyección sesión→evento se descuadra,
   // falla aquí y no con la rejilla vacía y ningún error visible.

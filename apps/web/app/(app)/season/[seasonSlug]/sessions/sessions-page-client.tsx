@@ -78,10 +78,11 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
       return {
         id: a.eventId, // Para poder arrastrar la tarjeta con scheduleActivity
         seasonId: a.seasonId ?? seasonId,
-        // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-        status: (a.status as any) ?? 'draft',
-        // biome-ignore lint/suspicious/noExplicitAny: <explanation>
-        isPlayable: toChipStatus(a as any) === 'planned' && a.sourceModule === 'TrainingSession',
+        status:
+          (a.status as 'draft' | 'finished' | 'scheduled' | 'assigned' | 'skipped') ?? 'draft',
+        isPlayable:
+          toChipStatus(a as Parameters<typeof toChipStatus>[0]) === 'planned' &&
+          a.sourceModule === 'TrainingSession',
         blockCount: 0,
         durationMin: a.durationMin ?? undefined,
         distanceM: a.sessionPlan?.distanceKm ? a.sessionPlan.distanceKm * 1000 : undefined,

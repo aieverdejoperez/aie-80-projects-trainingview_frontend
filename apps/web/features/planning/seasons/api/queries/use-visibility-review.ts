@@ -42,8 +42,12 @@ export function useVisibilityResetMutation(options: {
       void queryClient.invalidateQueries({ queryKey: ['season', 'list'] });
       void queryClient.invalidateQueries({ queryKey: ['season'] });
       void queryClient.invalidateQueries({ queryKey: ['plan'] });
-      void queryClient.invalidateQueries({ queryKey: ['planning', 'calendar'] });
-      void queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'calendar'],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['planning', 'programming'],
+      });
       void queryClient.invalidateQueries({ queryKey: ['training-explorer'] });
       options.onSuccess?.();
     },
