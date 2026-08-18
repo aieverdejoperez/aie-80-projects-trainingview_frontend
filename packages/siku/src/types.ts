@@ -26,9 +26,10 @@ export interface RoutingDecision {
 	model: string;
 	maxTokens: number;
 	/**
-	 * [Nivel 1, §6.3] Con qué adapter se ejecuta el modelo. 'gemini' salvo que la policy
-	 * v2 + config del modelo abierto resuelvan el tier al proveedor abierto, o que
-	 * `agentConfig` (backoffice) fije el proveedor explícitamente — p. ej. 'nvidia'.
+	 * [Nivel 1, §6.3] Con qué adapter se ejecuta el modelo. 'nvidia' (proveedor fijo de
+	 * SIKU, router.ts MODELS) salvo que la policy v2 + config del modelo abierto
+	 * resuelvan el tier al proveedor abierto, o que `agentConfig` (backoffice) fije el
+	 * proveedor explícitamente — p. ej. 'gemini'.
 	 */
 	provider: ProviderName;
 	// Sin `temperature`: Opus 4.7+ y la familia Claude 5 eliminaron los sampling params

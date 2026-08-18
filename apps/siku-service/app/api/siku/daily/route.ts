@@ -49,7 +49,7 @@ import {
 	saveDailyCache,
 	todayUtc,
 } from "../_lib/daily-cache";
-import { MissingGeminiKeyError, getGeminiClient } from "../_lib/gemini-client";
+import { getGeminiClient } from "../_lib/gemini-client";
 import { getNvidiaClient } from "../_lib/nvidia-client";
 import { getOpenModelSetup, getRoutingPolicyVersion } from "../_lib/open-model";
 import {
@@ -225,14 +225,18 @@ export async function GET(request: Request): Promise<Response> {
 	}
 
 	// Fail-fast de configuración ANTES del single-flight (mismo 503 tipado que /stream).
-	let geminiClient: ReturnType<typeof getGeminiClient>;
-	try {
-		geminiClient = getGeminiClient();
-	} catch (err) {
-		if (err instanceof MissingGeminiKeyError) {
-			return jsonWithCors({ error: err.message }, 503, request);
-		}
-		throw err;
+	// [2026-08-18] Ninguno de los dos obligatorio por separado -- ver stream/route.ts.
+	const geminiClient = getGeminiClient();
+	const nvidiaClientForGate = getNvidiaClient();
+	if (!geminiClient && !nvidiaClientForGate) {
+		return jsonWithCors(
+			{
+				error:
+					"SIKU no tiene ningún proveedor LLM configurado -- falta NVIDIA_API_KEY o GEMINI_API_KEY en apps/siku-service/.env.local",
+			},
+			503,
+			request,
+		);
 	}
 
 	try {
@@ -245,7 +249,7 @@ export async function GET(request: Request): Promise<Response> {
 				// T2 (destino del escalado §5) es siempre el proveedor base del tier, salvo que
 				// agentConfig lo fije explícitamente (backoffice).
 				const openModel = getOpenModelSetup();
-				const geminiProvider = new GeminiProvider(geminiClient);
+				const geminiProvider = geminiClient ? new GeminiProvider(geminiClient) : null;
 				const nvidiaClient = getNvidiaClient();
 				const nvidiaProvider = nvidiaClient
 					? new NvidiaProvider(nvidiaClient)

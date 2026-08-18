@@ -28,7 +28,7 @@ import {
 	requireSikuAuth,
 } from "../_lib/auth";
 import { handlePreflight, withCors } from "../_lib/cors";
-import { MissingGeminiKeyError, getGeminiClient } from "../_lib/gemini-client";
+import { getGeminiClient } from "../_lib/gemini-client";
 import { getNvidiaClient } from "../_lib/nvidia-client";
 import { getOpenModelSetup, getRoutingPolicyVersion } from "../_lib/open-model";
 import {
@@ -97,8 +97,7 @@ export async function POST(request: Request): Promise<Response> {
 			);
 		}
 		if (err instanceof MissingJwtSecretError) {
-			// Fallo de configuración del despliegue, no del cliente — mismo patrón que
-			// MissingGeminiKeyError más abajo.
+			// Fallo de configuración del despliegue, no del cliente.
 			return withCors(
 				Response.json({ error: err.message }, { status: 503 }),
 				request,
@@ -261,22 +260,24 @@ export async function POST(request: Request): Promise<Response> {
 	// refine → T1). El escalado en fallo (Router v2 §6.1) vive dentro de runSikuLoop.
 	const tier = decideInitialTier(surface, messages.length);
 
-	let geminiClient: ReturnType<typeof getGeminiClient>;
-	try {
-		geminiClient = getGeminiClient();
-	} catch (err) {
-		if (err instanceof MissingGeminiKeyError) {
-			return withCors(
-				Response.json({ error: err.message }, { status: 503 }),
-				request,
-			);
-		}
-		throw err;
-	}
-	// Opcional a propósito: NVIDIA_API_KEY solo hace falta si agentConfig pide el
-	// proveedor "nvidia" para algún slot — sin ella, ese slot cae a Gemini con aviso
-	// (providers/resolve.ts), el stream no se rompe.
+	// [2026-08-18] Ninguno de los dos es obligatorio por separado -- Nvidia es el
+	// proveedor base (router.ts MODELS) y Gemini es ahora el opcional (antes era al
+	// revés). Solo hace falta QUE HAYA AL MENOS UNO: sin ninguno, 503 honesto en vez
+	// de exigir siempre Gemini aunque nadie lo vaya a usar.
+	const geminiClient = getGeminiClient();
 	const nvidiaClient = getNvidiaClient();
+	if (!geminiClient && !nvidiaClient) {
+		return withCors(
+			Response.json(
+				{
+					error:
+						"SIKU no tiene ningún proveedor LLM configurado -- falta NVIDIA_API_KEY o GEMINI_API_KEY en apps/siku-service/.env.local",
+				},
+				{ status: 503 },
+			),
+			request,
+		);
+	}
 
 	// [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional:
 	// solo cuenta con las 3 envs presentes Y SIKU_ROUTING_POLICY=v2 (selectModel exige
@@ -315,7 +316,7 @@ export async function POST(request: Request): Promise<Response> {
 
 	const response = createSseResponse(async (writer, signal) => {
 		await runSikuLoop({
-			geminiClient,
+			geminiClient: geminiClient ?? undefined,
 			nvidiaClient: nvidiaClient ?? undefined,
 			openModel: openModel ?? undefined,
 			policyVersion,

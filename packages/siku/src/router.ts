@@ -22,10 +22,18 @@ import {
 } from "./routing-policy";
 import type { ProviderName, RoutingDecision, SikuSurface, Tier } from "./types";
 
+// [2026-08-18] Proveedor base cambiado a Nvidia a peticion explicita (backoffice elige
+// Nvidia por defecto, ver siku-agent-tab.tsx). IDs confirmados contra el catalogo real
+// (GET https://integrate.api.nvidia.com/v1/models, no adivinados). T1/T2/T3 SI difieren
+// ahora en modelo (antes los 3 eran el mismo gemini-3.5-flash, defecto lo que costaba
+// el router "el modelo mas barato que sirve"): T1 pequeño/rapido, T2 el que ya usa S1
+// para generar sesiones, T3 el mayor del catalogo confirmado. Sin ANTHROPIC/GEMINI_API_KEY
+// configuradas, esta tabla es la unica fuente — por eso Nvidia tiene que ser quien
+// resuelva de verdad, no solo agentConfig (que ademas no persiste sin SIKU_DATABASE_URL).
 const MODELS: Record<Tier, RoutingDecision> = {
-	T1: { model: "gemini-3.5-flash", maxTokens: 4096, provider: "gemini" },
-	T2: { model: "gemini-3.5-flash", maxTokens: 4096, provider: "gemini" },
-	T3: { model: "gemini-3.5-flash", maxTokens: 8192, provider: "gemini" },
+	T1: { model: "meta/llama-3.1-8b-instruct", maxTokens: 4096, provider: "nvidia" },
+	T2: { model: "meta/llama-3.3-70b-instruct", maxTokens: 4096, provider: "nvidia" },
+	T3: { model: "nvidia/llama-3.1-nemotron-ultra-253b-v1", maxTokens: 8192, provider: "nvidia" },
 };
 
 /**

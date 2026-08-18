@@ -1,26 +1,18 @@
 import OpenAI from "openai";
 
-export class MissingGeminiKeyError extends Error {
-	constructor() {
-		super("SIKU requiere la variable GEMINI_API_KEY para funcionar");
-		this.name = "MissingGeminiKeyError";
-	}
-}
-
+/**
+ * [2026-08-18] Gemini deja de ser obligatorio. Nvidia es ahora el proveedor base
+ * (router.ts MODELS) y no tiene por qué haber una clave Gemini configurada nunca. Este
+ * getter pasa a ser opcional (como getNvidiaClient) en vez de lanzar — el 503 "sin
+ * proveedor" se decide en la ruta mirando TODOS los clientes disponibles, no solo este.
+ */
 let geminiClient: OpenAI | null = null;
 
-/**
- * Instancia el cliente de Gemini utilizando el endpoint compatible con OpenAI.
- * Si GEMINI_API_KEY no está presente, lanza MissingGeminiKeyError.
- * El fallo por falta de key se captura en las rutas y se convierte en un 503 "honesto".
- */
-export function getGeminiClient(): OpenAI {
+export function getGeminiClient(): OpenAI | null {
 	if (geminiClient) return geminiClient;
 
 	const apiKey = process.env.GEMINI_API_KEY;
-	if (!apiKey) {
-		throw new MissingGeminiKeyError();
-	}
+	if (!apiKey) return null;
 
 	geminiClient = new OpenAI({
 		apiKey,

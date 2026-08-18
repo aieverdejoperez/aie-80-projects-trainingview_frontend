@@ -73,11 +73,18 @@ import type { SSEWriter } from "./sse";
 const MAX_TOOL_ROUNDTRIPS = 8;
 
 export interface RunSikuLoopOptions {
-	geminiClient: OpenAI;
 	/**
-	 * Cliente NVIDIA NIM opcional (NVIDIA_API_KEY, endpoint OpenAI-compatible). Se usa
-	 * cuando `agentConfig` resuelve un slot a provider:"nvidia". Sin él, ese slot cae a
-	 * Gemini con aviso en logs — mismo fail-safe que el resto (ver providers/resolve.ts).
+	 * [2026-08-18] Ya NO es obligatorio -- Nvidia es el proveedor base (router.ts
+	 * MODELS), Gemini pasa a ser el opcional/respaldo (antes era al revés). El caller
+	 * (stream/route.ts, daily/route.ts) garantiza con su propio 503 que al menos uno de
+	 * los dos existe antes de invocar runSikuLoop.
+	 */
+	geminiClient?: OpenAI;
+	/**
+	 * Cliente NVIDIA NIM (NVIDIA_API_KEY, endpoint OpenAI-compatible) -- el proveedor
+	 * base real hoy. Sin él, un slot que pida "nvidia" cae a Gemini con aviso en logs
+	 * si Gemini está disponible (ver providers/resolve.ts); si ninguno lo está, el
+	 * caller ya habrá devuelto 503 antes de llegar aquí.
 	 */
 	nvidiaClient?: OpenAI;
 	/**
@@ -161,7 +168,7 @@ function resolveTierProvider(
 	tier: Tier,
 	surface: SikuContext["surface"],
 	options: RunSikuLoopOptions,
-	geminiProvider: SikuModelProvider,
+	geminiProvider: SikuModelProvider | null,
 	nvidiaProvider: SikuModelProvider | null,
 	agentFallbackIndex = 0,
 ): { decision: ReturnType<typeof selectModel>; provider: SikuModelProvider } {
@@ -476,9 +483,11 @@ async function runSikuLoopRounds(
 
 	// [Nivel 1, §6.3] Adapter Gemini sobre el cliente inyectado — envuelve el
 	// messages.stream de siempre sin cambiar ni un parámetro (ver providers/gemini.ts).
-	const geminiProvider: SikuModelProvider = new GeminiProvider(
-		options.geminiClient,
-	);
+	// [2026-08-18] Ahora opcional: sin GEMINI_API_KEY, geminiProvider es null y
+	// resolveConfiguredProvider ya sabe manejarlo (providers/resolve.ts).
+	const geminiProvider: SikuModelProvider | null = options.geminiClient
+		? new GeminiProvider(options.geminiClient)
+		: null;
 	// Adapter NVIDIA NIM — solo si el servicio inyectó un cliente (NVIDIA_API_KEY
 	// presente). Sin él, un slot de agentConfig configurado a "nvidia" cae a Gemini
 	// con aviso (resolveConfiguredProvider), nunca revienta el turno.
@@ -529,18 +538,21 @@ async function runSikuLoopRounds(
 			if (signal.aborted) return;
 
 			// [Nivel 1, §6.3] Resiliencia cross-provider: si el que falla es el modelo
-			// abierto (vLLM caído, rate limit de Groq…), NO se mata el turno — se escala al
-			// tier Gemini (T1→T2) y se rehace la ronda. Nota: para Gemini el
-			// provider_error sigue siendo terminal (decideFallback: no es señal de
-			// capacidad), pero aquí el proveedor entero es opcional y Gemini ES el
-			// camino de respaldo garantizado.
+			// ABIERTO (vLLM caído, rate limit de Groq…), NO se mata el turno — se escala al
+			// tier base (Nvidia, router.ts MODELS) y se rehace la ronda. [2026-08-18] Antes
+			// esta condición era `provider.name !== "gemini"` (arrastre de cuando Gemini era
+			// el proveedor base): con Nvidia como base, eso escalaba T1→T2→T3 inútilmente
+			// cuando el que fallaba YA era Nvidia (misma key rota en los tres tiers). Ahora
+			// solo escala cuando el que falló es de verdad el opcional (openai-compatible) —
+			// un fallo de Nvidia/Gemini como proveedor DECIDIDO es terminal (decideFallback:
+			// no es señal de capacidad del tier), va directo al manejo de abajo.
 			if (
-				provider.name !== "gemini" &&
+				provider.name === "openai-compatible" &&
 				currentTier !== "T3" &&
 				!options.agentConfig
 			) {
 				console.error(
-					"[siku] agentic-loop: el proveedor abierto falló — escalando al tier Gemini",
+					"[siku] agentic-loop: el proveedor abierto falló — escalando al tier base",
 					err instanceof ProviderRequestError ? (err.cause ?? err) : err,
 				);
 				currentTier = currentTier === "T1" ? "T2" : "T3";

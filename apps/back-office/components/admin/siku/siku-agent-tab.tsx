@@ -147,8 +147,8 @@ export function SikuAgentTab() {
               providerName="llm_fallback_1_provider"
               modelId="llm_fallback_1"
               defaultModel={config?.llm_fallback_1?.model ?? ''}
-              defaultProvider={config?.llm_fallback_1?.provider ?? 'gemini'}
-              placeholder="ej: gemini-3.5-flash"
+              defaultProvider={config?.llm_fallback_1?.provider ?? 'nvidia'}
+              placeholder="ej: meta/llama-3.3-70b-instruct"
               disabled={!canWrite}
             />
 
@@ -176,7 +176,7 @@ export function SikuAgentTab() {
               providerName="llm_fallback_2_provider"
               modelId="llm_fallback_2"
               defaultModel={config?.llm_fallback_2?.model ?? ''}
-              defaultProvider={config?.llm_fallback_2?.provider ?? 'gemini'}
+              defaultProvider={config?.llm_fallback_2?.provider ?? 'nvidia'}
               disabled={!canWrite}
             />
 
@@ -186,7 +186,7 @@ export function SikuAgentTab() {
               providerName="llm_fallback_3_provider"
               modelId="llm_fallback_3"
               defaultModel={config?.llm_fallback_3?.model ?? ''}
-              defaultProvider={config?.llm_fallback_3?.provider ?? 'gemini'}
+              defaultProvider={config?.llm_fallback_3?.provider ?? 'nvidia'}
               disabled={!canWrite}
             />
           </div>

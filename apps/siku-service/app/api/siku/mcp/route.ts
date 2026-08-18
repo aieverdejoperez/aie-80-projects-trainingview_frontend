@@ -8,8 +8,9 @@
 //   - siku_athlete_load_summary → getLatestAthleteLoad (athlete_load, dominio propio).
 //   - siku_daily_recommendation → cortocircuito comunitario F5 + runDailyRecommendation.
 //   - siku_session_generate     → runSikuLoop drenado a resultado (outputBlocks del turno).
-// Honestidad (misma degradación que /stream y /daily): sin ANTHROPIC_API_KEY los dos
-// tools de LLM devuelven un error JSON-RPC de "no disponible", no un resultado fingido.
+// Honestidad (misma degradación que /stream y /daily): sin NVIDIA_API_KEY ni
+// GEMINI_API_KEY los dos tools de LLM devuelven un error JSON-RPC de "no disponible",
+// no un resultado fingido.
 //
 // [Poll §13.4] MCP contempla poll para respuestas >30s. Hoy operamos en modo SÍNCRONO:
 // load_summary es instantáneo; los tools de LLM completan en <30s o fallan rápido. El
@@ -24,13 +25,20 @@ import {
 	runDailyRecommendation,
 } from "@tv/siku/daily";
 import { buildSystemPrompt } from "@tv/siku/prompt";
-import { GeminiProvider, ProviderRequestError } from "@tv/siku/providers";
+import {
+	GeminiProvider,
+	NvidiaProvider,
+	ProviderRequestError,
+	resolveConfiguredProvider,
+} from "@tv/siku/providers";
 import { type SikuContext, SportSlugSchema } from "@tv/siku/schemas";
 import { SSEWriter, runSikuLoop } from "@tv/siku/streaming";
+import type OpenAI from "openai";
 import { isKillSwitchOn } from "../_lib/admin-settings";
 import { getLatestAthleteLoad } from "../_lib/athlete-load";
 import { handlePreflight, withCors } from "../_lib/cors";
-import { MissingGeminiKeyError, getGeminiClient } from "../_lib/gemini-client";
+import { getGeminiClient } from "../_lib/gemini-client";
+import { getNvidiaClient } from "../_lib/nvidia-client";
 import { getOpenModelSetup, getRoutingPolicyVersion } from "../_lib/open-model";
 import {
 	buildDailyPatternKey,
@@ -68,17 +76,19 @@ function discardingWriter(): SSEWriter {
 	return new SSEWriter(noop);
 }
 
-/** Ejecuta un Gemini client o traduce la falta de key a un error MCP honesto. */
-function requireGemini(): ReturnType<typeof getGeminiClient> {
-	try {
-		return getGeminiClient();
-	} catch (err) {
-		if (err instanceof MissingGeminiKeyError) {
-			throw new McpToolUnavailableError(
-				"SIKU no está configurado para generar (falta acceso al modelo).",
-			);
-		}
-		throw err;
+/**
+ * [2026-08-18] Traduce la ausencia TOTAL de clientes LLM a un error MCP honesto — mismo
+ * criterio que /stream y /daily (SIKU_LEARNING_SPEC.md §6.3): Nvidia y Gemini son cada
+ * uno opcional por separado, pero hace falta que haya AL MENOS uno configurado.
+ */
+function requireAnyMcpClient(
+	geminiClient: OpenAI | null,
+	nvidiaClient: OpenAI | null,
+): void {
+	if (!geminiClient && !nvidiaClient) {
+		throw new McpToolUnavailableError(
+			"SIKU no está configurado para generar (falta NVIDIA_API_KEY o GEMINI_API_KEY).",
+		);
 	}
 }
 
@@ -114,9 +124,17 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
 				return { ...communityHit.recommendation, model_tier: "cached" };
 			}
 
-			const geminiClient = requireGemini();
-			const geminiProvider = new GeminiProvider(geminiClient);
+			const geminiClient = getGeminiClient();
+			const nvidiaClient = getNvidiaClient();
+			requireAnyMcpClient(geminiClient, nvidiaClient);
 			const openModel = getOpenModelSetup();
+			// El proveedor viaja CON cada modelo (mismo criterio que /daily) — antes T2
+			// recibía geminiProvider a fuego sin mirar qué se hubiera decidido/configurado.
+			const providers = {
+				gemini: geminiClient ? new GeminiProvider(geminiClient) : null,
+				nvidia: nvidiaClient ? new NvidiaProvider(nvidiaClient) : null,
+				openaiCompatible: openModel?.provider ?? null,
+			};
 			const t1 = selectModel("T1", "daily_recommender", {
 				policyVersion: getRoutingPolicyVersion(),
 				openModelIds: openModel?.modelIds ?? null,
@@ -125,15 +143,12 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
 			try {
 				const result = await runDailyRecommendation({
 					t1: {
-						provider:
-							t1.provider === "openai-compatible" && openModel
-								? openModel.provider
-								: geminiProvider,
+						provider: resolveConfiguredProvider(t1.provider, providers),
 						model: t1.model,
 						maxTokens: t1.maxTokens,
 					},
 					t2: {
-						provider: geminiProvider,
+						provider: resolveConfiguredProvider(t2.provider, providers),
 						model: t2.model,
 						maxTokens: t2.maxTokens,
 					},
@@ -163,7 +178,9 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
 					"SIKU está desactivado por administración.",
 				);
 			}
-			const geminiClient = requireGemini();
+			const geminiClient = getGeminiClient();
+			const nvidiaClient = getNvidiaClient();
+			requireAnyMcpClient(geminiClient, nvidiaClient);
 			const sportSlug = SportSlugSchema.safeParse(sport);
 			const context: SikuContext = {
 				surface: "session_generator",
@@ -179,7 +196,8 @@ function buildHandlers(signal: AbortSignal): McpToolHandlers {
 			let outputBlocks: unknown[] | null = null;
 			const openModel = getOpenModelSetup();
 			await runSikuLoop({
-				geminiClient,
+				geminiClient: geminiClient ?? undefined,
+				nvidiaClient: nvidiaClient ?? undefined,
 				openModel: openModel ?? undefined,
 				policyVersion: getRoutingPolicyVersion(),
 				systemPrompt,
