@@ -244,7 +244,7 @@ export function SikuPlanChat() {
           // recurso que usa «Añadir zona» en el panel de intensidad. El fondo se queda
           // claro a propósito: el isotipo es una imagen multicolor de marca y no se
           // recolorea, así que sobre onyx pleno se perdería.
-          className="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
+          className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
         >
           <BrandLogo className="h-7 w-7" aria-hidden />
         </button>
@@ -254,7 +254,7 @@ export function SikuPlanChat() {
       {open && (
         <section
           aria-label="SIKU · asistente de temporadas"
-          className="fixed bottom-5 right-5 z-30 flex h-[min(560px,80vh)] w-[min(400px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)]"
+          className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 right-4 sm:right-6 z-[100] flex h-[min(560px,75vh)] w-[min(400px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)]"
         >
           <header className="flex items-center justify-between gap-2 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5">
             <div className="flex items-center gap-2">
