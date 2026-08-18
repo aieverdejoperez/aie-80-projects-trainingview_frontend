@@ -92,7 +92,7 @@ export function PwaInstallPrompt() {
     <div className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] left-4 right-4 md:bottom-6 md:left-6 md:right-auto md:w-[380px] z-[95] animate-in fade-in slide-in-from-bottom-5 duration-200">
       <div className="relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4">
         {/* App icon badge */}
-        <div className="h-11 w-11 rounded-xl bg-[#09090b] border border-white/10 flex items-center justify-center shadow-sm shrink-0 overflow-hidden p-1.5">
+        <div className="h-11 w-11 rounded-xl bg-white border border-[var(--color-border)] flex items-center justify-center shadow-sm shrink-0 overflow-hidden p-1.5">
           <img
             src="/trainingview-logo.svg"
             alt="TrainingView"
