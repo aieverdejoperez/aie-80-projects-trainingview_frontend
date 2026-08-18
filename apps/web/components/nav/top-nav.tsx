@@ -215,7 +215,11 @@ export function TopNav({
             className="flex h-12 items-center gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Sub-navegación móvil"
           >
-            <SubNavListMobile items={active.sub} pathname={pathname} resolveRoute={resolveNavRoute} />
+            <SubNavListMobile
+              items={active.sub}
+              pathname={pathname}
+              resolveRoute={resolveNavRoute}
+            />
           </nav>
         )}
         <nav
