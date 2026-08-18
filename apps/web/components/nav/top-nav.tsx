@@ -212,14 +212,16 @@ export function TopNav({
       <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-col md:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
         {showSubNav && active?.sub && (
           <nav
-            className="flex h-12 items-center gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex h-12 items-center justify-center gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Sub-navegación móvil"
           >
-            <SubNavListMobile
-              items={active.sub}
-              pathname={pathname}
-              resolveRoute={resolveNavRoute}
-            />
+            <div className="flex items-center justify-center gap-1 min-w-fit mx-auto">
+              <SubNavListMobile
+                items={active.sub}
+                pathname={pathname}
+                resolveRoute={resolveNavRoute}
+              />
+            </div>
           </nav>
         )}
         <nav
@@ -264,7 +266,7 @@ function SubNavListMobile({
               // `shrink-0`: dentro de un carril que se desliza, un elemento que puede
               // encogerse lo hace hasta partir su propio rótulo en vez de dejar que la
               // barra se desplace.
-              'group flex shrink-0 flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+              'group flex shrink-0 flex-col items-center justify-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition text-center',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
               isActive
                 ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
@@ -279,7 +281,7 @@ function SubNavListMobile({
             />
             <span
               className={cn(
-                'whitespace-nowrap text-2xs leading-none',
+                'whitespace-nowrap text-2xs leading-none text-center',
                 isActive
                   ? 'font-bold text-[color:var(--color-text-strong)]'
                   : 'font-medium text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-text-strong)]',
