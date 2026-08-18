@@ -1,6 +1,8 @@
 'use client';
 
+import { useNavLayoutStore } from '@/lib/nav/layout-store';
 import { Button } from '@/shared/ui';
+import { cn } from '@/shared/utils/cn';
 import { useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -86,10 +88,33 @@ export function PwaInstallPrompt() {
     }
   };
 
+  const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
+  const isSikuActive = useNavLayoutStore((s) => s.isSikuActive);
+  const isOnboardingActive = useNavLayoutStore((s) => s.isOnboardingActive);
+  const setIsPwaPromptOpen = useNavLayoutStore((s) => s.setIsPwaPromptOpen);
+
+  const hasFloatingActions = isSikuActive || isOnboardingActive;
+
+  useEffect(() => {
+    setIsPwaPromptOpen(isVisible);
+    return () => setIsPwaPromptOpen(false);
+  }, [isVisible, setIsPwaPromptOpen]);
+
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] left-4 right-4 md:bottom-6 md:left-6 md:right-auto md:w-[380px] z-[95] animate-in fade-in slide-in-from-bottom-5 duration-200">
+    <div
+      className={cn(
+        'fixed left-4 right-4 md:bottom-6 md:left-6 md:right-auto md:w-[380px] z-[95] animate-in fade-in slide-in-from-bottom-5 duration-200',
+        hasFloatingActions
+          ? hasSubNav
+            ? 'bottom-[calc(208px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(156px+env(safe-area-inset-bottom))]'
+          : hasSubNav
+            ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+      )}
+    >
       <div className="relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4">
         {/* App icon badge */}
         <div className="h-11 w-11 rounded-xl bg-white border border-[var(--color-border)] flex items-center justify-center shadow-sm shrink-0 overflow-hidden p-1.5">

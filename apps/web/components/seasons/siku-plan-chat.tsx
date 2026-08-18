@@ -18,6 +18,7 @@ import {
 } from '@/features/siku/plan-tool-bridge';
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { useNavLayoutStore } from '@/lib/nav/layout-store';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
 import { cn } from '@/shared/utils/cn';
 import type { SikuContext, SikuMessage } from '@tv/siku-contracts';
@@ -122,6 +123,15 @@ export function SikuPlanChat() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const router = useLocalizedRouter();
   const pathname = usePathname();
+  const isSeasonRoute = pathname ? /^\/season\/[^/]+/.test(pathname) : false;
+
+  const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
+  const setIsSikuActive = useNavLayoutStore((s) => s.setIsSikuActive);
+
+  useEffect(() => {
+    setIsSikuActive(isSeasonRoute);
+    return () => setIsSikuActive(false);
+  }, [isSeasonRoute, setIsSikuActive]);
 
   // turnId vigente para el feedback capture (puenteado por ref: el hook se crea después).
   const getTurnIdRef = useRef<() => string | null>(() => null);
@@ -244,7 +254,12 @@ export function SikuPlanChat() {
           // recurso que usa «Añadir zona» en el panel de intensidad. El fondo se queda
           // claro a propósito: el isotipo es una imagen multicolor de marca y no se
           // recolorea, así que sobre onyx pleno se perdería.
-          className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-transform hover:scale-105 active:scale-95"
+          className={cn(
+            'fixed right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
+            hasSubNav
+              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+          )}
         >
           <BrandLogo className="h-7 w-7" aria-hidden />
         </button>
@@ -254,7 +269,12 @@ export function SikuPlanChat() {
       {open && (
         <section
           aria-label="SIKU · asistente de temporadas"
-          className="fixed bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 right-4 sm:right-6 z-[100] flex h-[min(560px,75vh)] w-[min(400px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)]"
+          className={cn(
+            'fixed right-4 sm:right-6 md:bottom-6 z-[100] flex h-[min(560px,75vh)] w-[min(400px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)]',
+            hasSubNav
+              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+          )}
         >
           <header className="flex items-center justify-between gap-2 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5">
             <div className="flex items-center gap-2">

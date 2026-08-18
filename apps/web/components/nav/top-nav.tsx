@@ -27,6 +27,7 @@ import { Link } from '@/lib/i18n/link';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
 import { useActiveRoleStore } from '@/lib/nav/active-role';
+import { useNavLayoutStore } from '@/lib/nav/layout-store';
 import {
   NAV_ROLE_LABEL,
   type NavRole,
@@ -105,6 +106,11 @@ export function TopNav({
   const hideSeasonSubNav =
     isSeasonSection && seasonsList.isSuccess && seasonsList.data.seasons.length === 0;
   const showSubNav = Boolean(active?.sub && active.sub.length > 0) && !hideSeasonSubNav;
+
+  const setHasSubNav = useNavLayoutStore((s) => s.setHasSubNav);
+  useEffect(() => {
+    setHasSubNav(showSubNav);
+  }, [showSubNav, setHasSubNav]);
 
   const displayName =
     authUser?.username?.trim() ||
