@@ -1,7 +1,7 @@
 import { Providers } from '@/components/providers';
 import { PwaSetup } from '@/features/notifications/PwaSetup';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Hanken_Grotesk, Montserrat } from 'next/font/google';
 import { headers } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -29,9 +29,30 @@ const hankenGrotesk = Hanken_Grotesk({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: '#09090b',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
+
 export const metadata: Metadata = {
   title: 'TrainingView',
   description: 'Plataforma SaaS global de entrenamiento deportivo',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'TrainingView',
+  },
+  icons: {
+    icon: [
+      { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' }],
+  },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

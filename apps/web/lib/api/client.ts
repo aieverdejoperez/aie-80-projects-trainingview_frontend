@@ -161,16 +161,19 @@ export const apiClient = ky.create({
         reportApiFailure(error);
 
         const { response } = error;
-        if (response?.headers.get('content-type')?.includes('application/problem+json')) {
+        if (
+          response?.headers.get('content-type')?.includes('application/problem+json') ||
+          response?.headers.get('content-type')?.includes('application/json')
+        ) {
           try {
             // Clonamos la respuesta para no consumir el body de la original
             const clonedResponse = response.clone();
             const json = await clonedResponse.json();
             const traceId = json.traceId || json.extensions?.traceId;
+            const baseMsg = json.detail || json.title || json.message;
 
-            if (traceId) {
-              const baseMsg = json.detail || json.title || error.message;
-              error.message = `${baseMsg} (Ref: ${traceId})`;
+            if (baseMsg) {
+              error.message = traceId ? `${baseMsg} (Ref: ${traceId})` : baseMsg;
             }
           } catch {
             // Ignorar fallos al parsear json

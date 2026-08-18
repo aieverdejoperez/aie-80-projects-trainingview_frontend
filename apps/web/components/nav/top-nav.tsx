@@ -3,6 +3,7 @@
 import { Icon } from '@/components/ui/icon';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { UserProfile } from '@/features/account/api/contracts';
+import { useAthleteGroupsQuery, useAthletesQuery } from '@/features/athletes';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
 import {
   DEFAULT_SEASON_ID,
@@ -20,6 +21,7 @@ import {
   withSeasonSlug,
 } from '@/features/planning/seasons';
 import { useSubject } from '@/lib/coaching/use-subject';
+import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { Link } from '@/lib/i18n/link';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
@@ -433,6 +435,9 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
   const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
   const upsertSeason = useSeasonStore((s) => s.upsertSeason);
   const removeSeason = useSeasonStore((s) => s.removeSeason);
+  const { isCoach } = useViewerRole();
+  const athletesQuery = useAthletesQuery();
+  const groupsQuery = useAthleteGroupsQuery();
 
   const createMutation = useCreateSeasonMutation({
     onSuccess: (created) => {
@@ -440,6 +445,8 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
         id: created.id,
         name: created.name,
         sportId: created.sport_id ?? undefined,
+        athlete_id: created.athlete_id,
+        group_id: created.group_id,
       });
       setActiveSeason(created.id);
       const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
@@ -569,10 +576,10 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
                           e.stopPropagation();
                           setDeleteModalSeasonId(p.id);
                         }}
-                        aria-label={`Eliminar ${p.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-danger)] opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 hover:bg-red-50 focus-visible:outline-2"
+                        aria-label={`Eliminar temporada ${p.name}`}
+                        className="opacity-0 group-hover/row:opacity-100 p-1.5 rounded-md hover:bg-red-50 text-slate-400 hover:text-red-600 transition focus:opacity-100"
                       >
-                        <Icon name="trash" size={13} className="text-[color:var(--color-danger)]" />
+                        <Icon name="trash" size={13} />
                       </button>
                     )}
                   </div>
@@ -599,7 +606,16 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
         open={newModalOpen}
         onOpenChange={setNewModalOpen}
         submitting={createMutation.isPending}
-        submitError={createMutation.isError}
+        submitError={createMutation.error}
+        initialAthleteId={subject.kind === 'athlete' ? subject.id : null}
+        initialGroupId={subject.kind === 'group' ? subject.id : null}
+        athletes={athletesQuery.data?.athletes?.map((a) => ({ id: a.id, name: a.name }))}
+        groups={groupsQuery.data?.groups?.map((g) => ({
+          id: g.id,
+          name: g.name,
+          countBadge: `+${g.memberCount}`,
+        }))}
+        isCoach={isCoach}
         onSubmit={(body) => createMutation.mutate(body)}
       />
 

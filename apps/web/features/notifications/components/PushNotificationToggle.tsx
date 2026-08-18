@@ -1,32 +1,43 @@
 'use client';
 
+import { Button, Text } from '@/shared/ui';
 import { usePushNotifications } from '../usePushNotifications';
 
 export function PushNotificationToggle() {
-  const { isSubscribed, subscribe, error } = usePushNotifications();
+  const { isSubscribed, subscribe, loading, error } = usePushNotifications();
 
   return (
-    <div className="flex flex-col gap-2 p-4 border rounded-md max-w-sm">
-      <h3 className="font-semibold text-lg">Notificaciones Móviles</h3>
-      <p className="text-sm text-gray-500">
-        Activa las notificaciones para recibir alertas directamente en la pantalla de tu móvil sin
-        necesidad de abrir la aplicación.
-      </p>
+    <div className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5">
+      <div className="flex flex-col gap-1">
+        <Text as="h3" size="sm" weight="semibold" tone="strong">
+          Notificaciones Push en Dispositivo Móvil
+        </Text>
+        <Text as="p" size="xs" tone="muted">
+          Recibe alertas instantáneas en tu teléfono móvil incluso cuando la aplicación esté en
+          segundo plano o cerrada.
+        </Text>
+      </div>
 
       {error && (
-        <p className="text-sm text-red-500 mt-2">
-          {error.message || 'Error al intentar suscribirse.'}
-        </p>
+        <Text as="p" size="xs" tone="danger">
+          {error.message || 'Error al intentar suscribirse a las notificaciones.'}
+        </Text>
       )}
 
-      <button
-        type="button"
-        onClick={subscribe}
-        disabled={isSubscribed}
-        className="mt-4 px-4 py-2 bg-black text-white rounded-md disabled:bg-gray-300 disabled:text-gray-600 font-medium"
-      >
-        {isSubscribed ? 'Notificaciones Activadas' : 'Habilitar Notificaciones'}
-      </button>
+      <div className="pt-2">
+        <Button
+          eventId="settings.notifications.update"
+          size="sm"
+          variant={isSubscribed ? 'secondary' : 'primary'}
+          loading={loading}
+          disabled={isSubscribed}
+          onClick={subscribe}
+        >
+          {isSubscribed
+            ? 'Notificaciones Push Activadas ✓'
+            : 'Habilitar Notificaciones en este Dispositivo'}
+        </Button>
+      </div>
     </div>
   );
 }
