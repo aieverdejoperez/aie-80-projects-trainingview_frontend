@@ -23,17 +23,30 @@ import {
 import type { ProviderName, RoutingDecision, SikuSurface, Tier } from "./types";
 
 // [2026-08-18] Proveedor base cambiado a Nvidia a peticion explicita (backoffice elige
-// Nvidia por defecto, ver siku-agent-tab.tsx). IDs confirmados contra el catalogo real
-// (GET https://integrate.api.nvidia.com/v1/models, no adivinados). T1/T2/T3 SI difieren
-// ahora en modelo (antes los 3 eran el mismo gemini-3.5-flash, defecto lo que costaba
-// el router "el modelo mas barato que sirve"): T1 pequeño/rapido, T2 el que ya usa S1
-// para generar sesiones, T3 el mayor del catalogo confirmado. Sin ANTHROPIC/GEMINI_API_KEY
-// configuradas, esta tabla es la unica fuente — por eso Nvidia tiene que ser quien
-// resuelva de verdad, no solo agentConfig (que ademas no persiste sin SIKU_DATABASE_URL).
+// Nvidia por defecto, ver siku-agent-tab.tsx). Escalera coherente por tamaño: T1
+// pequeño/rapido, T2 el caballo de batalla de S1, T3 el mayor del catalogo.
+//
+// IDs verificados DOS veces contra la API real (no adivinados, no de memoria):
+//   1) que existen en GET https://integrate.api.nvidia.com/v1/models
+//   2) que NO estan deprecados — NVIDIA anuncia la retirada en una cabecera
+//      `Deprecation: <fecha>` de la respuesta de /v1/chat/completions, POR MODELO.
+// Ese 2o chequeo cazo un fallo real: la primera version de esta tabla usaba
+// meta/llama-3.1-8b-instruct (T1) y meta/llama-3.3-70b-instruct (T2), y AMBOS traen
+// `Deprecation: 2026-08-26T09:00:00Z` — habrian dejado de responder 8 dias despues de
+// escribirse, en produccion y sin ningun aviso visible en el codigo.
+// Medido el 2026-08-18: estos tres NO traen cabecera de deprecacion.
+//
+// PENDIENTE DE VERIFICAR: que los tres soporten tool/function calling (SIKU depende de
+// ello por completo). No se ha podido comprobar porque la NVIDIA_API_KEY actual devuelve
+// 403 en toda inferencia — en cuanto haya una key con permiso, hay que confirmarlo.
 const MODELS: Record<Tier, RoutingDecision> = {
-	T1: { model: "meta/llama-3.1-8b-instruct", maxTokens: 4096, provider: "nvidia" },
-	T2: { model: "meta/llama-3.3-70b-instruct", maxTokens: 4096, provider: "nvidia" },
-	T3: { model: "nvidia/llama-3.1-nemotron-ultra-253b-v1", maxTokens: 8192, provider: "nvidia" },
+	T1: { model: "openai/gpt-oss-20b", maxTokens: 4096, provider: "nvidia" },
+	T2: { model: "openai/gpt-oss-120b", maxTokens: 4096, provider: "nvidia" },
+	T3: {
+		model: "nvidia/llama-3.1-nemotron-ultra-253b-v1",
+		maxTokens: 8192,
+		provider: "nvidia",
+	},
 };
 
 /**

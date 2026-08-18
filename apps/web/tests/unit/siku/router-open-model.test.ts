@@ -22,14 +22,25 @@ describe('selectModel + policy v2 (modelo abierto)', () => {
   // escalado); el literal esperado es el que router.ts define como tabla base.
   it('sin resolución (llamada legacy) → tabla Nvidia (proveedor base actual)', () => {
     expect(selectModel('T1', 'session_generator')).toEqual({
-      model: 'meta/llama-3.1-8b-instruct',
+      model: 'openai/gpt-oss-20b',
       maxTokens: 4096,
       provider: 'nvidia',
     });
-    expect(selectModel('T2', 'session_generator').model).toBe('meta/llama-3.3-70b-instruct');
+    expect(selectModel('T2', 'session_generator').model).toBe('openai/gpt-oss-120b');
     expect(selectModel('T3', 'session_generator').model).toBe(
       'nvidia/llama-3.1-nemotron-ultra-253b-v1',
     );
+  });
+
+  // [2026-08-18] Guard contra el fallo REAL que se coló en la primera versión de la tabla
+  // Nvidia: dos de los tres modelos traían `Deprecation: 2026-08-26` de NVIDIA y habrían
+  // muerto 8 días después. Este test no puede consultar la API (es unitario), pero sí
+  // impide que vuelvan a colarse ESOS dos ids concretos ya conocidos como retirados.
+  it('no usa modelos que NVIDIA ya marcó como deprecados', () => {
+    const RETIRADOS_2026_08_26 = ['meta/llama-3.1-8b-instruct', 'meta/llama-3.3-70b-instruct'];
+    for (const tier of ['T1', 'T2', 'T3'] as const) {
+      expect(RETIRADOS_2026_08_26).not.toContain(selectModel(tier, 'session_generator').model);
+    }
   });
 
   it('policy v2 + openModelId → T1 al proveedor abierto con el maxTokens del tier', () => {

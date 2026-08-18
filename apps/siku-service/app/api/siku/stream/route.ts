@@ -67,6 +67,17 @@ function textWithinLimit(content: SikuMessage["content"]): boolean {
 // sin límites porque también valida el cliente): 40 mensajes ≈ el doble del máximo de
 // 20 turnos que el cliente conserva (SIKU_SPEC.md §4.1); 50 bloques activos y 10k
 // chars por texto están muy por encima de cualquier sesión real.
+// [2026-08-18] Override de depuración: deja fijar (modelo, proveedor) EXACTOS para esta
+// request, saltándose el router y el agentConfig del backoffice -- para el harness de
+// pruebas (siku-test-harness), que necesita poder probar un modelo Nvidia concreto sin
+// pasar por SIKU_DATABASE_URL (agentConfig persistido no funciona sin ella en local).
+// Nunca lo manda el chat oficial (apps/web) -- ausente, el comportamiento es idéntico al
+// de siempre (router.ts MODELS / agentConfig del backoffice).
+const ModelOverrideSchema = z.object({
+	model: z.string().min(1),
+	provider: z.enum(["nvidia", "gemini", "openai-compatible"]),
+});
+
 const StreamRequestSchema = z.object({
 	surface: z.enum(["session_generator", "plan_mutator", "monitoring_reader"]),
 	messages: z
@@ -79,6 +90,7 @@ const StreamRequestSchema = z.object({
 	context: SikuContextSchema.extend({
 		activeSessionBlocks: z.array(SessionBlockSchema).max(50).optional(),
 	}),
+	modelOverride: ModelOverrideSchema.optional(),
 });
 
 export function OPTIONS(request: Request): Response {
@@ -140,7 +152,7 @@ export async function POST(request: Request): Promise<Response> {
 			request,
 		);
 	}
-	const { surface, messages, context } = body.data;
+	const { surface, messages, context, modelOverride } = body.data;
 	if (context.userId !== auth.userId) {
 		return withCors(
 			Response.json(
@@ -300,19 +312,30 @@ export async function POST(request: Request): Promise<Response> {
 	// CON cada modelo (primary y cada fallback) — antes solo se guardaba el nombre y el
 	// servicio siempre construía el turno contra Gemini, sin importar qué proveedor se
 	// hubiera configurado en el backoffice (packages/siku/src/router.ts, selectModel).
+	//
+	// modelOverride (del harness) gana SIEMPRE sobre el agentConfig del backoffice: es
+	// una petición explícita de depuración para ESTA request, no una config persistida
+	// -- y en local, sin SIKU_DATABASE_URL, rawAgentConfig es de todas formas null.
 	const rawAgentConfig = await isAgentConfigSet();
-	const agentConfig = rawAgentConfig
+	const agentConfig = modelOverride
 		? {
-				primary: rawAgentConfig.llm_primary,
-				fallbacks: [
-					rawAgentConfig.llm_fallback_1,
-					rawAgentConfig.llm_fallback_2,
-					rawAgentConfig.llm_fallback_3,
-				].filter((x): x is NonNullable<typeof x> => !!x),
-				maxTokens: rawAgentConfig.max_tokens_per_agent,
-				priority: rawAgentConfig.priority,
+				primary: modelOverride,
+				fallbacks: [],
+				maxTokens: 4096,
+				priority: "harness-override",
 			}
-		: undefined;
+		: rawAgentConfig
+			? {
+					primary: rawAgentConfig.llm_primary,
+					fallbacks: [
+						rawAgentConfig.llm_fallback_1,
+						rawAgentConfig.llm_fallback_2,
+						rawAgentConfig.llm_fallback_3,
+					].filter((x): x is NonNullable<typeof x> => !!x),
+					maxTokens: rawAgentConfig.max_tokens_per_agent,
+					priority: rawAgentConfig.priority,
+				}
+			: undefined;
 
 	const response = createSseResponse(async (writer, signal) => {
 		await runSikuLoop({
