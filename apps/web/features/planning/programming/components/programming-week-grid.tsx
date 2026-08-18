@@ -175,7 +175,7 @@ function VerticalSessionChip({
   isActivitySelected?: boolean;
 }) {
   const isCompleted = chip.status === 'finished';
-  const isDraft = chip.status === 'draft';
+  const isDraft = chip.status === 'planned';
   const isPlayable = chip.status === 'planned' && chip.sourceModule === 'TrainingSession';
   const sportColor = chip.sportColor || defaultSportColor(chip.sport);
 

@@ -153,13 +153,13 @@ export function toChipStatus(event: ProgrammingEvent): ProgrammingChipStatus {
   if (['skipped', 'omitida', 'cancelled', 'canceled'].includes(statusStr)) {
     return 'skipped';
   }
-  if (['draft', 'borrador', 'planificada'].includes(statusStr)) {
-    return 'draft';
-  }
-  if (['planned', 'programada'].includes(statusStr)) {
+  if (['planned', 'draft', 'borrador', 'planificada'].includes(statusStr)) {
     return 'planned';
   }
-  return event.scheduled ? 'planned' : 'draft';
+  if (['scheduled', 'assigned', 'programada'].includes(statusStr)) {
+    return 'scheduled';
+  }
+  return event.scheduled ? 'scheduled' : 'planned';
 }
 
 /**

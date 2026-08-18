@@ -52,7 +52,7 @@ describe('getChipStyle · el color sale del catálogo', () => {
   // guard en un freno al diseño. Lo que sí se fija es que el tinte se compone con
   // `color-mix(in oklch, …)` SOBRE el color del catálogo, que es la regla.
   it('el tinte sigue componiéndose con color-mix(in oklch, …) sobre el color del catálogo', () => {
-    const styles = getChipStyle(makeChip({ status: 'draft' }));
+    const styles = getChipStyle(makeChip({ status: 'planned' }));
     expect(styles.tileStyle?.backgroundColor).toMatch(
       new RegExp(`^color-mix\\(in oklch, ${CATALOG_COLOR} \\d+%, transparent\\)$`),
     );

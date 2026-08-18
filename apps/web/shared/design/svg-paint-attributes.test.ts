@@ -127,6 +127,6 @@ describe('apps/web no cuela sintaxis de clase Tailwind en atributos SVG', () => 
     expect(
       files.some((f) => f.endsWith(join('session-detail-tabs', 'session-detail-grafica-tab.tsx'))),
     ).toBe(true);
-    expect(files.some((f) => f.includes(join('features', 'planning', 'calendar')))).toBe(true);
+    expect(files.some((f) => f.includes(join('features', 'planning', 'programming')))).toBe(true);
   });
 });
