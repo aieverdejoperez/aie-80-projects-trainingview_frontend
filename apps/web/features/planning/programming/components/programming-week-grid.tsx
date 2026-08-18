@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils/cn';
-import { defaultSportColor } from '@/shared/sports-catalog';
+import { defaultSportColor, isNeutralSportColor } from '@/shared/sports-catalog';
 import { Icon, SportGlyph } from '@/shared/ui';
 import { useState } from 'react';
 import type { ProgrammingDayCell, ProgrammingDayChip } from './programming-view-props';
@@ -177,7 +177,8 @@ function VerticalSessionChip({
   const isCompleted = chip.status === 'finished';
   const isDraft = chip.status === 'planned';
   const isPlayable = chip.status === 'planned' && chip.sourceModule === 'TrainingSession';
-  const sportColor = chip.sportColor || defaultSportColor(chip.sport);
+  const hasValidColor = chip.sportColor && !isNeutralSportColor(chip.sportColor);
+  const sportColor = hasValidColor ? chip.sportColor! : defaultSportColor(chip.sport);
 
   // Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
   const startD = chip.startAtUtc ? new Date(chip.startAtUtc) : new Date();
