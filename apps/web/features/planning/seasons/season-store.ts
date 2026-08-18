@@ -167,13 +167,18 @@ import type { Subject } from '@/lib/coaching/subject';
 
 export function useSubjectSeasons(subject: Subject, userId?: string | null): SeasonRef[] {
   const seasons = useOwnedSeasons(userId);
+  const ownerUserId = useSeasonStore((s) => s.ownerUserId);
+  const effectiveUserId = userId ?? ownerUserId;
+
   return useMemo(() => {
     if (subject.kind === 'athlete') return seasons.filter((s) => s.athlete_id === subject.id);
     if (subject.kind === 'group') return seasons.filter((s) => s.group_id === subject.id);
     return seasons.filter(
-      (s) => (!s.athlete_id && !s.group_id) || (Boolean(userId) && s.athlete_id === userId),
+      (s) =>
+        (!s.athlete_id && !s.group_id) ||
+        (Boolean(effectiveUserId) && s.athlete_id === effectiveUserId),
     );
-  }, [seasons, subject, userId]);
+  }, [seasons, subject, effectiveUserId]);
 }
 
 export function useSeasonsHydrated(userId?: string | null): boolean {
