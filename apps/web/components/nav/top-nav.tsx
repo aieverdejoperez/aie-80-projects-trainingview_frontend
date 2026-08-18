@@ -275,11 +275,7 @@ function SubNavListMobile({
               name={item.icon}
               size={20}
               strokeWidth={1.75}
-              className={
-                isActive
-                  ? 'text-[color:var(--color-primary)]'
-                  : 'text-[color:var(--color-text-strong)]'
-              }
+              className="text-[color:var(--color-text-strong)]"
             />
             <span
               className={cn(
