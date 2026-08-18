@@ -143,8 +143,8 @@ export function TopNav({
             aria-label="TrainingView, ir a inicio"
             className="shrink-0 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
           >
-            {/* En móvil solo el isotipo (el wordmark se oculta) para que la barra quepa. */}
-            <BrandLockup wordmarkClassName="hidden sm:inline" />
+            {/* El wordmark se muestra en móviles mientras haya espacio (>=360px, iPhones/Androids) y solo se oculta en pantallas ultra-estrechas (<360px) para no colisionar con las acciones. */}
+            <BrandLockup wordmarkClassName="hidden min-[360px]:inline" />
           </Link>
 
           {/* Secciones primarias — centradas, scroll horizontal si no caben */}
