@@ -51,7 +51,7 @@ export function OnboardingQuickStart() {
           <span className="font-semibold tracking-wide">Empezar</span>
 
           {/* Badge */}
-          <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-text-strong)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
+          <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
             1
           </div>
         </button>
@@ -86,7 +86,7 @@ export function OnboardingQuickStart() {
                   style={{ width: '75%' }}
                 />
               </div>
-              <span className="text-sm font-medium text-[color:var(--color-text-strong)]">75%</span>
+              <span className="text-sm font-medium text-[color:var(--color-on-primary)]">75%</span>
             </div>
 
             {/* Lista de pasos */}
@@ -100,12 +100,12 @@ export function OnboardingQuickStart() {
                       : 'cursor-pointer bg-[color:var(--color-surface-muted)] hover:bg-[color:var(--color-border-soft)]'
                   }`}
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-sm">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-on-primary)] shadow-sm">
                     <step.icon className="h-4 w-4" />
                   </div>
 
                   <div className="flex flex-1 flex-col">
-                    <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+                    <span className="text-sm font-semibold text-[color:var(--color-on-primary)]">
                       {step.title}
                     </span>
                     <span className="text-xs text-[color:var(--color-text-muted)]">
@@ -114,7 +114,7 @@ export function OnboardingQuickStart() {
                   </div>
 
                   {step.completed ? (
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-text-strong)]">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]">
                       <Check className="h-4 w-4" strokeWidth={3} />
                     </div>
                   ) : (
