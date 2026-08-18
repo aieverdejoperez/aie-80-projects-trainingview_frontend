@@ -1,3 +1,5 @@
+import { readBackofficeJson } from '@/lib/admin/api-error';
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
 
 export const userRoleAssignmentSchema = z.object({
@@ -15,12 +17,24 @@ export const kycUserCatalogSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   assignments: z.array(userRoleAssignmentSchema),
-  hasActiveSession: z.boolean(),
+  hasActiveSession: z.boolean().optional(),
   lastLoginAt: z.string().nullable().optional(),
   externalId: z.string().nullable().optional(),
-  kycStatus: z.string(),
+  kycStatus: z.string().optional(),
 });
 
 export type KycUserCatalog = z.infer<typeof kycUserCatalogSchema>;
 
 export const kycUsersListSchema = z.array(kycUserCatalogSchema);
+
+export async function fetchKycUsers(): Promise<KycUserCatalog[]> {
+  const response = await apiClient.get('backoffice/users', {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar los usuarios KYC.',
+    'No tienes permisos para ver los usuarios.',
+  );
+  return kycUsersListSchema.parse(payload);
+}
