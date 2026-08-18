@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrainingView · Visor icono Figma · Trail v5 (flat 5-colores)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; color: #1e293b; padding: 40px 32px; min-height: 100vh; }
+    h1 { font-size: 24px; color: #1e3575; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .sub { color: #64748b; font-size: 13px; max-width: 800px; margin-bottom: 28px; line-height: 1.5; }
+    .sub code, code.inline { font-family: 'JetBrains Mono', monospace; background: #eef2ff; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+    .container { max-width: 1200px; margin: 0 auto; display: grid; gap: 24px; }
+    .panel { background: white; border-radius: 16px; padding: 24px; border: 1px solid #e2e8f0; }
+    .panel h2 { font-size: 13px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; }
+
+    .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .compare-card { background: #fafafa; border-radius: 12px; padding: 24px; text-align: center; border: 2px solid #e2e8f0; }
+    .compare-card .tag { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 10px; font-weight: 600; margin-bottom: 12px; font-family: 'JetBrains Mono', monospace; }
+    .tag-orig { background: #fef3c7; color: #92400e; }
+    .tag-flat { background: #dcfce7; color: #166534; }
+    .compare-card img { width: 100%; max-width: 320px; height: auto; }
+    .compare-card .stats { display: flex; gap: 16px; justify-content: center; margin-top: 14px; font-size: 11px; color: #475569; font-family: 'JetBrains Mono', monospace; }
+    .ok { color: #166534; }
+    .bad { color: #991b1b; }
+
+    .palette-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .palette-item { display: flex; gap: 10px; align-items: center; padding: 12px 16px; background: #fafafa; border-radius: 10px; border: 1px solid #e2e8f0; }
+    .palette-item .swatch { width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); }
+    .palette-item .swatch-info { display: flex; flex-direction: column; gap: 2px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+    .palette-item .name { font-weight: 600; color: #1e293b; }
+    .palette-item .hex { color: #64748b; }
+
+    .full-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .bg-card { border-radius: 14px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; border: 1px solid #e2e8f0; }
+    .bg-card .label { font-size: 11px; font-weight: 600; }
+    .bg-card img { width: 160px; height: auto; }
+    .bg-light { background: #fafafa; color: #1e293b; }
+    .bg-white { background: #ffffff; color: #1e293b; }
+    .bg-navy { background: #1e3575; color: #fff; }
+    .bg-orange { background: #F97316; color: #fff; }
+    .bg-dark { background: #0f172a; color: #fff; }
+    .bg-grid { background: repeating-linear-gradient(0deg, #e2e8f0 0 1px, transparent 1px 20px), repeating-linear-gradient(90deg, #e2e8f0 0 1px, transparent 1px 20px), white; }
+
+    .scale-row { display: flex; align-items: end; gap: 24px; flex-wrap: wrap; }
+    .icon-block { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .icon-block img { display: block; }
+    .px-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94a3b8; }
+
+    .hero { display: flex; align-items: center; justify-content: center; min-height: 460px; background: white; border-radius: 16px; padding: 24px; border: 1px solid #e2e8f0; }
+    .hero img { width: 640px; height: auto; }
+
+    .footer { padding: 20px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; font-size: 12px; color: #166534; line-height: 1.6; }
+    .footer code { font-family: 'JetBrains Mono', monospace; background: white; padding: 1px 5px; border-radius: 3px; }
+    .footer ul { margin-left: 18px; margin-top: 8px; }
+
+    .verdict-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .verdict-cell { padding: 10px; border-radius: 8px; font-size: 11px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .verdict-head { background: #f1f5f9; font-weight: 600; }
+    .verdict-row.row-data .verdict-cell:first-child { background: #f1f5f9; font-weight: 600; text-align: left; padding-left: 14px; }
+    .verdict-cell.win { background: #dcfce7; color: #166534; }
+    .verdict-cell.fail { background: #fee2e2; color: #991b1b; }
+    .verdict-cell.neutral { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div>
+      <h1>v5 · Figma export + flatten cromático</h1>
+      <p class="sub">
+        El SVG exportado de Figma traía 30 colores cercanos por anti-aliasing (era PNG vectorizado, no vector limpio).
+        Aplicado un flatten programático que mapea esos 30 tonos a <strong>5 buckets canónicos</strong> sin tocar geometría.
+        Resultado: estilo flat-sticker recuperado, paths intactos.
+      </p>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <img src="/icon-figma-trail-flat.svg" alt="Trail v5 flat" />
+    </div>
+
+    <!-- Comparativa antes/después -->
+    <div class="panel">
+      <h2>Antes (Figma original) vs Después (flat)</h2>
+      <div class="compare-row">
+        <div class="compare-card">
+          <span class="tag tag-orig">v5a · Figma export crudo</span>
+          <div><img src="/icon-figma-trail.svg" alt="Figma original" /></div>
+          <div class="stats">
+            <span><span class="bad">52 KB</span></span>
+            <span><span class="bad">30 colores</span></span>
+            <span><span class="bad">anti-alias horneado</span></span>
+          </div>
+        </div>
+        <div class="compare-card">
+          <span class="tag tag-flat">v5b · Figma + flatten</span>
+          <div><img src="/icon-figma-trail-flat.svg" alt="Figma flat" /></div>
+          <div class="stats">
+            <span><span class="bad">52 KB</span></span>
+            <span><span class="ok">5 colores</span></span>
+            <span><span class="ok">flat-sticker</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paleta canónica -->
+    <div class="panel">
+      <h2>Paleta canónica de la v5b</h2>
+      <div class="palette-row">
+        <div class="palette-item">
+          <div class="swatch" style="background:#1F2326"></div>
+          <div class="swatch-info"><span class="name">Cuerpo / outline</span><span class="hex">#1F2326</span></div>
+        </div>
+        <div class="palette-item">
+          <div class="swatch" style="background:#F06D18"></div>
+          <div class="swatch-info"><span class="name">Naranja hero</span><span class="hex">#F06D18</span></div>
+        </div>
+        <div class="palette-item">
+          <div class="swatch" style="background:#C45810"></div>
+          <div class="swatch-info"><span class="name">Naranja sombra</span><span class="hex">#C45810</span></div>
+        </div>
+        <div class="palette-item">
+          <div class="swatch" style="background:#AEAFB1"></div>
+          <div class="swatch-info"><span class="name">Gris suela</span><span class="hex">#AEAFB1</span></div>
+        </div>
+        <div class="palette-item">
+          <div class="swatch" style="background:#FAF0E6; border-color:#e2e8f0"></div>
+          <div class="swatch-info"><span class="name">Crema highlight</span><span class="hex">#FAF0E6</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sobre fondos -->
+    <div class="panel">
+      <h2>v5b sobre fondos del sistema (160px)</h2>
+      <div class="full-row">
+        <div class="bg-card bg-light"><img src="/icon-figma-trail-flat.svg" /><span class="label">slate-50</span></div>
+        <div class="bg-card bg-white"><img src="/icon-figma-trail-flat.svg" /><span class="label">white</span></div>
+        <div class="bg-card bg-grid"><img src="/icon-figma-trail-flat.svg" /><span class="label">grid 20px</span></div>
+        <div class="bg-card bg-navy"><img src="/icon-figma-trail-flat.svg" /><span class="label">brand navy</span></div>
+        <div class="bg-card bg-orange"><img src="/icon-figma-trail-flat.svg" /><span class="label">trail orange</span></div>
+        <div class="bg-card bg-dark"><img src="/icon-figma-trail-flat.svg" /><span class="label">dark slate-900</span></div>
+      </div>
+    </div>
+
+    <!-- Escalas -->
+    <div class="panel">
+      <h2>Escalas funcionales</h2>
+      <div class="scale-row">
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="16" /><span class="px-label">16px</span></div>
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="20" /><span class="px-label">20px</span></div>
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="24" /><span class="px-label">24px</span></div>
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="32" /><span class="px-label">32px</span></div>
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="48" /><span class="px-label">48px</span></div>
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="64" /><span class="px-label">64px</span></div>
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="96" /><span class="px-label">96px</span></div>
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="128" /><span class="px-label">128px</span></div>
+        <div class="icon-block"><img src="/icon-figma-trail-flat.svg" width="200" /><span class="px-label">200px</span></div>
+      </div>
+    </div>
+
+    <!-- Veredicto comparativo -->
+    <div class="panel">
+      <h2>Veredicto cross-versiones</h2>
+      <div style="display: grid; gap: 6px;">
+        <div class="verdict-row">
+          <div class="verdict-cell verdict-head">criterio</div>
+          <div class="verdict-cell verdict-head">v1 SVG mono</div>
+          <div class="verdict-cell verdict-head">v3 vectorizer 3-col</div>
+          <div class="verdict-cell verdict-head">v4 sin fondo 39-col</div>
+          <div class="verdict-cell verdict-head" style="background:#dcfce7; color:#166534;">v5b figma flat ★</div>
+        </div>
+        <div class="verdict-row row-data">
+          <div class="verdict-cell">colores</div>
+          <div class="verdict-cell fail">1 mono</div>
+          <div class="verdict-cell win">3</div>
+          <div class="verdict-cell fail">39</div>
+          <div class="verdict-cell win">5</div>
+        </div>
+        <div class="verdict-row row-data">
+          <div class="verdict-cell">peso</div>
+          <div class="verdict-cell win">32 KB</div>
+          <div class="verdict-cell win">33 KB</div>
+          <div class="verdict-cell fail">102 KB</div>
+          <div class="verdict-cell neutral">52 KB</div>
+        </div>
+        <div class="verdict-row row-data">
+          <div class="verdict-cell">flat-sticker</div>
+          <div class="verdict-cell fail">no</div>
+          <div class="verdict-cell win">sí</div>
+          <div class="verdict-cell fail">no</div>
+          <div class="verdict-cell win">sí</div>
+        </div>
+        <div class="verdict-row row-data">
+          <div class="verdict-cell">fondo blanco</div>
+          <div class="verdict-cell win">no</div>
+          <div class="verdict-cell fail">sí</div>
+          <div class="verdict-cell win">no</div>
+          <div class="verdict-cell win">no</div>
+        </div>
+        <div class="verdict-row row-data">
+          <div class="verdict-cell">paths editables</div>
+          <div class="verdict-cell fail">cientos</div>
+          <div class="verdict-cell win">3 grupos</div>
+          <div class="verdict-cell fail">muchos</div>
+          <div class="verdict-cell win">5 grupos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <strong>Veredicto v5b = ganadora.</strong> Es la mejor combinación: detalle ilustrador del original + paleta plana coherente + sin fondo + reusable.<br><br>
+      <strong>Pipeline canónico para los 7 deportes restantes:</strong>
+      <ul>
+        <li>Generar PNG en ChatGPT con prompt-master (cuadrado 1:1, fondo transparente, sticker style).</li>
+        <li>Subir a Figma o vectorizar directo en Vectorizer.io.</li>
+        <li>Exportar como SVG.</li>
+        <li>Aplicar el script <code>flatten-svg-colors.py</code> con paleta canónica (5 buckets equivalentes para cada deporte).</li>
+        <li>Pasar svgo en local: <code>npx svgo --multipass icon-X.svg</code>.</li>
+        <li>Drop en <code>frontend/public/sport-icons/</code> con naming <code>icon-trail.svg</code>, <code>icon-running.svg</code>...</li>
+      </ul>
+      Cuando los 8 estén listos, monto el componente <code>&lt;SportIcon sport="trail" size="md" /&gt;</code> integrado al codebase.
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+#!/usr/bin/env sh
+# Pre-push hook — dos puertas, en este orden:
+#
+#   1. GUARD DE DESTINO: rechaza cualquier push cuyo destino sea `beta` o `main`.
+#   2. AUDIT SUITE: `verify:all` (ambas apps + cross-app) antes de que el código salga
+#      de la estación. Espeja lo que CI exige, así cualquier fallo de tokens /
+#      boundaries / typecheck / lint sale local primero. Restaurado tras el bypass de
+#      Pedro (TV-686), cubriendo ahora también el back-office.
+#
+# verify:all = audit:all (apps/app) + audit:all:back-office + audit:cross-app.
+# Es rápido (~segundos). Los tests (vitest, ~90s) se ejecutan en CI, NO aquí, para
+# no penalizar cada push del equipo — ese era el "gran impacto" a evitar.
+
+# ---------------------------------------------------------------------------
+# 1. Guard de destino (incidente 2026-07-29: 16 commits en beta, 11 sin PR, 0 CI)
+# ---------------------------------------------------------------------------
+# git NO pasa el destino por argumentos: $1 es el nombre del remoto y $2 su URL.
+# Lo que importa llega por STDIN, una línea por ref empujada:
+#
+#     <local ref> <local sha> <remote ref> <remote sha>
+#
+# El destino real es <remote ref> (p.ej. `refs/heads/beta`). Mirar la rama LOCAL
+# con `git branch --show-current` no sirve: `git push origin HEAD:beta` desde
+# `fix/lo-que-sea` se colaría entero, y es justo la forma en que se cuelan los
+# pushes accidentales. Se comprueba el destino, no el origen.
+#
+# También cubre el borrado de la rama (local sha a ceros) y el push a cualquier
+# remoto, no solo a `origin`.
+bloqueadas=''
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+	[ -z "$remote_ref" ] && continue
+	case "$remote_ref" in
+	refs/heads/beta | refs/heads/main)
+		bloqueadas="$bloqueadas ${remote_ref#refs/heads/}"
+		;;
+	esac
+done
+
+if [ -n "$bloqueadas" ]; then
+	# OJO al imprimir: si la salida del hook va a una tubería con un lector que se
+	# cierra pronto (`git push 2>&1 | head -1`), cada línea que escribimos adelanta
+	# ese cierre; el wrapper `_/h` de husky muere entonces por SIGPIPE antes de
+	# devolverle a git el código de rechazo y **el push se cuela**. Medido en este
+	# repo: 0/30 fugas sin imprimir nada, 1/10 con el aviso largo, 5/30 con una sola
+	# línea y 30/30 al forzar la impresión completa con `trap '' PIPE`. No hay una
+	# longitud "segura": basta con que el lector corte antes de lo que escribimos.
+	# Por eso el aviso SOLO se imprime cuando stderr es un terminal —el caso real de
+	# una persona empujando, donde nadie trunca— y en cualquier otro contexto el hook
+	# rechaza en silencio: husky ya imprime su "pre-push script failed (code 1)" y
+	# esa primera línea nunca corre riesgo. El rechazo no depende de imprimir nada.
+	if [ -t 2 ]; then
+		cat >&2 <<'FIN_AVISO'
+
+⛔ PUSH DIRECTO BLOQUEADO
+
+   `beta` y `main` no se tocan sin PR. Un push directo se salta CI, y con CI se
+   salta todos los guards del repo: typecheck, lint, fronteras, tokens, catálogo,
+   arquitectura. El 2026-07-29 entraron 16 commits en beta y solo 5 pasaron por PR:
+   7 errores de typecheck, 15 de lint, 39 de fronteras y 32 tests en rojo. Los tests
+   que lo detectaban ya estaban escritos y ya estaban en rojo — nadie los vio porque
+   el merge no pasó por CI.
+
+   Haz esto en su lugar:
+
+     git switch -c fix/lo-que-sea      # o: git worktree add ../tv-<tarea> -b fix/...
+     git push -u origin fix/lo-que-sea
+     gh pr create --base beta ...
+     gh pr checks <n>                  # ESPERAR el veredicto, no encadenarlo al merge
+     gh pr merge <n> --merge
+
+   Si de verdad hace falta saltárselo (hotfix con CI caída, etc.):
+
+     git push --no-verify origin beta
+
+   La salida existe a propósito y está documentada: lo que se busca es que sea un
+   gesto consciente, no un accidente. Si la usas, dilo en el canal del equipo.
+
+   Norma completa: handbook/specs/03-constraints/trabajo-multiagente-y-git.md §3-ter
+
+FIN_AVISO
+	fi
+	exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# 2. Audit suite
+# ---------------------------------------------------------------------------
+npm run verify:all

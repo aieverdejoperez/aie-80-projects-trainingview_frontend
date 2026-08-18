@@ -1,0 +1,49 @@
+'use client';
+
+// Global error boundary. `app/error.tsx` NO captura los fallos del propio root
+// layout: cuando revienta ahí, Next cae en su pantalla por defecto sin dejar
+// log ni evento. Este boundary reemplaza al root layout, así que declara su
+// propio <html>/<body> y no puede apoyarse en providers.
+
+import { useEffect } from 'react';
+
+import { reportClientError } from '@shared/observability';
+
+import './globals.css';
+
+interface GlobalErrorProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}
+
+export default function GlobalError({ error, reset }: GlobalErrorProps) {
+  useEffect(() => {
+    reportClientError({ error, scope: 'global', app: 'back-office' });
+  }, [error]);
+
+  return (
+    <html lang="es">
+      <body className="bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)]">
+        <main className="flex min-h-screen items-center justify-center px-4 py-10">
+          <div className="w-full max-w-md rounded-[var(--radius-xl)] bg-[color:var(--color-surface)] p-6">
+            <h1 className="text-lg font-semibold">Algo no fue bien</h1>
+            <p className="mt-2 text-sm text-[color:var(--color-text-muted)]">
+              Se ha producido un error inesperado. Lo hemos registrado con la referencia de abajo.
+              Recarga la página para volver a intentarlo.
+            </p>
+            <p className="mt-3 break-all font-mono text-xs text-[color:var(--color-text-faint)]">
+              {error.digest ? `ref: ${error.digest}` : 'ref: no disponible'}
+            </p>
+            <button
+              type="button"
+              onClick={reset}
+              className="mt-6 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 py-2 text-sm font-semibold text-[color:var(--color-text-strong)]"
+            >
+              Reintentar
+            </button>
+          </div>
+        </main>
+      </body>
+    </html>
+  );
+}

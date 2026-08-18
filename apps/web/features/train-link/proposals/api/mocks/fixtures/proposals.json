@@ -1,0 +1,44 @@
+{
+  "proposals": [
+    {
+      "id": "prop-1001",
+      "coachId": "coach-ana-ruiz",
+      "athleteId": "athlete-self",
+      "status": "sent",
+      "serviceName": "Plan maratón 16 semanas",
+      "priceCents": 24000,
+      "currency": "EUR",
+      "createdAtUtc": "2026-05-28T09:15:00+00:00"
+    },
+    {
+      "id": "prop-1002",
+      "coachId": "coach-marc-vidal",
+      "athleteId": "athlete-self",
+      "status": "accepted",
+      "serviceName": "Bloque FTP 8 semanas",
+      "priceCents": 18000,
+      "currency": "EUR",
+      "createdAtUtc": "2026-05-20T14:30:00+00:00"
+    },
+    {
+      "id": "prop-1003",
+      "coachId": "coach-lucia-gomez",
+      "athleteId": "athlete-self",
+      "status": "rejected",
+      "serviceName": "Técnica de crol mensual",
+      "priceCents": 12000,
+      "currency": "EUR",
+      "createdAtUtc": "2026-05-12T08:00:00+00:00"
+    },
+    {
+      "id": "prop-1004",
+      "coachId": "coach-ana-ruiz",
+      "athleteId": "athlete-self",
+      "status": "expired",
+      "serviceName": "Sesión puntual de valoración",
+      "priceCents": 4500,
+      "currency": "EUR",
+      "createdAtUtc": "2026-04-30T18:45:00+00:00"
+    }
+  ]
+}
