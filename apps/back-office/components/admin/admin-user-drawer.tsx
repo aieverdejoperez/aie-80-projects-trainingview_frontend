@@ -1667,6 +1667,119 @@ function PushTab({
             </div>
           </div>
 
+          {/* Previsualización en Vivo Permanente */}
+          <div className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                Previsualización en Dispositivo (En tiempo real)
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {isSilent ? (
+                  <span className="rounded bg-slate-500/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-400">
+                    🔕 Silenciosa
+                  </span>
+                ) : (
+                  <span className="rounded bg-[color:var(--color-accent)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[color:var(--color-accent)]">
+                    {vibrationPreset === 'urgent' && '🚨 Vibración: Urgente'}
+                    {vibrationPreset === 'standard' && '🔔 Vibración: Estándar'}
+                    {vibrationPreset === 'gentle' && '💬 Vibración: Suave'}
+                    {vibrationPreset === 'celebration' && '🏆 Vibración: Festiva'}
+                    {vibrationPreset === 'none' && '🔕 Sin Vibración'}
+                  </span>
+                )}
+                {requireInteraction && (
+                  <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                    📌 Fijada
+                  </span>
+                )}
+                {tag && (
+                  <span className="rounded bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-mono text-purple-600 dark:text-purple-400">
+                    #{tag}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Tarjeta de Notificación Móvil */}
+            <div className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/50 p-3 flex flex-col gap-2.5 transition-all">
+              <div className="flex items-start gap-3">
+                <div className="relative h-9 w-9 rounded-xl bg-gradient-to-br from-black to-zinc-800 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-white/10">
+                  TV
+                  {badgeCount && Number.parseInt(badgeCount, 10) > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white shadow">
+                      {badgeCount}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        'text-[13px] font-semibold truncate',
+                        title
+                          ? 'text-[color:var(--color-text-strong)]'
+                          : 'text-[color:var(--color-text-faint)] italic',
+                      )}
+                    >
+                      {title || 'Título de la notificación...'}
+                    </span>
+                    <span className="text-[10.5px] text-[color:var(--color-text-muted)] font-mono shrink-0">
+                      Ahora
+                    </span>
+                  </div>
+                  <p
+                    className={cn(
+                      'text-[12px] leading-snug line-clamp-2',
+                      message
+                        ? 'text-[color:var(--color-text)]'
+                        : 'text-[color:var(--color-text-faint)] italic',
+                    )}
+                  >
+                    {message ||
+                      'El texto del mensaje aparecerá aquí en la pantalla de bloqueo del móvil...'}
+                  </p>
+                  {url && (
+                    <span className="text-[10px] font-mono text-[color:var(--color-primary)] truncate mt-0.5">
+                      Destino: {url}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {image && (
+                <div className="rounded-lg overflow-hidden border border-[color:var(--color-border-soft)] max-h-36 bg-black/5 flex items-center justify-center">
+                  <img
+                    src={image}
+                    alt="Banner Preview"
+                    className="w-full h-full object-cover max-h-36"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                </div>
+              )}
+
+              {(action1Title || action2Title) && (
+                <div className="flex items-center gap-2 pt-2 border-t border-[color:var(--color-border-soft)]">
+                  {action1Title && (
+                    <div className="flex-1 text-center px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[11.5px] font-medium text-[color:var(--color-text-strong)] shadow-xs">
+                      {action1Title}
+                    </div>
+                  )}
+                  {action2Title && (
+                    <div className="flex-1 text-center px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[11.5px] font-medium text-[color:var(--color-text-strong)] shadow-xs">
+                      {action2Title}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
           <form onSubmit={handleSend} className="flex flex-col gap-3">
             {error && (
               <div className="rounded-md border border-red-500/30 bg-red-500/10 p-2.5 text-[12px] text-red-600 dark:text-red-400">
@@ -1892,56 +2005,6 @@ function PushTab({
                     />
                     <span>🔁 Re-notificar al reemplazar</span>
                   </label>
-                </div>
-              </div>
-            )}
-
-            {/* Vista Previa Móvil */}
-            {(title || message) && (
-              <div className="flex flex-col gap-1.5 pt-2">
-                <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-faint)]">
-                  Vista Previa en Dispositivo:
-                </span>
-                <div className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 shadow-sm flex flex-col gap-2 max-w-md">
-                  <div className="flex items-start gap-2.5">
-                    <div className="h-8 w-8 rounded-lg bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] flex items-center justify-center font-bold text-xs shrink-0">
-                      TV
-                    </div>
-                    <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[12.5px] text-[color:var(--color-text-strong)] truncate">
-                          {title || 'TrainingView'}
-                        </span>
-                        <span className="text-[10px] text-[color:var(--color-text-muted)] font-mono">
-                          Ahora
-                        </span>
-                      </div>
-                      <p className="text-[11.5px] text-[color:var(--color-text-muted)] line-clamp-2 leading-tight">
-                        {message || 'Texto de la notificación...'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {image && (
-                    <div className="rounded-md overflow-hidden border border-[color:var(--color-border-soft)] max-h-32 bg-[color:var(--color-surface-muted)]">
-                      <img src={image} alt="Preview" className="w-full h-full object-cover" />
-                    </div>
-                  )}
-
-                  {(action1Title || action2Title) && (
-                    <div className="flex items-center gap-2 pt-1 border-t border-[color:var(--color-border-soft)]">
-                      {action1Title && (
-                        <span className="px-2.5 py-1 rounded bg-[color:var(--color-surface-muted)] text-[11px] font-medium text-[color:var(--color-text)]">
-                          {action1Title}
-                        </span>
-                      )}
-                      {action2Title && (
-                        <span className="px-2.5 py-1 rounded bg-[color:var(--color-surface-muted)] text-[11px] font-medium text-[color:var(--color-text)]">
-                          {action2Title}
-                        </span>
-                      )}
-                    </div>
-                  )}
                 </div>
               </div>
             )}
