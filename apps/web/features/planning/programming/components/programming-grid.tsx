@@ -230,27 +230,9 @@ export function MonthGrid({
 
     return (
       <div className="flex flex-col w-full gap-4">
-        <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-3">
-          {/* Indicadores de ciclos de la semana activa */}
-          <div className="flex flex-col items-center justify-between py-2">
-            {currentWeek?.macro && (
-              <div
-                style={{ backgroundColor: currentWeek.macro.color }}
-                className="w-[6px] h-1/2 rounded-full shadow-sm"
-                title={`Macrociclo: ${currentWeek.macro.name}`}
-              />
-            )}
-            {currentWeek?.meso && (
-              <div
-                style={{ backgroundColor: currentWeek.meso.color }}
-                className="w-[5px] h-1/2 rounded-full shadow-sm opacity-70"
-                title={`Mesociclo: ${currentWeek.meso.name}${currentWeek.microName ? ` · Microciclo: ${currentWeek.microName}` : ''}`}
-              />
-            )}
-          </div>
-
+        <div className="grid grid-cols-7 gap-3">
           {currentWeek?.days.map((cell, dayIndex) => (
-            <div key={cell.dateISO} style={{ gridColumn: dayIndex + 2 }} className="min-w-0 h-full flex flex-col">
+            <div key={cell.dateISO} className="min-w-0 h-full flex flex-col">
               <WeekDayColumn
                 cell={cell}
                 dayIndex={dayIndex}
