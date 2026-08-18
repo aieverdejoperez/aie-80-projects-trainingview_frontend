@@ -97,23 +97,30 @@ export function ProgrammingLibraryTab({
     // Filtramos las sesiones por el deporte seleccionado y las mapeamos al VM
     return sessions
       .filter((s) => {
-        const rawSport = s.activities?.[0]?.sport;
+        const rawSport = s.activities?.[0]?.sport || s.name?.split(/[·\-:]/)[0]?.trim();
         if (!rawSport) return false;
-        // Lógica simplificada de match: comprobamos si el deporte coincide con el código seleccionado
         const normalized = normalizeSportCode(rawSport);
         return (
           normalized.includes(selectedSportCode) ||
           (selectedSportCode === 'running' &&
-            (normalized.includes('run') || normalized.includes('carrera')))
+            (normalized.includes('run') || normalized.includes('carrera'))) ||
+          (selectedSportCode === 'swimming' &&
+            (normalized.includes('swim') || normalized.includes('nata'))) ||
+          (selectedSportCode === 'cycling' &&
+            (normalized.includes('cycl') || normalized.includes('cicl'))) ||
+          (selectedSportCode === 'triathlon' &&
+            (normalized.includes('triat') || normalized.includes('brick')))
         );
       })
       .map((s) => {
-        const durationMin = s.activities.reduce((acc, a) => acc + (a.durationMin ?? 0), 0);
+        const durationMin = s.activities?.reduce((acc, a) => acc + (a.durationMin ?? 0), 0) ?? 0;
+        const rawSport =
+          s.activities?.[0]?.sport || s.name?.split(/[·\-:]/)[0]?.trim() || 'swimming';
         return {
           id: s.id,
           title: s.name,
           detail: durationMin > 0 ? `${durationMin} min` : 'Sin detalle',
-          sportId: s.activities[0]?.sport ?? 'swimming',
+          sportId: rawSport,
         };
       });
   }, [sessions, selectedLibrarySportId, activeLibrarySportsList]);

@@ -11,6 +11,7 @@
 // backend, así que salen a cero / vacío en vez de con datos ficticios. Cuando el backend
 // exponga esos agregados, se rellenan aquí y la UI no cambia.
 
+import { NEUTRAL_SPORT_COLOR } from '@/shared/sports-catalog';
 import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
 import type {
   ProgrammingDayChip,
@@ -171,6 +172,22 @@ export function presentationOf(
   event: ProgrammingEvent,
   resolve: SportPresentationResolver,
 ): ProgrammingSportPresentation {
+  // Si el título indica explícitamente el deporte (p.ej. "Carrera · Series", "Natación · Umbral", "Ciclismo · Intervalos")
+  const title = event.title ?? event.sessionPlan?.name;
+  if (title) {
+    const prefix = title.split(/[·\-:]/)[0]?.trim();
+    if (prefix) {
+      const byTitle = resolve(prefix);
+      if (
+        byTitle.sport !== null &&
+        byTitle.sportColor !== null &&
+        byTitle.sportColor !== NEUTRAL_SPORT_COLOR
+      ) {
+        return byTitle;
+      }
+    }
+  }
+
   const byDiscipline = resolve(event.sportDisciplineId);
   if (byDiscipline.sport || byDiscipline.sportColor) {
     return byDiscipline;
