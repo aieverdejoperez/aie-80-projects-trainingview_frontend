@@ -61,7 +61,7 @@ export function OnboardingQuickStart() {
       {open && (
         <section
           aria-label="Progreso de inicio"
-          className="fixed bottom-[calc(210px+env(safe-area-inset-bottom))] md:bottom-24 right-6 z-30 flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
+          className="fixed bottom-[calc(210px+env(safe-area-inset-bottom))] md:bottom-24 right-6 z-[90] flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]"
         >
           {/* Header oscurecido como en la imagen */}
           <header className="flex items-center justify-between bg-[color:var(--color-text-strong)] px-5 py-4 text-[color:var(--color-surface)]">
