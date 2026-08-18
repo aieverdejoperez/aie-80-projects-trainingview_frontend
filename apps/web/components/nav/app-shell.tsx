@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="flex h-screen flex-col overflow-hidden"
+      className="flex h-[100dvh] flex-col overflow-hidden"
       data-component-id="CMP-R007-NAV-AppShell"
     >
       <TopNav
