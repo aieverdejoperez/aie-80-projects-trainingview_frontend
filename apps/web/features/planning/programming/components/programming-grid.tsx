@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import type { ProgrammingDayCell, ProgrammingViewProps } from './programming-view-props';
 
 import { DayCell } from './programming-day-cell';
+import { DayBarsChart } from './programming-header';
 import { SessionChip } from './programming-session-chip';
 
 const WEEKDAY_NAMES = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
@@ -206,6 +207,8 @@ export function MonthGrid({
   renderInlineDetail,
   selectedActivityId,
   activeView = 'month',
+  onPrevPeriod,
+  onNextPeriod,
 }: {
   grid: ProgrammingViewProps['monthGrid'];
   dayDetail: ProgrammingViewProps['dayDetail'];
@@ -219,6 +222,8 @@ export function MonthGrid({
   renderInlineDetail?: () => ReactNode;
   selectedActivityId?: string | null;
   activeView?: 'month' | 'week' | 'schedule';
+  onPrevPeriod?: () => void;
+  onNextPeriod?: () => void;
 }) {
   const isWeek = activeView === 'week';
 
@@ -229,7 +234,7 @@ export function MonthGrid({
       grid.weeks[0];
 
     return (
-      <div className="flex flex-col w-full gap-4">
+      <div className="flex flex-col w-full gap-6">
         <div className="grid grid-cols-7 gap-3">
           {currentWeek?.days.map((cell, dayIndex) => (
             <div key={cell.dateISO} className="min-w-0 h-full flex flex-col">
@@ -254,6 +259,15 @@ export function MonthGrid({
             {renderInlineDetail()}
           </div>
         )}
+
+        {/* Gráfico semanal de barras de carga centrado al final del calendario de la semana */}
+        <div className="flex justify-center items-center pt-2 pb-4">
+          <DayBarsChart
+            weekDays={currentWeek?.days}
+            onPrevPeriod={onPrevPeriod}
+            onNextPeriod={onNextPeriod}
+          />
+        </div>
       </div>
     );
   }

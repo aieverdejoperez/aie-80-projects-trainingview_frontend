@@ -146,6 +146,8 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   onSelectActivity={onSelectActivity}
                   selectedActivityId={selectedActivityId}
                   activeView={activeTab}
+                  onPrevPeriod={onPrevPeriod}
+                  onNextPeriod={onNextPeriod}
                   renderInlineDetail={
                     openedSessionId
                       ? () => (
