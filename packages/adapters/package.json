@@ -8,8 +8,8 @@
 		"./desktop": "./src/desktop/index.ts"
 	},
 	"dependencies": {
-		"@tv/types": "*",
-		"@tv/data": "*"
+		"@tv/types": "workspace:*",
+		"@tv/data": "workspace:*"
 	},
 	"peerDependencies": {
 		"ky": "^1.0.0"
