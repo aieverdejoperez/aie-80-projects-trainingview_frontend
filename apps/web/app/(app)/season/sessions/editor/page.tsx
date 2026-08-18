@@ -1,5 +1,7 @@
 import { SeasonPathRedirect } from '@/features/planning/seasons';
 import { ROUTES } from '@/lib/routes/gen';
+import { AutoSkeleton } from '@/shared/ui';
+import { Suspense } from 'react';
 
 // Puente legacy sin slug: /season/sessions/editor → /season/<seasonSlug>/sessions/editor.
 export const metadata = {
@@ -7,5 +9,9 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <SeasonPathRedirect to={ROUTES.app.season.bySeason.sessions.editor()} />;
+  return (
+    <Suspense fallback={<AutoSkeleton variant="calendar" className="min-h-[60vh]" />}>
+      <SeasonPathRedirect to={ROUTES.app.season.bySeason.sessions.editor()} />
+    </Suspense>
+  );
 }

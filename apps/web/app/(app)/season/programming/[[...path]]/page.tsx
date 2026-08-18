@@ -1,5 +1,7 @@
 import { SeasonPathRedirect } from '@/features/planning/seasons';
 import { ROUTES } from '@/lib/routes/gen';
+import { AutoSkeleton } from '@/shared/ui';
+import { Suspense } from 'react';
 
 // Catch-all para /season/programming y TODAS sus sub-rutas sin slug.
 //
@@ -23,5 +25,9 @@ export default async function Page({
   const { path } = await params;
   const base = ROUTES.app.season.bySeason.programming();
   const suffix = path?.length ? `/${path.join('/')}` : '';
-  return <SeasonPathRedirect to={`${base}${suffix}`} />;
+  return (
+    <Suspense fallback={<AutoSkeleton variant="calendar" className="min-h-[60vh]" />}>
+      <SeasonPathRedirect to={`${base}${suffix}`} />
+    </Suspense>
+  );
 }
