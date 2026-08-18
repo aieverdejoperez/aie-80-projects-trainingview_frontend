@@ -21,6 +21,7 @@
 //
 // Es PURO: recibe datos y callbacks. El cableado vive en roster-rail-container.tsx.
 
+import { isEntityMatchSlug } from '@/lib/slug/entity-slug';
 import { cn } from '@/lib/utils/cn';
 import { ChevronDown, Users } from 'lucide-react';
 import type { RailAthlete, RailGroup, RosterRailProps } from './roster-rail-props';
@@ -97,7 +98,7 @@ export function RosterRail({
                   key={a.id}
                   athlete={a}
                   expanded={expanded}
-                  selected={selected.kind === 'athlete' && selected.id === a.id}
+                  selected={selected.kind === 'athlete' && isEntityMatchSlug(a.id, selected.id)}
                   onSelect={() => onSelectAthlete(a.id)}
                 />
               ))}
@@ -113,7 +114,7 @@ export function RosterRail({
                 group={g}
                 expanded={expanded}
                 open={expandedGroupId === g.id}
-                selected={selected.kind === 'group' && selected.id === g.id}
+                selected={selected.kind === 'group' && isEntityMatchSlug(g.id, selected.id)}
                 selectedAthleteId={selected.kind === 'athlete' ? selected.id : null}
                 membersLoading={membersLoading}
                 t={t}
@@ -373,7 +374,7 @@ function GroupBlock({
               athlete={m}
               expanded={expanded}
               indented
-              selected={selectedAthleteId === m.id}
+              selected={Boolean(selectedAthleteId && isEntityMatchSlug(m.id, selectedAthleteId))}
               onSelect={() => onSelectAthlete(m.id)}
             />
           ))}

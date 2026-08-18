@@ -90,9 +90,8 @@ describe('SeasonSlugLayout — no puede entrar en bucle de redirects', () => {
     expect(screen.queryByText('contenido')).not.toBeInTheDocument();
   });
 
-  it('slug ajeno + activa fantasma: redirige UNA sola vez y a un slug que resuelve', () => {
-    // La activa apunta a una temporada que ya no está en la lista: es el caso en
-    // que `useActiveSeason` devolvía una referencia inestable en cada render.
+  it('slug ajeno + activa fantasma: muestra estado no encontrado y permite ir a temporada disponible', () => {
+    // La activa apunta a una temporada que ya no está en la lista:
     seed([SEASON_A], 'ya-no-existe');
 
     const { rerender } = renderWithProviders(
@@ -108,7 +107,12 @@ describe('SeasonSlugLayout — no puede entrar en bucle de redirects', () => {
       );
     }
 
-    // Antes del fix: una llamada por render (6), y a `ya-no-existe`.
+    expect(screen.getByText('Temporada no encontrada')).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+
+    const fallbackBtn = screen.getByRole('button', { name: /Ir a mi temporada activa/i });
+    fallbackBtn.click();
+
     expect(replace).toHaveBeenCalledTimes(1);
     const href = replace.mock.calls[0]?.[0] as string;
     expect(href).toBe('/es/season/temporada-a-1a2b3c/programming/week');
