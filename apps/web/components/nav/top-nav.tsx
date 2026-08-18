@@ -20,6 +20,7 @@ import {
   useSubjectSeasons,
   withSeasonSlug,
 } from '@/features/planning/seasons';
+import { type Subject, subjectHref } from '@/lib/coaching/subject';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
@@ -41,7 +42,7 @@ import {
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { BrandLockup } from '@/shared/ui';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 // CMP-R007-NAV-TopNav — barra de navegación superior + sub-nav contextual.
@@ -91,10 +92,17 @@ export function TopNav({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const seasonSlug = buildSeasonSlug(activeSeason);
+  const searchParams = useSearchParams();
   const resolveNavRoute = (route: string): string => {
-    if (!route.includes(SEASON_SLUG_TOKEN)) return route;
-    if (!mounted || !seasonSlug) return route.replace(`/${SEASON_SLUG_TOKEN}`, '');
-    return withSeasonSlug(route, seasonSlug);
+    let target = route;
+    if (target.includes(SEASON_SLUG_TOKEN)) {
+      if (!mounted || !seasonSlug) {
+        target = target.replace(`/${SEASON_SLUG_TOKEN}`, '');
+      } else {
+        target = withSeasonSlug(target, seasonSlug);
+      }
+    }
+    return subjectHref(target, searchParams, subject);
   };
 
   // Estado vacío de la sección "Temporada" (id 'calendario'): el Figma del vacío NO
@@ -445,8 +453,6 @@ function ActionButton({
   );
 }
 
-import type { Subject } from '@/lib/coaching/subject';
-
 // Selector de temporada de la sub-nav (Figma 17213:17199): pill con icono de
 // personitas + nombre de la temporada activa + chevron. Lista las temporadas del
 // SERVIDOR (season-store, hidratado desde `GET season/list` — F2); al elegir una
@@ -456,6 +462,7 @@ import type { Subject } from '@/lib/coaching/subject';
 function SeasonSelector({ userId, subject }: { userId: string | null; subject: Subject }) {
   const router = useLocalizedRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [newModalOpen, setNewModalOpen] = useState(false);
   const [deleteModalSeasonId, setDeleteModalSeasonId] = useState<string | null>(null);
@@ -481,7 +488,14 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
       });
       setActiveSeason(created.id);
       const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(created));
-      router.push(base);
+
+      const newSubject: Subject = created.athlete_id
+        ? { kind: 'athlete', id: created.athlete_id }
+        : created.group_id
+          ? { kind: 'group', id: created.group_id }
+          : { kind: 'self' };
+
+      router.push(subjectHref(base, searchParams, newSubject));
       setNewModalOpen(false);
     },
   });
@@ -494,7 +508,7 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
       const remainingSeasons = seasons.filter((s) => s.id !== deleteModalSeasonId);
       if (remainingSeasons.length === 0) {
         setDeleteModalSeasonId(null);
-        router.push(ROUTES.app.season.bySeason());
+        router.push(subjectHref(ROUTES.app.season.bySeason(), searchParams, subject));
         return;
       }
       if (deleteModalSeasonId === activeId) {
@@ -505,7 +519,7 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
         };
         setActiveSeason(nextActive.id);
         const base = withSeasonSlug(ROUTES.app.season.bySeason.plan(), buildSeasonSlug(nextActive));
-        router.push(base);
+        router.push(subjectHref(base, searchParams, subject));
       }
       setDeleteModalSeasonId(null);
     },
@@ -582,7 +596,7 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
                           ROUTES.app.season.bySeason(),
                           buildSeasonSlug(p),
                         );
-                        router.push(`${base}/${subpath}`);
+                        router.push(subjectHref(`${base}/${subpath}`, searchParams, subject));
                       }}
                       className={cn(
                         'flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-sm font-medium transition rounded-[var(--radius-md)]',
