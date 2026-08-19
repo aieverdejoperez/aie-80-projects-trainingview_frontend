@@ -94,6 +94,11 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   // Efecto para priorizar GPU local si está disponible y es rápida
   useEffect(() => {
     const checkLocalGPU = async () => {
+      // Prevención OOM: Evitamos auto-activar WebLLM en móviles (iOS/Android) 
+      // porque descargar 2GB y usar WebGPU suele crashear la pestaña por falta de RAM.
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+      if (isMobile) return;
+
       if (typeof navigator !== 'undefined' && navigator.gpu) {
         try {
           const adapter = await navigator.gpu.requestAdapter({
