@@ -1,7 +1,6 @@
 'use client';
 
 import { apiClient } from '@/lib/api/client';
-import { detectIsStandalone } from '@/lib/telemetry/device-tracker';
 import { getOrInitDeviceId } from '@/lib/telemetry/device-tracker';
 import { Button, Text } from '@/shared/ui';
 import { useEffect, useState } from 'react';
@@ -25,9 +24,6 @@ async function reportPermissionResponse(deviceId: string, permission: Permission
 
 function shouldShowPrompt(): boolean {
   if (typeof window === 'undefined') return false;
-
-  // Don't show if not in standalone (PWA) mode
-  if (!detectIsStandalone()) return false;
 
   // Don't show if browser doesn't support push
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
