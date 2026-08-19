@@ -34,41 +34,37 @@ export function resolveConfiguredProvider(
 	decisionProvider: ProviderName,
 	available: ConfiguredProviders,
 ): SikuModelProvider {
-	if (decisionProvider === "nvidia" && available.nvidia) {
-		return available.nvidia;
-	}
-	if (decisionProvider === "openai-compatible" && available.openaiCompatible) {
-		return available.openaiCompatible;
-	}
-	if (decisionProvider === "gemini" && available.gemini) {
-		return available.gemini;
-	}
+	const resolved =
+		decisionProvider === "nvidia"
+			? available.nvidia
+			: decisionProvider === "openai-compatible"
+				? available.openaiCompatible
+				: available.gemini;
+	if (resolved) return resolved;
 
-	if (decisionProvider !== "nvidia" || !available.nvidia) {
-		console.error(
-			`[siku] provider '${decisionProvider}' configurado pero no disponible — usando Nvidia como respaldo`,
-		);
-	}
-	return requireFallback(available);
-}
-
-/**
- * El caller (stream/route.ts, daily/route.ts, mcp/route.ts) ya garantiza con su propio
- * 503 / McpToolUnavailableError que hay AL MENOS un proveedor configurado antes de
- * llegar aquí. Nvidia es el respaldo preferente (proveedor fijo de SIKU); Gemini es el
- * ÚLTIMO recurso, solo si Nvidia tampoco está disponible. Si ninguno lo está, es un bug
- * del guard llamante, no un caso a degradar en silencio.
- */
-function requireFallback(available: ConfiguredProviders): SikuModelProvider {
-	if (available.nvidia) return available.nvidia;
-	if (available.gemini) {
-		console.error(
-			"[siku] Nvidia no disponible — cayendo a Gemini como último recurso",
-		);
-		return available.gemini;
-	}
+	// [2026-08-19] NO se sustituye por otro proveedor en silencio, y esto CORRIGE un
+	// fallo mío anterior. El (modelo, proveedor) de una RoutingDecision es un PAR:
+	// `decision.model` es un id que solo entiende `decision.provider`. Las versiones
+	// previas de esta función devolvían "el proveedor que hubiera" cuando faltaba el
+	// pedido, pero el llamante seguía usando el model id del proveedor ORIGINAL — así que
+	// con agentConfig={gemini-3.5-flash, gemini} y sin GEMINI_API_KEY se acababa mandando
+	// "gemini-3.5-flash" al endpoint de NVIDIA, que no lo reconoce. Es EXACTAMENTE la
+	// clase de bug que este fichero se creó para eliminar, con el destino invertido:
+	// se arregló el caso y quedó viva la familia.
+	//
+	// Fallar aquí es además el camino de recuperación BUENO: agentic-loop.ts captura
+	// ProviderRequestError y escala de tier, lo que produce una decisión NUEVA con un par
+	// (modelo, proveedor) coherente, en vez de un híbrido que no puede funcionar nunca.
+	const configured = [
+		available.nvidia ? "nvidia" : null,
+		available.gemini ? "gemini" : null,
+		available.openaiCompatible ? "openai-compatible" : null,
+	].filter(Boolean);
 	throw new ProviderRequestError(
 		"other",
-		"Ningún proveedor LLM disponible (ni Nvidia ni el respaldo Gemini) -- revisa el guard de 503 en la ruta llamante, no debería ser posible llegar aquí sin ninguno.",
+		`El proveedor '${decisionProvider}' que pide la decisión de routing no tiene cliente inyectado ` +
+			`(configurados: ${configured.length ? configured.join(", ") : "ninguno"}). No se sustituye por ` +
+			"otro a propósito: el model id pertenece al proveedor pedido, y mandárselo a otro produce un " +
+			"error incomprensible. Revisa las API keys del entorno o la configuración del agente en el backoffice.",
 	);
 }

@@ -282,30 +282,32 @@ export async function POST(request: Request): Promise<Response> {
 	// refine → T1). El escalado en fallo (Router v2 §6.1) vive dentro de runSikuLoop.
 	const tier = decideInitialTier(surface, messages.length);
 
-	// [2026-08-18] Ninguno de los dos es obligatorio por separado -- Nvidia es el
-	// proveedor base (router.ts MODELS) y Gemini es ahora el opcional (antes era al
-	// revés). Solo hace falta QUE HAYA AL MENOS UNO: sin ninguno, 503 honesto en vez
-	// de exigir siempre Gemini aunque nadie lo vaya a usar.
+	// [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional:
+	// solo cuenta con las 3 envs presentes Y SIKU_ROUTING_POLICY=v2 (selectModel exige
+	// ambas). Sin ellas, openModel/policyVersion son inertes y el loop es el de siempre.
+	// Se obtiene ANTES del guard de abajo porque también ES un proveedor: dejarlo fuera
+	// del recuento hacía que un despliegue servido SOLO por el modelo abierto (vLLM
+	// propio, Groq…) recibiera un 503 "falta NVIDIA_API_KEY" teniendo un proveedor sano.
+	const openModel = getOpenModelSetup();
+	const policyVersion = getRoutingPolicyVersion();
+
+	// [2026-08-18] Ninguno es obligatorio por separado -- Nvidia es el proveedor base
+	// (router.ts MODELS), Gemini y el modelo abierto son opcionales. Solo hace falta QUE
+	// HAYA AL MENOS UNO: sin ninguno, 503 honesto en vez de exigir uno concreto.
 	const geminiClient = getGeminiClient();
 	const nvidiaClient = getNvidiaClient();
-	if (!geminiClient && !nvidiaClient) {
+	if (!geminiClient && !nvidiaClient && !openModel) {
 		return withCors(
 			Response.json(
 				{
 					error:
-						"SIKU no tiene ningún proveedor LLM configurado -- falta NVIDIA_API_KEY o GEMINI_API_KEY en apps/siku-service/.env.local",
+						"SIKU no tiene ningún proveedor LLM configurado -- falta NVIDIA_API_KEY, GEMINI_API_KEY o la terna del modelo abierto (SIKU_OPEN_MODEL_BASE_URL + SIKU_OPEN_MODEL_ID_T1 + OPENAI_API_KEY) en apps/siku-service/.env.local",
 				},
 				{ status: 503 },
 			),
 			request,
 		);
 	}
-
-	// [Nivel 1, SIKU_LEARNING_SPEC.md §6.3] Modelo abierto OpenAI-compatible opcional:
-	// solo cuenta con las 3 envs presentes Y SIKU_ROUTING_POLICY=v2 (selectModel exige
-	// ambas). Sin ellas, openModel/policyVersion son inertes y el loop es el de siempre.
-	const openModel = getOpenModelSetup();
-	const policyVersion = getRoutingPolicyVersion();
 
 	// [§9, SIKU_LEARNING_SPEC.md] Tools de lectura de datos reales: solo con
 	// SIKU_APPAPI_BASE_URL configurada. El Bearer del usuario se reenvía verbatim al

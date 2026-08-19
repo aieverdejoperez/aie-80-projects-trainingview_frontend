@@ -15,6 +15,7 @@
 //
 // Node runtime (coherente con el resto de rutas del servicio) — NO edge.
 
+import { selectModel } from "@tv/siku";
 import { handlePreflight, withCors } from "../_lib/cors";
 import {
 	MissingJwtSecretError,
@@ -32,12 +33,19 @@ export const runtime = "nodejs";
 const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
 
 /**
- * Modelo más pequeño del catálogo con el que sondear la credencial. Se elige el menor a
- * propósito: la sonda pide `max_tokens: 1`, así que su coste es despreciable incluso
- * repetida — pero aun así no tiene sentido despertar un modelo de 253B para saber si una
- * key es válida.
+ * Modelo con el que se sondea la credencial: el T1 del router, NO una constante propia.
+ *
+ * [2026-08-19] Punto único a propósito, y nace de un fallo real mío: la primera versión
+ * hardcodeaba `meta/llama-3.2-1b-instruct` "por ser el más pequeño" -- y resulta que trae
+ * `Deprecation: 2026-08-26`, la MISMA fecha por la que en este mismo commit se sacaron
+ * otros dos modelos de router.ts. Es decir: el endpoint cuyo trabajo es decir la verdad
+ * sobre la credencial iba a empezar a mentir el 26/08, diagnosticando como rota una key
+ * perfectamente válida. Atarlo a la tabla del router elimina la clase entera: mientras
+ * los modelos del router estén vivos, la sonda también, y solo hay un sitio que mantener.
  */
-const PROBE_MODEL = "meta/llama-3.2-1b-instruct";
+function probeModel(): string {
+	return selectModel("T1", "session_generator").model;
+}
 
 /**
  * El listado de NVIDIA solo trae `id/object/created/owned_by` — NO dice qué sabe hacer
@@ -137,7 +145,7 @@ async function probeNvidiaCredentialUncached(
 				"Content-Type": "application/json",
 			},
 			body: JSON.stringify({
-				model: PROBE_MODEL,
+				model: probeModel(),
 				messages: [{ role: "user", content: "ping" }],
 				max_tokens: 1,
 			}),

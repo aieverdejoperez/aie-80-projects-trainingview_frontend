@@ -489,8 +489,11 @@ async function runSikuLoopRounds(
 		? new GeminiProvider(options.geminiClient)
 		: null;
 	// Adapter NVIDIA NIM — solo si el servicio inyectó un cliente (NVIDIA_API_KEY
-	// presente). Sin él, un slot de agentConfig configurado a "nvidia" cae a Gemini
-	// con aviso (resolveConfiguredProvider), nunca revienta el turno.
+	// presente). [2026-08-19] Sin él, una decisión que pida "nvidia" YA NO cae a otro
+	// proveedor en silencio: resolveConfiguredProvider lanza ProviderRequestError a
+	// propósito (mandar el model id de un proveedor a otro no puede funcionar), y el
+	// escalado de tier de más abajo produce una decisión coherente. El comentario
+	// anterior decía "cae a Gemini, nunca revienta el turno" y dejó de ser cierto.
 	const nvidiaProvider: SikuModelProvider | null = options.nvidiaClient
 		? new NvidiaProvider(options.nvidiaClient)
 		: null;
@@ -537,22 +540,29 @@ async function runSikuLoopRounds(
 			// Cliente desconectado (abort) — nadie escucha, no emitir nada.
 			if (signal.aborted) return;
 
-			// [Nivel 1, §6.3] Resiliencia cross-provider: si el que falla es el modelo
-			// ABIERTO (vLLM caído, rate limit de Groq…), NO se mata el turno — se escala al
-			// tier base (Nvidia, router.ts MODELS) y se rehace la ronda. [2026-08-18] Antes
-			// esta condición era `provider.name !== "gemini"` (arrastre de cuando Gemini era
-			// el proveedor base): con Nvidia como base, eso escalaba T1→T2→T3 inútilmente
-			// cuando el que fallaba YA era Nvidia (misma key rota en los tres tiers). Ahora
-			// solo escala cuando el que falló es de verdad el opcional (openai-compatible) —
-			// un fallo de Nvidia/Gemini como proveedor DECIDIDO es terminal (decideFallback:
-			// no es señal de capacidad del tier), va directo al manejo de abajo.
-			if (
-				provider.name === "openai-compatible" &&
-				currentTier !== "T3" &&
-				!options.agentConfig
-			) {
+			// [Nivel 1, §6.3] Resiliencia: un fallo de PROVEEDOR no mata el turno mientras
+			// quede un tier por encima — se escala y se rehace la ronda con OTRO modelo.
+			//
+			// [2026-08-19] Esta condición ha ido y vuelto, así que queda escrito el porqué.
+			// Original: `provider.name !== "gemini"` (Gemini era el proveedor base). Al pasar
+			// la base a Nvidia lo estreché a `=== "openai-compatible"` razonando que un fallo
+			// de Nvidia sería la misma key rota en los tres tiers. Ese razonamiento SOLO vale
+			// para errores de credencial, y de paso dejaba la rama muerta en el despliegue por
+			// defecto (con policy v1 `provider.name` nunca es "openai-compatible"), matando
+			// también la métrica `telemetry.escalated`.
+			//
+			// Los fallos que SÍ se arreglan cambiando de modelo son justo los más probables:
+			// modelo retirado por el proveedor, 429/overloaded de ese NIM concreto, o un
+			// modelo que no soporta tool-calling. Por eso ahora escala para cualquier
+			// proveedor y se excluye únicamente lo que otro modelo no puede arreglar.
+			const errorKind =
+				err instanceof ProviderRequestError ? err.kind : "other";
+			// rate_limit/overloaded del proveedor entero se manejan abajo con su propio
+			// mensaje al cliente; aquí interesa el resto, que sí puede ser cosa del modelo.
+			const escalationCouldHelp = errorKind === "other";
+			if (escalationCouldHelp && currentTier !== "T3" && !options.agentConfig) {
 				console.error(
-					"[siku] agentic-loop: el proveedor abierto falló — escalando al tier base",
+					`[siku] agentic-loop: el proveedor '${provider.name}' falló — escalando de tier para reintentar con otro modelo`,
 					err instanceof ProviderRequestError ? (err.cause ?? err) : err,
 				);
 				currentTier = currentTier === "T1" ? "T2" : "T3";
