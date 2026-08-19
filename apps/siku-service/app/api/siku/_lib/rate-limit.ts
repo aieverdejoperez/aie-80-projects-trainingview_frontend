@@ -189,6 +189,15 @@ export const SIKU_RATE_LIMITS = {
 	memory: { limit: 30, windowMs: 60_000 },
 	/** POST /api/siku/ingest/load — ingesta de carga (§9): 1-2/día en uso normal, 30/60s es holgado. */
 	ingest: { limit: 30, windowMs: 60_000 },
+	/**
+	 * GET /api/siku/models — catálogo del proveedor + sonda de credencial.
+	 * [2026-08-19] Bucket PROPIO a propósito. La primera versión reutilizaba el de
+	 * `stream`, y eso significaba que refrescar el catálogo consumía la cuota de CHAT
+	 * del usuario: 30 refrescos en un minuto lo dejaban sin poder hablar con SIKU. Un
+	 * endpoint de diagnóstico jamás debe poder agotar la cuota del camino principal.
+	 * 10/min es de sobra para un botón que se pulsa a mano.
+	 */
+	models: { limit: 10, windowMs: 60_000 },
 } as const;
 
 export function rateLimitKey(

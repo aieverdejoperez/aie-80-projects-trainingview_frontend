@@ -80,11 +80,41 @@ interface CredentialDiagnosis {
 }
 
 /**
+ * [2026-08-19] Caché de la sonda. Sin esto, CADA carga del panel disparaba una
+ * inferencia real contra NVIDIA — el estado de una credencial no cambia de segundo a
+ * segundo, así que martillear al proveedor para volver a oír lo mismo es gasto y ruido
+ * gratis. Se cachea por key (no global): si alguien cambia la NVIDIA_API_KEY y reinicia,
+ * la entrada vieja no aplica.
+ */
+const PROBE_CACHE_MS = 60_000;
+let probeCache: { key: string; at: number; result: CredentialDiagnosis } | null =
+	null;
+
+/** Envoltura con caché de la sonda real (ver PROBE_CACHE_MS arriba). */
+async function probeNvidiaCredential(
+	apiKey: string | undefined,
+): Promise<CredentialDiagnosis> {
+	if (
+		apiKey &&
+		probeCache &&
+		probeCache.key === apiKey &&
+		Date.now() - probeCache.at < PROBE_CACHE_MS
+	) {
+		return probeCache.result;
+	}
+	const result = await probeNvidiaCredentialUncached(apiKey);
+	// Solo se cachea con key presente: sin key el diagnóstico es instantáneo y además
+	// interesa que se recalcule en cuanto alguien la configure.
+	if (apiKey) probeCache = { key: apiKey, at: Date.now(), result };
+	return result;
+}
+
+/**
  * Sondea la credencial con la inferencia más barata posible. NUNCA lanza: cualquier
  * fallo se traduce a un diagnóstico — esta ruta es de diagnóstico, sería absurdo que
  * fallara al diagnosticar.
  */
-async function probeNvidiaCredential(
+async function probeNvidiaCredentialUncached(
 	apiKey: string | undefined,
 ): Promise<CredentialDiagnosis> {
 	if (!apiKey) {
@@ -229,13 +259,12 @@ export async function GET(request: Request): Promise<Response> {
 		throw err;
 	}
 
-	// La sonda de credencial hace una llamada real al proveedor: se limita por usuario
-	// con el mismo bucket que /stream para que un cliente con un bucle roto no pueda
-	// martillear a NVIDIA desde aquí.
+	// Bucket PROPIO (no el de /stream): un endpoint de diagnóstico no puede comerse la
+	// cuota de chat del usuario. Ver el comentario de `models` en _lib/rate-limit.ts.
 	const rateLimit = await checkRateLimit(
-		rateLimitKey("stream", auth.userId),
-		SIKU_RATE_LIMITS.stream.limit,
-		SIKU_RATE_LIMITS.stream.windowMs,
+		rateLimitKey("models", auth.userId),
+		SIKU_RATE_LIMITS.models.limit,
+		SIKU_RATE_LIMITS.models.windowMs,
 	);
 	if (!rateLimit.allowed) {
 		return withCors(

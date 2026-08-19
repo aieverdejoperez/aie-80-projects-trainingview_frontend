@@ -67,16 +67,26 @@ function textWithinLimit(content: SikuMessage["content"]): boolean {
 // sin límites porque también valida el cliente): 40 mensajes ≈ el doble del máximo de
 // 20 turnos que el cliente conserva (SIKU_SPEC.md §4.1); 50 bloques activos y 10k
 // chars por texto están muy por encima de cualquier sesión real.
-// [2026-08-18] Override de depuración: deja fijar (modelo, proveedor) EXACTOS para esta
-// request, saltándose el router y el agentConfig del backoffice -- para el harness de
-// pruebas (siku-test-harness), que necesita poder probar un modelo Nvidia concreto sin
-// pasar por SIKU_DATABASE_URL (agentConfig persistido no funciona sin ella en local).
-// Nunca lo manda el chat oficial (apps/web) -- ausente, el comportamiento es idéntico al
-// de siempre (router.ts MODELS / agentConfig del backoffice).
+// [2026-08-18] Override de depuración: fija (modelo, proveedor) EXACTOS para esta
+// request, saltándose el router y el agentConfig del backoffice -- lo necesita el harness
+// de pruebas (siku-test-harness) para probar un modelo concreto sin SIKU_DATABASE_URL
+// (sin ella el agentConfig del backoffice no persiste en local).
+//
+// [2026-08-19] BAJO LLAVE, y la llave está APAGADA por defecto. Sin el gate, esto sería
+// un agujero de producto y de coste: cualquier cliente autenticado podría ignorar el
+// modelo que un administrador fijó en el backoffice y pedir el modelo más caro del
+// catálogo en cada turno. El requisito del producto es justo el contrario -- el modelo
+// lo decide el backoffice. Con SIKU_ALLOW_MODEL_OVERRIDE sin fijar (el caso de cualquier
+// despliegue real), el campo se IGNORA y el comportamiento es idéntico al de siempre.
 const ModelOverrideSchema = z.object({
 	model: z.string().min(1),
 	provider: z.enum(["nvidia", "gemini", "openai-compatible"]),
 });
+
+/** Solo el literal 'true' abre la puerta. Cualquier otro valor (o su ausencia) la cierra. */
+function isModelOverrideAllowed(): boolean {
+	return process.env.SIKU_ALLOW_MODEL_OVERRIDE === "true";
+}
 
 const StreamRequestSchema = z.object({
 	surface: z.enum(["session_generator", "plan_mutator", "monitoring_reader"]),
@@ -313,13 +323,20 @@ export async function POST(request: Request): Promise<Response> {
 	// servicio siempre construía el turno contra Gemini, sin importar qué proveedor se
 	// hubiera configurado en el backoffice (packages/siku/src/router.ts, selectModel).
 	//
-	// modelOverride (del harness) gana SIEMPRE sobre el agentConfig del backoffice: es
-	// una petición explícita de depuración para ESTA request, no una config persistida
-	// -- y en local, sin SIKU_DATABASE_URL, rawAgentConfig es de todas formas null.
+	// modelOverride (del harness) gana sobre el agentConfig del backoffice, pero SOLO si
+	// el despliegue lo ha habilitado explícitamente (ver isModelOverrideAllowed). En un
+	// despliegue normal el flag no está y el override se descarta aquí: manda el
+	// backoffice, como debe ser.
+	const overrideAllowed = modelOverride ? isModelOverrideAllowed() : false;
+	if (modelOverride && !overrideAllowed) {
+		console.warn(
+			"[siku] stream: se recibió modelOverride pero SIKU_ALLOW_MODEL_OVERRIDE no está en 'true' — ignorado, manda la configuración del backoffice",
+		);
+	}
 	const rawAgentConfig = await isAgentConfigSet();
-	const agentConfig = modelOverride
+	const agentConfig = overrideAllowed
 		? {
-				primary: modelOverride,
+				primary: modelOverride as NonNullable<typeof modelOverride>,
 				fallbacks: [],
 				maxTokens: 4096,
 				priority: "harness-override",
