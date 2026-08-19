@@ -32,6 +32,7 @@ import {
 } from '@/shared/sports-catalog';
 import Link from 'next/link';
 import type { CSSProperties, DragEventHandler, MouseEventHandler, ReactNode } from 'react';
+import { GripVertical } from 'lucide-react';
 import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from './sport-glyph';
 
 /**
@@ -86,9 +87,9 @@ export interface SessionCardVM {
 /** Geometría de la caja por densidad. El color no vive aquí: es el mismo en las dos. */
 const BOX: Record<SessionCardDensity, string> = {
   comfortable:
-    'w-full text-left pl-4 pr-3 py-2.5 rounded-xl min-h-[48px] flex items-center gap-3 focus:outline-none select-none relative overflow-hidden',
+    'group w-full text-left pl-4 pr-3 py-2.5 rounded-xl min-h-[48px] flex items-center gap-3 focus:outline-none select-none relative overflow-hidden',
   compact:
-    'w-full text-left pl-2.5 pr-1.5 py-1.5 rounded-[9px] flex items-center gap-1.5 focus:outline-none select-none relative overflow-hidden',
+    'group w-full text-left pl-2.5 pr-1.5 py-1.5 rounded-[9px] flex items-center gap-1.5 focus:outline-none select-none relative overflow-hidden',
 };
 
 const TITLE_SIZE: Record<SessionCardDensity, string> = {
@@ -336,6 +337,15 @@ export function SessionCard({
           {session.subtitle}
         </span>
       </span>
+      {draggable && (
+        <GripVertical
+          size={density === 'compact' ? 14 : 16}
+          className={cn(
+            'shrink-0 text-[color:var(--color-label)] transition-all group-hover:text-[color:var(--color-text-strong)] relative z-10',
+            density === 'compact' ? 'opacity-0 group-hover:opacity-100' : 'opacity-100'
+          )}
+        />
+      )}
       {session.isPlayable && (
         <button
           type="button"
