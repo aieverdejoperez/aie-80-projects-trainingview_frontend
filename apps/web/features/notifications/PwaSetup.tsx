@@ -15,6 +15,17 @@ export function PwaSetup() {
           },
         );
       });
+
+      // Auto-update: Cuando un nuevo Service Worker toma el control (porque publicamos
+      // una versión nueva y en sw.js hacemos skipWaiting), forzamos la recarga de la app
+      // para que el usuario reciba la última versión sin tener que cerrar la app ni refrescar.
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
     }
   }, []);
 

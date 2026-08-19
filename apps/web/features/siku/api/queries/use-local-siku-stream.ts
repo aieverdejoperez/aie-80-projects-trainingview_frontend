@@ -78,7 +78,7 @@ export function useLocalSikuStream({
           {
             // Optimizaciones de RAM (KV Cache) limitando la ventana de contexto
             context_window_size: 2048,
-            sliding_window_size: 1024,
+            sliding_window_size: -1,
           },
         );
 

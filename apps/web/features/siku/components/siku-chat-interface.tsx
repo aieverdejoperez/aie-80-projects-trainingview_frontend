@@ -89,6 +89,8 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const { data: initialMessagesData, isLoading: isLoadingMessages } =
     useSikuConversationMessagesQuery(activeConversationId);
 
+  const [localGpuFailed, setLocalGpuFailed] = useState(false);
+
   // Efecto para priorizar GPU local si está disponible y es rápida
   React.useEffect(() => {
     const checkLocalGPU = async () => {
@@ -99,7 +101,6 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
           });
           
           if (adapter && !adapter.isFallbackAdapter) {
-            // Si tiene una GPU real (no emulada por CPU), priorizamos local
             console.log("🚀 GPU local potente detectada. Priorizando WebLLM (Siku Local).");
             setIsLocalMode(true);
           }
@@ -152,6 +153,15 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
     enabled: isLocalMode,
     onFrontendTool: async () => ({ applied: false }),
   });
+
+  // Efecto para Auto-Fallback a la NUBE: Si la GPU local del usuario falla (ej. bloqueado por Brave Shields)
+  React.useEffect(() => {
+    if (localStream.error && isLocalMode && !localGpuFailed) {
+      console.warn("SIKU WebLLM Local falló (probablemente bloqueado por el navegador o sin VRAM). Reactivando Cloud API...");
+      setLocalGpuFailed(true);
+      setIsLocalMode(false);
+    }
+  }, [localStream.error, isLocalMode, localGpuFailed]);
 
   const currentStream = isLocalMode ? localStream : cloudStream;
   const { messages, streamingText, isStreaming, error, sendMessage } = currentStream;
@@ -209,18 +219,19 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
           </div>
           <button
             type="button"
-            onClick={() => setIsLocalMode(!isLocalMode)}
-            disabled={isWebGPUSupported === false}
-            title={
-              isWebGPUSupported === false ? 'Tu navegador no soporta WebGPU o está bloqueado' : ''
-            }
+            onClick={() => {
+              if (!localGpuFailed) setIsLocalMode(!isLocalMode);
+            }}
+            disabled={localGpuFailed}
             className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
-              isLocalMode
+              localGpuFailed 
+                ? 'bg-red-500/10 text-red-500 border-red-500/20 cursor-not-allowed opacity-50'
+                : isLocalMode
                 ? 'bg-blue-500/10 text-blue-500 border-blue-500/20'
                 : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)] border-[color:var(--color-border-soft)] hover:text-[color:var(--color-text-strong)]'
-            } ${isWebGPUSupported === false ? 'opacity-50 cursor-not-allowed' : ''}`}
+            }`}
           >
-            {isLocalMode ? 'WebGPU Local' : 'Cloud API'}
+            {localGpuFailed ? 'WebGPU No Disponible' : isLocalMode ? 'WebGPU Local' : 'Cloud API'}
           </button>
         </div>
       )}
