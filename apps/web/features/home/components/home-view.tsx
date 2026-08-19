@@ -98,7 +98,8 @@ export function HomeView(props: HomeViewProps) {
           recupera la proporción del Figma. */}
       <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex min-w-0 flex-col gap-5">
-          {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
+            <OnboardingCard />
+            {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
             <TodayScheduleCard {...props} />
           )}
           {dashboard.todaySession && <TodaySessionCard {...props} />}
@@ -465,6 +466,145 @@ function KpiStrip({ stats }: { stats: HomeStat[] }) {
 }
 
 // ─── Agenda del día ───────────────────────────────────────────────────────
+
+// ─── Onboarding Checklist ──────────────────────────────────────────────────
+
+function OnboardingCard() {
+  const [expandedStep, setExpandedStep] = useState<number>(0);
+  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
+
+  const toggleStep = (index: number) => {
+    setExpandedStep((prev) => (prev === index ? -1 : index));
+  };
+
+  const steps = [
+    {
+      title: 'Configura tu perfil de entrenador',
+      description: 'Añade una foto, tu especialidad y una biografía para que tus deportistas te conozcan mejor.',
+      actionLabel: 'Completar perfil',
+      href: ROUTES.app.settings.profile(),
+    },
+    {
+      title: 'Invita a tus primeros deportistas',
+      description: 'Gestiona los entrenamientos de tus deportistas invitándolos a unirse a tu equipo en TrainingView.',
+      actionLabel: 'Invitar deportistas',
+      href: ROUTES.app.athletes(),
+    },
+    {
+      title: 'Conecta tus dispositivos',
+      description: 'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
+      actionLabel: 'Conectar aplicaciones',
+      href: ROUTES.app.settings.integrations(),
+    },
+    {
+      title: 'Crea tu primera plantilla',
+      description: 'Ahorra tiempo guardando tus entrenamientos más frecuentes en la biblioteca de sesiones.',
+      actionLabel: 'Ir a biblioteca',
+      href: ROUTES.app.season.library(),
+    },
+    {
+      title: 'Explora SIKU, tu asistente IA',
+      description: 'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
+      actionLabel: 'Abrir calendario',
+      href: ROUTES.app.season.programming.month(),
+    },
+  ];
+
+  return (
+    <Card className="flex flex-col gap-4">
+      <div className="flex items-center justify-between mb-2">
+        <Text as="h2" size="base" weight="bold" tone="strong" family="display">
+          Primeros pasos
+        </Text>
+        <div className="flex items-center gap-2 bg-[color:var(--color-surface-muted)] px-3 py-1 rounded-full border border-[color:var(--color-border)] shadow-sm">
+          <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)] animate-pulse" />
+          <Text as="span" size="xs" weight="medium" tone="strong">
+            {completedSteps.size}/{steps.length} completados
+          </Text>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        {steps.map((step, idx) => {
+          const isExpanded = expandedStep === idx;
+          const isCompleted = completedSteps.has(idx);
+
+          return (
+            <div
+              key={idx}
+              className={cn(
+                'flex flex-col rounded-xl transition-all duration-200 overflow-hidden border',
+                isExpanded
+                  ? 'bg-[color:var(--color-surface)] border-[color:var(--color-border)] shadow-sm'
+                  : 'bg-[color:var(--color-surface-muted)] border-transparent hover:bg-[color:var(--color-surface-inset)]',
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => toggleStep(idx)}
+                className="flex items-center gap-3 w-full p-3.5 text-left focus:outline-none"
+              >
+                <Icon
+                  name="chevron"
+                  size={14}
+                  className={cn(
+                    'shrink-0 text-[color:var(--color-label)] transition-transform duration-200',
+                    isExpanded ? 'rotate-90' : '',
+                  )}
+                />
+
+                <div
+                  className={cn(
+                    'flex shrink-0 items-center justify-center size-5 rounded-full border transition-colors',
+                    isCompleted
+                      ? 'bg-[color:var(--color-primary)] border-[color:var(--color-primary)] text-[color:var(--color-surface)]'
+                      : 'border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]',
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const next = new Set(completedSteps);
+                    if (next.has(idx)) next.delete(idx);
+                    else next.add(idx);
+                    setCompletedSteps(next);
+                  }}
+                >
+                  {isCompleted && <Icon name="check" size={12} />}
+                </div>
+
+                <Text
+                  as="span"
+                  size="sm"
+                  weight={isExpanded ? 'bold' : 'medium'}
+                  tone="strong"
+                  className={cn(
+                    'flex-1 transition-all',
+                    isCompleted && 'line-through text-[color:var(--color-label)]',
+                  )}
+                >
+                  {step.title}
+                </Text>
+              </button>
+
+              {isExpanded && (
+                <div className="flex flex-col gap-4 px-3.5 pb-4 pl-[48px] animate-in slide-in-from-top-2 fade-in duration-200">
+                  <Text as="p" size="sm" className="text-[color:var(--color-label)] leading-relaxed">
+                    {step.description}
+                  </Text>
+                  <Link
+                    href={step.href}
+                    className="self-start px-4 py-2 bg-[color:var(--color-primary)] text-[color:var(--color-surface)] rounded-[var(--radius-lg)] text-xs font-bold transition-transform hover:scale-[1.02] active:scale-95 shadow-md shadow-[color:var(--color-primary)]/20"
+                  >
+                    {step.actionLabel}
+                  </Link>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
 
 function TodayScheduleCard({ dashboard }: HomeViewProps) {
   const sessions = dashboard?.todaySchedule;
@@ -1690,3 +1830,5 @@ function HomeSkeleton() {
     </div>
   );
 }
+
+

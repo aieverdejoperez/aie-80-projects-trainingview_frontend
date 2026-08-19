@@ -9,28 +9,6 @@ export function usePushNotifications() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      !('serviceWorker' in navigator) ||
-      !('PushManager' in window)
-    ) {
-      return;
-    }
-
-    navigator.serviceWorker.ready
-      .then((registration) => registration.pushManager.getSubscription())
-      .then((sub) => {
-        if (sub) {
-          setSubscription(sub);
-          setIsSubscribed(true);
-        }
-      })
-      .catch((err) => {
-        console.debug('ServiceWorker no está listo para push', err);
-      });
-  }, []);
-
   const urlBase64ToUint8Array = (base64String: string) => {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
     const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -44,6 +22,80 @@ export function usePushNotifications() {
     return outputArray;
   };
 
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      !('serviceWorker' in navigator) ||
+      !('PushManager' in window)
+    ) {
+      return;
+    }
+
+    async function checkAndHealSubscription() {
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        let sub = await registration.pushManager.getSubscription();
+
+        if (sub) {
+          // Auto-healing: verificar si la clave VAPID actual coincide con la de la suscripción
+          if (VAPID_PUBLIC_KEY && sub.options && sub.options.applicationServerKey) {
+            const currentKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+            const existingKey = new Uint8Array(sub.options.applicationServerKey);
+
+            let isSameKey = currentKey.length === existingKey.length;
+            if (isSameKey) {
+              for (let i = 0; i < currentKey.length; i++) {
+                if (currentKey[i] !== existingKey[i]) {
+                  isSameKey = false;
+                  break;
+                }
+              }
+            }
+
+            if (!isSameKey) {
+              console.log('Clave VAPID distinta detectada. Regenerando suscripción push...');
+              await sub.unsubscribe();
+              sub = null; // Forzar regeneración
+            }
+          }
+
+          // Si la suscripción era válida, actualizamos el estado.
+          if (sub) {
+            setSubscription(sub);
+            setIsSubscribed(true);
+          }
+        }
+
+        // Si el usuario ya había dado permisos pero no tiene suscripción (o se acaba de purgar por ser inválida)
+        if (!sub && Notification.permission === 'granted' && VAPID_PUBLIC_KEY) {
+          console.log('Permiso concedido pero sin suscripción activa. Suscribiendo en segundo plano...');
+          sub = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+          });
+          
+          setSubscription(sub);
+          setIsSubscribed(true);
+
+          const subscriptionJson = sub.toJSON();
+          if (subscriptionJson.endpoint && subscriptionJson.keys) {
+            await apiClient.post('notifications/push-subscriptions', {
+              json: {
+                endpoint: subscriptionJson.endpoint,
+                p256dh: subscriptionJson.keys.p256dh,
+                auth: subscriptionJson.keys.auth,
+              },
+            });
+          }
+        }
+      } catch (err) {
+        console.debug('Error en la verificación en segundo plano de push:', err);
+      }
+    }
+
+    checkAndHealSubscription();
+  }, []);
+
   const subscribe = async () => {
     setLoading(true);
     setError(null);
@@ -55,8 +107,7 @@ export function usePushNotifications() {
 
       if (!VAPID_PUBLIC_KEY) {
         throw new Error(
-          'Las notificaciones push no están disponibles en este momento. ' +
-            'Contacta con el administrador.',
+          'Las notificaciones push no están disponibles en este momento. Contacta con el administrador.',
         );
       }
 
@@ -66,8 +117,29 @@ export function usePushNotifications() {
       }
 
       const registration = await navigator.serviceWorker.ready;
-
       let sub = await registration.pushManager.getSubscription();
+
+      // Mismo chequeo de healing por si lo invoca manualmente el usuario
+      if (sub && sub.options && sub.options.applicationServerKey) {
+        const currentKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+        const existingKey = new Uint8Array(sub.options.applicationServerKey);
+
+        let isSameKey = currentKey.length === existingKey.length;
+        if (isSameKey) {
+          for (let i = 0; i < currentKey.length; i++) {
+            if (currentKey[i] !== existingKey[i]) {
+              isSameKey = false;
+              break;
+            }
+          }
+        }
+
+        if (!isSameKey) {
+          await sub.unsubscribe();
+          sub = null;
+        }
+      }
+
       if (!sub) {
         sub = await registration.pushManager.subscribe({
           userVisibleOnly: true,

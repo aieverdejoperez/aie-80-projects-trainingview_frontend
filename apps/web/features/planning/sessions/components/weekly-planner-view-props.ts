@@ -60,12 +60,14 @@ export interface WeeklyPlannerLibraryItemVM {
   title: string;
   detail: string;
   sportId?: string;
+  colorHex?: string | null;
 }
 
 export interface WeeklyPlannerLibrarySportVM {
   id: string;
   label: string;
   sportId: string;
+  colorHex?: string | null;
 }
 
 // La temporada activa NO entra aquí: la manda el selector del top-nav (sub-nav de la

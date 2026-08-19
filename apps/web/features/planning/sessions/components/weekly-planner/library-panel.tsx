@@ -18,7 +18,7 @@ export function LibraryPanel({
   libraryItems: WeeklyPlannerViewProps['libraryItems'];
   selectedSportId: string;
   onSelectSport: (id: string) => void;
-  sportsList: { id: string; label: string; sportId: string }[];
+  sportsList: { id: string; label: string; sportId: string; colorHex?: string | null }[];
   onClose?: () => void;
   onCreateSession?: WeeklyPlannerViewProps['onCreateSession'];
 }) {
@@ -96,7 +96,7 @@ export function LibraryPanel({
                 // Marca la selección para lectores de pantalla y, con ella, el primitivo
                 // `Button` desactiva su hover en el chip ya elegido.
                 aria-pressed={isActive}
-                style={isActive ? { backgroundColor: sportColor } : undefined}
+                style={isActive ? { backgroundColor: sport.colorHex || sportColor } : undefined}
                 className={cn(
                   'flex flex-col items-center justify-center gap-0.5 rounded-[18px] py-1.5 px-1 transition-all duration-200 active:scale-95 text-center h-[68px] w-full border-0',
                   isActive
@@ -167,12 +167,18 @@ export function LibraryPanel({
             >
               <GripDots className="shrink-0 text-[color:var(--color-label)] transition-colors group-hover:text-[color:var(--color-text-strong)]" />
 
-              {/* Light gray rounded square for sport icon */}
-              <span className="flex size-[42px] shrink-0 items-center justify-center rounded-[14px] bg-[color:var(--color-surface-inset)] transition-transform group-hover:scale-105">
+              {/* Light gray rounded square for sport icon or colored if we have it */}
+              <span 
+                className={cn(
+                  "flex size-[42px] shrink-0 items-center justify-center rounded-[14px] transition-transform group-hover:scale-105",
+                  !item.colorHex && "bg-[color:var(--color-surface-inset)]"
+                )}
+                style={item.colorHex ? { backgroundColor: item.colorHex } : undefined}
+              >
                 <SportGlyph
                   name={resolveGlyph(item.sportId ?? 'swimming') as never}
                   size={22}
-                  className="text-[color:var(--color-text-strong)]"
+                  className={item.colorHex ? "text-white" : "text-[color:var(--color-text-strong)]"}
                 />
               </span>
 

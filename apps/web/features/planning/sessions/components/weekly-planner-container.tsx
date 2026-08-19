@@ -8,11 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
-import {
-  normalizeSportCode,
-  useSportDisciplinesQuery,
-  useSportsQuery,
-} from '@/shared/sports-catalog';
+import { useSportPresentationResolver } from '../../programming/lib/sport-presentation';
 import { useScheduleActivityMutation } from '../../activities/api/queries';
 // Las filas del listado son RESUELTAS: llevan su ámbito y su procedencia
 // (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
@@ -475,63 +471,38 @@ function WeeklyPlannerBoard({
       };
     }, [sessions, monday, createdSessions, sessionDateOverrides, discardedIds]);
 
-  const sportsQuery = useSportsQuery();
-  const disciplinesQuery = useSportDisciplinesQuery();
+  const resolvePresentation = useSportPresentationResolver();
 
   const activeLibrarySportsList = useMemo(() => {
     if (!sessions || sessions.length === 0) {
       return LIBRARY_SPORTS;
     }
 
-    const sports = sportsQuery.data ?? [];
-    const disciplines = disciplinesQuery.data ?? [];
-
-    const activeSportCodes = new Set<string>();
+    const activeSportsMap = new Map<string, WeeklyPlannerLibrarySportVM>();
 
     for (const session of sessions) {
-      const rawIdOrCode = session.sportId;
-      if (!rawIdOrCode) continue;
+      const sportDisciplineId = session.sportId; // For sessions, sportId is the discipline/sport UUID or code
+      if (!sportDisciplineId) continue;
 
-      const directSport = sports.find((s) => s.code === rawIdOrCode || s.id === rawIdOrCode);
-      if (directSport) {
-        activeSportCodes.add(directSport.code);
-        continue;
-      }
-
-      const discipline = disciplines.find((d) => d.id === rawIdOrCode || d.code === rawIdOrCode);
-      if (discipline) {
-        const parentSport = sports.find((s) => s.id === discipline.sportId);
-        if (parentSport) {
-          activeSportCodes.add(parentSport.code);
-          continue;
+      const presentation = resolvePresentation(sportDisciplineId);
+      
+      if (presentation.sportId && presentation.sportLabel) {
+        if (!activeSportsMap.has(presentation.sportId)) {
+          activeSportsMap.set(presentation.sportId, {
+            id: `lib-${presentation.sportId}`,
+            label: presentation.sportLabel,
+            sportId: presentation.sportId,
+            colorHex: presentation.sportColor,
+          });
         }
       }
-
-      const normalized = normalizeSportCode(rawIdOrCode);
-      if (normalized.includes('run') || normalized.includes('carrera'))
-        activeSportCodes.add('running');
-      else if (normalized.includes('cycl') || normalized.includes('bici'))
-        activeSportCodes.add('cycling');
-      else if (normalized.includes('swim') || normalized.includes('nata'))
-        activeSportCodes.add('swimming');
-      else if (
-        normalized.includes('strength') ||
-        normalized.includes('fuerza') ||
-        normalized.includes('gym')
-      )
-        activeSportCodes.add('strength');
-      else if (normalized.includes('trail')) activeSportCodes.add('trail');
-      else if (normalized.includes('triat') || normalized.includes('brick'))
-        activeSportCodes.add('triathlon');
-      else if (normalized.includes('kayak') || normalized.includes('pirag'))
-        activeSportCodes.add('kayak');
-      else if (normalized) activeSportCodes.add(normalized);
     }
 
-    const filtered = LIBRARY_SPORTS.filter((item) => activeSportCodes.has(item.sportId));
+    let filtered = Array.from(activeSportsMap.values());
+    filtered.sort((a, b) => a.label.localeCompare(b.label));
 
     return filtered.length > 0 ? filtered : LIBRARY_SPORTS;
-  }, [sessions, sportsQuery.data, disciplinesQuery.data]);
+  }, [sessions, resolvePresentation]);
 
   useEffect(() => {
     if (activeLibrarySportsList.length > 0) {

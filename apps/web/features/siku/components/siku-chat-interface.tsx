@@ -89,6 +89,28 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const { data: initialMessagesData, isLoading: isLoadingMessages } =
     useSikuConversationMessagesQuery(activeConversationId);
 
+  // Efecto para priorizar GPU local si está disponible y es rápida
+  React.useEffect(() => {
+    const checkLocalGPU = async () => {
+      if (typeof navigator !== 'undefined' && navigator.gpu) {
+        try {
+          const adapter = await navigator.gpu.requestAdapter({
+            powerPreference: 'high-performance'
+          });
+          
+          if (adapter && !adapter.isFallbackAdapter) {
+            // Si tiene una GPU real (no emulada por CPU), priorizamos local
+            console.log("🚀 GPU local potente detectada. Priorizando WebLLM (Siku Local).");
+            setIsLocalMode(true);
+          }
+        } catch (e) {
+          console.warn("GPU check failed", e);
+        }
+      }
+    };
+    checkLocalGPU();
+  }, []);
+
   const buildContext = () => {
     const token = getAccessToken();
     const authUserId = (token && getAccessTokenUserId(token)) || null;
@@ -137,9 +159,29 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isStreaming || (isLocalMode && localStream.isModelLoading)) return;
-    sendMessage(input);
+    
+    // Si estamos en la nube pero ya hubo un error previo crítico, 
+    // y el usuario insiste, forzamos el modo local preventivamente
+    if (!isLocalMode && cloudStream.error) {
+      setIsLocalMode(true);
+      setTimeout(() => {
+        localStream.sendMessage(input);
+      }, 100);
+    } else {
+      sendMessage(input);
+    }
+    
     setInput('');
   };
+
+  // Efecto para Auto-Fallback: Si la nube falla, cambiamos a local
+  // y WebLLM empezará a cargar en background.
+  React.useEffect(() => {
+    if (cloudStream.error && !isLocalMode) {
+      console.warn("SIKU API Cloud falló. Activando fallback WebGPU local automáticamente...");
+      setIsLocalMode(true);
+    }
+  }, [cloudStream.error, isLocalMode]);
 
   const displayMessages =
     messages.length > 0

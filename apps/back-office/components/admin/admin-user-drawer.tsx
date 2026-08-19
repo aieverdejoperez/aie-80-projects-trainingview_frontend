@@ -48,6 +48,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { AutoSkeleton } from '@shared/ui';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
+import { toast } from 'sonner';
 import { type ReactNode, useEffect, useState } from 'react';
 import {
   type EffectivePermissionRow,
@@ -1455,8 +1456,7 @@ function PushTab({
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  
 
   if (state.status === 'loading' || state.status === 'idle') {
     return <SectionLoader label="Cargando suscripciones push..." />;
@@ -1479,8 +1479,7 @@ function PushTab({
   };
 
   function applyPreset(type: 'urgent' | 'workout' | 'achievement' | 'coach' | 'siku' | 'silent') {
-    setError(null);
-    setSuccess(null);
+    
     switch (type) {
       case 'urgent':
         setTitle('🚨 Aviso Urgente de Entrenamiento');
@@ -1583,11 +1582,10 @@ function PushTab({
 
     try {
       await sendAdminUserPushNotification(userId, command);
-      setSuccess('Notificación push enviada con éxito a los dispositivos del usuario.');
-      setError(null);
+      toast.success('Notificación push enviada con éxito a los dispositivos del usuario.');
     } catch (err) {
       logError('admin-user-send-push', err);
-      setError(err instanceof Error ? err.message : 'No se pudo enviar la notificación.');
+      toast.error(err instanceof Error ? err.message : 'No se pudo enviar la notificación.');
     } finally {
       setSending(false);
     }
@@ -1893,16 +1891,7 @@ function PushTab({
           </div>
 
           <form onSubmit={handleSend} className="flex flex-col gap-3">
-            {error && (
-              <div className="rounded-md border border-red-500/30 bg-red-500/10 p-2.5 text-[12px] text-red-600 dark:text-red-400">
-                {error}
-              </div>
-            )}
-            {success && (
-              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-[12px] text-emerald-600 dark:text-emerald-400">
-                {success}
-              </div>
-            )}
+            
 
             {/* Selector de Emoticono rápido */}
             <div className="flex items-center gap-1">

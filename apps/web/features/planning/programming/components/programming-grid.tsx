@@ -351,7 +351,7 @@ export function MonthGrid({
           const hasSelected = week.days.some((cell) => cell.isSelected);
           if (hasSelected && renderInlineDetail) {
             cells.push(
-              <div key={`inline-detail-${weekIndex}`} className="col-start-3 col-span-7 my-2">
+              <div key={`inline-detail-${weekIndex}`} className="col-span-full my-2">
                 {renderInlineDetail()}
               </div>,
             );
