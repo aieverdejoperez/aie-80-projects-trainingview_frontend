@@ -1461,9 +1461,10 @@ function PushTab({
   const [action2Title, setAction2Title] = useState('');
   const [action2Url, setAction2Url] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
-
-  const [sending, setSending] = useState(false);
   
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   if (state.status === 'loading' || state.status === 'idle' || devicesState.status === 'loading') {
     return <SectionLoader label="Cargando suscripciones push y dispositivos..." />;

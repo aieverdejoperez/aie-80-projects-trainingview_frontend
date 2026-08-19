@@ -177,6 +177,10 @@ export const adminRoutesConfig = {
           path: 'notifications',
           section: 'platform',
         },
+        push: {
+          path: 'push',
+          section: 'platform',
+        },
         suscripciones: {
           path: 'suscripciones',
           section: 'finance',

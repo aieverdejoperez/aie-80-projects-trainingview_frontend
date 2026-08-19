@@ -138,6 +138,13 @@ export const ADMIN_NAV: AdminNavSection[] = [
         requires: 'notifications.read',
       },
       {
+        id: 'push',
+        label: 'Push',
+        route: ADMIN_ROUTES.push(),
+        icon: 'bell',
+        requires: 'notifications.read',
+      },
+      {
         id: 'suscripciones',
         label: 'Suscripciones',
         route: ADMIN_ROUTES.suscripciones(),
