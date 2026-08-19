@@ -353,34 +353,22 @@ export function AdminUserDrawer({
 
     let cancelled = false;
     setPushState({ status: 'loading', data: null, error: null });
-<<<<<<< HEAD
     setPushPermissionState({ status: 'loading', data: null, error: null });
-    void fetchAdminUserPushPermissionResponses(userId)
-      .then((data) => {
-        if (!cancelled) setPushPermissionState({ status: 'ready', data, error: null });
-      })
-      .catch((err) => {
-        if (!cancelled)
-          setPushPermissionState({
-            status: 'error',
-            data: null,
-            error: err instanceof Error ? err.message : 'Error',
-          });
-      });
-
-    void fetchAdminUserPushSubscriptions(userId)
-      .then((data) => {
-        if (!cancelled) {
-          setPushState({ status: 'ready', data, error: null });
-        }
-      })
-      .catch((err) => {
-=======
     setDevicesState({ status: 'loading', data: null, error: null });
 
     void Promise.all([
+      fetchAdminUserPushPermissionResponses(userId).catch((err) => {
+        logError('admin-user-push-permission', err);
+        if (!cancelled) {
+          setPushPermissionState({
+            status: 'error',
+            data: null,
+            error: err instanceof Error ? err.message : 'Error cargando permisos push',
+          });
+        }
+        return null;
+      }),
       fetchAdminUserPushSubscriptions(userId).catch((err) => {
->>>>>>> 65598d7d (feat(telemetry): track user device specs, PWA installation history, and backoffice viewer)
         logError('admin-user-push-tab', err);
         return [];
       }),
@@ -388,8 +376,11 @@ export function AdminUserDrawer({
         logError('admin-user-devices-tab', err);
         return [];
       }),
-    ]).then(([pushData, devicesData]) => {
+    ]).then(([permissionsData, pushData, devicesData]) => {
       if (!cancelled) {
+        if (permissionsData !== null) {
+          setPushPermissionState({ status: 'ready', data: permissionsData, error: null });
+        }
         setPushState({ status: 'ready', data: pushData, error: null });
         setDevicesState({ status: 'ready', data: devicesData, error: null });
       }

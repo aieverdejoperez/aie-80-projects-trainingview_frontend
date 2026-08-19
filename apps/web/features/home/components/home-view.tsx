@@ -506,7 +506,7 @@ function OnboardingCard() {
       title: 'Explora SIKU, tu asistente IA',
       description: 'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
       actionLabel: 'Abrir calendario',
-      href: ROUTES.app.season.programming.month(),
+      href: ROUTES.app.season.programming(),
     },
   ];
 
