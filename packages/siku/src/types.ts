@@ -46,10 +46,18 @@ export type SSEErrorCode =
 	| "MAX_TOKENS"
 	/** Se agotaron las MAX_TOOL_ROUNDTRIPS vueltas del agentic loop sin resolución. */
 	| "MAX_TOOL_ROUNDTRIPS"
-	/** 429 del proveedor LLM (rate limit de la cuenta Anthropic, no el per-user nuestro). */
+	/** 429 del proveedor LLM (rate limit de la cuenta del proveedor, no el per-user nuestro). */
 	| "PROVIDER_RATE_LIMIT"
 	/** 529/503 del proveedor LLM — sobrecarga temporal, reintentar más tarde. */
-	| "PROVIDER_OVERLOADED";
+	| "PROVIDER_OVERLOADED"
+	/**
+	 * [2026-08-19] El proveedor rechazó la petición por CONFIGURACIÓN, no por carga:
+	 * credencial sin permisos (401/403), modelo inexistente o retirado (404), proveedor
+	 * pedido sin cliente inyectado. Existe porque antes todo esto caía en "INTERNAL", y
+	 * decirle "error interno del servicio" a alguien cuya API key no tiene permisos le
+	 * manda a buscar la avería exactamente donde no está.
+	 */
+	| "PROVIDER_UNAVAILABLE";
 
 export type SSEEvent =
 	| { type: "text_delta"; delta: string }

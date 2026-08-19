@@ -441,6 +441,30 @@ export async function runSikuLoop(options: RunSikuLoopOptions): Promise<void> {
 
 	try {
 		await runSikuLoopRounds(options, telemetry);
+	} catch (err) {
+		// [2026-08-19] Los fallos de proveedor que ocurren DENTRO de la ronda ya se
+		// traducen y se emiten allí. Este catch cubre los que se lanzan ANTES de entrar en
+		// el try de la ronda — sobre todo la resolución inicial del par (modelo, proveedor)
+		// en resolveTierProvider, que lanza cuando el proveedor pedido no tiene cliente
+		// inyectado. Sin él, ese caso escapaba hasta el handler genérico de la ruta y salía
+		// como "Error interno del servicio Siku": el mismo mensaje engañoso que el resto de
+		// este commit quita, colándose por la única puerta que quedaba abierta.
+		if (err instanceof ProviderRequestError) {
+			console.error(
+				"[siku] agentic-loop: no se pudo resolver un proveedor utilizable",
+				err.cause ?? err,
+			);
+			options.writer.send({
+				type: "error",
+				code: "PROVIDER_UNAVAILABLE",
+				message:
+					"El proveedor LLM configurado no está disponible. No es un problema de tu " +
+					"mensaje: falta su API key en el entorno, o el modelo configurado en el " +
+					"backoffice apunta a un proveedor que este despliegue no tiene.",
+			});
+			return;
+		}
+		throw err;
 	} finally {
 		// Sin al menos una respuesta del modelo no hay turno que contabilizar (p. ej.
 		// provider error inmediato con 0 tokens) — evita filas vacías en siku_turns.
@@ -616,11 +640,44 @@ async function runSikuLoopRounds(
 					});
 					return;
 				}
+
+				// [2026-08-19] Un fallo del PROVEEDOR no es un error interno de SIKU, y
+				// llamarlo así manda a la persona a buscar la avería donde no está. Caso
+				// real: con la NVIDIA_API_KEY sin el permiso "Public API Endpoints", cada
+				// turno moría con "Error interno del servicio Siku" — el servicio sabía
+				// perfectamente que era un 403 del proveedor y aun así no lo decía.
+				//
+				// Se emite el código HTTP de arriba (no el cuerpo): un status no es dato
+				// sensible y convierte un fallo opaco en uno diagnosticable — 403 apunta a
+				// credencial/permisos, 404 a modelo inexistente o retirado. El detalle
+				// crudo sigue quedándose solo en los logs del servidor.
+				const upstreamStatus =
+					typeof (err.cause as { status?: unknown } | undefined)?.status ===
+					"number"
+						? (err.cause as { status: number }).status
+						: null;
+				console.error(
+					`[siku] agentic-loop: el proveedor '${provider.name}' falló con el modelo '${decision.model}'`,
+					err.cause ?? err,
+				);
+				writer.send({
+					type: "error",
+					code: "PROVIDER_UNAVAILABLE",
+					message:
+						`El proveedor LLM rechazó la petición${upstreamStatus ? ` (HTTP ${upstreamStatus})` : ""}. ` +
+						"No es un problema de tu mensaje: es la configuración del proveedor. " +
+						(upstreamStatus === 403 || upstreamStatus === 401
+							? "Un 401/403 casi siempre es la API key sin permisos de inferencia."
+							: upstreamStatus === 404
+								? "Un 404 suele ser un modelo que no existe o que el proveedor ya retiró."
+								: "Revisa la API key y el modelo configurado."),
+				});
+				return;
 			}
-			// Resto: no filtrar err.message crudo al cliente — detalle solo en logs.
+			// Cualquier otra cosa SÍ es un fallo nuestro: no se filtra el mensaje crudo.
 			console.error(
-				"[siku] agentic-loop: fallo en la llamada al modelo",
-				err instanceof ProviderRequestError ? (err.cause ?? err) : err,
+				"[siku] agentic-loop: fallo interno en la llamada al modelo",
+				err,
 			);
 			writer.send({
 				type: "error",
