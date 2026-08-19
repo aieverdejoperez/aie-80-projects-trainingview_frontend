@@ -1,3 +1,11 @@
+import { NextResponse } from "next/server";
+
+export const dynamic = "force-static";
+
+export async function GET() {
+  const version = process.env.RAILWAY_GIT_COMMIT_SHA || Date.now().toString();
+  
+  const script = `// BUILD_VERSION: ${version}
 self.addEventListener("install", () => {
 	self.skipWaiting();
 });
@@ -32,7 +40,6 @@ self.addEventListener("push", (event) => {
 			},
 		};
 
-		// Actualizar contador badge en el icono de la app si el navegador lo soporta
 		if (typeof payload.badgeCount === "number" && "setAppBadge" in navigator) {
 			navigator.setAppBadge(payload.badgeCount).catch(() => {});
 		}
@@ -49,12 +56,10 @@ self.addEventListener("notificationclick", (event) => {
 	const notificationData = event.notification.data || {};
 	let targetUrl = notificationData.url || "/";
 
-	// Si el usuario hizo clic en un botón de acción específico
 	if (event.action && notificationData.actionUrls && notificationData.actionUrls[event.action]) {
 		targetUrl = notificationData.actionUrls[event.action];
 	}
 
-	// Limpiar contador badge al interactuar con la notificación
 	if ("clearAppBadge" in navigator) {
 		navigator.clearAppBadge().catch(() => {});
 	}
@@ -72,5 +77,13 @@ self.addEventListener("notificationclick", (event) => {
 		})
 	);
 });
+`;
 
+  return new NextResponse(script, {
+    headers: {
+      "Content-Type": "application/javascript; charset=utf-8",
+      "Cache-Control": "public, max-age=0, must-revalidate",
+    },
+  });
+}
 
