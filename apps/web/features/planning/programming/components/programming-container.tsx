@@ -722,7 +722,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
 
       // Llamamos a onCreateFromTemplate enviando el eventId como templateId, y la misma fecha
       // Lo marcamos con el type correcto
-      const foundSportId = calEvent?.sportDisciplineId || 'running';
+      const foundSportId = calEvent?.sportDisciplineId || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01'; // Fallback to running UUID
       createActivityMutation.mutate({
         startAtUtc: `${targetDate}T09:00:00Z`,
         seasonId: seasonId ?? undefined,
