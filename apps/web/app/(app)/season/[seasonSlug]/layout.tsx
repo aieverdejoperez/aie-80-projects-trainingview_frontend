@@ -16,12 +16,12 @@ import {
   extractSlugHash,
   replaceSeasonSlugInUrl,
   resolveSeasonIdFromSlug,
+  useCheckSeasonSuffixQuery,
+  useRequestSeasonAccessMutation,
   useSeasonStore,
   useSeasonsHydrated,
   useSubjectActiveSeason,
   useSubjectSeasons,
-  useCheckSeasonSuffixQuery,
-  useRequestSeasonAccessMutation,
 } from '@/features/planning/seasons';
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
 import { useSubject } from '@/lib/coaching/use-subject';
@@ -120,14 +120,20 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
     hydrated && available.length > 0 && !resolveSeasonIdFromSlug(params.seasonSlug, available);
 
   const slugSuffix = params.seasonSlug ? extractSlugHash(params.seasonSlug) : null;
-  const { data: checkData, isLoading: checkLoading } = useCheckSeasonSuffixQuery(isSeasonNotFound ? slugSuffix : null);
+  const { data: checkData, isLoading: checkLoading } = useCheckSeasonSuffixQuery(
+    isSeasonNotFound ? slugSuffix : null,
+  );
   const requestAccess = useRequestSeasonAccessMutation();
 
   if (isSeasonNotFound) {
     if (checkLoading) {
       return (
         <div className="flex min-h-[400px] flex-col items-center justify-center p-6">
-          <Icon name="spinner" className="animate-spin text-[color:var(--color-text-muted)]" size={32} />
+          <Icon
+            name="spinner"
+            className="animate-spin text-[color:var(--color-text-muted)]"
+            size={32}
+          />
         </div>
       );
     }
@@ -154,8 +160,8 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
               disabled={requestAccess.isPending}
               onClick={() => {
                 requestAccess.mutate(checkData.seasonId!, {
-                  onSuccess: () => alert('Invitación enviada correctamente.'),
-                  onError: () => alert('Error al enviar la invitación.')
+                  onSuccess: () => console.log('Invitación enviada correctamente.'),
+                  onError: (err) => console.error('Error al enviar la invitación.', err),
                 });
               }}
             >
@@ -208,7 +214,6 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
       </div>
     );
   }
-
 
   // El carril se monta AQUÍ y no en cada pantalla: plan, calendario y sesión cuelgan
   // las tres de este segmento, así que hay un único punto de montaje y ninguna de las

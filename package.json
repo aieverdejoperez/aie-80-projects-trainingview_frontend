@@ -3,9 +3,12 @@
 	"version": "0.0.0",
 	"private": true,
 	"description": "TrainingView frontend — monorepo. apps/web (producto usuario) + apps/back-office (admin) + apps/siku-service (motor IA, API-only) + apps/desktop (Tauri).",
-	"workspaces": ["apps/*", "packages/*"],
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
 	"scripts": {
-		"prepare": "husky || true",
+		"prepare": "husky",
 		"dev": "npm --prefix apps/web run dev",
 		"dev:back-office": "npm --prefix apps/back-office run dev",
 		"dev:siku-service": "npm --prefix apps/siku-service run dev",
@@ -59,6 +62,9 @@
 		"fast-uri": "^3.1.4"
 	},
 	"devDependencies": {
+		"@commitlint/cli": "^19.8.1",
+		"@commitlint/config-conventional": "^19.8.1",
+		"husky": "^9.1.7",
 		"vitest": "^4.1.10"
 	}
 }
