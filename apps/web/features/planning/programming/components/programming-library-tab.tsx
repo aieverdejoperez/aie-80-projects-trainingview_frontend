@@ -1,15 +1,18 @@
 'use client';
 
 import { useLibrarySessionsQuery } from '@/features/planning/library/api/queries/use-library';
-import type { WeeklyPlannerLibraryItemVM, WeeklyPlannerLibrarySportVM } from '@/features/planning/sessions/components/weekly-planner-view-props';
+import type {
+  WeeklyPlannerLibraryItemVM,
+  WeeklyPlannerLibrarySportVM,
+} from '@/features/planning/sessions/components/weekly-planner-view-props';
 import { LibraryPanel } from '@/features/planning/sessions/components/weekly-planner/library-panel';
 import {
   normalizeSportCode,
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog';
-import { useSportPresentationResolver } from '../lib/sport-presentation';
 import { useMemo, useState } from 'react';
+import { useSportPresentationResolver } from '../lib/sport-presentation';
 
 export function ProgrammingLibraryTab({
   onCreateSession,
@@ -40,7 +43,12 @@ export function ProgrammingLibraryTab({
       if (!sportDisciplineId) continue;
 
       const presentation = resolvePresentation(sportDisciplineId);
-      
+
+      const catalogSport = sportsQuery.data?.find((s) => s.code === presentation.sportId);
+      if (catalogSport && catalogSport.type !== 'Deportiva') {
+        continue;
+      }
+
       if (presentation.sportId && presentation.sportLabel) {
         if (!activeSportsMap.has(presentation.sportId)) {
           activeSportsMap.set(presentation.sportId, {
@@ -58,7 +66,7 @@ export function ProgrammingLibraryTab({
     if (activeCalendarSports && activeCalendarSports.length > 0) {
       filtered = filtered.filter((item) => activeCalendarSports.includes(item.sportId));
     }
-    
+
     // Sort by label so it is deterministic
     filtered.sort((a, b) => a.label.localeCompare(b.label));
 
@@ -70,7 +78,7 @@ export function ProgrammingLibraryTab({
     // FALLBACK: Use real sports from the database so we have real colors
     if (sportsQuery.data) {
       return sportsQuery.data
-        .filter((sport) => sport.isActive)
+        .filter((sport) => sport.isActive && sport.type === 'Deportiva')
         .map((sport) => ({
           id: `lib-${sport.code}`,
           label: sport.name,
@@ -91,12 +99,12 @@ export function ProgrammingLibraryTab({
       .filter((s) => {
         const rawSport = s.activities?.[0]?.sport;
         if (!rawSport) return false;
-        
+
         const presentation = resolvePresentation(rawSport);
-        
+
         // Match with real sportId or fallback to codes if using LIBRARY_SPORTS
         if (presentation.sportId === selectedSportCode) return true;
-        
+
         // Fallback for LIBRARY_SPORTS strings (e.g. 'swimming', 'running')
         const normalized = normalizeSportCode(rawSport);
         return (

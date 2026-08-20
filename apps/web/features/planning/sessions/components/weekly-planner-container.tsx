@@ -8,9 +8,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
-import { useSportPresentationResolver } from '../../programming/lib/sport-presentation';
 import { useSportsQuery } from '@/shared/sports-catalog';
 import { useScheduleActivityMutation } from '../../activities/api/queries';
+import { useSportPresentationResolver } from '../../programming/lib/sport-presentation';
 // Las filas del listado son RESUELTAS: llevan su ámbito y su procedencia
 // (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
 // pero el tipo tiene que ser el real para que quien añada el aviso de "viene del grupo"
@@ -484,7 +484,12 @@ function WeeklyPlannerBoard({
       if (!sportDisciplineId) continue;
 
       const presentation = resolvePresentation(sportDisciplineId);
-      
+
+      const catalogSport = sportsQuery.data?.find((s) => s.code === presentation.sportId);
+      if (catalogSport && catalogSport.type !== 'Deportiva') {
+        continue;
+      }
+
       if (presentation.sportId && presentation.sportLabel) {
         if (!activeSportsMap.has(presentation.sportId)) {
           activeSportsMap.set(presentation.sportId, {
@@ -497,7 +502,7 @@ function WeeklyPlannerBoard({
       }
     }
 
-    let filtered = Array.from(activeSportsMap.values());
+    const filtered = Array.from(activeSportsMap.values());
     filtered.sort((a, b) => a.label.localeCompare(b.label));
 
     if (filtered.length > 0) return filtered;
@@ -505,7 +510,7 @@ function WeeklyPlannerBoard({
     // FALLBACK: Use real sports from the database so we have real colors
     if (sportsQuery.data) {
       return sportsQuery.data
-        .filter((sport) => sport.isActive)
+        .filter((sport) => sport.isActive && sport.type === 'Deportiva')
         .map((sport) => ({
           id: `lib-${sport.code}`,
           label: sport.name,

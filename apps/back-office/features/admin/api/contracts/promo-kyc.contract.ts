@@ -101,8 +101,8 @@ export async function createCoupon(input: CreateCouponRequest): Promise<Coupon> 
   });
   const payload = await readBackofficeJson<unknown>(
     response,
-    'No se pudo crear el cupón.',
-    'No tienes permisos para crear cupones.',
+    'No se pudo crear la licencia.',
+    'No tienes permisos para crear licencias.',
   );
   return CouponSchema.parse(payload);
 }
@@ -130,8 +130,8 @@ export async function updateCoupon(id: string, input: UpdateCouponRequest): Prom
   });
   const payload = await readBackofficeJson<unknown>(
     response,
-    'No se pudo actualizar el cupón.',
-    'No tienes permisos para actualizar cupones.',
+    'No se pudo actualizar la licencia.',
+    'No tienes permisos para actualizar licencias.',
   );
   return CouponSchema.parse(payload);
 }
