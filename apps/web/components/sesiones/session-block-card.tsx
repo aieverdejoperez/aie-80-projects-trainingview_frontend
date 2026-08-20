@@ -14,8 +14,18 @@ import { cn } from '@/lib/utils/cn';
 import { RepeatRail, railTint } from '@/shared/session-format';
 import { defaultSportColor } from '@/shared/sports-catalog';
 import * as Popover from '@radix-ui/react-popover';
-import { ChevronDown, Copy, GripVertical, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  Copy,
+  GripVertical,
+  MoreHorizontal,
+  Pencil,
+  Repeat2,
+  Trash2,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { KIND_PRESETS } from './session-block-kind-presets';
 import {
   AddStepControl,
   BlockHeaderRow,
@@ -56,10 +66,16 @@ export function SessionBlockCard({ block, index, total }: Props) {
   const move = useSessionEditorStore((s) => s.moveBlock);
   const duplicate = useSessionEditorStore((s) => s.duplicateBlock);
   const rename = useSessionEditorStore((s) => s.renameBlock);
+  const changeKind = useSessionEditorStore((s) => s.changeBlockKind);
   // El título nacía fijo del tipo ("Serie repetida", "Bloques"…) y no había forma de
   // ponerle el nombre real del entrenamiento. Edición inline, no un modal: es una tarjeta
   // de una lista larga y un modal por cada renombrado sería más fricción que el propio dato.
   const [renaming, setRenaming] = useState(false);
+  // El menú de acciones tiene dos "páginas": la lista normal, y — solo si se pide — la
+  // rejilla de tipos para "Cambiar tipo". Un Popover anidado dentro de otro Popover.Content
+  // es frágil con Radix (el segundo roba el foco/cierre del primero); una sola ventana con
+  // vista intercambiable es el mismo patrón que ya usa el composer, sin ese riesgo.
+  const [menuView, setMenuView] = useState<'acciones' | 'tipo'>('acciones');
   // El carril de los subnodos lleva el color del DEPORTE (natación = azul), no el
   // acento de marca. `SessionBlockTree` traía `var(--color-primary)` por defecto y
   // nadie le pasaba nada: por eso toda la estructura salía lima.
@@ -251,6 +267,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
             <BlockHeaderRow
               blockId={block.id}
               node={headerNode}
+              sportId={sportId}
               hideRepeat={rail !== null && !hoisted}
             />
           </div>
@@ -275,7 +292,11 @@ export function SessionBlockCard({ block, index, total }: Props) {
 
         {/* Menú acciones */}
         <span className="my-auto mr-1 flex shrink-0 items-center gap-1">
-          <Popover.Root>
+          <Popover.Root
+            onOpenChange={(open) => {
+              if (!open) setMenuView('acciones');
+            }}
+          >
             <Popover.Trigger
               aria-label="Acciones del bloque"
               className="flex h-7 w-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-[transform,background-color,color] duration-150 hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text)] focus-visible:bg-[color:var(--color-primary-soft)] focus-visible:text-[color:var(--color-text-strong)] active:scale-[0.92] data-[state=open]:bg-[color:var(--color-primary-soft)] data-[state=open]:text-[color:var(--color-text-strong)]"
@@ -288,47 +309,93 @@ export function SessionBlockCard({ block, index, total }: Props) {
                 sideOffset={4}
                 className="z-50 min-w-[180px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
               >
-                <button
-                  type="button"
-                  onClick={() => setRenaming(true)}
-                  className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden />
-                  Renombrar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => duplicate(block.id)}
-                  className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
-                >
-                  <Copy className="h-3.5 w-3.5" aria-hidden />
-                  Duplicar
-                </button>
-                <button
-                  type="button"
-                  disabled={index === 0}
-                  onClick={() => move(block.id, -1)}
-                  className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  ↑ Mover arriba
-                </button>
-                <button
-                  type="button"
-                  disabled={index === total - 1}
-                  onClick={() => move(block.id, 1)}
-                  className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  ↓ Mover abajo
-                </button>
-                <div className="my-1 h-px bg-[color:var(--color-border)]" />
-                <button
-                  type="button"
-                  onClick={() => remove(block.id)}
-                  className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-danger)] hover:bg-[color:var(--color-danger)]/10"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                  Eliminar
-                </button>
+                {menuView === 'acciones' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setRenaming(true)}
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden />
+                      Renombrar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMenuView('tipo')}
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+                    >
+                      <Repeat2 className="h-3.5 w-3.5" aria-hidden />
+                      Cambiar tipo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => duplicate(block.id)}
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]"
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden />
+                      Duplicar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index === 0}
+                      onClick={() => move(block.id, -1)}
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      ↑ Mover arriba
+                    </button>
+                    <button
+                      type="button"
+                      disabled={index === total - 1}
+                      onClick={() => move(block.id, 1)}
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      ↓ Mover abajo
+                    </button>
+                    <div className="my-1 h-px bg-[color:var(--color-border)]" />
+                    <button
+                      type="button"
+                      onClick={() => remove(block.id)}
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs text-[color:var(--color-danger)] hover:bg-[color:var(--color-danger)]/10"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                      Eliminar
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setMenuView('acciones')}
+                      className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs font-bold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+                      Cambiar tipo
+                    </button>
+                    <div className="my-1 h-px bg-[color:var(--color-border)]" />
+                    {KIND_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          changeKind(block.id, preset.id);
+                          setMenuView('acciones');
+                        }}
+                        aria-current={preset.id === block.kind}
+                        className={cn(
+                          'flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs hover:bg-[color:var(--color-surface-muted)]',
+                          preset.id === block.kind
+                            ? 'font-bold text-[color:var(--color-text-strong)]'
+                            : 'text-[color:var(--color-text)]',
+                        )}
+                      >
+                        <span className="shrink-0 text-[color:var(--color-text-strong)]">
+                          {preset.icon}
+                        </span>
+                        {preset.label}
+                      </button>
+                    ))}
+                  </>
+                )}
               </Popover.Content>
             </Popover.Portal>
           </Popover.Root>
@@ -373,7 +440,12 @@ export function SessionBlockCard({ block, index, total }: Props) {
                     ya existentes, nunca se podría crear la primera — el control que la
                     crea es el mismo `NodeWorkSet` que las pinta. */}
                 {(tieneVariaciones || puedeAnadirRango) && headerNode && (
-                  <NodeWorkSet blockId={block.id} node={headerNode} withOwnLine={false} />
+                  <NodeWorkSet
+                    blockId={block.id}
+                    node={headerNode}
+                    sportId={sportId}
+                    withOwnLine={false}
+                  />
                 )}
                 {railNodes.length > 0 ? (
                   <SessionBlockTree
@@ -402,7 +474,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
           */}
           {railNodes.length === 0 && !tieneVariaciones && !puedeAnadirRango && (
             <div className="p-1.5">
-              <AddStepControl blockId={block.id} parentNodeId={null} sportId={sportId} />
+              <AddStepControl blockId={block.id} parentNodeId={null} sportId={sportId} emptyBlock />
             </div>
           )}
 

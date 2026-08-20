@@ -58,6 +58,37 @@ describe('editor de sesión · renombrar un bloque', () => {
   });
 });
 
+describe('editor de sesión · cambiar el tipo de un bloque', () => {
+  beforeEach(reset);
+
+  it('con el label todavía por defecto, lo actualiza al del tipo nuevo', () => {
+    const store = useSessionEditorStore.getState();
+    store.addBlock('block'); // label nace "Serie repetida" (BLOCK_KIND_LABEL['block'])
+
+    const bloque = useSessionEditorStore.getState().draft.blocks.at(-1);
+    store.changeBlockKind(bloque?.id ?? '', 'mainset');
+
+    const despues = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === bloque?.id);
+    expect(despues?.kind).toBe('mainset');
+    expect(despues?.label).toBe('Bloque principal');
+  });
+
+  // Control: el MISMO cambio de tipo, pero con un label ya personalizado, tiene que
+  // dejarlo intacto — si no, "cambiar tipo" borraría un nombre que el entrenador escribió.
+  it('con el label ya personalizado, lo respeta', () => {
+    const store = useSessionEditorStore.getState();
+    store.addBlock('block');
+    const bloque = useSessionEditorStore.getState().draft.blocks.at(-1);
+    store.renameBlock(bloque?.id ?? '', 'Técnica de pies');
+
+    store.changeBlockKind(bloque?.id ?? '', 'mainset');
+
+    const despues = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === bloque?.id);
+    expect(despues?.kind).toBe('mainset');
+    expect(despues?.label).toBe('Técnica de pies');
+  });
+});
+
 describe('editor de sesión · duplicar un bloque', () => {
   beforeEach(reset);
 

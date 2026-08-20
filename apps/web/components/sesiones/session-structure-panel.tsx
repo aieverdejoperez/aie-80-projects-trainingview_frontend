@@ -5,92 +5,12 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-store';
-import type { BlockKind } from '@/lib/data/session-editor-types';
 import { formatAmount } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
-import {
-  ChevronDown,
-  CircleDashed,
-  Coffee,
-  Copy,
-  Download,
-  Flame,
-  ListChecks,
-  Plus,
-  RefreshCcw,
-  Repeat2,
-  Share2,
-  StickyNote,
-} from 'lucide-react';
+import { ChevronDown, Copy, Download, Plus, RefreshCcw, Share2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SessionBlockCard } from './session-block-card';
-
-/**
- * Tipos de bloque que se pueden añadir.
- *
- * NINGUNO lleva color propio, y esa es la corrección de fondo: los seis presets se pintaban
- * con seis tokens distintos —info, primary, success, accent, warn, faint— que no significan
- * nada entre sí y que además NO son los de la tarjeta resultante. La tarjeta se tiñe con el
- * color del DEPORTE y distingue el tipo por la OPACIDAD del carril, así que el selector
- * prometía un arcoíris y entregaba seis tonos del mismo azul.
- *
- * Ahora no lo lleva NINGUNO: la tarjeta tampoco tiene carril, así que un color aquí sería
- * la promesa de algo que no vas a ver. Lo que distingue un preset de otro es su icono y su
- * nombre, en onyx y a 18 px — neutros y grandes, no teñidos y diminutos.
- *
- * Van en dos grupos porque son dos cosas distintas: las tres FASES de una sesión, que es lo
- * que se usa el 90 % de las veces, y las tres piezas de ESTRUCTURA.
- */
-const KIND_PRESETS: ReadonlyArray<{
-  id: BlockKind;
-  label: string;
-  hint: string;
-  group: 'fase' | 'estructura';
-  icon: React.ReactNode;
-}> = [
-  {
-    id: 'warmup',
-    label: 'Calentamiento',
-    hint: 'Entrada en calor',
-    group: 'fase',
-    icon: <Flame className="h-[18px] w-[18px]" aria-hidden />,
-  },
-  {
-    id: 'mainset',
-    label: 'Bloque principal',
-    hint: 'El trabajo del día',
-    group: 'fase',
-    icon: <ListChecks className="h-[18px] w-[18px]" aria-hidden />,
-  },
-  {
-    id: 'cooldown',
-    label: 'Vuelta a la calma',
-    hint: 'Suave para cerrar',
-    group: 'fase',
-    icon: <CircleDashed className="h-[18px] w-[18px]" aria-hidden />,
-  },
-  {
-    id: 'block',
-    label: 'Serie repetida',
-    hint: 'Un grupo que se repite N veces',
-    group: 'estructura',
-    icon: <Repeat2 className="h-[18px] w-[18px]" aria-hidden />,
-  },
-  {
-    id: 'rest',
-    label: 'Descanso',
-    hint: 'Pausa entre bloques',
-    group: 'estructura',
-    icon: <Coffee className="h-[18px] w-[18px]" aria-hidden />,
-  },
-  {
-    id: 'notes',
-    label: 'Nota',
-    hint: 'Indicación para el atleta',
-    group: 'estructura',
-    icon: <StickyNote className="h-[18px] w-[18px]" aria-hidden />,
-  },
-];
+import { KIND_PRESETS } from './session-block-kind-presets';
 
 function formatDuration(min: number): string {
   const h = Math.floor(min / 60);

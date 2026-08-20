@@ -126,9 +126,9 @@ export function WorkLine({
 }: {
   line: WorkLineVM;
   dense?: boolean;
-  renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) => ReactNode;
+  renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest' | 'pace', node: ReactNode) => ReactNode;
 }) {
-  const wrap = (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) =>
+  const wrap = (field: 'amount' | 'note' | 'zone' | 'rest' | 'pace', node: ReactNode) =>
     renderChip ? renderChip(field, node) : node;
 
   const zoneChip = line.zone ? <ZoneChip zone={line.zone} color={line.zoneColor} /> : null;
@@ -167,10 +167,11 @@ export function WorkLine({
   if (line.pace && !dense) {
     tail.push({
       key: 'pace',
-      node: (
+      node: wrap(
+        'pace',
         <span className="shrink-0 text-xs font-medium tabular-nums text-[color:var(--color-text-muted)]">
           {line.pace}
-        </span>
+        </span>,
       ),
     });
   }
@@ -270,7 +271,7 @@ export function WorkSet({
 }: {
   set: WorkLineVM;
   variants?: WorkLineVM[];
-  renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest', node: ReactNode) => ReactNode;
+  renderChip?: (field: 'amount' | 'note' | 'zone' | 'rest' | 'pace', node: ReactNode) => ReactNode;
   /**
    * Lo mismo que `renderChip`, pero POR VARIANTE — la recibe como primer argumento.
    *
@@ -281,7 +282,7 @@ export function WorkSet({
    */
   renderVariantChip?: (
     variant: WorkLineVM,
-    field: 'amount' | 'note' | 'zone' | 'rest',
+    field: 'amount' | 'note' | 'zone' | 'rest' | 'pace',
     node: ReactNode,
   ) => ReactNode;
   dense?: boolean;
