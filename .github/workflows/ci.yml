@@ -13,6 +13,7 @@ concurrency:
 jobs:
   audit:
     name: Audit · app + back-office · typecheck · lint · test
+    if: false # TODO: Eliminar esta línea cuando se resuelva el problema de facturación en GitHub
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
