@@ -281,8 +281,8 @@ export function SikuChatPanel({
         typeof msg.content === 'string'
           ? msg.content
           : msg.content
-              .filter((block) => block.type === 'text')
-              .map((block) => block.text)
+              .filter((block: any) => block.type === 'text')
+              .map((block: any) => block.text)
               .join('');
       if (text) {
         receiveSiku(text);

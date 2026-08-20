@@ -26,7 +26,7 @@ import {
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { Button, Icon, toast } from '@/shared/ui';
+import { Button, Icon } from '@/shared/ui';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
@@ -150,11 +150,12 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
           <div className="flex flex-col gap-2 mt-4">
             <Button
               variant="primary"
+              eventId="planning.season.create"
               disabled={requestAccess.isPending}
               onClick={() => {
                 requestAccess.mutate(checkData.seasonId!, {
-                  onSuccess: () => toast.success('Invitación enviada correctamente.'),
-                  onError: () => toast.error('Error al enviar la invitación.')
+                  onSuccess: () => alert('Invitación enviada correctamente.'),
+                  onError: () => alert('Error al enviar la invitación.')
                 });
               }}
             >

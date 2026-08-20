@@ -111,9 +111,9 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   }, [isWebGPUSupported]);
 
   // Efecto para priorizar GPU local si está disponible y es rápida
-  React.useEffect(() => {
+  useEffect(() => {
     const checkLocalGPU = async () => {
-      if (typeof navigator !== 'undefined' && navigator.gpu) {
+      if (typeof navigator !== 'undefined' && (navigator as any).gpu) {
         try {
           // 1. ¿Ya tiene algún modelo descargado en caché?
           const { hasModelInCache } = await import('@mlc-ai/web-llm');
@@ -130,7 +130,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
           if (!navigator.onLine) return;
 
           // 2. Si no lo tiene instalado, revisamos si el dispositivo es suficientemente potente para auto-descargarlo
-          const adapter = await navigator.gpu.requestAdapter({
+          const adapter = await (navigator as any).gpu.requestAdapter({
             powerPreference: 'high-performance'
           });
           

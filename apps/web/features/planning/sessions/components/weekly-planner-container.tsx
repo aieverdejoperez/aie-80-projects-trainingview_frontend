@@ -25,6 +25,7 @@ import type {
   PlannerPeriodUnit,
   WeeklyPlannerDayVM,
   WeeklyPlannerLibraryItemVM,
+  WeeklyPlannerLibrarySportVM,
   WeeklyPlannerLoadVM,
   WeeklyPlannerNextSessionVM,
   WeeklyPlannerSessionItemVM,

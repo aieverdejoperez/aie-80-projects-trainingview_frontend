@@ -738,8 +738,6 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     librarySlot: (
       <ProgrammingLibraryTab
         activeCalendarSports={activeCalendarSports}
-        calendarEvents={filteredEvents}
-        resolveSportPresentation={resolveSportPresentation}
         onCreateSession={(item) => {
           if (!item) return;
           const params = new URLSearchParams(search);

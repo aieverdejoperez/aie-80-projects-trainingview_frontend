@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useActiveRoleStore } from '@/lib/nav/active-role';
 
 import { type Subject } from '@/lib/coaching/subject';
 import { isEntityMatchSlug } from '@/lib/slug/entity-slug';

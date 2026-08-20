@@ -56,7 +56,7 @@ export type AthleteLoad = z.infer<typeof AthleteLoadSchema>;
  * empujar un snapshot vacío no aporta y ensuciaría la firma de contexto de S2.
  */
 export const AthleteLoadIngestSchema = AthleteLoadSchema.refine(
-	(load) =>
+	(load: any) =>
 		load.tsb !== null ||
 		load.ctl !== null ||
 		load.atl !== null ||

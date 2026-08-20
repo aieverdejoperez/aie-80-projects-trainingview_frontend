@@ -213,6 +213,8 @@ export function MonthGrid({
   activeView = 'month',
   onPrevPeriod,
   onNextPeriod,
+  onDeleteEvent,
+  onDuplicateEvent,
 }: {
   grid: ProgrammingViewProps['monthGrid'];
   dayDetail: ProgrammingViewProps['dayDetail'];

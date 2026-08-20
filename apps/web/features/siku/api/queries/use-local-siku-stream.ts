@@ -93,6 +93,7 @@ export function useLocalSikuStream({
           },
           {
             context_window_size: contextWindow,
+            // @ts-expect-error - prefill_chunk_size is supported by WebLLM at runtime but missing from type defs
             prefill_chunk_size: prefillChunk,
             sliding_window_size: -1,
           },
@@ -156,8 +157,8 @@ export function useLocalSikuStream({
             text = m.content;
           } else if (Array.isArray(m.content)) {
             text = m.content
-              .filter((c) => c.type === 'text')
-              .map((c) => (c as { text: string }).text)
+              .filter((c: any) => c.type === 'text')
+              .map((c: any) => (c as { text: string }).text)
               .join('\n');
           }
           return {

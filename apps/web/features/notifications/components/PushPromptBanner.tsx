@@ -3,7 +3,7 @@
 import { apiClient } from '@/lib/api/client';
 import { detectIsStandalone } from '@/lib/telemetry/device-tracker';
 import { getOrInitDeviceId } from '@/lib/telemetry/device-tracker';
-import { Button, Text, toast } from '@/shared/ui';
+import { Button, Text } from '@/shared/ui';
 import { useEffect, useState } from 'react';
 import { usePushNotifications } from '../usePushNotifications';
 
@@ -63,13 +63,15 @@ export function PushPromptBanner() {
   const [loading, setLoading] = useState(false);
   const { subscribe } = usePushNotifications();
 
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
   useEffect(() => {
     // Delay slightly to avoid layout shift on app start
     const timer = setTimeout(() => {
-      if (shouldShowPrompt()) {
+      if (shouldShowPrompt() && !localStorage.getItem(STORAGE_KEY_RESPONDED)) {
         setVisible(true);
       }
-    }, 2000);
+    }, 1500);
     return () => clearTimeout(timer);
   }, []);
 
@@ -77,10 +79,11 @@ export function PushPromptBanner() {
 
   const handleActivate = async () => {
     setLoading(true);
+    setErrorMsg(null);
     try {
       await subscribe();
 
-      // If we got here without error, permission was granted and subscription created
+      // Guardar status OK
       const deviceId = getOrInitDeviceId();
       await reportPermissionResponse(deviceId, 'granted');
       localStorage.setItem(STORAGE_KEY_RESPONDED, 'granted');
@@ -95,7 +98,7 @@ export function PushPromptBanner() {
         setVisible(false);
       } else {
         const msg = err instanceof Error ? err.message : 'Error desconocido al activar notificaciones';
-        toast.error('No se pudo activar las notificaciones', { description: msg });
+        setErrorMsg(msg);
       }
     } finally {
       setLoading(false);
@@ -125,6 +128,11 @@ export function PushPromptBanner() {
               Recibe alertas de entrenamientos, mensajes y recordatorios al instante en tu
               dispositivo.
             </Text>
+            {errorMsg && (
+              <Text as="p" size="xs" tone="danger" className="mt-2 font-semibold">
+                Error: {errorMsg}
+              </Text>
+            )}
           </div>
         </div>
         <div className="mt-4 flex items-center justify-end gap-3">
