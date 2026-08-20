@@ -64,7 +64,45 @@ export const TOP_NAV: TopNavSection[] = [
     route: ROUTES.app.myTeam(),
     roles: ALL_ROLES,
   },
-
+  {
+    id: 'social-training',
+    label: 'Social',
+    icon: 'globe',
+    route: ROUTES.app.socialTraining(),
+    roles: ['deportista'],
+    sub: [
+      {
+        id: 'soc-grupos',
+        label: 'Grupos',
+        route: ROUTES.app.socialTraining.groups(),
+        icon: 'group',
+      },
+      {
+        id: 'soc-retos',
+        label: 'Retos',
+        route: ROUTES.app.socialTraining.challenges(),
+        icon: 'trophy',
+      },
+      {
+        id: 'soc-rutas',
+        label: 'Rutas',
+        route: ROUTES.app.socialTraining.routes(),
+        icon: 'route',
+      },
+      {
+        id: 'soc-eventos',
+        label: 'Eventos',
+        route: ROUTES.app.socialTraining.events(),
+        icon: 'event',
+      },
+      {
+        id: 'soc-gamificacion',
+        label: 'Gamificación',
+        route: ROUTES.app.socialTraining.gamification(),
+        icon: 'game',
+      },
+    ],
+  },
   {
     id: 'atletas',
     label: 'Atletas',
@@ -112,7 +150,7 @@ export const TOP_NAV: TopNavSection[] = [
     label: 'Temporada',
     icon: 'calendar',
     route: ROUTES.app.season.bySeason.programming(),
-    roles: ALL_ROLES,
+    roles: ['deportista', 'empresa'],
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, grupos separados por
     // divisor — Calendario·Planificación·Sesión │ Teams·Personal │ Performance.
     //

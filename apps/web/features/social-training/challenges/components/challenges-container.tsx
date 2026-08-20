@@ -29,7 +29,7 @@ export function ChallengesContainer() {
 
   return (
     <ChallengesView
-      challenges={data?.challenges ?? []}
+      challenges={data?.items ?? []}
       loading={isPending}
       error={isError}
       pendingId={pendingId}

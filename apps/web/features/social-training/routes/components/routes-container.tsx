@@ -31,7 +31,7 @@ export function RoutesContainer() {
 
   return (
     <RoutesView
-      routes={data?.routes ?? []}
+      routes={data?.items ?? []}
       loading={isPending}
       error={isError}
       pendingId={pendingId}

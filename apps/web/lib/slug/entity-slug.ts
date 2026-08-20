@@ -20,13 +20,15 @@ export const MAX_SLUG_NAME_LENGTH = 48;
  */
 export function slugify(name: string): string {
   if (!name) return '';
-  return name
-    .normalize('NFD')
-    // biome-ignore lint/suspicious/noMisleadingCharacterClass: borra diacríticos combinantes tras NFD
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  return (
+    name
+      .normalize('NFD')
+      // biome-ignore lint/suspicious/noMisleadingCharacterClass: borra diacríticos combinantes tras NFD
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+  );
 }
 
 /**

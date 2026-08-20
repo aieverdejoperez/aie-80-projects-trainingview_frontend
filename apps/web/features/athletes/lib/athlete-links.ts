@@ -54,7 +54,11 @@ export function sessionHref(sessionId: string): string {
  * Builders sin slug por el mismo motivo que `sessionHref`. Los puentes sin slug redirigen
  * a la temporada activa CONSERVANDO el query string, así que el sujeto sobrevive al salto.
  */
-function subjectSearchHref(pathname: string, athlete: AthleteSlugInput, extra?: URLSearchParams): string {
+function subjectSearchHref(
+  pathname: string,
+  athlete: AthleteSlugInput,
+  extra?: URLSearchParams,
+): string {
   return subjectHref(pathname, extra ?? new URLSearchParams(), {
     kind: 'athlete',
     id: toSlug(athlete),

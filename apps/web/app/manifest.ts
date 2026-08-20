@@ -42,5 +42,29 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'any',
       },
     ],
+    categories: ['sports', 'fitness', 'health'],
+    shortcuts: [
+      {
+        name: 'Dashboard',
+        short_name: 'Dashboard',
+        description: 'Ver tu resumen deportivo',
+        url: '/',
+        icons: [{ src: '/icon-192x192.png', sizes: '192x192' }],
+      },
+      {
+        name: 'Planificación',
+        short_name: 'Planificación',
+        description: 'Revisar la temporada',
+        url: '/planning',
+        icons: [{ src: '/icon-192x192.png', sizes: '192x192' }],
+      },
+      {
+        name: 'Chat',
+        short_name: 'Mensajes',
+        description: 'Leer mensajes directos',
+        url: '/chat',
+        icons: [{ src: '/icon-192x192.png', sizes: '192x192' }],
+      },
+    ],
   };
 }

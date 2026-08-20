@@ -11,6 +11,7 @@ export interface UseLocalSikuStreamResult {
   isStreaming: boolean;
   error: string | null;
   sendMessage: (text: string) => void;
+  stop: () => void;
   getLastTurnId: () => string | null;
   isModelLoading: boolean;
   modelLoadingProgress: string;
@@ -50,7 +51,7 @@ export function useLocalSikuStream({
 
   // Init Engine
   useEffect(() => {
-    let active = true;
+    const active = true;
     const initEngine = async () => {
       if (!enabled || engineRef.current || isModelLoading) return;
       setIsModelLoading(true);
@@ -68,8 +69,11 @@ export function useLocalSikuStream({
           return;
         }
 
-        const maxBufferSize = ((navigator as any).gpu && (await (navigator as any).gpu.requestAdapter())?.limits?.maxBufferSize) || 0;
-        
+        const maxBufferSize =
+          ((navigator as any).gpu &&
+            (await (navigator as any).gpu.requestAdapter())?.limits?.maxBufferSize) ||
+          0;
+
         let modelId = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
         let contextWindow = 2048;
         let prefillChunk = 2048;
@@ -121,7 +125,7 @@ export function useLocalSikuStream({
     void initEngine();
 
     return () => {
-      // NOTA: NO hacemos engine.unload() aquí. 
+      // NOTA: NO hacemos engine.unload() aquí.
       // Queremos que el motor sobreviva en VRAM si el usuario alterna temporalmente a Modo En Línea.
     };
   }, [enabled]);
@@ -190,7 +194,7 @@ export function useLocalSikuStream({
 
         setStreamingText('');
 
-        if (assistantText) {
+        if (assistantText && isStreamingRef.current) {
           const turnId = crypto.randomUUID();
           const assistantMessage: SikuMessage = {
             id: turnId,
@@ -210,14 +214,19 @@ export function useLocalSikuStream({
                 userPrompt,
                 sikuResponse: assistantText,
                 modelUsed: 'WebGPU-Local', // Idealmente pasamos el modelo real
-                surfaceContext: surface
-              })
+                surfaceContext: surface,
+              }),
             }).catch(console.error);
           } else {
             console.log('Modo offline: telemetría de Siku omitida.');
           }
         }
       } catch (err) {
+        if (!isStreamingRef.current) {
+          // Fue interrumpido manualmente, no hacemos nada
+          console.log('Generación local detenida por el usuario.');
+          return;
+        }
         console.error(err);
         setError('Hubo un error al generar la respuesta en local.');
       } finally {
@@ -244,12 +253,34 @@ export function useLocalSikuStream({
 
   const getLastTurnId = useCallback(() => null, []);
 
+  const stop = useCallback(() => {
+    if (engineRef.current) {
+      engineRef.current.interruptGenerate();
+    }
+    
+    setStreamingText((currentStreamingText) => {
+      if (currentStreamingText) {
+        const partialMessage: SikuMessage = {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          content: currentStreamingText + ' [Detenido por el usuario]',
+        };
+        setMessages((prev) => [...prev, partialMessage]);
+      }
+      return '';
+    });
+
+    setIsStreaming(false);
+    isStreamingRef.current = false;
+  }, []);
+
   return {
     messages,
     streamingText,
     isStreaming,
     error,
     sendMessage,
+    stop,
     getLastTurnId,
     isModelLoading,
     modelLoadingProgress,

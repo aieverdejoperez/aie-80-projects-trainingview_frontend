@@ -12,7 +12,6 @@
 
 import type {
   WeeklyPlannerLibraryItemVM,
-  WeeklyPlannerLibrarySportVM,
   WeeklyPlannerSessionItemVM,
 } from '../../components/weekly-planner-view-props';
 
@@ -98,7 +97,6 @@ export const DEFAULT_FIGMA_SESSIONS: WeeklyPlannerSessionItemVM[] = [
     tss: 78,
   },
 ];
-
 
 export const LIBRARY_ITEMS_BY_SPORT: Record<string, WeeklyPlannerLibraryItemVM[]> = {
   swimming: [

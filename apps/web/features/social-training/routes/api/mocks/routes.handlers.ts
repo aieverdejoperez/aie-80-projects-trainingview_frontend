@@ -32,8 +32,19 @@ function saveResult(routeId: string, savedByMe: boolean) {
 }
 
 export const routesHandlers = [
-  // GET social-training/routes → { routes }
-  http.get(`${API}/social-training/routes`, () => HttpResponse.json(routesFx)),
+  // GET social-training/routes → { items, totalCount, hasMore }
+  http.get(`${API}/social-training/routes`, ({ request }) => {
+    const url = new URL(request.url);
+    const limit = parseInt(url.searchParams.get('limit') || '100', 10);
+    const offset = parseInt(url.searchParams.get('offset') || '0', 10);
+    
+    const items = routesFx.routes.slice(offset, offset + limit);
+    return HttpResponse.json({
+      items,
+      totalCount: routesFx.routes.length,
+      hasMore: offset + limit < routesFx.routes.length
+    });
+  }),
 
   // POST social-training/routes/:routeId/save → { route }
   http.post(`${API}/social-training/routes/:routeId/save`, ({ params }) =>

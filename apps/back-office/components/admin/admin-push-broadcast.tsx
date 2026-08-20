@@ -8,6 +8,8 @@ import { useState, useEffect } from "react";
 import {
 	fetchAdminUserList,
 	adminUserBroadcastPush,
+	fetchAdminPushBroadcastHistory,
+	type AdminUserListItem,
 } from "@/features/admin/api/contracts/users.contract";
 
 type BroadcastHistoryRecord = {
@@ -34,9 +36,9 @@ export function AdminPushBroadcast() {
 	const [userIds, setUserIds] = useState("");
 
 	const [searchQuery, setSearchQuery] = useState("");
-	const [searchResults, setSearchResults] = useState<any[]>([]);
+	const [searchResults, setSearchResults] = useState<AdminUserListItem[]>([]);
 	const [searching, setSearching] = useState(false);
-	const [selectedUsers, setSelectedUsers] = useState<any[]>([]);
+	const [selectedUsers, setSelectedUsers] = useState<AdminUserListItem[]>([]);
 
 	useEffect(() => {
 		if (searchQuery.trim().length < 2) {
@@ -61,7 +63,7 @@ export function AdminPushBroadcast() {
 		return () => clearTimeout(timer);
 	}, [searchQuery]);
 
-	function addUser(user: any) {
+	function addUser(user: AdminUserListItem) {
 		if (!selectedUsers.find((u) => u.id === user.id)) {
 			const next = [...selectedUsers, user];
 			setSelectedUsers(next);
@@ -76,28 +78,38 @@ export function AdminPushBroadcast() {
 		setUserIds(next.map((u) => u.id).join(", "));
 	}
 
-	const [history, setHistory] = useState<BroadcastHistoryRecord[]>([
-		{
-			id: "mock-1",
-			title: "🚨 Aviso Urgente de Uso",
-			message: "Mantenimiento programado para esta noche a las 02:00 AM.",
-			method: "pwa",
-			scope: "all",
-			sentAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-			stats: { sent: 15420, delivered: 14890, read: 12050, clicked: 4300 },
-			status: "completed",
-		},
-		{
-			id: "mock-2",
-			title: "🏆 Desafío de fin de semana",
-			message: "Participa en el nuevo reto y gana insignias exclusivas.",
-			method: "inbox",
-			scope: "selected",
-			sentAt: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
-			stats: { sent: 350, delivered: 350, read: 290, clicked: 85 },
-			status: "completed",
-		},
-	]);
+	const [history, setHistory] = useState<BroadcastHistoryRecord[]>([]);
+	const [loadingHistory, setLoadingHistory] = useState(true);
+
+	useEffect(() => {
+		async function loadHistory() {
+			try {
+				const res = await fetchAdminPushBroadcastHistory(0, 50);
+				setHistory(
+					res.items.map((item) => ({
+						id: item.id,
+						title: item.title,
+						message: item.body,
+						method: item.channel === "push" || item.channel === "pwa" ? "pwa" : (item.channel as "toast" | "inbox") || "pwa",
+						scope: (item.scope as "all" | "selected") || "all",
+						sentAt: item.createdAt,
+						stats: {
+							sent: item.estimatedRecipients,
+							delivered: item.deliveredCount,
+							read: item.readCount,
+							clicked: item.clickCount,
+						},
+						status: "completed",
+					}))
+				);
+			} catch (e) {
+				console.error("Error loading broadcast history", e);
+			} finally {
+				setLoadingHistory(false);
+			}
+		}
+		loadHistory();
+	}, []);
 
 	const [title, setTitle] = useState("");
 	const [message, setMessage] = useState("");
@@ -210,28 +222,38 @@ export function AdminPushBroadcast() {
 
 	async function handleSend(e: React.FormEvent) {
 		e.preventDefault();
-		if (!title.trim() || !message.trim()) return;
+		const trimmedTitle = title.trim();
+		const trimmedMessage = message.trim();
+		if (!trimmedTitle || !trimmedMessage) return;
 
 		setSending(true);
 		setError(null);
 		setSuccess(null);
 
 		try {
+			// F10: Solo enviar user_ids cuando scope=selected y hay IDs válidos
+			const resolvedUserIds =
+				scope === "selected" && userIds.trim()
+					? userIds
+							.split(",")
+							.map((id) => id.trim())
+							.filter((id) => id.length > 0)
+					: undefined;
+
 			const res = await adminUserBroadcastPush({
-				title: title.trim(),
-				body: message.trim(),
+				title: trimmedTitle,
+				body: trimmedMessage,
 				url: url.trim() || undefined,
 				scope: scope,
-				user_ids: userIds
-					? userIds.split(",").map((id) => id.trim())
-					: undefined,
+				user_ids: resolvedUserIds,
 			});
 
+			// F7/F8: Usar strings trimmeados y método "pwa" (el único que soporta el backend)
 			const newRecord: BroadcastHistoryRecord = {
-				id: `real-${Date.now()}`,
-				title,
-				message,
-				method: deliveryMethod,
+				id: `pending-${Date.now()}`,
+				title: trimmedTitle,
+				message: trimmedMessage,
+				method: "pwa",
 				scope,
 				sentAt: new Date().toISOString(),
 				stats: {
@@ -246,6 +268,28 @@ export function AdminPushBroadcast() {
 
 			setSuccess("Notificación enviada con éxito a la audiencia seleccionada.");
 			setError(null);
+
+			// F6: Resetear formulario tras envío exitoso
+			setTitle("");
+			setMessage("");
+			setUrl("");
+			setImage("");
+			setTag("");
+			setVibrationPreset("standard");
+			setIsSilent(false);
+			setRequireInteraction(false);
+			setRenotify(false);
+			setBadgeCount("");
+			setAction1Title("");
+			setAction1Url("");
+			setAction2Title("");
+			setAction2Url("");
+			setShowAdvanced(false);
+			if (scope === "selected") {
+				setSelectedUsers([]);
+				setUserIds("");
+				setSearchQuery("");
+			}
 		} catch (err) {
 			logError("admin-push-broadcast", err);
 			setError(
@@ -297,20 +341,24 @@ export function AdminPushBroadcast() {
 											icon="device"
 											onChange={() => setDeliveryMethod("pwa")}
 										/>
-										<DeliveryOption
-											checked={deliveryMethod === "inbox"}
-											label="Inbox (Notificación fija)"
-											description="Queda guardada en la campanita superior."
-											icon="bell"
-											onChange={() => setDeliveryMethod("inbox")}
-										/>
-										<DeliveryOption
-											checked={deliveryMethod === "toast"}
-											label="Toast (Efímera)"
-											description="Mensaje flotante rápido en la UI."
-											icon="message"
-											onChange={() => setDeliveryMethod("toast")}
-										/>
+										<div className="opacity-50 cursor-not-allowed" title="Próximamente">
+											<DeliveryOption
+												checked={false}
+												label="Inbox (Próximamente)"
+												description="Queda guardada en la campanita superior."
+												icon="bell"
+												onChange={() => {}}
+											/>
+										</div>
+										<div className="opacity-50 cursor-not-allowed" title="Próximamente">
+											<DeliveryOption
+												checked={false}
+												label="Toast (Próximamente)"
+												description="Mensaje flotante rápido en la UI."
+												icon="message"
+												onChange={() => {}}
+											/>
+										</div>
 									</div>
 								</fieldset>
 
@@ -831,7 +879,16 @@ export function AdminPushBroadcast() {
 								</tr>
 							</thead>
 							<tbody className="divide-y divide-[color:var(--color-border-soft)]">
-								{history.length === 0 ? (
+								{loadingHistory ? (
+									<tr>
+										<td
+											colSpan={5}
+											className="px-4 py-8 text-center text-[color:var(--color-text-faint)]"
+										>
+											Cargando historial...
+										</td>
+									</tr>
+								) : history.length === 0 ? (
 									<tr>
 										<td
 											colSpan={5}
@@ -891,9 +948,12 @@ export function AdminPushBroadcast() {
 													</span>
 													{record.stats.sent > 0 && (
 														<span className="text-[10px] text-[color:var(--color-text-muted)]">
-															{Math.round(
-																(record.stats.delivered / record.stats.sent) *
-																	100,
+															{Math.min(
+																100,
+																Math.round(
+																	(record.stats.delivered / record.stats.sent) *
+																		100,
+																),
 															)}
 															%
 														</span>
@@ -913,6 +973,12 @@ export function AdminPushBroadcast() {
 																	100,
 															)}
 															% open
+															{record.stats.clicked > 0 &&
+																` · ${Math.round(
+																	(record.stats.clicked /
+																		record.stats.delivered) *
+																		100,
+																)}% click`}
 														</span>
 													)}
 												</div>

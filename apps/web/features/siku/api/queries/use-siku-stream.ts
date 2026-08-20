@@ -445,8 +445,30 @@ export function useSikuStream({
     [runTurn, surface],
   );
 
-  /** turnId del último evento `metadata` — estable entre renders (lee un ref). */
   const getLastTurnId = useCallback(() => lastTurnIdRef.current, []);
+
+  const stop = useCallback(() => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    
+    // Si hay texto parcial generado, guardarlo como un mensaje final
+    setStreamingText((currentStreamingText) => {
+      if (currentStreamingText) {
+        const partialMessage: SikuMessage = {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          content: currentStreamingText + ' [Detenido por el usuario]',
+        };
+        setMessages((prev) => [...prev, partialMessage]);
+      }
+      return '';
+    });
+
+    setIsStreaming(false);
+    isStreamingRef.current = false;
+  }, []);
 
   return {
     messages,
@@ -454,6 +476,7 @@ export function useSikuStream({
     isStreaming,
     error,
     sendMessage,
+    stop,
     getLastTurnId,
   };
 }

@@ -86,10 +86,12 @@ export async function requestSeasonAccess(id: string): Promise<RequestSeasonAcce
 }
 
 // ─── GET seasons/by-suffix/:suffix/status ─────────────────────────────
-export const CheckSeasonSuffixResponseSchema = z.object({
-  exists: z.boolean(),
-  seasonId: z.string().uuid().nullable()
-}).strict();
+export const CheckSeasonSuffixResponseSchema = z
+  .object({
+    exists: z.boolean(),
+    seasonId: z.string().uuid().nullable(),
+  })
+  .strict();
 export type CheckSeasonSuffixResponse = z.infer<typeof CheckSeasonSuffixResponseSchema>;
 
 export async function checkSeasonBySuffix(suffix: string): Promise<CheckSeasonSuffixResponse> {

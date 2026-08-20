@@ -45,13 +45,19 @@ export type SharedRoute = z.infer<typeof SharedRouteSchema>;
 
 export const SharedRoutesResponseSchema = z
   .object({
-    routes: z.array(SharedRouteSchema),
+    items: z.array(SharedRouteSchema),
+    totalCount: z.number().int().min(0),
+    hasMore: z.boolean(),
   })
   .strict();
 export type SharedRoutesResponse = z.infer<typeof SharedRoutesResponseSchema>;
 
-export async function getSharedRoutes(): Promise<SharedRoutesResponse> {
-  const response = await apiClient.get('social-training/routes').json();
+export async function getSharedRoutes(params: { limit?: number; offset?: number } = {}): Promise<SharedRoutesResponse> {
+  const searchParams = new URLSearchParams();
+  if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+  if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
+
+  const response = await apiClient.get('social-training/routes', { searchParams }).json();
   return SharedRoutesResponseSchema.parse(response);
 }
 

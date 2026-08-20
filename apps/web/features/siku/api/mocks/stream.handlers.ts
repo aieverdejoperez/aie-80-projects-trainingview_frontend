@@ -92,7 +92,7 @@ function isAthleteDataQuestion(lastUserText: string): boolean {
 }
 
 /** Turno completo de lectura de datos: get_profile → get_zones → texto → done. */
-async function produceAthleteDataStream(writer: SSEWriter): Promise<void> {
+async function produceAthleteDataStream(writer: SSEWriter, conversationId?: string, history?: any[], surface?: string): Promise<void> {
   const profileCallId = `mock-tool-${Date.now()}-profile`;
   writer.send({
     type: 'tool_call',
@@ -124,7 +124,7 @@ async function produceAthleteDataStream(writer: SSEWriter): Promise<void> {
     isError: false,
   });
 
-  await streamText(writer, ATHLETE_DATA_REPLY);
+  await streamText(writer, ATHLETE_DATA_REPLY, conversationId, history, surface);
   writer.send({ type: 'done' });
 }
 
@@ -142,7 +142,7 @@ function isPlatformQuestion(lastUserText: string): boolean {
 }
 
 /** Turno completo de platform.info: tool_call → tool_result → texto → done. */
-async function producePlatformInfoStream(writer: SSEWriter): Promise<void> {
+async function producePlatformInfoStream(writer: SSEWriter, conversationId?: string, history?: any[], surface?: string): Promise<void> {
   const toolCallId = `mock-tool-${Date.now()}`;
   const input = { topic: 'calendario', question: 'dónde está el calendario' };
   writer.send({
@@ -157,26 +157,42 @@ async function producePlatformInfoStream(writer: SSEWriter): Promise<void> {
     output: PLATFORM_INFO_RESULT,
     isError: false,
   });
-  await streamText(writer, PLATFORM_INFO_REPLY);
+  await streamText(writer, PLATFORM_INFO_REPLY, conversationId, history, surface);
   writer.send({ type: 'done' });
 }
 
-async function streamText(writer: SSEWriter, text: string): Promise<void> {
+async function streamText(writer: SSEWriter, text: string, conversationId?: string, history?: any[], surface?: string): Promise<void> {
   for (const word of text.split(' ')) {
     writer.send({ type: 'text_delta', delta: `${word} ` });
     await new Promise((resolve) => setTimeout(resolve, 15));
   }
   writer.send({ type: 'text_done', text });
+
+  const turnId = crypto.randomUUID();
   writer.send({
     type: 'metadata',
     model: 'mock',
     tier: 'T2',
     inputTokens: 0,
     outputTokens: 0,
-    // [F1] turnId como en el motor real (agentic-loop.ts) — ancla del feedback capture;
-    // el mock del feedback endpoint valida que sea un UUID de verdad.
-    turnId: crypto.randomUUID(),
+    turnId: turnId,
+    conversationId,
   });
+
+  if (conversationId && history) {
+    const fullMessages = [...history, { role: 'assistant', content: text }];
+    const title = history.find((m: any) => m.role === 'user')?.content?.slice(0, 30) || 'Conversación SIKU';
+    fetch(`${SIKU_SERVICE_URL}/api/siku/conversations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: conversationId,
+        surface: surface || 'chat',
+        title,
+        messages: fullMessages,
+      })
+    }).catch(console.error);
+  }
 }
 
 /**
@@ -187,14 +203,14 @@ async function streamText(writer: SSEWriter, text: string): Promise<void> {
  * tool_result — real Claude wouldn't re-propose the same mutation right after being
  * told it was applied.
  */
-async function produceMockStream(writer: SSEWriter, alreadyApplied: boolean): Promise<void> {
+async function produceMockStream(writer: SSEWriter, alreadyApplied: boolean, conversationId?: string, history?: any[], surface?: string): Promise<void> {
   if (alreadyApplied) {
-    await streamText(writer, APPLIED_REPLY);
+    await streamText(writer, APPLIED_REPLY, conversationId, history, surface);
     writer.send({ type: 'done' });
     return;
   }
 
-  await streamText(writer, GENERATE_REPLY);
+  await streamText(writer, GENERATE_REPLY, conversationId, history, surface);
 
   const toolCallId = `mock-tool-${Date.now()}`;
   const diff = streamGenerateFixture.blocks.flatMap((block) =>
@@ -226,6 +242,7 @@ async function produceMockStream(writer: SSEWriter, alreadyApplied: boolean): Pr
 }
 
 interface StreamRequestBody {
+  conversationId?: string;
   surface?: string;
   messages?: Array<{ role: string; content?: unknown }>;
 }
@@ -298,6 +315,8 @@ function firstDayLocator(snap: PlanSnapshotShape): {
 async function producePlanMutatorStream(
   writer: SSEWriter,
   msgs: NonNullable<StreamRequestBody['messages']>,
+  conversationId?: string,
+  surface?: string,
 ): Promise<void> {
   const priorResults = toolResultsAfterLastUser(msgs);
 
@@ -368,7 +387,7 @@ async function producePlanMutatorStream(
   }
 
   // Turno 3: la mutación se resolvió (aplicada o cancelada) → cierre.
-  await streamText(writer, 'Hecho. Puedes seguir ajustando el plan o pedirme otro cambio.');
+  await streamText(writer, 'Hecho. Puedes seguir ajustando el plan o pedirme otro cambio.', conversationId, msgs, surface);
   writer.send({ type: 'done' });
 }
 
@@ -414,7 +433,7 @@ const MONITORING_LOAD_RESULT = {
 const MONITORING_REPLY =
   'Ahora mismo estás algo fatigado: tu forma (TSB) está en −12, con una fatiga reciente (ATL 70) por encima de tu fondo (CTL 58). En los últimos 7 días acumulas 6 sesiones y 420 de TSS, y tu última sesión fue una carrera de 65 min. Es buen momento para una sesión suave o descanso antes de volver a cargar.';
 
-async function produceMonitoringStream(writer: SSEWriter): Promise<void> {
+async function produceMonitoringStream(writer: SSEWriter, conversationId?: string, history?: any[], surface?: string): Promise<void> {
   const callId = `mock-tool-${Date.now()}-load`;
   writer.send({
     type: 'tool_call',
@@ -428,7 +447,7 @@ async function produceMonitoringStream(writer: SSEWriter): Promise<void> {
     output: MONITORING_LOAD_RESULT,
     isError: false,
   });
-  await streamText(writer, MONITORING_REPLY);
+  await streamText(writer, MONITORING_REPLY, conversationId, history, surface);
   writer.send({ type: 'done' });
 }
 
@@ -436,14 +455,15 @@ export const sikuStreamHandlers = [
   http.post(`${SIKU_SERVICE_URL}/api/siku/stream`, async ({ request }) => {
     const body = (await request.json()) as StreamRequestBody;
     const msgs = body.messages ?? [];
+    const conversationId = body.conversationId || crypto.randomUUID();
     // [S3] La superficie de temporadas tiene su propio guion de turnos (get_state →
     // add_session → cierre). Va antes que la heurística de S1.
     if (body.surface === 'plan_mutator') {
-      return createSseResponse((writer) => producePlanMutatorStream(writer, msgs));
+      return createSseResponse((writer) => producePlanMutatorStream(writer, msgs, conversationId, body.surface));
     }
     // [S4] El Monitoring Reader responde con un turno de lectura de carga (get_load_metrics).
     if (body.surface === 'monitoring_reader') {
-      return createSseResponse((writer) => produceMonitoringStream(writer));
+      return createSseResponse((writer) => produceMonitoringStream(writer, conversationId, msgs, body.surface));
     }
     // Solo cuentan los mensajes `tool` POSTERIORES al último mensaje `user`: un
     // apply de un turno anterior no debe dejar el mock pegado en "aplicada" para
@@ -455,13 +475,13 @@ export const sikuStreamHandlers = [
     // Va ANTES que el check de plataforma: "mis zonas" es dato del atleta, no la
     // sección Zonas de la app.
     if (!alreadyApplied && isAthleteDataQuestion(lastUserText(msgs))) {
-      return createSseResponse((writer) => produceAthleteDataStream(writer));
+      return createSseResponse((writer) => produceAthleteDataStream(writer, conversationId, msgs, body.surface));
     }
     // Turno de info de plataforma (tool platform.info) demostrable en el navegador:
     // pregunta tipo "¿dónde está el calendario?" → tool_call + tool_result + respuesta.
     if (!alreadyApplied && isPlatformQuestion(lastUserText(msgs))) {
-      return createSseResponse((writer) => producePlatformInfoStream(writer));
+      return createSseResponse((writer) => producePlatformInfoStream(writer, conversationId, msgs, body.surface));
     }
-    return createSseResponse((writer) => produceMockStream(writer, alreadyApplied));
+    return createSseResponse((writer) => produceMockStream(writer, alreadyApplied, conversationId, msgs, body.surface));
   }),
 ];

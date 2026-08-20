@@ -10,16 +10,20 @@
 
 import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
+import { apiClient } from '@/lib/api/client';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useTrack } from '@/shared/analytics';
-import { normalizeSportCode, useSportDisciplinesQuery, useSportsQuery } from '@/shared/sports-catalog';
+import {
+  normalizeSportCode,
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
+import { useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api/client';
 import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
 import librarySessionsFixture from '../../library/api/mocks/fixtures/library-sessions.json';
 import { useLibrarySessionsQuery } from '../../library/api/queries/use-library';
@@ -525,21 +529,26 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     return Array.from(sports);
   }, [filteredEvents, resolveSportPresentation]);
 
-  const onDeleteEvent = useCallback((eventId: string) => {
-    // Actualización optimista de eliminación
-    queryClient.setQueryData(['planning', 'programming'], (old: any) => {
-      if (!Array.isArray(old)) return old;
-      return old.filter(e => e.eventId !== eventId && e.sessionId !== eventId);
-    });
-    // Invalida para asegurar coherencia
-    setTimeout(() => {
-      queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
-      queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
-    }, 100);
+  const onDeleteEvent = useCallback(
+    (eventId: string) => {
+      // Actualización optimista de eliminación
+      queryClient.setQueryData(['planning', 'programming'], (old: any) => {
+        if (!Array.isArray(old)) return old;
+        return old.filter((e) => e.eventId !== eventId && e.sessionId !== eventId);
+      });
+      // Invalida para asegurar coherencia
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+        queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
+      }, 100);
 
-    // Intenta borrar vía API de manera silenciosa
-    apiClient.delete(`activities/${eventId}`).catch(err => console.error('Error delete activity:', err));
-  }, [queryClient]);
+      // Intenta borrar vía API de manera silenciosa
+      apiClient
+        .delete(`activities/${eventId}`)
+        .catch((err) => console.error('Error delete activity:', err));
+    },
+    [queryClient],
+  );
 
   const viewProps = {
     dateRangeLabel,
@@ -566,7 +575,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       const librarySessions = librarySessionsQuery.data?.sessions ?? [];
       let foundName: string | undefined;
       let foundSport: string | undefined;
-      let foundDuration: number = 60;
+      let foundDuration = 60;
 
       const session = librarySessions.find((s) => s.id === templateId);
       if (session) {
@@ -594,7 +603,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
           foundName = foundItem.title;
           foundSport = foundItem.sportId;
           const matchMin = foundItem.detail?.match(/(\d+)\s*min/);
-          foundDuration = matchMin ? parseInt(matchMin[1]!, 10) : 60;
+          foundDuration = matchMin ? Number.parseInt(matchMin[1]!, 10) : 60;
         }
       }
 
@@ -710,21 +719,21 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       // So we can find the event's date and duplicate it on the same day.
       const calEvent = filteredEvents.find((e) => e.eventId === eventId || e.sessionId === eventId);
       const targetDate = calEvent?.date || todayISO;
-      
+
       // Llamamos a onCreateFromTemplate enviando el eventId como templateId, y la misma fecha
       // Lo marcamos con el type correcto
       const foundSportId = calEvent?.sportDisciplineId || 'running';
       createActivityMutation.mutate({
-          startAtUtc: `${targetDate}T09:00:00Z`,
-          seasonId: seasonId ?? undefined,
-          sessionPlan: {
-            sportDisciplineId: foundSportId,
-            name: (calEvent?.title || 'Nueva sesión') + ' (Copia)',
-            type: 'aerobic',
-            durationMinutes: calEvent?.durationMin || 60,
-            intensity: 'moderate',
-            description: '',
-          },
+        startAtUtc: `${targetDate}T09:00:00Z`,
+        seasonId: seasonId ?? undefined,
+        sessionPlan: {
+          sportDisciplineId: foundSportId,
+          name: (calEvent?.title || 'Nueva sesión') + ' (Copia)',
+          type: 'aerobic',
+          durationMinutes: calEvent?.durationMin || 60,
+          intensity: 'moderate',
+          description: '',
+        },
       });
     },
     sikuSlot: (
@@ -756,6 +765,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     const params = new URLSearchParams(search);
     params.delete('new');
     params.delete('date');
+    params.delete('templateId');
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [router, pathname, search]);
 

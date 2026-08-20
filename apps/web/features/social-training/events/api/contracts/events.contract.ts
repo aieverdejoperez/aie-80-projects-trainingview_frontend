@@ -43,13 +43,19 @@ export type TrainingEvent = z.infer<typeof TrainingEventSchema>;
 
 export const TrainingEventsResponseSchema = z
   .object({
-    events: z.array(TrainingEventSchema),
+    items: z.array(TrainingEventSchema),
+    totalCount: z.number().int().min(0),
+    hasMore: z.boolean(),
   })
   .strict();
 export type TrainingEventsResponse = z.infer<typeof TrainingEventsResponseSchema>;
 
-export async function getTrainingEvents(): Promise<TrainingEventsResponse> {
-  const response = await apiClient.get('social-training/events').json();
+export async function getTrainingEvents(params: { limit?: number; offset?: number } = {}): Promise<TrainingEventsResponse> {
+  const searchParams = new URLSearchParams();
+  if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+  if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
+
+  const response = await apiClient.get('social-training/events', { searchParams }).json();
   return TrainingEventsResponseSchema.parse(response);
 }
 

@@ -8,7 +8,6 @@ import {
   isEntityMatchSlug,
   resolveEntityIdFromSlug,
   slugify,
-  truncateSlugName,
 } from './entity-slug';
 
 describe('extractSlugHash (Regla determinista SDD: último token tras el último -)', () => {

@@ -233,7 +233,7 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // Notifications — AppApi (grupo /api/v1/notifications)
   notifications: [
     'POST notifications/push-subscriptions$',
-    'POST notifications/push-permission-response$'
+    'POST notifications/push-permission-response$',
   ],
 };
 

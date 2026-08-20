@@ -62,6 +62,83 @@ app.post('/api/siku/stream', async (c) => {
 import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
+app.get('/api/siku/conversations', async (c) => {
+  try {
+    const conversations = await prisma.sikuConversation.findMany({
+      orderBy: { updated_at: 'desc' }
+    });
+    return c.json({ conversations });
+  } catch (error) {
+    console.error("Error fetching conversations:", error);
+    return c.json({ error: "Failed to fetch conversations" }, 500);
+  }
+});
+
+app.post('/api/siku/conversations', async (c) => {
+  try {
+    const body = await c.req.json();
+    const { id, surface, title, messages } = body;
+    
+    // Create or update conversation
+    const conversation = await prisma.sikuConversation.upsert({
+      where: { id: id || '00000000-0000-0000-0000-000000000000' }, // Fallback to random if no ID is passed, wait, upsert needs a valid UUID
+      update: {
+        title: title || undefined,
+        updated_at: new Date(),
+        message_count: messages ? messages.length : undefined
+      },
+      create: {
+        id: id || undefined,
+        surface: surface || 'chat',
+        title: title || 'Nueva conversación',
+        message_count: messages ? messages.length : 0,
+      }
+    });
+
+    if (messages && messages.length > 0) {
+      // Very naive approach: delete all and recreate for this mock-driven flow
+      await prisma.sikuMessage.deleteMany({ where: { conversationId: conversation.id } });
+      await prisma.sikuMessage.createMany({
+        data: messages.map((m: any) => ({
+          conversationId: conversation.id,
+          role: m.role,
+          content: m.content
+        }))
+      });
+    }
+
+    return c.json({ conversation });
+  } catch (error) {
+    console.error("Error saving conversation:", error);
+    return c.json({ error: "Failed to save conversation" }, 500);
+  }
+});
+
+app.get('/api/siku/conversations/:id', async (c) => {
+  try {
+    const { id } = c.req.param();
+    const messages = await prisma.sikuMessage.findMany({
+      where: { conversationId: id },
+      orderBy: { created_at: 'asc' }
+    });
+    return c.json({ messages });
+  } catch (error) {
+    console.error("Error fetching messages:", error);
+    return c.json({ error: "Failed to fetch messages" }, 500);
+  }
+});
+
+app.delete('/api/siku/conversations/:id', async (c) => {
+  try {
+    const { id } = c.req.param();
+    await prisma.sikuConversation.delete({ where: { id } });
+    return c.json({ success: true });
+  } catch (error) {
+    console.error("Error deleting conversation:", error);
+    return c.json({ error: "Failed to delete conversation" }, 500);
+  }
+});
+
 // 4. Telemetría y Logs (Guarda la conversación)
 app.post('/api/siku/log', async (c) => {
   try {

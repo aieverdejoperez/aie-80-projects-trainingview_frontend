@@ -41,13 +41,19 @@ export type TrainingGroup = z.infer<typeof TrainingGroupSchema>;
 
 export const TrainingGroupsResponseSchema = z
   .object({
-    groups: z.array(TrainingGroupSchema),
+    items: z.array(TrainingGroupSchema),
+    totalCount: z.number().int().min(0),
+    hasMore: z.boolean(),
   })
   .strict();
 export type TrainingGroupsResponse = z.infer<typeof TrainingGroupsResponseSchema>;
 
-export async function getTrainingGroups(): Promise<TrainingGroupsResponse> {
-  const response = await apiClient.get('social-training/groups').json();
+export async function getTrainingGroups(params: { limit?: number; offset?: number } = {}): Promise<TrainingGroupsResponse> {
+  const searchParams = new URLSearchParams();
+  if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+  if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
+
+  const response = await apiClient.get('social-training/groups', { searchParams }).json();
   return TrainingGroupsResponseSchema.parse(response);
 }
 

@@ -15,8 +15,19 @@ const API = getApiBaseUrl();
 type EventFixture = (typeof eventsFx.events)[number];
 
 export const eventsHandlers = [
-  // GET social-training/events → { events }
-  http.get(`${API}/social-training/events`, () => HttpResponse.json(eventsFx)),
+  // GET social-training/events → { items, totalCount, hasMore }
+  http.get(`${API}/social-training/events`, ({ request }) => {
+    const url = new URL(request.url);
+    const limit = parseInt(url.searchParams.get('limit') || '100', 10);
+    const offset = parseInt(url.searchParams.get('offset') || '0', 10);
+    
+    const items = eventsFx.events.slice(offset, offset + limit);
+    return HttpResponse.json({
+      items,
+      totalCount: eventsFx.events.length,
+      hasMore: offset + limit < eventsFx.events.length
+    });
+  }),
 
   // POST social-training/events/:eventId/rsvp → { event } (toggle attending)
   http.post(`${API}/social-training/events/:eventId/rsvp`, ({ params }) => {

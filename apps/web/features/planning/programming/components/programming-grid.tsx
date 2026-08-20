@@ -2,7 +2,7 @@
 import { cn } from '@/lib/utils/cn';
 import { Text } from '@/shared/ui';
 import { Moon, Plus } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import type { ProgrammingDayCell, ProgrammingViewProps } from './programming-view-props';
 
 import { DayCell } from './programming-day-cell';
@@ -100,7 +100,9 @@ function WeekDayColumn({
           <span
             className={cn(
               'text-2xs font-bold uppercase tracking-wide',
-              cell.isToday ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-label)]',
+              cell.isToday
+                ? 'text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-label)]',
             )}
           >
             {WEEKDAY_NAMES[dayIndex]}
@@ -154,18 +156,26 @@ function WeekDayColumn({
         <div
           className={cn(
             'flex flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed bg-transparent py-4 text-center my-1',
-            cell.isToday ? 'border-[color:var(--color-primary)]' : 'border-[color:var(--color-border)]',
+            cell.isToday
+              ? 'border-[color:var(--color-primary)]'
+              : 'border-[color:var(--color-border)]',
           )}
         >
           <Moon
             size={14}
             strokeWidth={1.75}
-            className={cell.isToday ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-label)]'}
+            className={
+              cell.isToday
+                ? 'text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-label)]'
+            }
           />
           <span
             className={cn(
               'text-2xs font-semibold',
-              cell.isToday ? 'text-[color:var(--color-text-strong)]' : 'text-[color:var(--color-label)]',
+              cell.isToday
+                ? 'text-[color:var(--color-text-strong)]'
+                : 'text-[color:var(--color-label)]',
             )}
           >
             Descanso
@@ -265,9 +275,7 @@ export function MonthGrid({
         </div>
 
         {renderInlineDetail && currentWeek?.days.some((cell) => cell.isSelected) && (
-          <div className="w-full my-2">
-            {renderInlineDetail()}
-          </div>
+          <div className="w-full my-2">{renderInlineDetail()}</div>
         )}
 
         {/* Gráfico semanal de barras de carga centrado al final del calendario de la semana */}
@@ -377,4 +385,3 @@ export function MonthGrid({
 }
 
 export { MonthGrid as ProgrammingGrid };
-

@@ -148,7 +148,9 @@ export function SikuAdminConfig() {
             <Label>Primary LLM</Label>
             <Input
               value={form.llm_primary.model}
-              onChange={(e) => setForm({ ...form, llm_primary: { model: e.target.value, provider: 'nvidia' } })}
+              onChange={(e) =>
+                setForm({ ...form, llm_primary: { model: e.target.value, provider: 'nvidia' } })
+              }
               placeholder="ej: gpt-4o"
             />
           </Card>
@@ -163,7 +165,9 @@ export function SikuAdminConfig() {
             <Label>Fallback 1</Label>
             <Input
               value={form.llm_fallback_1?.model || ''}
-              onChange={(e) => setForm({ ...form, llm_fallback_1: { model: e.target.value, provider: 'nvidia' } })}
+              onChange={(e) =>
+                setForm({ ...form, llm_fallback_1: { model: e.target.value, provider: 'nvidia' } })
+              }
               placeholder="ej: claude-3-opus"
             />
           </Card>
@@ -178,7 +182,9 @@ export function SikuAdminConfig() {
             <Label>Fallback 2</Label>
             <Input
               value={form.llm_fallback_2?.model || ''}
-              onChange={(e) => setForm({ ...form, llm_fallback_2: { model: e.target.value, provider: 'nvidia' } })}
+              onChange={(e) =>
+                setForm({ ...form, llm_fallback_2: { model: e.target.value, provider: 'nvidia' } })
+              }
               placeholder="ej: llama-3"
             />
           </Card>
@@ -193,7 +199,9 @@ export function SikuAdminConfig() {
             <Label>Fallback 3</Label>
             <Input
               value={form.llm_fallback_3?.model || ''}
-              onChange={(e) => setForm({ ...form, llm_fallback_3: { model: e.target.value, provider: 'nvidia' } })}
+              onChange={(e) =>
+                setForm({ ...form, llm_fallback_3: { model: e.target.value, provider: 'nvidia' } })
+              }
               placeholder="ej: mixtral"
             />
           </Card>

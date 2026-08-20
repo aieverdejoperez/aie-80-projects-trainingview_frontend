@@ -156,35 +156,35 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 
   let week = null;
   if (dto.week && dto.week.days) {
-    const days = dto.week.days.map(d => {
+    const days = dto.week.days.map((d) => {
       const date = d.date ? new Date(d.date) : new Date();
       return {
         label: new Intl.DateTimeFormat('es-ES', { weekday: 'narrow' }).format(date).toUpperCase(),
         num: date.getDate(),
         today: date.toDateString() === referenceDate.toDateString(),
         done: (d.completedActivities || 0) > 0,
-        sportIcon: 'session'
+        sportIcon: 'session',
       };
     });
     week = {
       days,
       nextLabel: 'Próxima',
       nextTitle: 'Sesión',
-      volume: dto.week.days.map(d => Math.min(100, d.durationMinutes || 0)),
+      volume: dto.week.days.map((d) => Math.min(100, d.durationMinutes || 0)),
       sessions: `${dto.week.completedActivities || 0} / ${dto.week.plannedActivities || 0}`,
-      time: `${Math.floor((dto.week.durationMinutes || 0)/60)}h ${(dto.week.durationMinutes || 0)%60}m`,
+      time: `${Math.floor((dto.week.durationMinutes || 0) / 60)}h ${(dto.week.durationMinutes || 0) % 60}m`,
       load: '-',
       planPct: dto.week.adherencePct || 0,
-      trend: null
+      trend: null,
     };
   }
 
-  const devices = (dto.devices || []).map(d => ({
+  const devices = (dto.devices || []).map((d) => ({
     id: d.provider || 'unknown',
     icon: d.provider?.toLowerCase().includes('garmin') ? 'watch' : 'share-2',
     name: d.provider || 'Dispositivo',
     detail: d.lastSyncAtUtc ? 'Sincronizado' : 'Conectado',
-    connected: !!d.connected
+    connected: !!d.connected,
   }));
 
   const objectives = (dto.objectives || []).map((o, i) => ({
@@ -192,10 +192,10 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     label: o.name || 'Objetivo',
     pct: 0,
     caption: o.date ? new Date(o.date).toLocaleDateString('es-ES') : '',
-    detail: o.location || ''
+    detail: o.location || '',
   }));
 
-  const feed = (dto.feed as any[] || []).map((f: any, i: number) => ({
+  const feed = ((dto.feed as any[]) || []).map((f: any, i: number) => ({
     id: f?.id || `feed-${i}`,
     author: f?.author || 'Atleta',
     initials: f?.initials || 'AT',
@@ -205,10 +205,10 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     series: f?.series || [50, 50, 50],
     likes: f?.likes || 0,
     comments: f?.comments || 0,
-    color: f?.color || 'var(--color-primary)'
+    color: f?.color || 'var(--color-primary)',
   }));
 
-  const messages = (dto.messages as any[] || []).map((m: any, i: number) => ({
+  const messages = ((dto.messages as any[]) || []).map((m: any, i: number) => ({
     id: m?.id || `msg-${i}`,
     from: m?.from || 'Coach',
     initials: m?.initials || 'CO',
@@ -216,7 +216,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     preview: m?.preview || '',
     time: m?.time || '',
     unread: !!m?.unread,
-    attachment: m?.attachment
+    attachment: m?.attachment,
   }));
 
   let trainingLoad = null;
@@ -231,7 +231,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
       estado: tl.estado || '0',
       estadoTag: tl.estadoTag || '',
       ratio: tl.ratio,
-      ratioTag: tl.ratioTag
+      ratioTag: tl.ratioTag,
     };
   }
 

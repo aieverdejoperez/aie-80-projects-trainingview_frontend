@@ -73,32 +73,39 @@ function SikuAgentForm({
     const list: SikuModelStep[] = [];
     const globalMax = config?.max_tokens_per_agent ?? 4096;
     if (config?.llm_primary) {
-      list.push({ model: config.llm_primary, max_tokens: globalMax });
+      list.push({
+        model: typeof config.llm_primary === 'string' ? config.llm_primary : config.llm_primary.model,
+        provider: (typeof config.llm_primary === 'object' && 'provider' in config.llm_primary) ? config.llm_primary.provider : 'openai-compatible',
+        max_tokens: globalMax,
+      });
     }
     if (config?.llm_fallback_1) {
       list.push({
-        model: config.llm_fallback_1,
+        model: typeof config.llm_fallback_1 === 'string' ? config.llm_fallback_1 : config.llm_fallback_1.model,
+        provider: (typeof config.llm_fallback_1 === 'object' && 'provider' in config.llm_fallback_1) ? config.llm_fallback_1.provider : 'openai-compatible',
         max_tokens: Math.min(globalMax * 2, 8192),
       });
     }
     if (config?.llm_fallback_2) {
       list.push({
-        model: config.llm_fallback_2,
+        model: typeof config.llm_fallback_2 === 'string' ? config.llm_fallback_2 : config.llm_fallback_2.model,
+        provider: (typeof config.llm_fallback_2 === 'object' && 'provider' in config.llm_fallback_2) ? config.llm_fallback_2.provider : 'openai-compatible',
         max_tokens: Math.min(globalMax * 3, 16384),
       });
     }
     if (config?.llm_fallback_3) {
       list.push({
-        model: config.llm_fallback_3,
+        model: typeof config.llm_fallback_3 === 'string' ? config.llm_fallback_3 : config.llm_fallback_3.model,
+        provider: (typeof config.llm_fallback_3 === 'object' && 'provider' in config.llm_fallback_3) ? config.llm_fallback_3.provider : 'openai-compatible',
         max_tokens: Math.min(globalMax * 4, 32768),
       });
     }
 
     if (list.length === 0) {
       return [
-        { model: 'gemini-1.5-flash', max_tokens: 2000 },
-        { model: 'gemini-1.5-pro', max_tokens: 4000 },
-        { model: 'claude-3-5-sonnet', max_tokens: 8000 },
+        { model: 'gemini-1.5-flash', provider: 'gemini', max_tokens: 2000 },
+        { model: 'gemini-1.5-pro', provider: 'gemini', max_tokens: 4000 },
+        { model: 'claude-3-5-sonnet', provider: 'openai-compatible', max_tokens: 8000 },
       ];
     }
     return list;
@@ -107,9 +114,8 @@ function SikuAgentForm({
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // Sincronizar si cambia el servidor
   useEffect(() => {
-    if (config?.models_pipeline && config.models_pipeline.length > 0) {
+    if (config?.models_pipeline) {
       setPipeline(config.models_pipeline);
     }
   }, [config]);
@@ -119,6 +125,7 @@ function SikuAgentForm({
       ...prev,
       {
         model: 'gemini-1.5-flash',
+        provider: 'gemini',
         max_tokens: (prev[prev.length - 1]?.max_tokens ?? 2000) * 2,
       },
     ]);
@@ -173,10 +180,10 @@ function SikuAgentForm({
       if (enabled && pipeline.length > 0) {
         const primary = pipeline[0]!;
         newConfig = {
-          llm_primary: primary.model,
-          llm_fallback_1: pipeline[1]?.model ?? null,
-          llm_fallback_2: pipeline[2]?.model ?? null,
-          llm_fallback_3: pipeline[3]?.model ?? null,
+          llm_primary: { model: primary.model, provider: primary.provider },
+          llm_fallback_1: pipeline[1] ? { model: pipeline[1].model, provider: pipeline[1].provider } : null,
+          llm_fallback_2: pipeline[2] ? { model: pipeline[2].model, provider: pipeline[2].provider } : null,
+          llm_fallback_3: pipeline[3] ? { model: pipeline[3].model, provider: pipeline[3].provider } : null,
           priority,
           max_tokens_per_agent: primary.max_tokens,
           models_pipeline: pipeline,

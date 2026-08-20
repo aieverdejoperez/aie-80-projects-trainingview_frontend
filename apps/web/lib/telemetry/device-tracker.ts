@@ -228,4 +228,3 @@ export function registerPushEndpoint(endpoint: string) {
     syncDeviceTelemetry(true);
   } catch {}
 }
-

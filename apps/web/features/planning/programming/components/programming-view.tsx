@@ -5,7 +5,6 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { AutoSkeleton, Button, Icon, tabPanelProps } from '@/shared/ui';
-import { X } from 'lucide-react';
 import { cloneElement, isValidElement, useEffect, useMemo, useState } from 'react';
 import { DayDetail, SessionRow } from './programming-day-detail';
 
@@ -153,7 +152,8 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                       ? () => (
                           <div
                             id="session-inline-editor-container"
-                            className="flex flex-col w-full">
+                            className="flex flex-col w-full"
+                          >
                             <div className="py-2 min-h-[400px]">
                               <SessionEditorContainer
                                 sessionId={openedSessionId}
@@ -269,4 +269,3 @@ export function ProgrammingView(props: ProgrammingViewProps) {
     </div>
   );
 }
-

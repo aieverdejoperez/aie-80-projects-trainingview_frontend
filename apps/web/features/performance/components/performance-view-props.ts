@@ -23,13 +23,8 @@ export interface PerformanceViewProps {
   /** Ventana temporal seleccionada. */
   period: PerformancePeriodId;
   compare: boolean;
-  /** Datos para tab de objetivos (mock o API) */
-  goals?: Goal[];
-  /** Datos para tab de logros (mock o API) */
-  achievements?: Achievement[];
-  // Nota: aquí vivían `apiSync` y `apiKpiCount`, que solo alimentaban una banda de
-  // depuración («Contrato performance OK · 5 KPIs») visible para el usuario final.
-  // El estado del contrato es telemetría nuestra, no copy de producto: se ha borrado.
+  /** Datos globales de la API */
+  data?: any;
 
   /** Cambia de pestaña. */
   onTabChange: (tab: PerformanceTabId) => void;

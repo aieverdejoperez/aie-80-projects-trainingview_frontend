@@ -187,7 +187,9 @@ export function AthletesContainer({
 
   /** Pulsar la fila abierta la cierra: el mismo gesto abre y cierra. */
   const toggle = useCallback((athleteId: string) => {
-    setExpandedId((current) => (current && isEntityMatchSlug(athleteId, current) ? null : athleteId));
+    setExpandedId((current) =>
+      current && isEntityMatchSlug(athleteId, current) ? null : athleteId,
+    );
   }, []);
 
   // Un único diálogo por pantalla: los botones de "invitar" son el mismo gesto.

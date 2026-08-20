@@ -36,6 +36,7 @@ export const SikuContentBlockSchema = z.union([
 export type SikuContentBlock = z.infer<typeof SikuContentBlockSchema>;
 
 export const SikuMessageSchema = z.object({
+	id: z.string().optional(),
 	role: z.enum(["user", "assistant", "tool"]),
 	content: z.union([z.string(), z.array(SikuContentBlockSchema)]),
 	tool_call_id: z.string().optional(), // present when role === 'tool'

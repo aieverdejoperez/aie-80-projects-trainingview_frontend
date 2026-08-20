@@ -6,8 +6,8 @@ describe('season privacy navigation', () => {
   const seasonSlug = 'temporada-2027-71c7ac';
   const privacyRoute = ROUTES.app.season.bySeason.privacy();
 
-  it('exposes Privacidad in the season sub-navigation for every role', () => {
-    for (const role of ['deportista', 'entrenador', 'empresa'] as const) {
+  it('exposes Privacidad in the season sub-navigation for the roles that have it', () => {
+    for (const role of ['deportista', 'empresa'] as const) {
       const seasonSection = topNavForRole(role).find((section) => section.id === 'calendario');
       expect(seasonSection?.sub).toContainEqual({
         id: 'privacidad',

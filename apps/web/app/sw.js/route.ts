@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
-export const dynamic = "force-static";
+export const dynamic = 'force-static';
 
 export async function GET() {
   const version = process.env.RAILWAY_GIT_COMMIT_SHA || Date.now().toString();
-  
+
   const script = `// BUILD_VERSION: ${version}
 self.addEventListener("install", () => {
 	self.skipWaiting();
@@ -64,15 +64,23 @@ self.addEventListener("notificationclick", (event) => {
 		navigator.clearAppBadge().catch(() => {});
 	}
 
+	const urlToNavigate = new URL(targetUrl, self.location.origin).href;
+
 	event.waitUntil(
 		clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
 			for (const client of windowClients) {
-				if (client.url.includes(targetUrl) && "focus" in client) {
+				if (client.url === urlToNavigate && "focus" in client) {
 					return client.focus();
 				}
 			}
+			if (windowClients.length > 0) {
+				const client = windowClients[0];
+				if ("focus" in client) client.focus();
+				if ("navigate" in client) return client.navigate(urlToNavigate);
+				return client;
+			}
 			if (clients.openWindow) {
-				return clients.openWindow(targetUrl);
+				return clients.openWindow(urlToNavigate);
 			}
 		})
 	);
@@ -81,9 +89,8 @@ self.addEventListener("notificationclick", (event) => {
 
   return new NextResponse(script, {
     headers: {
-      "Content-Type": "application/javascript; charset=utf-8",
-      "Cache-Control": "public, max-age=0, must-revalidate",
+      'Content-Type': 'application/javascript; charset=utf-8',
+      'Cache-Control': 'public, max-age=0, must-revalidate',
     },
   });
 }
-

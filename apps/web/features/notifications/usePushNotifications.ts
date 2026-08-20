@@ -69,12 +69,14 @@ export function usePushNotifications() {
 
         // Si el usuario ya había dado permisos pero no tiene suscripción (o se acaba de purgar por ser inválida)
         if (!sub && Notification.permission === 'granted' && VAPID_PUBLIC_KEY) {
-          console.log('Permiso concedido pero sin suscripción activa. Suscribiendo en segundo plano...');
+          console.log(
+            'Permiso concedido pero sin suscripción activa. Suscribiendo en segundo plano...',
+          );
           sub = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
           });
-          
+
           setSubscription(sub);
           setIsSubscribed(true);
 
@@ -177,5 +179,3 @@ export function usePushNotifications() {
 
   return { isSubscribed, subscription, loading, error, subscribe };
 }
-
-

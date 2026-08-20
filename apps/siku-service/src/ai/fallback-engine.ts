@@ -78,7 +78,7 @@ export async function askSikuWithFallback(prompt: string): Promise<string> {
     // 1. Intento principal con la GPU
     console.log(`Intentando inferencia en GPU principal (${primaryProviderType} -> ${primaryModelName})...`);
     const { text } = await generateText({
-      model: primaryGpuProvider(primaryModelName),
+      model: primaryGpuProvider(primaryModelName) as any,
       prompt,
       maxTokens: 500,
       abortSignal: AbortSignal.timeout(5000), // Si la GPU tarda más de 5s, asumimos caída

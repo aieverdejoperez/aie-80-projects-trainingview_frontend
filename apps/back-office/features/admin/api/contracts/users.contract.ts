@@ -608,6 +608,37 @@ export async function adminUserRevokeRole(
 	).then(() => response.json());
 	return UserRoleAssignmentSchema.parse(payload);
 }
+export const AdminPushBroadcastHistoryItemSchema = z.object({
+	id: z.string().uuid(),
+	title: z.string(),
+	body: z.string(),
+	channel: z.string(),
+	scope: z.string(),
+	estimatedRecipients: z.number().int().nonnegative(),
+	deliveredCount: z.number().int().nonnegative(),
+	readCount: z.number().int().nonnegative(),
+	clickCount: z.number().int().nonnegative(),
+	createdAt: z.string(),
+}).passthrough();
+export type AdminPushBroadcastHistoryItem = z.infer<typeof AdminPushBroadcastHistoryItemSchema>;
+
+export const AdminPushBroadcastHistoryResponseSchema = z.object({
+	items: z.array(AdminPushBroadcastHistoryItemSchema),
+	totalCount: z.number().int().nonnegative(),
+}).passthrough();
+export type AdminPushBroadcastHistoryResponse = z.infer<typeof AdminPushBroadcastHistoryResponseSchema>;
+
+export async function fetchAdminPushBroadcastHistory(skip = 0, take = 50): Promise<AdminPushBroadcastHistoryResponse> {
+	const response = await apiClient.get(`backoffice/notifications/push/history?skip=${skip}&take=${take}`, {
+		throwHttpErrors: false,
+	});
+	const payload = await readBackofficeJson<unknown>(
+		response,
+		"No se pudo cargar el historial de notificaciones.",
+		"No tienes permisos para ver el historial."
+	);
+	return AdminPushBroadcastHistoryResponseSchema.parse(payload);
+}
 
 // ─── Bulk ────────────────────────────────────────────────────────
 

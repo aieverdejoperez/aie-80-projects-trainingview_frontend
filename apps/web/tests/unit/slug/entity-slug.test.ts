@@ -1,6 +1,5 @@
 // Tests unitarios — entity-slug.ts (Linear / Notion slug standard)
 
-import { describe, expect, it } from 'vitest';
 import {
   buildEntitySlug,
   extractSlugHash,
@@ -8,8 +7,8 @@ import {
   isEntityMatchSlug,
   resolveEntityIdFromSlug,
   slugify,
-  truncateSlugName,
 } from '@/lib/slug/entity-slug';
+import { describe, expect, it } from 'vitest';
 
 describe('extractSlugHash (Regla determinista SDD: último token tras el último -)', () => {
   it('extrae el hash de un slug estándar nombre-hash', () => {

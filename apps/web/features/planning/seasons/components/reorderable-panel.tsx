@@ -168,11 +168,13 @@ export function ReorderablePanel<TId extends string>({
   id,
   api,
   label,
+  actions,
   children,
 }: {
   id: TId;
   api: PanelOrderApi<TId>;
   label: string;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const isDragging = api.draggingId === id;
@@ -216,13 +218,13 @@ export function ReorderablePanel<TId extends string>({
           )}
           style={{ bottom: -4 }}
         />
-        <PanelShell label={label}>{children}</PanelShell>
+        <PanelShell label={label} actions={actions}>{children}</PanelShell>
       </div>
     </DragHandleContext.Provider>
   );
 }
 
-function PanelShell({ label, children }: { label: string; children: React.ReactNode }) {
+function PanelShell({ label, actions, children }: { label: string; actions?: React.ReactNode; children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div>
@@ -231,21 +233,25 @@ function PanelShell({ label, children }: { label: string; children: React.ReactN
           <PanelDragHandle />
           <span className="text-sm font-medium text-[color:var(--color-text-muted)]">{label}</span>
         </div>
-        <button
-          type="button"
-          onClick={() => setCollapsed((c) => !c)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs font-medium text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-text-faint)] hover:text-[color:var(--color-text)]"
-          aria-label={collapsed ? `Expandir ${label}` : `Reducir ${label}`}
-        >
-          {collapsed ? (
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden />
-          ) : (
-            <ChevronUp className="h-3.5 w-3.5" aria-hidden />
-          )}
-          {collapsed ? 'Expandir' : 'Reducir'}
-        </button>
+        <div className="flex items-center gap-2">
+          {actions}
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1 text-xs font-medium text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-text-faint)] hover:text-[color:var(--color-text)]"
+            aria-label={collapsed ? `Expandir ${label}` : `Reducir ${label}`}
+          >
+            {collapsed ? (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+            ) : (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden />
+            )}
+            {collapsed ? 'Expandir' : 'Reducir'}
+          </button>
+        </div>
       </div>
       {!collapsed && children}
     </div>
   );
 }
+

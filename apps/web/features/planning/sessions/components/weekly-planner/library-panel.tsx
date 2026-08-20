@@ -168,17 +168,17 @@ export function LibraryPanel({
               <GripDots className="shrink-0 text-[color:var(--color-label)] transition-colors group-hover:text-[color:var(--color-text-strong)]" />
 
               {/* Light gray rounded square for sport icon or colored if we have it */}
-              <span 
+              <span
                 className={cn(
-                  "flex size-[42px] shrink-0 items-center justify-center rounded-[14px] transition-transform group-hover:scale-105",
-                  !item.colorHex && "bg-[color:var(--color-surface-inset)]"
+                  'flex size-[42px] shrink-0 items-center justify-center rounded-[14px] transition-transform group-hover:scale-105',
+                  !item.colorHex && 'bg-[color:var(--color-surface-inset)]',
                 )}
                 style={item.colorHex ? { backgroundColor: item.colorHex } : undefined}
               >
                 <SportGlyph
                   name={resolveGlyph(item.sportId ?? 'swimming') as never}
                   size={22}
-                  className={item.colorHex ? "text-white" : "text-[color:var(--color-text-strong)]"}
+                  className={item.colorHex ? 'text-white' : 'text-[color:var(--color-text-strong)]'}
                 />
               </span>
 

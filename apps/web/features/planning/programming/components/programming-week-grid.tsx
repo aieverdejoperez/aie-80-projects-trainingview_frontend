@@ -305,6 +305,7 @@ function VerticalSessionChip({
 
   return (
     <button
+      type="button"
       key={chip.eventId}
       onClick={(e) => {
         e.stopPropagation();

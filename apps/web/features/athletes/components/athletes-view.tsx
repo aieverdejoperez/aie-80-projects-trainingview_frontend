@@ -472,7 +472,9 @@ export function AthletesView({
 
             <ul className="flex flex-col gap-2">
               {athletes.map((a) => {
-                const isExpanded = Boolean(expandedAthleteId && isEntityMatchSlug(a.id, expandedAthleteId));
+                const isExpanded = Boolean(
+                  expandedAthleteId && isEntityMatchSlug(a.id, expandedAthleteId),
+                );
                 return (
                   <AthleteRow
                     key={a.id}
@@ -986,7 +988,9 @@ function CoachSidebar({
         ) : (
           <ul className="-mx-1 flex flex-col">
             {attention.map((item) => {
-              const isItemExpanded = Boolean(expandedAthleteId && isEntityMatchSlug(item.athleteId, expandedAthleteId));
+              const isItemExpanded = Boolean(
+                expandedAthleteId && isEntityMatchSlug(item.athleteId, expandedAthleteId),
+              );
               return (
                 <li key={item.athleteId}>
                   <button
@@ -1001,27 +1005,27 @@ function CoachSidebar({
                         : 'hover:bg-[color:var(--color-surface-muted)]',
                     )}
                   >
-                  <SportTile sport={item.sport} size={26} />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
-                      {item.name}
+                    <SportTile sport={item.sport} size={26} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
+                        {item.name}
+                      </span>
+                      <span className="truncate text-3xs text-[color:var(--color-text-muted)]">
+                        {reasonLabel(item.reason, t)}
+                        {item.alsoCount > 0 &&
+                          ` · +${item.alsoCount} ${
+                            item.alsoCount === 1 ? t.reason_also_one : t.reason_also_many
+                          }`}
+                      </span>
                     </span>
-                    <span className="truncate text-3xs text-[color:var(--color-text-muted)]">
-                      {reasonLabel(item.reason, t)}
-                      {item.alsoCount > 0 &&
-                        ` · +${item.alsoCount} ${
-                          item.alsoCount === 1 ? t.reason_also_one : t.reason_also_many
-                        }`}
-                    </span>
-                  </span>
-                  {item.value && (
-                    <span
-                      className="ml-auto shrink-0 text-xs font-extrabold tabular-nums"
-                      style={{ color: HEALTH_COLOR[item.level] }}
-                    >
-                      {item.value}
-                    </span>
-                  )}
+                    {item.value && (
+                      <span
+                        className="ml-auto shrink-0 text-xs font-extrabold tabular-nums"
+                        style={{ color: HEALTH_COLOR[item.level] }}
+                      >
+                        {item.value}
+                      </span>
+                    )}
                   </button>
                 </li>
               );

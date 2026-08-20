@@ -88,7 +88,7 @@ export function PushPromptBanner() {
       await reportPermissionResponse(deviceId, 'granted');
       localStorage.setItem(STORAGE_KEY_RESPONDED, 'granted');
       setVisible(false);
-      } catch (err: unknown) {
+    } catch (err: unknown) {
       // The subscribe() function handles its own errors.
       // If the native permission was denied, mark it
       if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
@@ -97,7 +97,8 @@ export function PushPromptBanner() {
         localStorage.setItem(STORAGE_KEY_RESPONDED, 'denied');
         setVisible(false);
       } else {
-        const msg = err instanceof Error ? err.message : 'Error desconocido al activar notificaciones';
+        const msg =
+          err instanceof Error ? err.message : 'Error desconocido al activar notificaciones';
         setErrorMsg(msg);
       }
     } finally {

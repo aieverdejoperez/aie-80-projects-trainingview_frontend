@@ -18,7 +18,7 @@ import {
 export function useTrainingEventsQuery() {
   return useQuery<TrainingEventsResponse>({
     queryKey: ['social-training', 'events'],
-    queryFn: getTrainingEvents,
+    queryFn: () => getTrainingEvents(),
     staleTime: 60 * 1000,
   });
 }

@@ -77,3 +77,30 @@ model SikuAdminSetting {
   @@map("siku_admin_settings")
 }
 
+model SikuConversation {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  surface         String
+  title           String?
+  status          String   @default("open")
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt @default(now())
+  message_count   Int      @default(0)
+
+  messages        SikuMessage[]
+
+  @@map("siku_conversations")
+}
+
+model SikuMessage {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId  String   @db.Uuid
+  role            String   
+  content         Json     
+  created_at      DateTime @default(now())
+
+  conversation    SikuConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("siku_messages")
+}
+
+

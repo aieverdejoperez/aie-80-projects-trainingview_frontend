@@ -9,12 +9,7 @@
 // Ej: { id: 'plan_mc41k2_9le1x', name: 'Planning anual triatlón 2026' }
 //   → 'planning-anual-triatlon-2026-k29le1x'.slice…  (sufijo 'k29le1x'→6 chars)
 
-import {
-  buildEntitySlug,
-  extractSlugHash,
-  idSuffix,
-  resolveEntityIdFromSlug,
-} from '@/lib/slug/entity-slug';
+import { buildEntitySlug, extractSlugHash, resolveEntityIdFromSlug } from '@/lib/slug/entity-slug';
 
 export { extractSlugHash };
 

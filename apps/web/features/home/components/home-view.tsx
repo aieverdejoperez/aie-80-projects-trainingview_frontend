@@ -98,8 +98,8 @@ export function HomeView(props: HomeViewProps) {
           recupera la proporción del Figma. */}
       <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex min-w-0 flex-col gap-5">
-            <OnboardingCard isAthlete={props.isAthlete} />
-            {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
+          <OnboardingCard isAthlete={props.isAthlete} />
+          {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
             <TodayScheduleCard {...props} />
           )}
           {dashboard.todaySession && <TodaySessionCard {...props} />}
@@ -487,19 +487,22 @@ function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
         },
         {
           title: 'Conecta tus dispositivos',
-          description: 'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
+          description:
+            'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
           actionLabel: 'Conectar aplicaciones',
           href: ROUTES.app.settings.integrations(),
         },
         {
           title: 'Encuentra a tu entrenador',
-          description: 'Únete a un equipo o busca un entrenador para empezar a recibir tu planificación.',
+          description:
+            'Únete a un equipo o busca un entrenador para empezar a recibir tu planificación.',
           actionLabel: 'Buscar entrenador',
           href: ROUTES.app.relationships(),
         },
         {
           title: 'Explora SIKU, tu asistente IA',
-          description: 'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
+          description:
+            'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
           actionLabel: 'Abrir calendario',
           href: ROUTES.app.season.programming(),
         },
@@ -507,31 +510,36 @@ function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
     : [
         {
           title: 'Configura tu perfil de entrenador',
-          description: 'Añade una foto, tu especialidad y una biografía para que tus deportistas te conozcan mejor.',
+          description:
+            'Añade una foto, tu especialidad y una biografía para que tus deportistas te conozcan mejor.',
           actionLabel: 'Completar perfil',
           href: ROUTES.app.settings.profile(),
         },
         {
           title: 'Invita a tus primeros deportistas',
-          description: 'Gestiona los entrenamientos de tus deportistas invitándolos a unirse a tu equipo en TrainingView.',
+          description:
+            'Gestiona los entrenamientos de tus deportistas invitándolos a unirse a tu equipo en TrainingView.',
           actionLabel: 'Invitar deportistas',
           href: ROUTES.app.athletes(),
         },
         {
           title: 'Conecta tus dispositivos',
-          description: 'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
+          description:
+            'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
           actionLabel: 'Conectar aplicaciones',
           href: ROUTES.app.settings.integrations(),
         },
         {
           title: 'Crea tu primera plantilla',
-          description: 'Ahorra tiempo guardando tus entrenamientos más frecuentes en la biblioteca de sesiones.',
+          description:
+            'Ahorra tiempo guardando tus entrenamientos más frecuentes en la biblioteca de sesiones.',
           actionLabel: 'Ir a biblioteca',
           href: ROUTES.app.season.library(),
         },
         {
           title: 'Explora SIKU, tu asistente IA',
-          description: 'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
+          description:
+            'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
           actionLabel: 'Abrir calendario',
           href: ROUTES.app.season.programming(),
         },
@@ -614,7 +622,11 @@ function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
 
               {isExpanded && (
                 <div className="flex flex-col gap-4 px-3.5 pb-4 pl-[48px] animate-in slide-in-from-top-2 fade-in duration-200">
-                  <Text as="p" size="sm" className="text-[color:var(--color-label)] leading-relaxed">
+                  <Text
+                    as="p"
+                    size="sm"
+                    className="text-[color:var(--color-label)] leading-relaxed"
+                  >
                     {step.description}
                   </Text>
                   <Link
@@ -1404,7 +1416,7 @@ function BusinessCard({ business: b }: { business: HomeBusiness }) {
         eventId="home.widget.action"
       />
 
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <Micro>{b.revenueLabel}</Micro>
           <span className="flex items-baseline gap-2">
@@ -1857,5 +1869,3 @@ function HomeSkeleton() {
     </div>
   );
 }
-
-

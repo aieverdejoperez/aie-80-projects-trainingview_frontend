@@ -343,11 +343,11 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
         onConfirm={saveAsTemplate}
       />
       <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
-        {/* Controls row - Hidden if no plannings exist */}
-        {plannings.length > 0 && (
-          <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 ml-auto w-full justify-end sm:w-auto">
+        <ReorderablePanelsStack 
+          persistence={persistence} 
+          actions={
+            plannings.length > 0 ? (
+              <div className="flex items-center gap-2">
                 <Button
                   variant="secondary"
                   size="sm"
@@ -368,19 +368,6 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                   <Redo className="h-4 w-4 sm:mr-1.5" />{' '}
                   <span className="hidden sm:inline">Rehacer</span>
                 </Button>
-                {/*
-                  BOTÓN PARTIDO. Guardar es la acción por defecto y se dispara pulsando el
-                  cuerpo del botón, sin preguntar nada; la flecha despliega las variantes.
-                  "Guardar como plantilla" era un segundo botón del mismo tamaño al lado, y
-                  competía por la mirada con la acción que se usa cien veces más — además de
-                  que las dos empiezan por "Guardar", que es justo lo que hace dudar.
-
-                  Las dos mitades tienen su PROPIO `disabled`, y es lo que justifica partirlo
-                  en vez de envolverlo: guardar exige cambios pendientes, y guardar como
-                  plantilla no (una planificación ya guardada se puede plantillar igual). Con
-                  un solo `disabled` compartido, el plan sin cambios apagaría también la
-                  flecha y dejaría la plantilla inalcanzable.
-                */}
                 <div className="inline-flex items-stretch">
                   <Button
                     variant="primary"
@@ -427,11 +414,9 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
                   </Popover>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
-
-        <ReorderablePanelsStack persistence={persistence} />
+            ) : null
+          }
+        />
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[var(--shadow-sm)]">
           <span
@@ -486,15 +471,17 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
 
 function ReorderablePanelsStack({
   persistence,
+  actions,
 }: {
   persistence: ReturnType<typeof usePlanningPersistence>;
+  actions?: React.ReactNode;
 }) {
   const api = usePanelOrder<PanelId>(DEFAULT_PANEL_ORDER, 'tv-planning-creator-panel-order-v2');
-  const renderPanel = (id: PanelId) => {
+  const renderPanel = (id: PanelId, index: number) => {
     switch (id) {
       case 'roadmap':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Línea temporal de la temporada">
+          <ReorderablePanel key={id} id={id} api={api} label="Línea temporal de la temporada" actions={index === 0 ? actions : undefined}>
             <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
               <SeasonRoadmap />
             </div>
@@ -502,25 +489,25 @@ function ReorderablePanelsStack({
         );
       case 'chart':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Gráfica Volumen / Tiempo">
+          <ReorderablePanel key={id} id={id} api={api} label="Gráfica Volumen / Tiempo" actions={index === 0 ? actions : undefined}>
             <PlanningChartFrame />
           </ReorderablePanel>
         );
       case 'editor':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Editor de periodización">
+          <ReorderablePanel key={id} id={id} api={api} label="Editor de periodización" actions={index === 0 ? actions : undefined}>
             <PlanningEditor persistence={persistence} />
           </ReorderablePanel>
         );
       case 'microcycles':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Microciclos">
+          <ReorderablePanel key={id} id={id} api={api} label="Microciclos" actions={index === 0 ? actions : undefined}>
             <PlanningMicrocyclesPanel persistence={persistence} />
           </ReorderablePanel>
         );
       case 'sheet':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Volumen / Tiempo (hoja)">
+          <ReorderablePanel key={id} id={id} api={api} label="Volumen / Tiempo (hoja)" actions={index === 0 ? actions : undefined}>
             <VolumeTimeSheet />
           </ReorderablePanel>
         );

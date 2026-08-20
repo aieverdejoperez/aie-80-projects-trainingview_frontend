@@ -55,9 +55,7 @@ export function SessionCard({
         // Figma 18869:31632 — tarjeta compacta: 10px de radio, 9/8 de padding, chip de
         // deporte de 22px. Antes era 14px de radio con chip de 34px y sangría de 42px.
         'group flex w-full cursor-grab active:cursor-grabbing flex-col gap-1.5 rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-2 text-left transition-all duration-200 ease-out transform active:scale-[0.98]',
-        isSelected
-          ? 'shadow-md'
-          : 'hover:border-[color:var(--color-label)] hover:shadow-xs',
+        isSelected ? 'shadow-md' : 'hover:border-[color:var(--color-label)] hover:shadow-xs',
         // Mientras se arrastra, el original se queda como "hueco" para que se vea de dónde
         // sale la tarjeta sin competir con el fantasma que sigue al cursor.
         isDragging && 'opacity-40 border-dashed shadow-none',

@@ -8,11 +8,11 @@ export const metadata = {
 export default function Page() {
   return (
     <div className="-mx-4 -my-5 min-h-screen bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
-      <div className="mx-auto max-w-[1600px] grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-        <div className="flex flex-col">
+      <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+        <div className="flex flex-col min-w-0">
           <MyTeamContainer />
         </div>
-        <div className="flex flex-col">
+        <div className="flex flex-col min-w-0">
           <MyCoachesWithMessaging />
         </div>
       </div>

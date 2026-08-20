@@ -38,8 +38,19 @@ function membershipResult(groupId: string, isMember: boolean) {
 }
 
 export const groupsHandlers = [
-  // GET social-training/groups → { groups }
-  http.get(`${API}/social-training/groups`, () => HttpResponse.json(groupsFx)),
+  // GET social-training/groups → { items, totalCount, hasMore }
+  http.get(`${API}/social-training/groups`, ({ request }) => {
+    const url = new URL(request.url);
+    const limit = parseInt(url.searchParams.get('limit') || '100', 10);
+    const offset = parseInt(url.searchParams.get('offset') || '0', 10);
+    
+    const items = groupsFx.groups.slice(offset, offset + limit);
+    return HttpResponse.json({
+      items,
+      totalCount: groupsFx.groups.length,
+      hasMore: offset + limit < groupsFx.groups.length
+    });
+  }),
 
   // POST social-training/groups/:groupId/join → { group }
   http.post(`${API}/social-training/groups/:groupId/join`, ({ params }) =>
