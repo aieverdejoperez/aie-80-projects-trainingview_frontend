@@ -205,7 +205,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     series: f?.series || [50, 50, 50],
     likes: f?.likes || 0,
     comments: f?.comments || 0,
-    color: f?.color || '#2563EB'
+    color: f?.color || 'var(--color-primary)'
   }));
 
   const messages = (dto.messages as any[] || []).map((m: any, i: number) => ({
