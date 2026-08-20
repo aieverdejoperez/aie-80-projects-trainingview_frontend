@@ -1,12 +1,9 @@
 import { generateText, streamText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { getLlama, LlamaChatSession } from 'node-llama-cpp';
+import { PrismaClient } from '@prisma/client';
 
-// Simulamos que la GPU principal se accede a través de una API (tipo OpenAI, vLLM, Ollama remoto)
-const primaryGpuProvider = createOpenAI({
-  apiKey: process.env.GPU_API_KEY || 'fake-key',
-  baseURL: process.env.GPU_BASE_URL || 'http://localhost:8000/v1' // IP de la GPU principal
-});
+const prisma = new PrismaClient();
 
 // Variable global para cargar el modelo local (fallback) de forma perezosa
 let llamaInstance: any = null;
@@ -17,8 +14,6 @@ async function getFallbackModel() {
   if (!fallbackModel) {
     console.log("⚠️ Inicializando node-llama-cpp (Fallback de CPU)...");
     llamaInstance = await getLlama();
-    // En producción esto debería apuntar a un modelo GGUF descargado (ej. Llama-3-8B-Q4_K_M.gguf)
-    // Usamos un throw catch dummy si no existe el archivo.
     try {
       fallbackModel = await llamaInstance.loadModel({
         modelPath: process.env.FALLBACK_MODEL_PATH || "./models/llama-fallback.gguf"
@@ -32,11 +27,58 @@ async function getFallbackModel() {
 }
 
 export async function askSikuWithFallback(prompt: string): Promise<string> {
+  // --- A. Kill Switch Check ---
+  try {
+    const ksRow = await prisma.sikuAdminSetting.findUnique({ where: { key: 'kill_switch' } });
+    const ksVal = ksRow?.value as { on: boolean } | undefined;
+    if (ksVal?.on) {
+      console.log("🛑 SIKU está desactivado globalmente (Kill Switch ON)");
+      return "Siku está desactivado temporalmente por mantenimiento.";
+    }
+  } catch (e) {
+    console.warn("⚠️ Error verificando Kill Switch, continuando (fail-open)", e);
+  }
+
+  // --- B. Agent Config Fetch ---
+  let primaryModelName = 'siku-model-v1';
+  let primaryProviderType = 'openai-compatible';
+  
+  try {
+    const cfgRow = await prisma.sikuAdminSetting.findUnique({ where: { key: 'agent_config' } });
+    const cfgVal = cfgRow?.value as any;
+    
+    // Si la cascada (waterfall) está definida, usamos el primer paso
+    if (cfgVal?.models_pipeline && cfgVal.models_pipeline.length > 0) {
+      primaryModelName = cfgVal.models_pipeline[0].model;
+      primaryProviderType = cfgVal.models_pipeline[0].provider || 'openai-compatible';
+    } else if (cfgVal?.llm_primary?.model) {
+      // Configuración plana antigua de admin
+      primaryModelName = cfgVal.llm_primary.model;
+      primaryProviderType = cfgVal.llm_primary.provider || 'openai-compatible';
+    }
+  } catch (e) {
+    console.warn("⚠️ Error leyendo Agent Config, usando fallbacks de entorno", e);
+  }
+
+  // --- C. Proveedor GPU Dinámico ---
+  let apiKey = process.env.GPU_API_KEY || 'fake-key';
+  let baseURL = process.env.GPU_BASE_URL || 'http://localhost:8000/v1';
+
+  if (primaryProviderType === 'nvidia') {
+    baseURL = 'https://integrate.api.nvidia.com/v1';
+    apiKey = process.env.NVIDIA_API_KEY || apiKey;
+  } else if (primaryProviderType === 'gemini') {
+    baseURL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
+    apiKey = process.env.GEMINI_API_KEY || apiKey;
+  }
+
+  const primaryGpuProvider = createOpenAI({ apiKey, baseURL });
+
   try {
     // 1. Intento principal con la GPU
-    console.log("Intentando inferencia en GPU principal...");
+    console.log(`Intentando inferencia en GPU principal (${primaryProviderType} -> ${primaryModelName})...`);
     const { text } = await generateText({
-      model: primaryGpuProvider('siku-model-v1'),
+      model: primaryGpuProvider(primaryModelName),
       prompt,
       maxTokens: 500,
       abortSignal: AbortSignal.timeout(5000), // Si la GPU tarda más de 5s, asumimos caída

@@ -2,11 +2,16 @@ import { getAccessToken } from '@/lib/auth/session';
 import { env } from '@/lib/env';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+export interface AgentSlotConfig {
+  model: string;
+  provider: 'nvidia' | 'gemini' | 'openai-compatible';
+}
+
 export interface AgentConfigData {
-  llm_primary: string;
-  llm_fallback_1: string | null;
-  llm_fallback_2: string | null;
-  llm_fallback_3: string | null;
+  llm_primary: AgentSlotConfig;
+  llm_fallback_1: AgentSlotConfig | null;
+  llm_fallback_2: AgentSlotConfig | null;
+  llm_fallback_3: AgentSlotConfig | null;
   priority: string;
   max_tokens_per_agent: number;
 }

@@ -330,7 +330,7 @@ function SikuAgentForm({
                       {/* Selección de Modelo */}
                       <div className="flex flex-col gap-1">
                         <label className="text-[10px] font-mono uppercase text-[color:var(--color-text-faint)]">
-                          Modelo IA
+                          Modelo IA & Proveedor
                         </label>
                         <div className="flex gap-2">
                           <select
@@ -360,6 +360,16 @@ function SikuAgentForm({
                               className="w-48 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[12px] outline-none focus:border-[color:var(--color-primary)]"
                             />
                           )}
+                          <select
+                            value={step.provider || 'openai-compatible'}
+                            onChange={(e) => updateStep(idx, 'provider', e.target.value)}
+                            disabled={!canWrite}
+                            className="w-32 flex-none rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[12px] outline-none focus:border-[color:var(--color-primary)]"
+                          >
+                            <option value="nvidia">NVIDIA</option>
+                            <option value="gemini">Gemini</option>
+                            <option value="openai-compatible">OpenAI-compatible</option>
+                          </select>
                         </div>
                       </div>
 

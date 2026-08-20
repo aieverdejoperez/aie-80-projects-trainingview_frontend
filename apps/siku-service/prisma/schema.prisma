@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SikuRoutingRule {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  priority        Int
+  isActive        Boolean  @default(true)
+  
+  // Condiciones de disparo
+  planType        String   // 'FREE', 'PREMIUM', 'ALL'
+  surface         String   // 'chat', 'session_generator', 'ALL'
+  hasLocalGPU     Boolean? // Null = Ignore
+  
+  // Configuración de Ejecución
+  provider        String   // 'webgpu', 'openai', 'anthropic', 'node-llama'
+  modelId         String   
+  temperature     Float    @default(0.2)
+  contextWindow   Int      @default(2048)
+  systemPrompt    String?
+
+  createdAt       DateTime @default(now())
+
+  @@map("siku_routing_rules")
+}
+
+model SikuProductionLog {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  turnId          String   @unique
+  userId          String?
+  surfaceContext  String
+  modelUsed       String   
+  
+  userPrompt      String
+  sikuResponse    String
+  
+  ttftMs          Int?     // Time-to-first-token
+  totalLatencyMs  Int?
+  
+  // Feedback del usuario
+  userFeedback    Int?     // 1 (Like), -1 (Dislike)
+  
+  createdAt       DateTime @default(now())
+
+  @@map("siku_production_logs")
+}
+
+model SikuEvalTest {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  testerId        String
+  configProvider  String
+  configModel     String
+  configTemp      Float
+  
+  testPrompt      String
+  testResponse    String
+  metricsTtft     Int
+  rating          String   // 'PASS', 'FAIL', 'GIBBERISH'
+  
+  createdAt       DateTime @default(now())
+
+  @@map("siku_eval_tests")
+}
+
+model SikuAdminSetting {
+  key           String    @id
+  value         Json
+  updated_at    DateTime  @default(now())
+  updated_reason String?
+
+  @@map("siku_admin_settings")
+}
+
