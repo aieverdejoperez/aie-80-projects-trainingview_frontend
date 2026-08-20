@@ -173,6 +173,10 @@ export const adminRoutesConfig = {
           path: 'email-communication',
           section: 'platform',
         },
+        push: {
+          path: 'push',
+          section: 'platform',
+        },
         notifications: {
           path: 'notifications',
           section: 'platform',

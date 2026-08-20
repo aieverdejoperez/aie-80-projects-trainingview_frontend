@@ -18,6 +18,8 @@ import { normalizeSportCode, useSportDisciplinesQuery, useSportsQuery } from '@/
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '@/lib/api/client';
 import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
 import librarySessionsFixture from '../../library/api/mocks/fixtures/library-sessions.json';
 import { useLibrarySessionsQuery } from '../../library/api/queries/use-library';
@@ -131,6 +133,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
   const [openedSessionId, setOpenedSessionId] = useState<string | null>(null);
   const track = useTrack();
+  const queryClient = useQueryClient();
 
   // Día seleccionado: por defecto null (solo se abre el sidebar si se pulsa en un día concreto).
   const todayISO = useMemo(() => isoDate(new Date()), []);
@@ -522,6 +525,22 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     return Array.from(sports);
   }, [filteredEvents, resolveSportPresentation]);
 
+  const onDeleteEvent = useCallback((eventId: string) => {
+    // Actualización optimista de eliminación
+    queryClient.setQueryData(['planning', 'programming'], (old: any) => {
+      if (!Array.isArray(old)) return old;
+      return old.filter(e => e.eventId !== eventId && e.sessionId !== eventId);
+    });
+    // Invalida para asegurar coherencia
+    setTimeout(() => {
+      queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+      queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
+    }, 100);
+
+    // Intenta borrar vía API de manera silenciosa
+    apiClient.delete(`activities/${eventId}`).catch(err => console.error('Error delete activity:', err));
+  }, [queryClient]);
+
   const viewProps = {
     dateRangeLabel,
     activeTab,
@@ -683,6 +702,31 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     openedSessionId: effectiveOpenedSessionId,
     openedSessionPlan,
     onCloseSession: () => setOpenedSessionId(null),
+    onDeleteEvent,
+    onDuplicateEvent: (eventId: string) => {
+      // Find the event date to duplicate it exactly there (or next day)
+      // For now, creating from template puts it on today if not provided, but we can just use effectiveSelectedDate or today
+      // Wait, we need the date where we right-clicked. But MonthGrid triggers onDuplicateEvent on the event.
+      // So we can find the event's date and duplicate it on the same day.
+      const calEvent = filteredEvents.find((e) => e.eventId === eventId || e.sessionId === eventId);
+      const targetDate = calEvent?.date || todayISO;
+      
+      // Llamamos a onCreateFromTemplate enviando el eventId como templateId, y la misma fecha
+      // Lo marcamos con el type correcto
+      const foundSportId = calEvent?.sportDisciplineId || 'running';
+      createActivityMutation.mutate({
+          startAtUtc: `${targetDate}T09:00:00Z`,
+          seasonId: seasonId ?? undefined,
+          sessionPlan: {
+            sportDisciplineId: foundSportId,
+            name: (calEvent?.title || 'Nueva sesión') + ' (Copia)',
+            type: 'aerobic',
+            durationMinutes: calEvent?.durationMin || 60,
+            intensity: 'moderate',
+            description: '',
+          },
+      });
+    },
     sikuSlot: (
       <SikuChatPanel
         variant="embedded"

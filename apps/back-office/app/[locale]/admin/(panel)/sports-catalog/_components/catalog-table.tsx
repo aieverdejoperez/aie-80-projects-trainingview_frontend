@@ -86,7 +86,7 @@ export function CatalogTable({
         <button
           type="button"
           onClick={onCreate}
-          className="flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-black tracking-tight shadow-[var(--shadow-cta)] transition-colors hover:bg-[color:var(--color-primary-deep)]"
+          className="flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-white tracking-tight shadow-[var(--shadow-cta)] transition-colors hover:bg-[color:var(--color-primary-deep)]"
           data-component-id="CMP-SportsCatalog-Create"
         >
           <Icon name="plus" size={13} strokeWidth={2.5} />

@@ -1,13 +1,9 @@
 'use client';
 
-import { initDeviceTracker } from '@/lib/telemetry/device-tracker';
 import { useEffect } from 'react';
 
 export function PwaSetup() {
   useEffect(() => {
-    // Initialize device tracking and sync
-    initDeviceTracker();
-
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').then(

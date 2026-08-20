@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api/client';
+import { registerPushEndpoint } from '@/lib/telemetry/device-tracker';
 import { useEffect, useState } from 'react';
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_KEY || '';
@@ -86,6 +87,7 @@ export function usePushNotifications() {
                 auth: subscriptionJson.keys.auth,
               },
             });
+            registerPushEndpoint(subscriptionJson.endpoint);
           }
         }
       } catch (err) {
@@ -97,25 +99,10 @@ export function usePushNotifications() {
   }, []);
 
   const subscribe = async () => {
-    // Solicitar el permiso ANTES de cualquier estado asíncrono o de React.
-    // Navegadores estrictos como Safari descartan el 'user gesture' si hay demoras.
-    let permissionPromise: Promise<NotificationPermission> | undefined;
-    try {
-      permissionPromise = Notification.requestPermission();
-    } catch (e) {
-      // Fallback para navegadores MUY antiguos
-    }
-
     setLoading(true);
     setError(null);
 
     try {
-      const permission = permissionPromise ? await permissionPromise : await Notification.requestPermission();
-      
-      if (permission !== 'granted') {
-        throw new Error('Permiso de notificaciones denegado por el usuario.');
-      }
-
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         throw new Error('Tu navegador no soporta Notificaciones Push.');
       }
@@ -124,6 +111,11 @@ export function usePushNotifications() {
         throw new Error(
           'Las notificaciones push no están disponibles en este momento. Contacta con el administrador.',
         );
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        throw new Error('Permiso de notificaciones denegado por el usuario.');
       }
 
       const registration = await navigator.serviceWorker.ready;
@@ -172,10 +164,12 @@ export function usePushNotifications() {
           auth: subscriptionJson.keys.auth,
         },
       });
+      registerPushEndpoint(subscriptionJson.endpoint);
     } catch (err: unknown) {
       const errorObj = err instanceof Error ? err : new Error(String(err));
       setError(errorObj);
       console.error('Error suscribiendo a notificaciones push', err);
+      throw errorObj;
     } finally {
       setLoading(false);
     }
@@ -183,3 +177,5 @@ export function usePushNotifications() {
 
   return { isSubscribed, subscription, loading, error, subscribe };
 }
+
+

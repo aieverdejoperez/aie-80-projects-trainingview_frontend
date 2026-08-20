@@ -4,8 +4,10 @@ import { SessionDayColumn } from '@/shared/ui';
 import { useState } from 'react';
 import type { ProgrammingDayCell, ProgrammingDayDetailVM } from './programming-view-props';
 
-import { SessionChip } from './programming-session-chip';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import { Copy, Plus, Trash2 } from 'lucide-react';
 
+import { SessionChip } from './programming-session-chip';
 export function DayCell({
   cell,
   dayDetail,
@@ -17,6 +19,8 @@ export function DayCell({
   onMoveEvent,
   onSelectActivity,
   selectedActivityId,
+  onDeleteEvent,
+  onDuplicateEvent,
 }: {
   cell: ProgrammingDayCell;
   dayDetail: ProgrammingDayDetailVM | null;
@@ -28,22 +32,87 @@ export function DayCell({
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
   onSelectActivity?: (activityId: string | null) => void;
   selectedActivityId?: string | null;
+  onDeleteEvent?: (eventId: string) => void;
+  onDuplicateEvent?: (eventId: string) => void;
 }) {
   const isMuted = !cell.inCurrentMonth;
   const isSelected = cell.isSelected;
   const [isDragOver, setIsDragOver] = useState(false);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; eventId?: string } | null>(null);
 
   const chipsToRender = cell.chips;
 
   return (
-    <SessionDayColumn
-      data-component-id="CMP-R011.C001-CAL-DayCell"
-      data-selected={isSelected}
-      className="group cursor-pointer"
-      selected={isSelected}
-      muted={isMuted}
-      dropActive={isDragOver}
-      onClick={() => {
+    <>
+      {/* Context Menu Dropdown */}
+      <DropdownMenu.Root open={!!contextMenu} onOpenChange={(open) => !open && setContextMenu(null)}>
+        <DropdownMenu.Trigger asChild>
+          <div
+            style={{
+              position: 'fixed',
+              left: contextMenu?.x || 0,
+              top: contextMenu?.y || 0,
+              width: 0,
+              height: 0,
+            }}
+          />
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content
+            align="start"
+            sideOffset={4}
+            className="tv-anim-popover z-50 min-w-[180px] overflow-hidden rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
+          >
+            {contextMenu?.eventId && (
+              <>
+                <DropdownMenu.Item
+                  onSelect={() => {
+                    if (contextMenu.eventId) onDuplicateEvent?.(contextMenu.eventId);
+                  }}
+                  className="flex cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none transition text-[color:var(--color-text)] focus:bg-[color:var(--color-surface-muted)]"
+                >
+                  <Copy size={13} strokeWidth={2} className="text-[color:var(--color-text-muted)]" />
+                  Duplicar
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-[color:var(--color-border-soft)]" />
+                <DropdownMenu.Item
+                  onSelect={() => {
+                    if (contextMenu.eventId) onDeleteEvent?.(contextMenu.eventId);
+                  }}
+                  className="flex cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none transition text-[color:var(--color-danger)] focus:bg-[color-mix(in_oklch,var(--color-danger)_8%,transparent)]"
+                >
+                  <Trash2 size={13} strokeWidth={2} />
+                  Eliminar
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-[color:var(--color-border-soft)]" />
+              </>
+            )}
+            <DropdownMenu.Item
+              onSelect={() => onCreate(cell.dateISO)}
+              className="flex cursor-pointer select-none items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs outline-none transition text-[color:var(--color-text)] focus:bg-[color:var(--color-surface-muted)]"
+            >
+              <Plus size={13} strokeWidth={2} className="text-[color:var(--color-text-muted)]" />
+              Crear sesión aquí
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+
+      <SessionDayColumn
+        data-component-id="CMP-R011.C001-CAL-DayCell"
+        data-selected={isSelected}
+        className="group cursor-pointer"
+        selected={isSelected}
+        muted={isMuted}
+        dropActive={isDragOver}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const chipEl = (e.target as HTMLElement).closest('[data-event-id]');
+          const eventId = chipEl ? chipEl.getAttribute('data-event-id') : undefined;
+          setContextMenu({ x: e.clientX, y: e.clientY, eventId: eventId || undefined });
+        }}
+        onClick={() => {
         onSelectDay(cell.dateISO);
         onSelectActivity?.(null);
       }}
@@ -178,6 +247,7 @@ export function DayCell({
         </button>
       )}
     </SessionDayColumn>
+    </>
   );
 }
 

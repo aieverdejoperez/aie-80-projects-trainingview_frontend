@@ -16,6 +16,8 @@ import {
   resolveEntityIdFromSlug,
 } from '@/lib/slug/entity-slug';
 
+export { extractSlugHash };
+
 /** Token literal del segmento dinámico en los templates de ROUTES/PATHS. */
 export const SEASON_SLUG_TOKEN = '[seasonSlug]';
 

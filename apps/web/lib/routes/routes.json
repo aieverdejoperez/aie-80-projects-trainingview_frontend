@@ -28,6 +28,7 @@
     "app.feed": "/feed",
     "app.messages": "/messages",
     "app.relationships": "/relationships",
+    "app.myTeam": "/my-team",
     "app.invitations": "/invitations",
     "app.library": "/library",
     "app.training": "/training",
@@ -56,8 +57,6 @@
     "app.season.bySeason.plan": "/season/[seasonSlug]/plan",
     "app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
     "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
-    "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
-    "app.season.bySeason.myCoaches": "/season/[seasonSlug]/my-coaches",
     "app.season.programming": "/season/programming",
     "app.season.activities": "/season/activities",
     "app.season.sessions": "/season/sessions",
@@ -66,8 +65,6 @@
     "app.season.plan": "/season/plan",
     "app.season.seasons": "/season/seasons",
     "app.season.performance": "/season/performance",
-    "app.season.myTeam": "/season/my-team",
-    "app.season.myCoaches": "/season/my-coaches",
     "app.settings": "/settings",
     "app.settings.profile": "/settings/profile",
     "app.settings.security": "/settings/security",
@@ -296,6 +293,15 @@
       "kind": "app-screen"
     },
     {
+      "key": "app.myTeam",
+      "path": "/my-team",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/my-team",
+        "screen": "my-team"
+      }
+    },
+    {
       "key": "app.invitations",
       "path": "/invitations",
       "kind": "app-screen",
@@ -479,24 +485,6 @@
       }
     },
     {
-      "key": "app.season.bySeason.myTeam",
-      "path": "/season/[seasonSlug]/my-team",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/my-team",
-        "screen": "my-team"
-      }
-    },
-    {
-      "key": "app.season.bySeason.myCoaches",
-      "path": "/season/[seasonSlug]/my-coaches",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/my-coaches",
-        "screen": "my-coaches"
-      }
-    },
-    {
       "key": "app.season.programming",
       "path": "/season/programming",
       "kind": "static"
@@ -534,16 +522,6 @@
     {
       "key": "app.season.performance",
       "path": "/season/performance",
-      "kind": "static"
-    },
-    {
-      "key": "app.season.myTeam",
-      "path": "/season/my-team",
-      "kind": "static"
-    },
-    {
-      "key": "app.season.myCoaches",
-      "path": "/season/my-coaches",
       "kind": "static"
     },
     {

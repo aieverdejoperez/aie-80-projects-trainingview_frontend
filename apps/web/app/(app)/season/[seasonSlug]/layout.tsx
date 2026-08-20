@@ -13,17 +13,20 @@ import { RosterRailContainer } from '@/components/roster/roster-rail-container';
 import { useAuthMeQuery } from '@/features/auth/api/queries';
 import {
   buildSeasonSlug,
+  extractSlugHash,
   replaceSeasonSlugInUrl,
   resolveSeasonIdFromSlug,
   useSeasonStore,
   useSeasonsHydrated,
   useSubjectActiveSeason,
   useSubjectSeasons,
+  useCheckSeasonSuffixQuery,
+  useRequestSeasonAccessMutation,
 } from '@/features/planning/seasons';
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { Button } from '@/shared/ui';
+import { Button, Icon, toast } from '@/shared/ui';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
@@ -116,7 +119,65 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
   const isSeasonNotFound =
     hydrated && available.length > 0 && !resolveSeasonIdFromSlug(params.seasonSlug, available);
 
+  const slugSuffix = params.seasonSlug ? extractSlugHash(params.seasonSlug) : null;
+  const { data: checkData, isLoading: checkLoading } = useCheckSeasonSuffixQuery(isSeasonNotFound ? slugSuffix : null);
+  const requestAccess = useRequestSeasonAccessMutation();
+
   if (isSeasonNotFound) {
+    if (checkLoading) {
+      return (
+        <div className="flex min-h-[400px] flex-col items-center justify-center p-6">
+          <Icon name="spinner" className="animate-spin text-[color:var(--color-text-muted)]" size={32} />
+        </div>
+      );
+    }
+
+    if (checkData?.exists) {
+      return (
+        <div
+          className="flex min-h-[400px] flex-col items-center justify-center gap-4 text-center p-6"
+          role="alert"
+        >
+          <span className="flex size-16 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
+            <Icon name="lock" size={32} />
+          </span>
+          <h1 className="text-xl font-bold text-[color:var(--color-text-strong)]">
+            Esta temporada es de otro usuario
+          </h1>
+          <p className="text-sm text-[color:var(--color-text-muted)] max-w-md">
+            No tienes acceso a esta temporada. Pulsa el botón invitar para solicitar acceso a ella.
+          </p>
+          <div className="flex flex-col gap-2 mt-4">
+            <Button
+              variant="primary"
+              disabled={requestAccess.isPending}
+              onClick={() => {
+                requestAccess.mutate(checkData.seasonId!, {
+                  onSuccess: () => toast.success('Invitación enviada correctamente.'),
+                  onError: () => toast.error('Error al enviar la invitación.')
+                });
+              }}
+            >
+              {requestAccess.isPending ? 'Enviando...' : 'Invitar'}
+            </Button>
+            <Button
+              variant="secondary"
+              eventId="planning.season.not_found_fallback"
+              onClick={() => {
+                const fallback = available.find((p) => p.id === activeSeason.id) ?? available[0];
+                if (fallback && pathname) {
+                  const href = replaceSeasonSlugInUrl(pathname, buildSeasonSlug(fallback), search);
+                  router.replace(href);
+                }
+              }}
+            >
+              Ir a mi temporada activa
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div
         className="flex min-h-[400px] flex-col items-center justify-center gap-4 text-center p-6"
@@ -146,6 +207,7 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
       </div>
     );
   }
+
 
   // El carril se monta AQUÍ y no en cada pantalla: plan, calendario y sesión cuelgan
   // las tres de este segmento, así que hay un único punto de montaje y ninguna de las

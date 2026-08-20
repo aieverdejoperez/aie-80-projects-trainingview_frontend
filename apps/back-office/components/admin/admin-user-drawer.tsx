@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
+import { AdminForcePasswordResetModal } from '@/components/admin/admin-force-password-reset-modal';
 import { AdminSubscriptionGrantModal } from '@/components/admin/admin-subscription-grant-modal';
 import {
   type BillingPlan,
@@ -39,6 +40,7 @@ import {
   adminUserAssignRole,
   adminUserBulkAnonymize,
   adminUserForce2FAReset,
+  adminUserForcePasswordReset,
   adminUserRevokeRole,
 } from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
@@ -126,6 +128,7 @@ export function AdminUserDrawer({
   const [roleMutationError, setRoleMutationError] = useState<string | null>(null);
   const [roleMutationBusy, setRoleMutationBusy] = useState(false);
   const [force2FAResetOpen, setForce2FAResetOpen] = useState(false);
+  const [forcePasswordResetOpen, setForcePasswordResetOpen] = useState(false);
   const [anonymizeOpen, setAnonymizeOpen] = useState(false);
   const [anonymizeBusy, setAnonymizeBusy] = useState(false);
   const [anonymizeError, setAnonymizeError] = useState<string | null>(null);
@@ -156,6 +159,7 @@ export function AdminUserDrawer({
       setRoleMutationError(null);
       setRoleMutationBusy(false);
       setForce2FAResetOpen(false);
+      setForcePasswordResetOpen(false);
       setAnonymizeOpen(false);
       setAnonymizeBusy(false);
       setAnonymizeError(null);
@@ -179,6 +183,7 @@ export function AdminUserDrawer({
       setRoleMutationError(null);
       setRoleMutationBusy(false);
       setForce2FAResetOpen(false);
+      setForcePasswordResetOpen(false);
       setAnonymizeOpen(false);
       setAnonymizeBusy(false);
       setAnonymizeError(null);
@@ -463,6 +468,27 @@ export function AdminUserDrawer({
     setProfileReloadKey((value) => value + 1);
   }
 
+  async function handleForcePasswordReset(newPassword: string, reason: string) {
+    if (!userId) return;
+
+    try {
+      await adminUserForcePasswordReset(userId, { newPassword, reason });
+      await emitAudit({
+        action: 'admin.users.force_password_reset',
+        entity: { type: 'user', id: userId },
+        severity: 'WARN',
+        reason: `Contraseña reseteada forzosamente a ${summaryUser?.email ?? userId}. Motivo: ${reason}`,
+      });
+      setForcePasswordResetOpen(false);
+      onUserChanged?.();
+      setProfileReloadKey((value) => value + 1);
+      toast.success('Contraseña cambiada correctamente.');
+    } catch (err) {
+      logError('admin-user-force-password-reset', err);
+      toast.error(err instanceof Error ? err.message : 'No se pudo cambiar la contraseña.');
+    }
+  }
+
   async function handleAnonymize(reason: string) {
     if (!userId) return;
 
@@ -664,6 +690,7 @@ export function AdminUserDrawer({
                   isSelfTarget={isSelfTarget}
                   anonymizeError={anonymizeError}
                   onForce2FAReset={() => setForce2FAResetOpen(true)}
+                  onForcePasswordReset={() => setForcePasswordResetOpen(true)}
                   onDeleteUser={() => setAnonymizeOpen(true)}
                   onAssignRole={handleAssignRole}
                   onRevokeRole={handleRevokeRole}
@@ -726,6 +753,12 @@ export function AdminUserDrawer({
         confirmLabel="Resetear 2FA"
         tone="danger"
         onConfirm={handleForce2FAReset}
+      />
+      <AdminForcePasswordResetModal
+        open={forcePasswordResetOpen}
+        onOpenChange={setForcePasswordResetOpen}
+        title={`Cambiar contraseña · ${summaryUser?.email ?? userId}`}
+        onConfirm={handleForcePasswordReset}
       />
       <AdminConfirmDestructiveModal
         open={anonymizeOpen}
@@ -793,6 +826,7 @@ function ProfileTab({
   isSelfTarget: boolean;
   anonymizeError: string | null;
   onForce2FAReset: () => void;
+  onForcePasswordReset: () => void;
   onDeleteUser: () => void;
   onAssignRole: () => void;
   onRevokeRole: (roleCode: string) => void;
@@ -862,6 +896,16 @@ function ProfileTab({
         </div>
 
         <div className="flex items-center gap-2">
+          {canForce2FAReset && (
+            <button
+              type="button"
+              onClick={onForcePasswordReset}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            >
+              <Icon name="shield" size={12} strokeWidth={2.5} />
+              Reset Pass
+            </button>
+          )}
           {canForce2FAReset && (
             <button
               type="button"
@@ -1849,8 +1893,7 @@ function PushTab({
         )}
       </section>
 
-      {subscriptions.length > 0 && (
-        <section className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
+      <section className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4 mt-4">
           <div className="flex items-center justify-between">
             <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
               Compositor de Notificación Push
@@ -2253,7 +2296,6 @@ function PushTab({
             </button>
           </form>
         </section>
-      )}
     </div>
   );
 }

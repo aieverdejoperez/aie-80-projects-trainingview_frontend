@@ -31,7 +31,13 @@ export function PushNotificationToggle() {
           variant={isSubscribed ? 'secondary' : 'primary'}
           loading={loading}
           disabled={isSubscribed}
-          onClick={subscribe}
+          onClick={async () => {
+            try {
+              await subscribe();
+            } catch {
+              // Error is already set in the hook state and displayed above.
+            }
+          }}
         >
           {isSubscribed
             ? 'Notificaciones Push Activadas ✓'

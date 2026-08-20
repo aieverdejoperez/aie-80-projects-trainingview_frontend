@@ -11,6 +11,8 @@ export {
   useSetSeasonStatusMutation,
   useSeasonVisibilityQuery,
   useSetSeasonVisibilityMutation,
+  useCheckSeasonSuffixQuery,
+  useRequestSeasonAccessMutation,
   useActivePlanQuery,
   usePlanDetailQuery,
   usePlanVersionsQuery,

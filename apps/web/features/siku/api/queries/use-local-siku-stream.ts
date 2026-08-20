@@ -68,16 +68,32 @@ export function useLocalSikuStream({
           return;
         }
 
+        const maxBufferSize = ((navigator as any).gpu && (await (navigator as any).gpu.requestAdapter())?.limits?.maxBufferSize) || 0;
+        
+        let modelId = 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
+        let contextWindow = 2048;
+        let prefillChunk = 2048;
+
+        // Si es un dispositivo con buffer limitado (menos de 1GB), usamos Tier 2
+        if (maxBufferSize > 0 && maxBufferSize < 1073741824) {
+          modelId = 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+          contextWindow = 1024;
+          prefillChunk = 512; // Evita picos de RAM al iniciar
+          console.log(`📉 WebGPU TIER 2: Usando modelo ligero ${modelId}`);
+        } else {
+          console.log(`📈 WebGPU TIER 1: Usando modelo completo ${modelId}`);
+        }
+
         const engine = await CreateMLCEngine(
-          'Llama-3.2-1B-Instruct-q4f16_1-MLC', // q4f16_1 usa ~600MB en vez de 800MB
+          modelId,
           {
             initProgressCallback: (progress) => {
               if (active) setModelLoadingProgress(progress.text);
             },
           },
           {
-            // Optimizaciones de RAM (KV Cache) limitando la ventana de contexto
-            context_window_size: 2048,
+            context_window_size: contextWindow,
+            prefill_chunk_size: prefillChunk,
             sliding_window_size: -1,
           },
         );
@@ -85,6 +101,9 @@ export function useLocalSikuStream({
         if (active) {
           engineRef.current = engine;
           setIsModelLoading(false);
+        } else {
+          // Si el componente se desmontó por completo antes de terminar
+          engine.unload().catch(console.error);
         }
       } catch (err) {
         if (active) {
@@ -101,14 +120,20 @@ export function useLocalSikuStream({
     void initEngine();
 
     return () => {
-      active = false;
-      // Optionally destroy engine
+      // NOTA: NO hacemos engine.unload() aquí. 
+      // Queremos que el motor sobreviva en VRAM si el usuario alterna temporalmente a Modo En Línea.
+    };
+  }, [enabled]);
+
+  // Limpieza global al desmontar el componente por completo
+  useEffect(() => {
+    return () => {
       if (engineRef.current) {
         engineRef.current.unload().catch(console.error);
         engineRef.current = null;
       }
     };
-  }, [enabled]);
+  }, []);
 
   const runTurn = useCallback(
     async (history: SikuMessage[]): Promise<void> => {
@@ -142,13 +167,15 @@ export function useLocalSikuStream({
         });
 
         // Add system prompt
-        const systemPrompt = `Eres SIKU, un asistente de entrenamiento impulsado localmente. Responde siempre en español. Contexto: ${surface}`;
+        // SDD Protocol: Simplificar al máximo la carga cognitiva para modelos <= 1B
+        const systemPrompt = `Eres Siku. Eres un asistente de entrenamiento. Responde de forma muy breve, directa y SIEMPRE en español. Contexto: ${surface}`;
         openaiMessages.unshift({ role: 'system', content: systemPrompt });
 
         const chunks = await engineRef.current.chat.completions.create({
           messages: openaiMessages,
           stream: true,
-          temperature: 0.7,
+          // SDD Protocol: Bajar temperatura a 0.2 para evitar alucinaciones en modelos cuantizados
+          temperature: 0.2,
         });
 
         let assistantText = '';
@@ -163,11 +190,31 @@ export function useLocalSikuStream({
         setStreamingText('');
 
         if (assistantText) {
+          const turnId = crypto.randomUUID();
           const assistantMessage: SikuMessage = {
+            id: turnId,
             role: 'assistant',
             content: [{ type: 'text', text: assistantText }],
           };
           setMessages([...history, assistantMessage]);
+
+          // Enviar telemetría al backend
+          const userPrompt = openaiMessages[openaiMessages.length - 1]?.content || '';
+          if (typeof navigator !== 'undefined' && navigator.onLine) {
+            fetch('http://localhost:3005/api/siku/log', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                turnId,
+                userPrompt,
+                sikuResponse: assistantText,
+                modelUsed: 'WebGPU-Local', // Idealmente pasamos el modelo real
+                surfaceContext: surface
+              })
+            }).catch(console.error);
+          } else {
+            console.log('Modo offline: telemetría de Siku omitida.');
+          }
         }
       } catch (err) {
         console.error(err);

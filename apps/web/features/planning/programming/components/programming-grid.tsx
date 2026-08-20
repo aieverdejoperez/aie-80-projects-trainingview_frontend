@@ -22,6 +22,8 @@ function WeekDayColumn({
   onMoveEvent,
   onSelectActivity,
   selectedActivityId,
+  onDeleteEvent,
+  onDuplicateEvent,
 }: {
   cell: ProgrammingDayCell;
   dayIndex: number;
@@ -33,6 +35,8 @@ function WeekDayColumn({
   onMoveEvent?: (eventId: string, targetDateISO: string) => void;
   onSelectActivity?: (activityId: string | null) => void;
   selectedActivityId?: string | null;
+  onDeleteEvent?: (eventId: string) => void;
+  onDuplicateEvent?: (eventId: string) => void;
 }) {
   const [isDragOver, setIsDragOver] = useState(false);
   const isSelected = cell.isSelected;
@@ -224,6 +228,8 @@ export function MonthGrid({
   activeView?: 'month' | 'week' | 'schedule';
   onPrevPeriod?: () => void;
   onNextPeriod?: () => void;
+  onDeleteEvent?: (eventId: string) => void;
+  onDuplicateEvent?: (eventId: string) => void;
 }) {
   const isWeek = activeView === 'week';
 
@@ -249,6 +255,8 @@ export function MonthGrid({
                 onMoveEvent={onMoveEvent}
                 onSelectActivity={onSelectActivity}
                 selectedActivityId={selectedActivityId}
+                onDeleteEvent={onDeleteEvent}
+                onDuplicateEvent={onDuplicateEvent}
               />
             </div>
           ))}
@@ -343,6 +351,8 @@ export function MonthGrid({
                   onMoveEvent={onMoveEvent}
                   onSelectActivity={onSelectActivity}
                   selectedActivityId={selectedActivityId}
+                  onDeleteEvent={onDeleteEvent}
+                  onDuplicateEvent={onDuplicateEvent}
                 />
               </div>
             )),

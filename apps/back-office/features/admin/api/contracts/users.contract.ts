@@ -368,6 +368,27 @@ export async function adminUserForce2FAReset(id: string): Promise<void> {
 	);
 }
 
+export const AdminUserPasswordResetRequestSchema = z
+  .object({
+    newPassword: z.string().min(8),
+    reason: z.string().min(10).max(500),
+  })
+  .strict();
+
+export async function adminUserForcePasswordReset(id: string, payload: { newPassword: string; reason: string }): Promise<void> {
+  const parsed = AdminUserPasswordResetRequestSchema.parse(payload);
+  const response = await apiClient.post(`backoffice/users/${id}/password/reset`, {
+    json: parsed,
+    throwHttpErrors: false,
+  });
+  await ensureMutationSucceeded(
+    response,
+    'No se pudo cambiar la contraseña del usuario.',
+    'No tienes permisos para cambiar la contraseña de este usuario.',
+  );
+}
+
+
 export async function adminUserForceLogout(id: string): Promise<void> {
 	const response = await apiClient.post(`backoffice/users/${id}/force-logout`, {
 		throwHttpErrors: false,

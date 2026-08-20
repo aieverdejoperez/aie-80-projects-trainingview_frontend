@@ -51,35 +51,33 @@ export function OnboardingQuickStart() {
   return (
     <>
       {/* Botón flotante al lado de Siku */}
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Abrir asistente de inicio"
-          className={cn(
-            'fixed z-[35] md:bottom-6 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-5 sm:px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
-            hasSubNav
-              ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
-            isSikuActive ? 'right-[76px] sm:right-24' : 'right-4 sm:right-6',
-          )}
-        >
-          <Zap className="h-5 w-5 fill-current" />
-          <span className="font-semibold tracking-wide">Empezar</span>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Abrir asistente de inicio"
+        className={cn(
+          'fixed z-[35] md:bottom-6 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-5 sm:px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
+          hasSubNav
+            ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
+          isSikuActive ? 'right-[76px] sm:right-24' : 'right-4 sm:right-6',
+        )}
+      >
+        <Zap className="h-5 w-5 fill-current" />
+        <span className="font-semibold tracking-wide">Empezar</span>
 
-          {/* Badge */}
-          <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
-            1
-          </div>
-        </button>
-      )}
+        {/* Badge */}
+        <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
+          1
+        </div>
+      </button>
 
       {/* Panel / Popover */}
       {open && (
         <section
           aria-label="Progreso de inicio"
           className={cn(
-            'fixed right-4 sm:right-6 md:bottom-24 z-[38] flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]',
+            'fixed right-4 sm:right-6 md:bottom-24 z-[95] flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]',
             hasSubNav
               ? 'bottom-[calc(192px+env(safe-area-inset-bottom))]'
               : 'bottom-[calc(138px+env(safe-area-inset-bottom))]',

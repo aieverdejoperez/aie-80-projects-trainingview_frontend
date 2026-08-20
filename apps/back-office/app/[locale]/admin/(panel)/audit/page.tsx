@@ -213,7 +213,7 @@ export default function AdminAuditPage() {
           className={cn(
             'whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
             !categoryFilter
-              ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-black shadow-sm'
+              ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white shadow-sm'
               : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]',
           )}
         >
@@ -227,7 +227,7 @@ export default function AdminAuditPage() {
             className={cn(
               'whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors',
               categoryFilter === c
-                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-black shadow-sm'
+                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white shadow-sm'
                 : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]',
             )}
           >

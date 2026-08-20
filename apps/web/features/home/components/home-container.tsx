@@ -14,12 +14,14 @@
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
 import { sendSikuDailyFeedback } from '../api/siku-feedback';
 import { deriveAthleteLoad, sendSikuLoad } from '../api/siku-load';
 import { HomeView } from './home-view';
 
 export function HomeContainer() {
+  const { isAthlete } = useViewerRole();
   const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
   const { data: daily } = useSikuDailyQuery();
 
@@ -90,6 +92,7 @@ export function HomeContainer() {
       dashboard={dashboardWithDaily}
       loading={isPending}
       isError={isError}
+      isAthlete={isAthlete}
       onRetry={() => void refetch()}
       onSikuApply={turnId ? handleSikuApply : undefined}
       onNewSession={handleNewSession}

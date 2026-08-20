@@ -35,10 +35,12 @@ interface SikuConversationListProps {
 }
 
 export function SikuConversationList({ onSelect }: SikuConversationListProps = {}) {
-  const { data: conversations = [], isLoading } = useSikuConversationsQuery();
+  const { data: conversations = [], isLoading, isPaused } = useSikuConversationsQuery();
   const { mutate: deleteConversation } = useDeleteSikuConversationMutation();
   const { activeConversationId, setActiveConversationId, startNewConversation } = useSikuStore();
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
+
+  const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
 
   return (
     <div className="flex flex-col h-full bg-[color:var(--color-surface-muted)] border-r border-[color:var(--color-border-soft)] w-64 flex-shrink-0">
@@ -57,10 +59,16 @@ export function SikuConversationList({ onSelect }: SikuConversationListProps = {
       </div>
 
       <div className="flex-1 overflow-y-auto p-2 space-y-1">
-        {isLoading ? (
+        {isLoading && !isPaused ? (
           <div className="p-4 text-center">
             <Text size="sm" className="text-[color:var(--color-text-faint)]">
               Cargando...
+            </Text>
+          </div>
+        ) : isOffline && conversations.length === 0 ? (
+          <div className="p-4 text-center">
+            <Text size="sm" className="text-[color:var(--color-text-faint)]">
+              Modo sin conexión. Inicia un nuevo chat con la GPU local.
             </Text>
           </div>
         ) : conversations.length === 0 ? (

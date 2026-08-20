@@ -9,6 +9,7 @@ import { NewSessionModal } from '@/components/planning/programming/new-session-m
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useSportPresentationResolver } from '../../programming/lib/sport-presentation';
+import { useSportsQuery } from '@/shared/sports-catalog';
 import { useScheduleActivityMutation } from '../../activities/api/queries';
 // Las filas del listado son RESUELTAS: llevan su ámbito y su procedencia
 // (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
@@ -32,7 +33,7 @@ import type {
 // Sólo se importan los fixtures de la BIBLIOTECA de plantillas (catálogo de sesiones tipo,
 // que es contenido editorial, no datos del atleta). `DEFAULT_FIGMA_SESSIONS` y
 // `DEFAULT_DAY_TSS` ya no se usan: la semana no se rellena con maqueta.
-import { LIBRARY_ITEMS_BY_SPORT, LIBRARY_SPORTS } from '../api/mocks/weekly-planner-fixtures';
+import { LIBRARY_ITEMS_BY_SPORT } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
   sessions: ResolvedSessionSummary[];
@@ -136,6 +137,7 @@ function WeeklyPlannerBoard({
   creating,
   initialDate,
 }: WeeklyPlannerContainerProps) {
+  const sportsQuery = useSportsQuery();
   const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('lib-swimming');
   const [createdSessions, setCreatedSessions] = useState<WeeklyPlannerSessionItemVM[]>([]);
   /**
@@ -474,13 +476,9 @@ function WeeklyPlannerBoard({
   const resolvePresentation = useSportPresentationResolver();
 
   const activeLibrarySportsList = useMemo(() => {
-    if (!sessions || sessions.length === 0) {
-      return LIBRARY_SPORTS;
-    }
-
     const activeSportsMap = new Map<string, WeeklyPlannerLibrarySportVM>();
 
-    for (const session of sessions) {
+    for (const session of sessions || []) {
       const sportDisciplineId = session.sportId; // For sessions, sportId is the discipline/sport UUID or code
       if (!sportDisciplineId) continue;
 
@@ -501,8 +499,22 @@ function WeeklyPlannerBoard({
     let filtered = Array.from(activeSportsMap.values());
     filtered.sort((a, b) => a.label.localeCompare(b.label));
 
-    return filtered.length > 0 ? filtered : LIBRARY_SPORTS;
-  }, [sessions, resolvePresentation]);
+    if (filtered.length > 0) return filtered;
+
+    // FALLBACK: Use real sports from the database so we have real colors
+    if (sportsQuery.data) {
+      return sportsQuery.data
+        .filter((sport) => sport.isActive)
+        .map((sport) => ({
+          id: `lib-${sport.code}`,
+          label: sport.name,
+          sportId: sport.code,
+          colorHex: sport.colorHex,
+        }));
+    }
+
+    return [];
+  }, [sessions, resolvePresentation, sportsQuery.data]);
 
   useEffect(() => {
     if (activeLibrarySportsList.length > 0) {

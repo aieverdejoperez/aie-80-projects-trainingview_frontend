@@ -86,28 +86,71 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   // la superficie tal cual para que resuelva su System Prompt y Skills desde BD.
   const resolvedSurface: SikuSurface = context.surface as SikuSurface;
 
-  const { data: initialMessagesData, isLoading: isLoadingMessages } =
+  const { data: initialMessagesData, isLoading: isLoadingMessages, isPaused } =
     useSikuConversationMessagesQuery(activeConversationId);
 
   const [localGpuFailed, setLocalGpuFailed] = useState(false);
 
-  // Efecto para priorizar GPU local si está disponible y es rápida
+  // Efecto para escuchar desconexiones de red
   useEffect(() => {
-    const checkLocalGPU = async () => {
-      // Prevención OOM: Evitamos auto-activar WebLLM en móviles (iOS/Android) 
-      // porque descargar 2GB y usar WebGPU suele crashear la pestaña por falta de RAM.
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-      if (isMobile) return;
+    const handleOffline = () => {
+      console.log('App is offline. Auto-enabling Local WebGPU mode.');
+      if (isWebGPUSupported !== false) {
+        setIsLocalMode(true);
+      }
+    };
+    
+    window.addEventListener('offline', handleOffline);
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+       handleOffline();
+    }
 
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [isWebGPUSupported]);
+
+  // Efecto para priorizar GPU local si está disponible y es rápida
+  React.useEffect(() => {
+    const checkLocalGPU = async () => {
       if (typeof navigator !== 'undefined' && navigator.gpu) {
         try {
+          // 1. ¿Ya tiene algún modelo descargado en caché?
+          const { hasModelInCache } = await import('@mlc-ai/web-llm');
+          const isLlamaCached = await hasModelInCache('Llama-3.2-1B-Instruct-q4f16_1-MLC');
+          const isQwenCached = await hasModelInCache('Qwen2.5-0.5B-Instruct-q4f16_1-MLC');
+
+          if (isLlamaCached || isQwenCached) {
+            console.log("📦 Modelo ya instalado en caché detectado. Auto-activando WebGPU sin evaluar hardware.");
+            setIsLocalMode(true);
+            return; // Nos saltamos el resto de comprobaciones
+          }
+
+          // Si estamos offline, no intentamos bajarlo
+          if (!navigator.onLine) return;
+
+          // 2. Si no lo tiene instalado, revisamos si el dispositivo es suficientemente potente para auto-descargarlo
           const adapter = await navigator.gpu.requestAdapter({
             powerPreference: 'high-performance'
           });
           
           if (adapter && !adapter.isFallbackAdapter) {
-            console.log("🚀 GPU local potente detectada. Priorizando WebLLM (Siku Local).");
-            setIsLocalMode(true);
+            // Evaluamos si es móvil
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+            let isPowerfulEnough = true;
+
+            if (isMobile) {
+              const maxBufferSize = adapter.limits.maxBufferSize || 0;
+              if (maxBufferSize <= 256 * 1024 * 1024) {
+                isPowerfulEnough = false;
+                console.log("📱 Móvil estándar sin caché. Evitando descarga automática de WebLLM.");
+              }
+            }
+
+            if (isPowerfulEnough) {
+              console.log("🚀 Hardware potente detectado. Priorizando descarga WebLLM (Siku Local).");
+              setIsLocalMode(true);
+            }
           }
         } catch (e) {
           console.warn("GPU check failed", e);
@@ -236,7 +279,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                 : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)] border-[color:var(--color-border-soft)] hover:text-[color:var(--color-text-strong)]'
             }`}
           >
-            {localGpuFailed ? 'WebGPU No Disponible' : isLocalMode ? 'WebGPU Local' : 'Cloud API'}
+            {localGpuFailed ? 'Modo Sin Conexión No Disponible' : isLocalMode ? 'Modo Sin Conexión' : 'Modo En Línea'}
           </button>
         </div>
       )}
@@ -256,7 +299,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                 : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-faint)] border-[color:var(--color-border-soft)] hover:text-[color:var(--color-text-strong)]'
             } ${isWebGPUSupported === false ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
-            {isLocalMode ? 'WebGPU Local' : 'Cloud API'}
+            {isLocalMode ? 'Modo Sin Conexión' : 'Modo En Línea'}
           </button>
         </div>
       )}
@@ -270,7 +313,15 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
       )}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {isLoadingMessages ? (
+        {isLocalMode && !localStream.isModelLoading && (
+          <div className="flex justify-center mb-2">
+            <div className="bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] text-[color:var(--color-text-faint)] text-[11px] px-3 py-2 rounded-lg text-center max-w-[90%] shadow-sm">
+              Siku está operando mediante procesamiento local. Las respuestas pueden presentar una menor precisión en comparación con la red principal.
+            </div>
+          </div>
+        )}
+
+        {isLoadingMessages && !isPaused ? (
           <div className="flex items-center justify-center h-full">
             <Text size="sm" className="text-[color:var(--color-text-faint)]">
               Cargando mensajes...
@@ -285,13 +336,51 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`rounded-2xl px-4 py-2.5 max-w-[85%] text-sm ${
+                  className={`rounded-2xl px-4 py-2.5 max-w-[85%] text-sm relative group ${
                     m.role === 'user'
                       ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] rounded-tr-sm'
                       : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] rounded-tl-sm shadow-sm'
                   }`}
                 >
                   {renderContent(m.content)}
+                  {m.role === 'assistant' && (
+                    <div className="absolute -bottom-6 left-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                      <button
+                        title="Buena respuesta"
+                        onClick={() => {
+                          if (typeof navigator !== 'undefined' && navigator.onLine) {
+                            fetch('http://localhost:3005/api/siku/feedback', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ turnId: m.id || 'unknown', feedbackValue: 1 })
+                            }).catch(console.error);
+                          } else {
+                            console.log('Modo offline: feedback omitido.');
+                          }
+                        }}
+                        className="text-[color:var(--color-text-faint)] hover:text-green-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
+                      >
+                        👍
+                      </button>
+                      <button
+                        title="Mala respuesta o alucinación"
+                        onClick={() => {
+                          if (typeof navigator !== 'undefined' && navigator.onLine) {
+                            fetch('http://localhost:3005/api/siku/feedback', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ turnId: m.id || 'unknown', feedbackValue: -1 })
+                            }).catch(console.error);
+                          } else {
+                            console.log('Modo offline: feedback omitido.');
+                          }
+                        }}
+                        className="text-[color:var(--color-text-faint)] hover:text-red-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
+                      >
+                        👎
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             ))

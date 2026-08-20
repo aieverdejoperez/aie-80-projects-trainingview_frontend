@@ -19,6 +19,7 @@ export function SessionChip({
   isActivitySelected?: boolean;
 }) {
   return (
+    <div data-event-id={chip.eventId} className="contents">
     <SessionCard
       // Sin título, el chip se queda con su código de deporte. Antes caía a un mapa de
       // nombres escrito a mano dentro del propio view —el que se ha retirado con la barra
@@ -53,6 +54,7 @@ export function SessionChip({
           : undefined
       }
     />
+    </div>
   );
 }
 

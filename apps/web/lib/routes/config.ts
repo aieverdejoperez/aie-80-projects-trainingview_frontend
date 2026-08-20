@@ -292,6 +292,12 @@ export const routesConfig = {
           kind: 'app-screen',
           analytics: 'app.relationships.view',
         },
+        myTeam: {
+          path: 'my-team',
+          kind: 'app-screen',
+          slice: { feature: 'planning/my-team', screen: 'my-team' },
+          analytics: 'app.my-team.view',
+        },
         // Bandeja de INVITACIONES RECIBIDAS: la pantalla de llegada que faltaba en todo el
         // producto (docs/specs/PERSONAL_Y_TEAMS_ANALISIS.md §2.1, paso 6). Se podía invitar
         // desde Personal, desde Atletas y desde Teams, y no había ni bandeja ni forma de
@@ -529,21 +535,6 @@ export const routesConfig = {
                   slice: { feature: 'performance', screen: 'performance' },
                   analytics: 'app.planning.performance.view',
                 },
-                myTeam: {
-                  path: 'my-team',
-                  kind: 'app-screen',
-                  slice: { feature: 'planning/my-team', screen: 'my-team' },
-                  analytics: 'app.planning.my-team.view',
-                },
-                myCoaches: {
-                  path: 'my-coaches',
-                  kind: 'app-screen',
-                  slice: {
-                    feature: 'planning/my-coaches',
-                    screen: 'my-coaches',
-                  },
-                  analytics: 'app.planning.my-coaches.view',
-                },
               },
             },
             // ── Rutas legacy SIN slug (compatibilidad de deep-links) ──
@@ -592,16 +583,6 @@ export const routesConfig = {
               path: 'performance',
               kind: 'static',
               analytics: 'app.planning.performance.redirect',
-            },
-            myTeam: {
-              path: 'my-team',
-              kind: 'static',
-              analytics: 'app.planning.my-team.redirect',
-            },
-            myCoaches: {
-              path: 'my-coaches',
-              kind: 'static',
-              analytics: 'app.planning.my-coaches.redirect',
             },
           },
         },

@@ -313,6 +313,12 @@ export interface ProgrammingViewProps {
   // biome-ignore format: TypeScript import() type does not support trailing comma
   openedSessionPlan?: import('../api/contracts/programming-view.contract').ProgrammingEvent['sessionPlan'];
   onCloseSession?: () => void;
+  onDeleteEvent?: (eventId: string) => void;
+  onDuplicateEvent?: (eventId: string) => void;
+  /**
+   * Slot para incrustar el asistente de IA sin que el tablero conozca su implementación
+   */
+  aiAssistantSlot?: React.ReactNode;
   sikuSlot?: React.ReactNode;
   librarySlot?: React.ReactNode;
 }

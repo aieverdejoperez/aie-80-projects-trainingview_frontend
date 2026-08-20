@@ -98,7 +98,7 @@ export function HomeView(props: HomeViewProps) {
           recupera la proporción del Figma. */}
       <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex min-w-0 flex-col gap-5">
-            <OnboardingCard />
+            <OnboardingCard isAthlete={props.isAthlete} />
             {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
             <TodayScheduleCard {...props} />
           )}
@@ -469,7 +469,7 @@ function KpiStrip({ stats }: { stats: HomeStat[] }) {
 
 // ─── Onboarding Checklist ──────────────────────────────────────────────────
 
-function OnboardingCard() {
+function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
   const [expandedStep, setExpandedStep] = useState<number>(0);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
 
@@ -477,38 +477,65 @@ function OnboardingCard() {
     setExpandedStep((prev) => (prev === index ? -1 : index));
   };
 
-  const steps = [
-    {
-      title: 'Configura tu perfil de entrenador',
-      description: 'Añade una foto, tu especialidad y una biografía para que tus deportistas te conozcan mejor.',
-      actionLabel: 'Completar perfil',
-      href: ROUTES.app.settings.profile(),
-    },
-    {
-      title: 'Invita a tus primeros deportistas',
-      description: 'Gestiona los entrenamientos de tus deportistas invitándolos a unirse a tu equipo en TrainingView.',
-      actionLabel: 'Invitar deportistas',
-      href: ROUTES.app.athletes(),
-    },
-    {
-      title: 'Conecta tus dispositivos',
-      description: 'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
-      actionLabel: 'Conectar aplicaciones',
-      href: ROUTES.app.settings.integrations(),
-    },
-    {
-      title: 'Crea tu primera plantilla',
-      description: 'Ahorra tiempo guardando tus entrenamientos más frecuentes en la biblioteca de sesiones.',
-      actionLabel: 'Ir a biblioteca',
-      href: ROUTES.app.season.library(),
-    },
-    {
-      title: 'Explora SIKU, tu asistente IA',
-      description: 'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
-      actionLabel: 'Abrir calendario',
-      href: ROUTES.app.season.programming(),
-    },
-  ];
+  const steps = isAthlete
+    ? [
+        {
+          title: 'Configura tu perfil de deportista',
+          description: 'Añade una foto, tus marcas y una biografía para que te conozcan mejor.',
+          actionLabel: 'Completar perfil',
+          href: ROUTES.app.settings.profile(),
+        },
+        {
+          title: 'Conecta tus dispositivos',
+          description: 'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
+          actionLabel: 'Conectar aplicaciones',
+          href: ROUTES.app.settings.integrations(),
+        },
+        {
+          title: 'Encuentra a tu entrenador',
+          description: 'Únete a un equipo o busca un entrenador para empezar a recibir tu planificación.',
+          actionLabel: 'Buscar entrenador',
+          href: ROUTES.app.relationships(),
+        },
+        {
+          title: 'Explora SIKU, tu asistente IA',
+          description: 'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
+          actionLabel: 'Abrir calendario',
+          href: ROUTES.app.season.programming(),
+        },
+      ]
+    : [
+        {
+          title: 'Configura tu perfil de entrenador',
+          description: 'Añade una foto, tu especialidad y una biografía para que tus deportistas te conozcan mejor.',
+          actionLabel: 'Completar perfil',
+          href: ROUTES.app.settings.profile(),
+        },
+        {
+          title: 'Invita a tus primeros deportistas',
+          description: 'Gestiona los entrenamientos de tus deportistas invitándolos a unirse a tu equipo en TrainingView.',
+          actionLabel: 'Invitar deportistas',
+          href: ROUTES.app.athletes(),
+        },
+        {
+          title: 'Conecta tus dispositivos',
+          description: 'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
+          actionLabel: 'Conectar aplicaciones',
+          href: ROUTES.app.settings.integrations(),
+        },
+        {
+          title: 'Crea tu primera plantilla',
+          description: 'Ahorra tiempo guardando tus entrenamientos más frecuentes en la biblioteca de sesiones.',
+          actionLabel: 'Ir a biblioteca',
+          href: ROUTES.app.season.library(),
+        },
+        {
+          title: 'Explora SIKU, tu asistente IA',
+          description: 'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
+          actionLabel: 'Abrir calendario',
+          href: ROUTES.app.season.programming(),
+        },
+      ];
 
   return (
     <Card className="flex flex-col gap-4">

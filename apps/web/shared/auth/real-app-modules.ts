@@ -230,6 +230,11 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // Reutiliza este mismo mecanismo de filtrado porque es puramente por
   // fragmento de path — no importa que el origen no sea AppApi.
   siku: ['api/siku/stream'],
+  // Notifications — AppApi (grupo /api/v1/notifications)
+  notifications: [
+    'POST notifications/push-subscriptions$',
+    'POST notifications/push-permission-response$'
+  ],
 };
 
 /** ¿El módulo `key` (p.ej. 'auth') está configurado como real? */

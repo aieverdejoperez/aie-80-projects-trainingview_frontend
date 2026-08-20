@@ -26,6 +26,7 @@ const STORAGE_KEYS = {
   INSTALLATION_SOURCE: 'tv_installation_source',
   LAST_SYNC_AT: 'tv_device_last_sync_at',
   LAST_SYNC_USER: 'tv_device_last_sync_user',
+  PUSH_ENDPOINT: 'tv_push_endpoint',
 };
 
 export function getOrInitDeviceId(): string {
@@ -137,6 +138,11 @@ export function collectDeviceTelemetry(): DeviceTelemetryData {
     } catch {}
   }
 
+  const pushEndpoint =
+    typeof localStorage !== 'undefined'
+      ? (localStorage.getItem(STORAGE_KEYS.PUSH_ENDPOINT) ?? undefined)
+      : undefined;
+
   const firstSeenAt =
     (typeof localStorage !== 'undefined'
       ? localStorage.getItem(STORAGE_KEYS.FIRST_SEEN_AT)
@@ -162,6 +168,7 @@ export function collectDeviceTelemetry(): DeviceTelemetryData {
     language,
     timeZone,
     firstSeenAt,
+    pushEndpoint,
   };
 }
 
@@ -213,3 +220,12 @@ export function initDeviceTracker(): void {
   // Sincronizar en carga inicial
   syncDeviceTelemetry();
 }
+
+export function registerPushEndpoint(endpoint: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.PUSH_ENDPOINT, endpoint);
+    syncDeviceTelemetry(true);
+  } catch {}
+}
+

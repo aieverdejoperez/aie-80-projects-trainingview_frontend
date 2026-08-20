@@ -1,8 +1,9 @@
 'use client';
 
 import { apiClient } from '@/lib/api/client';
+import { detectIsStandalone } from '@/lib/telemetry/device-tracker';
 import { getOrInitDeviceId } from '@/lib/telemetry/device-tracker';
-import { Button, Text } from '@/shared/ui';
+import { Button, Text, toast } from '@/shared/ui';
 import { useEffect, useState } from 'react';
 import { usePushNotifications } from '../usePushNotifications';
 
@@ -24,6 +25,9 @@ async function reportPermissionResponse(deviceId: string, permission: Permission
 
 function shouldShowPrompt(): boolean {
   if (typeof window === 'undefined') return false;
+
+  // Don't show if not in standalone (PWA) mode
+  if (!detectIsStandalone()) return false;
 
   // Don't show if browser doesn't support push
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
@@ -59,8 +63,6 @@ export function PushPromptBanner() {
   const [loading, setLoading] = useState(false);
   const { subscribe } = usePushNotifications();
 
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
   useEffect(() => {
     // Delay slightly to avoid layout shift on app start
     const timer = setTimeout(() => {
@@ -75,7 +77,6 @@ export function PushPromptBanner() {
 
   const handleActivate = async () => {
     setLoading(true);
-    setErrorMsg(null);
     try {
       await subscribe();
 
@@ -84,7 +85,7 @@ export function PushPromptBanner() {
       await reportPermissionResponse(deviceId, 'granted');
       localStorage.setItem(STORAGE_KEY_RESPONDED, 'granted');
       setVisible(false);
-    } catch (err) {
+      } catch (err: unknown) {
       // The subscribe() function handles its own errors.
       // If the native permission was denied, mark it
       if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
@@ -93,7 +94,8 @@ export function PushPromptBanner() {
         localStorage.setItem(STORAGE_KEY_RESPONDED, 'denied');
         setVisible(false);
       } else {
-        setErrorMsg(err instanceof Error ? err.message : String(err));
+        const msg = err instanceof Error ? err.message : 'Error desconocido al activar notificaciones';
+        toast.error('No se pudo activar las notificaciones', { description: msg });
       }
     } finally {
       setLoading(false);
@@ -123,11 +125,6 @@ export function PushPromptBanner() {
               Recibe alertas de entrenamientos, mensajes y recordatorios al instante en tu
               dispositivo.
             </Text>
-            {errorMsg && (
-              <Text as="p" size="xs" tone="danger" className="mt-2 font-semibold">
-                Error: {errorMsg}
-              </Text>
-            )}
           </div>
         </div>
         <div className="mt-4 flex items-center justify-end gap-3">

@@ -58,6 +58,14 @@ export const TOP_NAV: TopNavSection[] = [
     roles: ALL_ROLES,
   },
   {
+    id: 'mi-equipo',
+    label: 'Teams',
+    icon: 'team',
+    route: ROUTES.app.myTeam(),
+    roles: ALL_ROLES,
+  },
+
+  {
     id: 'atletas',
     label: 'Atletas',
     icon: 'team',
@@ -138,19 +146,6 @@ export const TOP_NAV: TopNavSection[] = [
         label: 'Sesiones',
         route: ROUTES.app.season.bySeason.programming.week.edit(),
         icon: 'session',
-      },
-      {
-        id: 'teams',
-        label: 'Teams',
-        route: ROUTES.app.season.bySeason.myTeam(),
-        icon: 'team',
-        dividerBefore: true,
-      },
-      {
-        id: 'personal',
-        label: 'Personal',
-        route: ROUTES.app.season.bySeason.myCoaches(),
-        icon: 'profile',
       },
       {
         id: 'performance',

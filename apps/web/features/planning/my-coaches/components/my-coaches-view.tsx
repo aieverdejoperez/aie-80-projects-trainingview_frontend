@@ -249,7 +249,7 @@ export function MyCoachesView({
     <div
       data-page-id="PAGE-R014-MyCoaches"
       data-figma-frame="R014"
-      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
+      className="flex flex-col gap-6"
     >
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-2">

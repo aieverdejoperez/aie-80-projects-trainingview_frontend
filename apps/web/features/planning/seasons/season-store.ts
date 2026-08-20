@@ -169,6 +169,7 @@ export function useSubjectSeasons(subject: Subject, userId?: string | null): Sea
   const seasons = useOwnedSeasons(userId);
   const ownerUserId = useSeasonStore((s) => s.ownerUserId);
   const effectiveUserId = userId ?? ownerUserId;
+  const activeRole = useActiveRoleStore((s) => s.role);
 
   return useMemo(() => {
     if (subject.kind === 'athlete') {
@@ -177,12 +178,25 @@ export function useSubjectSeasons(subject: Subject, userId?: string | null): Sea
     if (subject.kind === 'group') {
       return seasons.filter((s) => Boolean(s.group_id && isEntityMatchSlug(s.group_id, subject.id)));
     }
-    return seasons.filter(
-      (s) =>
-        (!s.athlete_id && !s.group_id) ||
-        Boolean(effectiveUserId && s.athlete_id && isEntityMatchSlug(s.athlete_id, effectiveUserId)),
-    );
-  }, [seasons, subject, effectiveUserId]);
+
+    const isCoachMode = activeRole === 'entrenador' || activeRole === 'empresa';
+
+    return seasons.filter((s) => {
+      // Las temporadas genéricas (sin atleta ni grupo) se muestran en todos los modos
+      if (!s.athlete_id && !s.group_id) return true;
+
+      const isMyPersonalSeason = Boolean(effectiveUserId && s.athlete_id && isEntityMatchSlug(s.athlete_id, effectiveUserId));
+
+      if (isCoachMode) {
+        // En modo entrenador, ve TODAS las temporadas que gestiona,
+        // MENOS su temporada personal
+        return !isMyPersonalSeason;
+      }
+
+      // En modo deportista (o null), SOLO ve su temporada personal.
+      return isMyPersonalSeason;
+    });
+  }, [seasons, subject, effectiveUserId, activeRole]);
 }
 
 export function useSeasonsHydrated(userId?: string | null): boolean {
