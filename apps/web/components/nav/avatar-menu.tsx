@@ -9,6 +9,7 @@ import { useSeasonStore } from '@/features/planning/seasons';
 import { useAuthStore } from '@/lib/auth/store';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
+import { detectIsStandalone } from '@/lib/telemetry/device-tracker';
 import { cn } from '@/lib/utils/cn';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -25,6 +26,7 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
   const queryClient = useQueryClient();
   const logout = useAuthStore((s) => s.logout);
   const { isSubscribed, subscribe, loading: pushLoading } = usePushNotifications();
+  const [isStandalone, setIsStandalone] = useState(false);
   const [pushSupported, setPushSupported] = useState(false);
 
   // TV-142: notifica al backend para revocar el refresh-token. Es idempotente:
@@ -54,6 +56,7 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
     'TV';
 
   useEffect(() => {
+    setIsStandalone(detectIsStandalone());
     setPushSupported('serviceWorker' in navigator && 'PushManager' in window);
   }, []);
 
@@ -179,7 +182,7 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
           onClick={() => go(ROUTES.app.settings.subscription())}
         />
         <MenuRow icon="help" label="Centro de ayuda" onClick={() => go(ROUTES.landing.support())} />
-        {pushSupported && (
+        {isStandalone && pushSupported && (
           <MenuRow
             icon={isSubscribed ? 'check' : 'bell'}
             label={

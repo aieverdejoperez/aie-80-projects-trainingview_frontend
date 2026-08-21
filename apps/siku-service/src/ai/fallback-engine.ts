@@ -26,7 +26,7 @@ async function getFallbackModel() {
   return context;
 }
 
-export async function askSikuWithFallback(prompt: string): Promise<{ text: string, usage: any, modelUsed: string }> {
+export async function askSikuWithFallback(prompt: string, systemPrompt?: string): Promise<{ text: string, usage: any, modelUsed: string }> {
   // --- A. Kill Switch Check ---
   try {
     const ksRow = await prisma.sikuAdminSetting.findUnique({ where: { key: 'kill_switch' } });
@@ -79,6 +79,7 @@ export async function askSikuWithFallback(prompt: string): Promise<{ text: strin
     console.log(`Intentando inferencia en GPU principal (${primaryProviderType} -> ${primaryModelName})...`);
     const { text, usage } = await generateText({
       model: primaryGpuProvider(primaryModelName) as any,
+      system: systemPrompt,
       prompt,
       maxTokens: 500,
       abortSignal: AbortSignal.timeout(5000), // Si la GPU tarda más de 5s, asumimos caída

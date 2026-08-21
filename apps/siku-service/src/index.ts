@@ -30,8 +30,11 @@ app.get('/api/siku/daily', async (c) => {
   // Aquí iría la lógica para leer la fatiga (TSB) del usuario y generar el prompt.
   const prompt = "El atleta tiene un TSB de -13 y ha entrenado 3 veces esta semana. Dame su directriz diaria.";
   
+  // Regla de vocabulario empático para SIKU
+  const systemPrompt = "Cuando hables con el usuario (rol athlete), NUNCA uses los términos macrociclo, mesociclo, microciclo o planificación. Tradúcelos al vuelo como: Tu plan principal, Tu bloque de entrenamiento, Tu semana, Tu plan. Cuando hables con un coach, mantén la jerga académica.";
+  
   // Usamos el motor principal con fallback automático
-  const { text: recomendacion, modelUsed } = await askSikuWithFallback(prompt);
+  const { text: recomendacion, modelUsed } = await askSikuWithFallback(prompt, systemPrompt);
 
   return c.json({
     message: recomendacion,
@@ -102,15 +105,18 @@ app.post('/api/siku/stream', async (c) => {
       break;
     }
   }
+    
+    // Regla de vocabulario empático para SIKU
+    const systemPrompt = "Cuando hables con el usuario (rol athlete), NUNCA uses los términos macrociclo, mesociclo, microciclo o planificación. Tradúcelos al vuelo como: Tu plan principal, Tu bloque de entrenamiento, Tu semana, Tu plan. Cuando hables con un coach, mantén la jerga académica.";
+    
+    return stream(c, async (streamWriter) => {
+      // Marcamos la respuesta como SSE
+      c.header('Content-Type', 'text/event-stream');
+      c.header('Cache-Control', 'no-cache');
+      c.header('Connection', 'keep-alive');
   
-  return stream(c, async (streamWriter) => {
-    // Marcamos la respuesta como SSE
-    c.header('Content-Type', 'text/event-stream');
-    c.header('Cache-Control', 'no-cache');
-    c.header('Connection', 'keep-alive');
-
-    try {
-      const { text, usage, modelUsed } = await askSikuWithFallback(userMessage);
+      try {
+        const { text, usage, modelUsed } = await askSikuWithFallback(userMessage, systemPrompt);
       
       // Simulamos streaming chunk by chunk para compatibilidad con el UI
       const chunks = text.split(' ');
