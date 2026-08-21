@@ -168,7 +168,8 @@ export function CommunityView({
                       </div>
                       <Button
                         size="sm"
-                        variant={group.isMember ? 'outline' : 'primary'}
+                        variant={group.isMember ? 'secondary' : 'primary'}
+                        eventId="social.community.group.toggle"
                         className="mt-2 w-full"
                         onClick={() => onToggleGroup(group.id, group.isMember)}
                       >
@@ -204,8 +205,9 @@ export function CommunityView({
                     </div>
                     <Button
                       size="sm"
-                      variant={event.attending ? 'solid' : 'outline'}
-                      tone={event.attending ? 'success' : 'base'}
+                      variant={event.attending ? 'primary' : 'secondary'}
+                      eventId="social.community.event.rsvp"
+                      
                       onClick={() => onRsvpEvent(event.id)}
                     >
                       {event.attending ? 'Asistiré' : 'Apuntarse'}
@@ -220,3 +222,6 @@ export function CommunityView({
     </div>
   );
 }
+
+
+

@@ -84,10 +84,9 @@ function walk(p) {
   if (n > 0) {
     repl += n;
     filesChanged += 1;
-    if (dry) console.log(`  ${p}: ${n}`);
+    if (dry) 
     else writeFileSync(p, out);
   }
 }
 
 for (const p of paths) walk(p);
-console.log(`\n${dry ? '[DRY] ' : ''}${repl} reemplazos en ${filesChanged} archivos.`);

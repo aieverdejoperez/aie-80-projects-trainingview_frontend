@@ -53,7 +53,7 @@ export function HomeView(props: HomeViewProps) {
 
   if (isError || !dashboard) {
     return (
-      <div className="mx-auto flex min-h-[400px] w-full max-w-[1368px] flex-col items-center justify-center gap-4 py-16 text-center">
+      <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 py-16 text-center">
         <div className="flex size-14 items-center justify-center rounded-full bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
           <Icon name="alert-triangle" size={28} />
         </div>
@@ -81,7 +81,7 @@ export function HomeView(props: HomeViewProps) {
 
   return (
     <div
-      className="mx-auto flex w-full max-w-[1368px] flex-col"
+      className="flex w-full flex-col"
       data-page-id="PAGE-R005.C001-home-dashboard"
       data-figma-frame="19681:28040"
     >
@@ -1848,7 +1848,7 @@ function HomeSkeleton() {
   const box =
     'animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]';
   return (
-    <div className="mx-auto flex w-full max-w-[1368px] flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <div className={cn(box, 'h-[47px]')} />
       <div className={cn(box, 'h-[55px]')} />
       {/* Mismo alto y misma forma que la banda de verdad —UN bloque, no cinco— porque un

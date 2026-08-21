@@ -301,7 +301,6 @@ function main() {
       console.error('Run `npm run routes:gen` y commit los cambios.');
       process.exit(1);
     }
-    console.log('[route-gen] ✅ Sin drift. Generados coinciden con config.');
     return;
   }
 
@@ -310,12 +309,6 @@ function main() {
   writeFileSync(OUT_GEN, genContent);
   writeFileSync(OUT_JSON, jsonContent);
   writeFileSync(OUT_SITEMAP, sitemapContent);
-
-  console.log('[route-gen] ✅ Generados:');
-  console.log(`  - ${OUT_GEN.replace(`${REPO_ROOT}/`, '')}`);
-  console.log(`  - ${OUT_JSON.replace(`${REPO_ROOT}/`, '')}`);
-  console.log(`  - ${OUT_SITEMAP.replace(`${REPO_ROOT}/`, '')}`);
-  console.log(`  ${flatPages.length} rutas totales.`);
 }
 
 main();

@@ -161,7 +161,6 @@ function processFile(file) {
   if (count > 0) {
     filesChanged += 1;
     if (dry) {
-      console.log(`  ${file}: ${count} (dry)`);
     } else {
       writeFileSync(file, out);
     }
@@ -172,51 +171,30 @@ for (const p of paths) walk(p);
 
 // ----------------------------- Reporte -----------------------------
 function printMapTable(title, map, valueKey) {
-  console.log(`\n${title}`);
   const rows = [...map.entries()].sort((a, b) => b[1].count - a[1].count);
   if (rows.length === 0) {
-    console.log('  (ninguno)');
     return;
   }
   for (const [from, info] of rows) {
-    console.log(
-      `  ${String(info.count).padStart(4)}×  ${from.padEnd(22)} → ${info.to}   (${info[valueKey]})`,
-    );
   }
 }
 
 function printLeftTable(title, map) {
-  console.log(`\n${title}`);
   const rows = [...map.entries()].sort((a, b) => b[1] - a[1]);
   if (rows.length === 0) {
-    console.log('  (ninguno)');
     return;
   }
   for (const [from, n] of rows) {
-    console.log(`  ${String(n).padStart(4)}×  ${from}`);
   }
 }
-
-console.log(`\n${dry ? '[DRY] ' : ''}=== TRACKING (letter-spacing) ===`);
 printMapTable('Mapeados (tracking-[Xem] → tracking-<name>):', trackingMapped, 'em');
 printLeftTable('Dejados (var() / px / no-em):', trackingLeft);
-
-console.log(`\n${dry ? '[DRY] ' : ''}=== LEADING (line-height) ===`);
 printMapTable('Mapeados (leading-[N] → leading-<name>):', leadingMapped, 'n');
 printLeftTable('Dejados (var() / px / no-unitless):', leadingLeft);
 
 if (trackingUnmapped.size > 0 || leadingUnmapped.size > 0) {
-  console.log('\nValores SIN mapear (parseables pero fuera de escala — revisar):');
   for (const [v, n] of [...trackingUnmapped.entries()].sort((a, b) => b[1] - a[1])) {
-    console.log(`  ${v} ×${n}`);
   }
   for (const [v, n] of [...leadingUnmapped.entries()].sort((a, b) => b[1] - a[1])) {
-    console.log(`  ${v} ×${n}`);
   }
 }
-
-console.log(
-  `\n${dry ? '[DRY] ' : ''}Totales: ${trackingReplacements} tracking + ${leadingReplacements} leading = ${
-    trackingReplacements + leadingReplacements
-  } reemplazos en ${filesChanged} archivos.`,
-);

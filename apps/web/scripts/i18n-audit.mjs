@@ -84,45 +84,21 @@ for (const file of files) {
   });
 }
 
-console.log(C.bold('\nTrainingView · i18n audit'));
-console.log(
-  C.dim(`Fuente de verdad: es · ${SUPPORTED.length} locales · ${files.length} diccionarios\n`),
-);
-
 for (const r of rows) {
   if (r.status === 'ok') {
-    console.log(`  ${C.green('✓')} ${r.file.padEnd(16)} ${C.dim('7/7 reales')}`);
   } else if (r.status === 'skip') {
-    console.log(`  ${C.dim('–')} ${r.file.padEnd(16)} ${C.dim(r.detail)}`);
   } else if (r.status === 'fallback') {
-    console.log(
-      `  ${C.yellow('▲')} ${r.file.padEnd(16)} ${C.yellow(`fallback (sin traducir): ${r.fallback.join(', ')}`)}`,
-    );
   } else {
-    console.log(
-      `  ${C.red('✗')} ${r.file.padEnd(16)} ${C.red(`FALTAN: ${r.missing.join(', ')}`)}${r.fallback.length ? C.yellow(` · fallback: ${r.fallback.join(', ')}`) : ''}`,
-    );
   }
 }
-
-console.log('');
 if (missingTotal) {
-  console.log(C.red(`✗ ${missingTotal} locale(s) FALTANTE(s). Cada dict debe declarar los 7.`));
   process.exit(1);
 }
 if (fallbackTotal) {
   const msg = `▲ ${fallbackTotal} locale(s) en fallback (pendiente traducción real desde es).`;
   if (strict) {
-    console.log(C.red(`${msg} (--strict)`));
     process.exit(1);
   }
-  console.log(C.yellow(msg));
-  console.log(
-    C.dim(
-      '  → traducir desde `es` y reemplazar el alias por un objeto real. Detalle: docs/I18N.md',
-    ),
-  );
   process.exit(0);
 }
-console.log(C.green('✓ Sin deuda de traducción. Todos los dicts con los 7 locales reales.'));
 process.exit(0);

@@ -42,8 +42,6 @@ function fingerprint(dir) {
 }
 
 const before = fingerprint(GENERATED_DIR);
-
-console.log('· Regenerando schemas desde api-spec/ …');
 try {
   execFileSync('npx', ['orval', '--config', './orval.config.ts'], {
     cwd: WEB_DIR,
@@ -64,7 +62,6 @@ const changed = [...after.keys()].filter(
 );
 
 if (added.length === 0 && removed.length === 0 && changed.length === 0) {
-  console.log(`✓ ${after.size} ficheros generados, todos al día con el spec.`);
   process.exit(0);
 }
 

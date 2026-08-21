@@ -83,9 +83,7 @@ export function useLocalSikuStream({
           modelId = 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
           contextWindow = 1024;
           prefillChunk = 512; // Evita picos de RAM al iniciar
-          console.log(`📉 WebGPU TIER 2: Usando modelo ligero ${modelId}`);
         } else {
-          console.log(`📈 WebGPU TIER 1: Usando modelo completo ${modelId}`);
         }
 
         const engine = await CreateMLCEngine(
@@ -176,6 +174,21 @@ export function useLocalSikuStream({
         const systemPrompt = `Eres Siku. Eres un asistente de entrenamiento. Responde de forma muy breve, directa y SIEMPRE en español. Contexto: ${surface}`;
         openaiMessages.unshift({ role: 'system', content: systemPrompt });
 
+        // Kill Switch check
+        const SIKU_SERVICE_URL = process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+        if (typeof navigator !== 'undefined' && navigator.onLine) {
+          try {
+            const statusRes = await fetch(`${SIKU_SERVICE_URL}/api/siku/status`);
+            const statusData = await statusRes.json();
+            if (!statusData.enabled) {
+              throw new Error(statusData.message || 'SIKU desactivado');
+            }
+          } catch (e: any) {
+            if (e.message && e.message.includes('desactivado')) throw e;
+            // Si hay error de red ignoramos el check (fallback de verdad)
+          }
+        }
+
         const chunks = await engineRef.current.chat.completions.create({
           messages: openaiMessages,
           stream: true,
@@ -184,8 +197,14 @@ export function useLocalSikuStream({
         });
 
         let assistantText = '';
+        let inputTokens = 0;
+        let outputTokens = 0;
         for await (const chunk of chunks) {
           const delta = chunk.choices[0]?.delta.content || '';
+          if (chunk.usage) {
+             inputTokens = chunk.usage.prompt_tokens;
+             outputTokens = chunk.usage.completion_tokens;
+          }
           if (delta) {
             assistantText += delta;
             setStreamingText((prev) => prev + delta);
@@ -206,25 +225,23 @@ export function useLocalSikuStream({
           // Enviar telemetría al backend
           const userPrompt = openaiMessages[openaiMessages.length - 1]?.content || '';
           if (typeof navigator !== 'undefined' && navigator.onLine) {
-            fetch('http://localhost:3005/api/siku/log', {
+            fetch(`${SIKU_SERVICE_URL}/api/siku/log`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 turnId,
                 userPrompt,
                 sikuResponse: assistantText,
-                modelUsed: 'WebGPU-Local', // Idealmente pasamos el modelo real
+                modelUsed: 'WebGPU-Local',
                 surfaceContext: surface,
+                inputTokens,
+                outputTokens,
               }),
             }).catch(console.error);
-          } else {
-            console.log('Modo offline: telemetría de Siku omitida.');
           }
         }
       } catch (err) {
         if (!isStreamingRef.current) {
-          // Fue interrumpido manualmente, no hacemos nada
-          console.log('Generación local detenida por el usuario.');
           return;
         }
         console.error(err);
@@ -257,7 +274,7 @@ export function useLocalSikuStream({
     if (engineRef.current) {
       engineRef.current.interruptGenerate();
     }
-    
+
     setStreamingText((currentStreamingText) => {
       if (currentStreamingText) {
         const partialMessage: SikuMessage = {

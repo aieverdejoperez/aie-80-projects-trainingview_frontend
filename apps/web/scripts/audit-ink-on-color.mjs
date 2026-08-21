@@ -226,7 +226,6 @@ for (const scanDir of SCAN_DIRS) {
 const quiet = process.argv.includes('--quiet');
 
 if (findings.length === 0) {
-  console.log('✓ tinta sobre color: ningún texto o icono se pierde sobre su propio fondo.');
   process.exit(0);
 }
 

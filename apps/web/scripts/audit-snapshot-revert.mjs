@@ -135,44 +135,18 @@ for (const path of changed) {
 }
 
 if (findings.length === 0) {
-  console.log(
-    `✓ snapshot-revert: ningún archivo de ${head} es una copia de una versión superada de ${base}.`,
-  );
   process.exit(0);
 }
 
 const verb = declared ? 'AVISO' : 'ERROR';
-console.log(
-  `\n${verb} snapshot-revert: ${findings.length} archivo(s) vuelven a un estado que ${base} ya superó.\n`,
-);
 
 for (const f of findings) {
-  console.log(`  ${f.path}`);
-  console.log(`    es idéntico a: ${f.commit}`);
-  console.log(`    y se llevaría por delante ${f.overwritten.length} commit(s) de ${base}:`);
-  for (const c of f.overwritten.slice(0, 8)) console.log(`      - ${c}`);
-  if (f.overwritten.length > 8) console.log(`      … y ${f.overwritten.length - 8} más`);
-  console.log('');
+  for (const c of f.overwritten.slice(0, 8)) 
+  if (f.overwritten.length > 8) 
 }
 
 if (declared) {
-  console.log('La rama declara REVERT-OK: se acepta como vuelta atrás deliberada.\n');
   process.exit(0);
 }
-
-console.log(
-  [
-    'Esto no es un cambio: es una restauración de un estado anterior del archivo.',
-    'Así fue como beta perdió el botón de plantillas y el aviso de perfil incompleto',
-    'el 2026-07-29, con CI en verde.',
-    '',
-    'Qué hacer:',
-    '  1. Integra sobre la versión vigente en vez de sobrescribirla: parte del archivo',
-    '     de la base y vuelve a aplicar encima solo tus cambios.',
-    '  2. Si de verdad quieres revertir, dilo: `REVERT-OK` en el mensaje de un commit',
-    '     de la rama, con el motivo. El guard lo respeta y deja pasar el PR.',
-    '',
-  ].join('\n'),
-);
 
 process.exit(1);

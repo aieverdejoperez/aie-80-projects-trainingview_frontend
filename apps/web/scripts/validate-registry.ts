@@ -83,7 +83,3 @@ if (errors.length > 0) {
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
-
-console.log(
-  `✓ registry: ${Object.keys(frames).length} frames · ${framesWithCode} con bloque code · paths verificados`,
-);

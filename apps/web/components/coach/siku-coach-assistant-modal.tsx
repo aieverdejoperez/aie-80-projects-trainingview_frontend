@@ -35,6 +35,10 @@ export function SikuCoachAssistantModal({
       <div
         className="fixed inset-0 bg-[color:var(--color-text-strong)]/20 backdrop-blur-sm transition-opacity"
         onClick={onClose}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' || e.key === 'Enter') onClose();
+        }}
+        role="presentation"
       />
 
       {/* Modal Dialog */}

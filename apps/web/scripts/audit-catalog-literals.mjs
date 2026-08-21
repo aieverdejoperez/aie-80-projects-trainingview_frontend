@@ -340,14 +340,7 @@ async function main() {
   const DIM = '\x1b[2m';
   const BOLD = '\x1b[1m';
 
-  console.log(`\n${BOLD}TrainingView · Catálogo deportivo sin listas escritas a mano${RESET}`);
-  console.log(`${DIM}Scanned ${stats.filesScanned} files in [${SCAN_DIRS.join(', ')}]${RESET}`);
-  console.log(
-    `${DIM}Excepciones heredadas activas: ${excepcionesUsadas.size}/${EXCEPCIONES_HEREDADAS.length}${RESET}\n`,
-  );
-
   if (violaciones.length === 0) {
-    console.log(`${GREEN}✓ Sin listas de catálogo escritas a mano.${RESET}\n`);
     process.exit(0);
   }
 

@@ -96,30 +96,10 @@ const suspects = numstat
   .filter((entry) => entry && entry.net <= -threshold)
   .sort((a, b) => a.net - b.net);
 
-console.log(`\nDeriva de diseño · ${base} → ${compare}`);
-console.log(`base común: ${mergeBase.slice(0, 8)} · umbral: ${threshold} líneas\n`);
-
 if (suspects.length === 0) {
-  console.log(`✓ Ninguna pantalla adelgaza más de ${threshold} líneas en ${compare}.`);
   process.exit(0);
 }
-
-console.log(`⚠ ${suspects.length} fichero(s) de diseño ADELGAZAN en ${compare}:\n`);
 for (const { file, net } of suspects) {
-  console.log(`  ${String(net).padStart(7)}  ${file}`);
 }
-
-console.log(`
-Qué hacer con esto, en este orden:
-
-  1. ABRE cada uno y decide si la versión de ${compare} es mejor o es una simplificación
-     que se lleva trabajo por delante. El saldo negativo no condena: informa.
-  2. Lo que sea DISEÑO y esté mejor aquí, se conserva:
-       git checkout ${base} -- <ruta>
-     y después se readaptan los renombrados de la capa de datos (un \`SportSlug\` que pasó
-     a \`SportCode\` NO es diseño: eso se acepta).
-  3. Lo dudoso NO se decide en solitario: se pregunta. Dos versiones del mismo cambio
-     resueltas a ojo es exactamente como se pierde una pantalla.
-`);
 
 process.exit(1);

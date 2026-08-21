@@ -26,14 +26,14 @@ async function getFallbackModel() {
   return context;
 }
 
-export async function askSikuWithFallback(prompt: string): Promise<string> {
+export async function askSikuWithFallback(prompt: string): Promise<{ text: string, usage: any, modelUsed: string }> {
   // --- A. Kill Switch Check ---
   try {
     const ksRow = await prisma.sikuAdminSetting.findUnique({ where: { key: 'kill_switch' } });
     const ksVal = ksRow?.value as { on: boolean } | undefined;
     if (ksVal?.on) {
       console.log("🛑 SIKU está desactivado globalmente (Kill Switch ON)");
-      return "Siku está desactivado temporalmente por mantenimiento.";
+      return { text: "Siku está desactivado temporalmente por mantenimiento.", usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 }, modelUsed: 'system' };
     }
   } catch (e) {
     console.warn("⚠️ Error verificando Kill Switch, continuando (fail-open)", e);
@@ -77,13 +77,13 @@ export async function askSikuWithFallback(prompt: string): Promise<string> {
   try {
     // 1. Intento principal con la GPU
     console.log(`Intentando inferencia en GPU principal (${primaryProviderType} -> ${primaryModelName})...`);
-    const { text } = await generateText({
+    const { text, usage } = await generateText({
       model: primaryGpuProvider(primaryModelName) as any,
       prompt,
       maxTokens: 500,
       abortSignal: AbortSignal.timeout(5000), // Si la GPU tarda más de 5s, asumimos caída
     });
-    return text;
+    return { text, usage, modelUsed: primaryModelName };
   } catch (error) {
     console.error("❌ Fallo en GPU principal detectado:", error);
     console.log("🔄 Activando Fallback Engine (node-llama-cpp)...");
@@ -91,7 +91,7 @@ export async function askSikuWithFallback(prompt: string): Promise<string> {
     // 2. Fallback a node-llama-cpp (CPU / Gráfica local del servidor)
     const localContext = await getFallbackModel();
     if (!localContext) {
-      return "Lo siento, Siku no está disponible en este momento. La GPU principal falló y el modelo de contingencia no está instalado.";
+      return { text: "Lo siento, Siku no está disponible en este momento. La GPU principal falló y el modelo de contingencia no está instalado.", usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 }, modelUsed: 'system' };
     }
 
     const session = new LlamaChatSession({
@@ -99,6 +99,6 @@ export async function askSikuWithFallback(prompt: string): Promise<string> {
     });
 
     const response = await session.prompt(prompt);
-    return response;
+    return { text: response, usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 }, modelUsed: 'node-llama-cpp' };
   }
 }

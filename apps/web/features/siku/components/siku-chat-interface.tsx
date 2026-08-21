@@ -43,7 +43,10 @@ const renderContent = (content: SikuMessage['content']) => {
     return content.map((c, i) => {
       if (c.type === 'text')
         return (
-          <div key={i} className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mb-2 [&>ol]:list-decimal [&>ol]:ml-4 [&>ol]:mb-2 [&_strong]:font-bold [&_a]:text-blue-500 [&_a]:underline [&_h1]:font-bold [&_h1]:text-lg [&_h1]:mb-2 [&_h2]:font-bold [&_h2]:text-base [&_h2]:mb-2 [&_h3]:font-bold [&_h3]:text-sm [&_h3]:mb-1 [&_code]:bg-[color:var(--color-surface)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_pre]:bg-[color:var(--color-surface)] [&_pre]:p-2 [&_pre]:rounded-md [&_pre]:overflow-x-auto">
+          <div
+            key={i}
+            className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mb-2 [&>ol]:list-decimal [&>ol]:ml-4 [&>ol]:mb-2 [&_strong]:font-bold [&_a]:text-blue-500 [&_a]:underline [&_h1]:font-bold [&_h1]:text-lg [&_h1]:mb-2 [&_h2]:font-bold [&_h2]:text-base [&_h2]:mb-2 [&_h3]:font-bold [&_h3]:text-sm [&_h3]:mb-1 [&_code]:bg-[color:var(--color-surface)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_pre]:bg-[color:var(--color-surface)] [&_pre]:p-2 [&_pre]:rounded-md [&_pre]:overflow-x-auto"
+          >
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{c.text || ''}</ReactMarkdown>
           </div>
         );
@@ -371,14 +374,14 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                         title="Buena respuesta"
                         onClick={() => {
                           if (typeof navigator !== 'undefined' && navigator.onLine) {
-                            const serviceUrl = process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+                            const serviceUrl =
+                              process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
                             fetch(`${serviceUrl}/api/siku/feedback`, {
                               method: 'POST',
                               headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify({ turnId: m.id || 'unknown', feedbackValue: 1 }),
                             }).catch(console.error);
                           } else {
-                            console.log('Modo offline: feedback omitido.');
                           }
                         }}
                         className="text-[color:var(--color-text-faint)] hover:text-green-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
@@ -389,7 +392,8 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                         title="Mala respuesta o alucinación"
                         onClick={() => {
                           if (typeof navigator !== 'undefined' && navigator.onLine) {
-                            const serviceUrl = process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+                            const serviceUrl =
+                              process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
                             fetch(`${serviceUrl}/api/siku/feedback`, {
                               method: 'POST',
                               headers: { 'Content-Type': 'application/json' },
@@ -399,7 +403,6 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                               }),
                             }).catch(console.error);
                           } else {
-                            console.log('Modo offline: feedback omitido.');
                           }
                         }}
                         className="text-[color:var(--color-text-faint)] hover:text-red-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
@@ -417,7 +420,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
           <div className="flex justify-start">
             <div className="rounded-2xl rounded-tl-sm px-3 md:px-4 py-2 md:py-3 bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] text-[13px] md:text-sm shadow-sm flex flex-col gap-2 min-w-[3rem]">
               {streamingText ? (
-                        <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mb-2 [&>ol]:list-decimal [&>ol]:ml-4 [&>ol]:mb-2 [&_strong]:font-bold [&_a]:text-blue-500 [&_a]:underline [&_h1]:font-bold [&_h1]:text-lg [&_h1]:mb-2 [&_h2]:font-bold [&_h2]:text-base [&_h2]:mb-2 [&_h3]:font-bold [&_h3]:text-sm [&_h3]:mb-1 [&_code]:bg-[color:var(--color-surface)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_pre]:bg-[color:var(--color-surface)] [&_pre]:p-2 [&_pre]:rounded-md [&_pre]:overflow-x-auto">
+                <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mb-2 [&>ol]:list-decimal [&>ol]:ml-4 [&>ol]:mb-2 [&_strong]:font-bold [&_a]:text-blue-500 [&_a]:underline [&_h1]:font-bold [&_h1]:text-lg [&_h1]:mb-2 [&_h2]:font-bold [&_h2]:text-base [&_h2]:mb-2 [&_h3]:font-bold [&_h3]:text-sm [&_h3]:mb-1 [&_code]:bg-[color:var(--color-surface)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_pre]:bg-[color:var(--color-surface)] [&_pre]:p-2 [&_pre]:rounded-md [&_pre]:overflow-x-auto">
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>{streamingText}</ReactMarkdown>
                 </div>
               ) : (

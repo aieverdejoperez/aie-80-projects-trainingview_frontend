@@ -21,20 +21,11 @@ import { IntensityZonesPanel } from '@/components/performance/intensity-zones-pa
 import { Icon, type IconName } from '@/components/ui/icon';
 import { SportIcon } from '@/components/ui/sport-icon';
 import {
-  
-  
   INTENSITY_PROFILES,
-  
   PERFORMANCE_PERIODS,
   type PerformancePeriodId,
   SPORT_PROFILE_BY_SPORT,
-  
-  
   type SportCode,
-  
-  
-  
-  
 } from '@/lib/data/performance-mocks';
 import { cn } from '@/lib/utils/cn';
 // CHAPAS: `Pill` del sistema, no el `Badge` de `components/ui`. El `Badge` era la única
@@ -44,7 +35,7 @@ import { cn } from '@/lib/utils/cn';
 // `outline` de un objetivo de plataforma ↦ `outline/primary`, que es lo que ya distingue un
 // reto en el resto del producto.
 import { Button, KpiStrip, Pill, TabBar, tabPanelProps } from '@/shared/ui';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import type { Achievement } from '@/features/performance/api/contracts/performance.contract';
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';

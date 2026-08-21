@@ -218,13 +218,19 @@ export function ReorderablePanel<TId extends string>({
           )}
           style={{ bottom: -4 }}
         />
-        <PanelShell label={label} actions={actions}>{children}</PanelShell>
+        <PanelShell label={label} actions={actions}>
+          {children}
+        </PanelShell>
       </div>
     </DragHandleContext.Provider>
   );
 }
 
-function PanelShell({ label, actions, children }: { label: string; actions?: React.ReactNode; children: React.ReactNode }) {
+function PanelShell({
+  label,
+  actions,
+  children,
+}: { label: string; actions?: React.ReactNode; children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div>
@@ -254,4 +260,3 @@ function PanelShell({ label, actions, children }: { label: string; actions?: Rea
     </div>
   );
 }
-

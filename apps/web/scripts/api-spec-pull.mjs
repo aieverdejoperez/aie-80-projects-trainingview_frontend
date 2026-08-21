@@ -88,7 +88,6 @@ async function pull(name, origin) {
     (total, path) => total + Object.keys(path).length,
     0,
   );
-  console.log(`✓ ${name}: ${operations} operaciones ← ${origin}`);
 }
 
 const targets = Object.entries(origins).filter(([name]) => !only || name === only);

@@ -109,7 +109,6 @@ function processFile(file) {
     replacements += count;
     filesChanged += 1;
     if (dry) {
-      console.log(`  ${file}: ${count} (dry)`);
     } else {
       writeFileSync(file, out);
     }
@@ -118,16 +117,8 @@ function processFile(file) {
 
 for (const p of paths) walk(p);
 
-console.log(
-  `\n${dry ? '[DRY] ' : ''}${replacements} migrados (exactos) en ${filesChanged} archivos.`,
-);
-
 const offScaleTotal = [...offScale.values()].reduce((a, b) => a + b, 0);
 if (offScale.size > 0) {
-  console.log(
-    `\nOff-scale (se DEJAN, ${offScaleTotal} ocurrencias en ${offScale.size} clases distintas):`,
-  );
   for (const [cls, n] of [...offScale.entries()].sort((a, b) => b[1] - a[1])) {
-    console.log(`  ${cls} ×${n}`);
   }
 }

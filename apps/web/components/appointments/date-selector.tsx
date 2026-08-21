@@ -45,7 +45,8 @@ export function DateSelector({ className }: DateSelectorProps) {
           </span>
           {days.map((d, i) => (
             <button
-              key={i}
+              type="button"
+              key={d.day}
               className={cn(
                 'flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] border transition-colors',
                 d.active

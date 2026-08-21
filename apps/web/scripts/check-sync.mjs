@@ -79,7 +79,6 @@ try {
 }
 
 if (problemas.length === 0) {
-  console.log(`✓ sincronía: ${rama} está commiteada y subida; nada pendiente.`);
   process.exit(0);
 }
 

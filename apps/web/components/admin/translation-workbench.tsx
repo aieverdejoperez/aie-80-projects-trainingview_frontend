@@ -376,9 +376,8 @@ export function TranslationWorkbench({
       )}
 
       {editing && editingEntry && (
-        <div
+        <dialog
           className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--color-text-strong)]/40 backdrop-blur-[2px] p-4"
-          role="dialog"
           aria-modal="true"
           data-component-id={`${componentPrefix}-EditModal`}
         >
@@ -440,7 +439,7 @@ export function TranslationWorkbench({
               </Button>
             </footer>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

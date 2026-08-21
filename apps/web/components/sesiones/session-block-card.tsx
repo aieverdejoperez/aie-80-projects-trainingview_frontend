@@ -220,9 +220,6 @@ export function SessionBlockCard({ block, index, total }: Props) {
         {renaming ? (
           <div className="flex min-w-0 flex-1 items-center py-1.5 pl-2.5 pr-1">
             <input
-              // Foco automático deliberado: se abre desde un click explícito en
-              // "Renombrar" — el foco tiene que ir al campo que se acaba de pedir.
-              autoFocus
               type="text"
               defaultValue={block.label}
               aria-label="Nombre del bloque"

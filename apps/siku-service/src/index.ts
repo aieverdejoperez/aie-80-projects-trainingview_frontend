@@ -1,8 +1,23 @@
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
+import { stream } from 'hono/streaming';
 import { askSikuWithFallback } from './ai/fallback-engine.js';
 
+import { cors } from 'hono/cors';
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
 const app = new Hono();
+
+app.use('*', cors({
+  origin: (origin) => origin || '*',
+  allowHeaders: ['Content-Type', 'Authorization', 'x-custom-header'],
+  allowMethods: ['POST', 'GET', 'OPTIONS', 'DELETE', 'PUT'],
+  exposeHeaders: ['Content-Length'],
+  maxAge: 600,
+  credentials: true,
+}));
 
 // Middleware básico de log
 app.use('*', async (c, next) => {
@@ -16,7 +31,7 @@ app.get('/api/siku/daily', async (c) => {
   const prompt = "El atleta tiene un TSB de -13 y ha entrenado 3 veces esta semana. Dame su directriz diaria.";
   
   // Usamos el motor principal con fallback automático
-  const recomendacion = await askSikuWithFallback(prompt);
+  const { text: recomendacion, modelUsed } = await askSikuWithFallback(prompt);
 
   return c.json({
     message: recomendacion,
@@ -24,7 +39,7 @@ app.get('/api/siku/daily', async (c) => {
     ctaApply: "Añadir sesión Z2 de 45min",
     ctaWhy: "Tu TSB está en -13, zona de fatiga moderada...",
     generated_at: new Date().toISOString(),
-    model_tier: "T1",
+    model_tier: modelUsed,
     turn_id: crypto.randomUUID()
   });
 });
@@ -43,20 +58,84 @@ app.get('/api/siku/memory', (c) => {
   });
 });
 
-app.delete('/api/siku/memory', (c) => {
-  return c.json({ success: true, message: "Memoria eliminada" });
+});
+
+// Telemetría de WebGPU (Token counting para Local Mode)
+app.post('/api/siku/log', async (c) => {
+  try {
+    const body = await c.req.json();
+    console.log(`[WebGPU Log] Tokens: Input=${body.inputTokens || 0} Output=${body.outputTokens || 0} (Turn: ${body.turnId})`);
+    
+    // Aquí registraríamos en DB el uso de tokens aunque sea coste 0, por analytics.
+    return c.json({ success: true });
+  } catch (e) {
+    return c.json({ success: false }, 400);
+  }
+});
+
+// Comprobación de estado para WebGPU (Kill Switch)
+app.get('/api/siku/status', async (c) => {
+  const ksRow = await prisma.sikuAdminSetting.findUnique({ where: { key: 'kill_switch' } });
+  const ksVal = ksRow?.value as { on: boolean } | undefined;
+  
+  return c.json({
+    enabled: !ksVal?.on,
+    message: ksVal?.on ? 'Siku está desactivado temporalmente por mantenimiento.' : 'OK'
+  });
 });
 
 // 3. Asistente (Chat)
 app.post('/api/siku/stream', async (c) => {
   const body = await c.req.json();
-  const userMessage = body.message || "Hola Siku";
+  const messages = body.messages || [];
   
-  // Para simplificar, respondemos de una vez. 
-  // En producción se cambiaría a text-event-stream con node-llama-cpp stream callback y Vercel AI SDK.
-  const response = await askSikuWithFallback(userMessage);
+  // Extraemos el prompt real del usuario de la lista de mensajes
+  let userMessage = "Hola Siku";
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].role === 'user') {
+      const content = messages[i].content;
+      if (typeof content === 'string') {
+        userMessage = content;
+      } else if (Array.isArray(content)) {
+        userMessage = content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n');
+      }
+      break;
+    }
+  }
   
-  return c.json({ response });
+  return stream(c, async (streamWriter) => {
+    // Marcamos la respuesta como SSE
+    c.header('Content-Type', 'text/event-stream');
+    c.header('Cache-Control', 'no-cache');
+    c.header('Connection', 'keep-alive');
+
+    try {
+      const { text, usage, modelUsed } = await askSikuWithFallback(userMessage);
+      
+      // Simulamos streaming chunk by chunk para compatibilidad con el UI
+      const chunks = text.split(' ');
+      for (const chunk of chunks) {
+        await streamWriter.write(`data: ${JSON.stringify({ type: 'text_delta', delta: chunk + ' ' })}\n\n`);
+        await streamWriter.sleep(20);
+      }
+      
+      await streamWriter.write(`data: ${JSON.stringify({ type: 'text_done', text })}\n\n`);
+      
+      const turnId = crypto.randomUUID();
+      await streamWriter.write(`data: ${JSON.stringify({
+        type: 'metadata',
+        model: modelUsed,
+        tier: 'T1',
+        inputTokens: usage?.promptTokens || 0,
+        outputTokens: usage?.completionTokens || 0,
+        turnId,
+        conversationId: body.conversationId
+      })}\n\n`);
+    } catch (e) {
+      console.error(e);
+      await streamWriter.write(`data: ${JSON.stringify({ type: 'error', message: 'Error interno del motor', code: 'INTERNAL' })}\n\n`);
+    }
+  });
 });
 
 import { PrismaClient } from '@prisma/client';

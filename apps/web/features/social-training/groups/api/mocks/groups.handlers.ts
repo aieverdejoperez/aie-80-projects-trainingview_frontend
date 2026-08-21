@@ -41,14 +41,14 @@ export const groupsHandlers = [
   // GET social-training/groups → { items, totalCount, hasMore }
   http.get(`${API}/social-training/groups`, ({ request }) => {
     const url = new URL(request.url);
-    const limit = parseInt(url.searchParams.get('limit') || '100', 10);
-    const offset = parseInt(url.searchParams.get('offset') || '0', 10);
-    
+    const limit = Number.parseInt(url.searchParams.get('limit') || '100', 10);
+    const offset = Number.parseInt(url.searchParams.get('offset') || '0', 10);
+
     const items = groupsFx.items.slice(offset, offset + limit);
     return HttpResponse.json({
       items,
       totalCount: groupsFx.items.length,
-      hasMore: offset + limit < groupsFx.items.length
+      hasMore: offset + limit < groupsFx.items.length,
     });
   }),
 

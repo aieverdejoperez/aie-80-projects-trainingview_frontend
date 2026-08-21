@@ -30,6 +30,8 @@ export const AuthRegisterRequestSchema = z
     coupon_code: z.string().trim().max(40).optional(),
     license_code: z.string().trim().max(40).optional(),
     locale: z.string().min(2).max(8).optional(),
+    birth_date: z.string(),
+    guardian_email: z.string().email().optional(),
   })
   .refine((data) => data.password === data.password_confirm, {
     message: 'passwords_do_not_match',
@@ -84,6 +86,8 @@ export async function registerRequest(body: AuthRegisterRequest): Promise<AuthRe
     email: parsed.email,
     password: parsed.password,
     initialIntent: parsed.initial_intent ?? 'athlete',
+    birthDate: parsed.birth_date,
+    guardianEmail: parsed.guardian_email,
     acceptedTerms: true,
     acceptedCommercialCommunications: parsed.marketing_opt_in,
   };

@@ -94,22 +94,9 @@
       "linter": {
         "rules": {
           "a11y": {
-            "all": false,
-            "useSemanticElements": "off",
-            "noLabelWithoutControl": "off",
-            "noAutofocus": "off",
-            "useFocusableInteractive": "off",
-            "useKeyWithClickEvents": "off",
-            "noNoninteractiveElementToInteractiveRole": "off",
-            "noInteractiveElementToNoninteractiveRole": "off",
-            "noSvgWithoutTitle": "off",
-            "noRedundantRoles": "off",
-            "useValidAriaRole": "off"
+            "noLabelWithoutControl": "error"
           },
-          "suspicious": {
-            "noArrayIndexKey": "off",
-            "noConsole": "off"
-          },
+          "suspicious": {},
           "complexity": {
             "useOptionalChain": "off",
             "noForEach": "off"

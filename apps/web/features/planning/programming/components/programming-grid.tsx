@@ -276,7 +276,6 @@ export function MonthGrid({
         {renderInlineDetail && currentWeek?.days.some((cell) => cell.isSelected) && (
           <div className="w-full my-2">{renderInlineDetail()}</div>
         )}
-
       </div>
     );
   }
