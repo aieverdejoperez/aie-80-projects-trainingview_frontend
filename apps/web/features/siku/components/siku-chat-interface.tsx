@@ -72,7 +72,9 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
 
   useEffect(() => {
     async function checkGPU() {
-      const nav = navigator as unknown as { gpu?: { requestAdapter: () => Promise<unknown> } };
+      const nav = navigator as unknown as {
+        gpu?: { requestAdapter: () => Promise<unknown> };
+      };
       if (!nav.gpu) {
         setIsWebGPUSupported(false);
         return;
@@ -379,7 +381,10 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                             fetch(`${serviceUrl}/api/siku/feedback`, {
                               method: 'POST',
                               headers: { 'Content-Type': 'application/json' },
-                              body: JSON.stringify({ turnId: m.id || 'unknown', feedbackValue: 1 }),
+                              body: JSON.stringify({
+                                turnId: m.id || 'unknown',
+                                feedbackValue: 1,
+                              }),
                             }).catch(console.error);
                           } else {
                           }

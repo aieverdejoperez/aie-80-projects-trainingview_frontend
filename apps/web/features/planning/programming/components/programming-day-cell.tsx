@@ -38,9 +38,11 @@ export function DayCell({
   const isMuted = !cell.inCurrentMonth;
   const isSelected = cell.isSelected;
   const [isDragOver, setIsDragOver] = useState(false);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; eventId?: string } | null>(
-    null,
-  );
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    eventId?: string;
+  } | null>(null);
 
   const chipsToRender = cell.chips;
 
@@ -119,7 +121,11 @@ export function DayCell({
           e.stopPropagation();
           const chipEl = (e.target as HTMLElement).closest('[data-event-id]');
           const eventId = chipEl ? chipEl.getAttribute('data-event-id') : undefined;
-          setContextMenu({ x: e.clientX, y: e.clientY, eventId: eventId || undefined });
+          setContextMenu({
+            x: e.clientX,
+            y: e.clientY,
+            eventId: eventId || undefined,
+          });
         }}
         onClick={() => {
           onSelectDay(cell.dateISO);

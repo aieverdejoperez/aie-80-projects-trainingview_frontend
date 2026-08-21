@@ -32,7 +32,10 @@ export function SikuAdminConfig() {
   useEffect(() => {
     if (configData?.config) {
       setForm({
-        llm_primary: configData.config.llm_primary || { model: '', provider: 'nvidia' },
+        llm_primary: configData.config.llm_primary || {
+          model: '',
+          provider: 'nvidia',
+        },
         llm_fallback_1: configData.config.llm_fallback_1 || null,
         llm_fallback_2: configData.config.llm_fallback_2 || null,
         llm_fallback_3: configData.config.llm_fallback_3 || null,
@@ -149,7 +152,10 @@ export function SikuAdminConfig() {
             <Input
               value={form.llm_primary.model}
               onChange={(e) =>
-                setForm({ ...form, llm_primary: { model: e.target.value, provider: 'nvidia' } })
+                setForm({
+                  ...form,
+                  llm_primary: { model: e.target.value, provider: 'nvidia' },
+                })
               }
               placeholder="ej: gpt-4o"
             />
@@ -166,7 +172,10 @@ export function SikuAdminConfig() {
             <Input
               value={form.llm_fallback_1?.model || ''}
               onChange={(e) =>
-                setForm({ ...form, llm_fallback_1: { model: e.target.value, provider: 'nvidia' } })
+                setForm({
+                  ...form,
+                  llm_fallback_1: { model: e.target.value, provider: 'nvidia' },
+                })
               }
               placeholder="ej: claude-3-opus"
             />
@@ -183,7 +192,10 @@ export function SikuAdminConfig() {
             <Input
               value={form.llm_fallback_2?.model || ''}
               onChange={(e) =>
-                setForm({ ...form, llm_fallback_2: { model: e.target.value, provider: 'nvidia' } })
+                setForm({
+                  ...form,
+                  llm_fallback_2: { model: e.target.value, provider: 'nvidia' },
+                })
               }
               placeholder="ej: llama-3"
             />
@@ -200,7 +212,10 @@ export function SikuAdminConfig() {
             <Input
               value={form.llm_fallback_3?.model || ''}
               onChange={(e) =>
-                setForm({ ...form, llm_fallback_3: { model: e.target.value, provider: 'nvidia' } })
+                setForm({
+                  ...form,
+                  llm_fallback_3: { model: e.target.value, provider: 'nvidia' },
+                })
               }
               placeholder="ej: mixtral"
             />

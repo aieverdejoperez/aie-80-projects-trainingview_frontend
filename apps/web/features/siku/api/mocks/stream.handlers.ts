@@ -185,7 +185,7 @@ async function streamText(
     // LLAMAMOS AL MOTOR REAL PARA CONTAR TOKENS Y PASAR POR LA CAPA DE PROTECCIÓN
     const reqClone = originalRequest.clone();
     const res = await fetch(bypass(reqClone));
-    
+
     if (!res.ok || !res.body) throw new Error('API Error');
 
     const reader = res.body.getReader();
@@ -215,7 +215,7 @@ async function streamText(
       }
     }
   } catch (error) {
-    console.warn("Fallo al contactar motor real desde MSW, usando fallback de texto:", error);
+    console.warn('Fallo al contactar motor real desde MSW, usando fallback de texto:', error);
     for (const word of fallbackText.split(' ')) {
       writer.send({ type: 'text_delta', delta: `${word} ` });
       await new Promise((resolve) => setTimeout(resolve, 15));

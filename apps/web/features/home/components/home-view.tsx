@@ -592,7 +592,7 @@ function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
                   className={cn(
                     'flex shrink-0 items-center justify-center size-5 rounded-full border transition-colors',
                     isCompleted
-                      ? 'bg-[color:var(--color-primary)] border-[color:var(--color-primary)] text-[color:var(--color-surface)]'
+                      ? 'bg-[color:var(--color-primary)] border-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
                       : 'border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]',
                   )}
                   onClick={(e) => {
@@ -631,7 +631,7 @@ function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
                   </Text>
                   <Link
                     href={step.href}
-                    className="self-start px-4 py-2 bg-[color:var(--color-primary)] text-[color:var(--color-surface)] rounded-[var(--radius-lg)] text-xs font-bold transition-transform hover:scale-[1.02] active:scale-95 shadow-md shadow-[color:var(--color-primary)]/20"
+                    className="self-start px-4 py-2 bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] rounded-[var(--radius-lg)] text-xs font-bold transition-transform hover:scale-[1.02] active:scale-95 shadow-md shadow-[color:var(--color-primary)]/20"
                   >
                     {step.actionLabel}
                   </Link>
@@ -646,6 +646,7 @@ function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
 }
 
 function TodayScheduleCard({ dashboard }: HomeViewProps) {
+  const { data: sports } = useSportsQuery();
   const sessions = dashboard?.todaySchedule;
   if (!sessions || sessions.length === 0) return null;
 
@@ -667,37 +668,41 @@ function TodayScheduleCard({ dashboard }: HomeViewProps) {
             as="div"
             size="2xl"
             weight="bold"
-            className="leading-tight text-[color:var(--color-primary)]"
+            className="leading-tight text-[color:var(--color-text-strong)]"
           >
             {monthStr} {dayStr}
           </Text>
           <Text
             as="div"
             size="xs"
-            className="mt-4 font-medium text-[color:var(--color-primary)] opacity-80"
+            className="mt-4 font-medium text-[color:var(--color-text-strong)] opacity-80"
           >
             {weekdayStr}
           </Text>
         </div>
         {/* Lado derecho: Sesiones */}
         <div className="flex flex-1 flex-col justify-center gap-3 p-5 bg-[color:var(--color-surface)]">
-          {sessions.map((s, idx) => (
-            <div
-              key={s.id || idx}
-              className="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-[color:var(--color-card-border)]"
-            >
+          {sessions.map((s, idx) => {
+            const realSport = sports?.find((sp) => sp.code === s.sport || sp.id === s.sport);
+            const bgColor = realSport ? sportColor(realSport) : s.color || 'var(--color-primary)';
+            return (
               <div
-                className="absolute bottom-0 left-0 top-0 w-1.5"
-                style={{ backgroundColor: s.color || 'var(--color-primary)' }}
-              />
-              <Text as="div" size="sm" weight="semibold" tone="strong" className="truncate">
-                {s.title}
-              </Text>
-              <Text as="div" size="xs" className="mt-1 text-[color:var(--color-label)]">
-                {s.timeLabel}
-              </Text>
-            </div>
-          ))}
+                key={s.id || idx}
+                className="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-[color:var(--color-card-border)]"
+              >
+                <div
+                  className="absolute bottom-0 left-0 top-0 w-1.5"
+                  style={{ backgroundColor: bgColor }}
+                />
+                <Text as="div" size="sm" weight="semibold" tone="strong" className="truncate">
+                  {s.title}
+                </Text>
+                <Text as="div" size="xs" className="mt-1 text-[color:var(--color-label)]">
+                  {s.timeLabel}
+                </Text>
+              </div>
+            );
+          })}
         </div>
       </div>
     </Card>

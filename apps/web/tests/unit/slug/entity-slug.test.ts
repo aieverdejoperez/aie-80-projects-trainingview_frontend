@@ -55,14 +55,20 @@ describe('idSuffix', () => {
 describe('buildEntitySlug', () => {
   it('genera un slug compuesto de nombre y sufijo hash', () => {
     expect(
-      buildEntitySlug({ id: '930ba673-6ec3-4a23-981f-59466e906370', name: 'Marc Vidal' }),
+      buildEntitySlug({
+        id: '930ba673-6ec3-4a23-981f-59466e906370',
+        name: 'Marc Vidal',
+      }),
     ).toBe('marc-vidal-906370');
   });
 
   it('si no tiene nombre, genera solo el sufijo hash', () => {
-    expect(buildEntitySlug({ id: '930ba673-6ec3-4a23-981f-59466e906370', name: null })).toBe(
-      '906370',
-    );
+    expect(
+      buildEntitySlug({
+        id: '930ba673-6ec3-4a23-981f-59466e906370',
+        name: null,
+      }),
+    ).toBe('906370');
   });
 });
 

@@ -547,7 +547,9 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       deleteActivityMutation.mutate(eventId);
       // Invalida para asegurar coherencia
       setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+        queryClient.invalidateQueries({
+          queryKey: ['planning', 'programming'],
+        });
         queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
       }, 100);
 

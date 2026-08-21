@@ -18,7 +18,12 @@ export function LibraryPanel({
   libraryItems: WeeklyPlannerViewProps['libraryItems'];
   selectedSportId: string;
   onSelectSport: (id: string) => void;
-  sportsList: { id: string; label: string; sportId: string; colorHex?: string | null }[];
+  sportsList: {
+    id: string;
+    label: string;
+    sportId: string;
+    colorHex?: string | null;
+  }[];
   onClose?: () => void;
   onCreateSession?: WeeklyPlannerViewProps['onCreateSession'];
 }) {

@@ -22,11 +22,11 @@ import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pe
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
+import { differenceInYears } from 'date-fns';
 import { Eye, EyeOff, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { useId, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import { differenceInYears } from 'date-fns';
 
 import {
   AccentLine,
@@ -134,7 +134,10 @@ export function RegisterView(props: RegisterViewProps) {
   } = formApi;
 
   const birthDate = watch('birth_date');
-  const age = birthDate && !isNaN(Date.parse(birthDate)) ? differenceInYears(new Date(), new Date(birthDate)) : null;
+  const age =
+    birthDate && !isNaN(Date.parse(birthDate))
+      ? differenceInYears(new Date(), new Date(birthDate))
+      : null;
   const showGuardian = age !== null && age < 18 && age >= 14;
 
   const dict = useDict(REGISTER_DICTIONARIES);
@@ -362,7 +365,6 @@ export function RegisterView(props: RegisterViewProps) {
               )}
             </div>
 
-            
             {/* BIRTH DATE */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">
               <Label htmlFor="reg-birth-date" className={labelUppercaseClassName}>
@@ -391,7 +393,7 @@ export function RegisterView(props: RegisterViewProps) {
                 <Input
                   id="reg-guardian-email"
                   type="email"
-                  placeholder="tutor@ejemplo.com"
+                  placeholder=""
                   invalid={Boolean(errors.guardian_email)}
                   className={cn(inputClassName, errors.guardian_email && inputErrorClassName)}
                   {...register('guardian_email')}

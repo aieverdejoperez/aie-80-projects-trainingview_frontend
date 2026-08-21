@@ -56,18 +56,18 @@ export function OnboardingQuickStart() {
         onClick={() => setOpen(true)}
         aria-label="Abrir asistente de inicio"
         className={cn(
-          'fixed z-[35] md:bottom-6 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-5 sm:px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
+          'fixed z-[35] md:bottom-6 flex h-11 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-4 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
           hasSubNav
-            ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
-          isSikuActive ? 'right-[76px] sm:right-24' : 'right-4 sm:right-6',
+            ? 'bottom-[calc(114px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(60px+env(safe-area-inset-bottom))]',
+          isSikuActive ? 'right-[68px] sm:right-20' : 'right-4 sm:right-6',
         )}
       >
-        <Zap className="h-5 w-5 fill-current" />
-        <span className="font-semibold tracking-wide">Empezar</span>
+        <Zap className="h-4 w-4 fill-current" />
+        <span className="text-sm font-semibold tracking-wide">Empezar</span>
 
         {/* Badge */}
-        <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
+        <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[10px] font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
           1
         </div>
       </button>

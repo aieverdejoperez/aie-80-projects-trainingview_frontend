@@ -38,7 +38,7 @@
 		"sitemap:audit": "npm --prefix apps/web run sitemap:audit",
 		"catalog:audit": "npm --prefix apps/web run catalog:audit",
 		"audit:roadmap-drift": "node scripts/audit-roadmap-drift.mjs",
-		"sync:roadmap": "agy --skill product-knowledge-manager \"Lee los últimos commits de frontend y backend, y actualiza ROADMAP.md y PROJECT_CHARTER.md reflejando el progreso real del código.\"",
+		"sync:roadmap": "agy -p \"@product-knowledge-manager Lee los últimos commits de frontend y backend, y actualiza ROADMAP.md y PROJECT_CHARTER.md reflejando el progreso real del código.\"",
 		"routes:gen:check": "npm --prefix apps/web run routes:gen:check",
 		"view-authoring:audit": "npm --prefix apps/web run view-authoring:audit",
 		"design-drift": "npm --prefix apps/web run design-drift",

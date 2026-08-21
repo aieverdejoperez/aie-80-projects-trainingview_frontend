@@ -259,7 +259,18 @@ export function WizardShell({
             )}
 
             <div className="flex items-center gap-2">
-              {showSkipStep && !isMandatory && (
+              {intro && (
+                <button
+                  type="button"
+                  onClick={() => setSkipWizardOpen(true)}
+                  disabled={saving}
+                  className="rounded-[var(--radius-sm)] px-3 py-2 text-xs font-medium text-[color:var(--color-text-muted)] underline-offset-4 transition hover:text-[color:var(--color-text-strong)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+                >
+                  {t.shell.skip_now}
+                </button>
+              )}
+
+              {showSkipStep && !intro && !isMandatory && (
                 <button
                   type="button"
                   onClick={() => setSkipStepOpen(true)}

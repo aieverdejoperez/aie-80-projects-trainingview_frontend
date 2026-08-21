@@ -8,7 +8,6 @@
 // only — nothing to mock beyond the acknowledgment.
 
 import { env } from '@/lib/env';
-import { FeedbackEventSchema } from '@tv/siku-contracts';
 import { http, HttpResponse, bypass } from 'msw';
 
 // Mismo fallback que use-siku-stream.ts / feedback.ts.

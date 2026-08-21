@@ -654,7 +654,10 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
         submitError={createMutation.error}
         initialAthleteId={subject.kind === 'athlete' ? subject.id : null}
         initialGroupId={subject.kind === 'group' ? subject.id : null}
-        athletes={athletesQuery.data?.athletes?.map((a) => ({ id: a.id, name: a.name }))}
+        athletes={athletesQuery.data?.athletes?.map((a) => ({
+          id: a.id,
+          name: a.name,
+        }))}
         groups={groupsQuery.data?.groups?.map((g) => ({
           id: g.id,
           name: g.name,

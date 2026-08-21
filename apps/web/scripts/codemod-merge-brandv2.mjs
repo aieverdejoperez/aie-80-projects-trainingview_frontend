@@ -84,8 +84,8 @@ function walk(p) {
   if (n > 0) {
     repl += n;
     filesChanged += 1;
-    if (dry) 
-    else writeFileSync(p, out);
+    if (dry) {
+    } else writeFileSync(p, out);
   }
 }
 

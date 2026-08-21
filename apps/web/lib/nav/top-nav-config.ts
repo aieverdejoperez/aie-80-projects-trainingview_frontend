@@ -180,12 +180,6 @@ export const TOP_NAV: TopNavSection[] = [
         icon: 'calendar',
       },
       {
-        id: 'sesion',
-        label: 'Sesiones',
-        route: ROUTES.app.season.bySeason.programming.week.edit(),
-        icon: 'session',
-      },
-      {
         id: 'performance',
         label: 'Performance',
         route: ROUTES.app.season.bySeason.performance(),

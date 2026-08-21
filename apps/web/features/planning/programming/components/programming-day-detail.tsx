@@ -20,6 +20,7 @@ export function DayDetail({
   onOpenSession,
   onSelectActivity,
   onCloseDayDetail,
+  chartSlot,
 }: {
   detail: ProgrammingDayDetailVM | null;
   loading: boolean;
@@ -27,6 +28,7 @@ export function DayDetail({
   onCloseDayDetail?: () => void;
   onOpenSession: (sessionId: string) => void;
   onSelectActivity?: (activityId: string) => void;
+  chartSlot?: React.ReactNode;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   // Cargando SÍ se dice —hay un día pedido y aún no ha llegado—, pero «sin día elegido»
@@ -91,6 +93,8 @@ export function DayDetail({
             </Button>
           )}
         </div>
+
+        {chartSlot && <div className="mt-6 flex items-center justify-center">{chartSlot}</div>}
 
         {/* SESIONES (Figma 18609-33134) */}
         <div className="mt-4 border-t border-[color:var(--color-border-soft)] pt-4">

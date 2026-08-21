@@ -10,10 +10,10 @@ export function PushNotificationToggle() {
     <div className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/30 p-5">
       <div className="flex flex-col gap-1">
         <Text as="h3" size="sm" weight="semibold" tone="strong">
-          Notificaciones Push en Dispositivo Móvil
+          Notificaciones Push en este Dispositivo
         </Text>
         <Text as="p" size="xs" tone="muted">
-          Recibe alertas instantáneas en tu teléfono móvil incluso cuando la aplicación esté en
+          Recibe alertas instantáneas en este dispositivo incluso cuando la aplicación esté en
           segundo plano o cerrada.
         </Text>
       </div>

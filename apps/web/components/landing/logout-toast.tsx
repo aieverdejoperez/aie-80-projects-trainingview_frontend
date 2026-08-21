@@ -9,7 +9,7 @@
 
 import { clearAuthSession } from '@/lib/auth/session';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { Check, CheckCircle2, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 

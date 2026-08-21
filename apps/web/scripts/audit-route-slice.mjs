@@ -305,10 +305,13 @@ function main() {
   for (const kind of Object.keys(byKind).sort()) {
     for (const r of byKind[kind].sort((a, b) => a.key.localeCompare(b.key))) {
       const glyph = r.status === 'complete' ? OK : r.status === 'warn' ? WARN : BAD;
-      if (r.markerState === 'mismatch')
-      else if (r.markerState === 'missing')
-      if (r.hardGaps.length) 
-      if (r.softWarns.length) 
+      if (r.markerState === 'mismatch') {
+      } else if (r.markerState === 'missing') {
+      }
+      if (r.hardGaps.length) {
+      }
+      if (r.softWarns.length) {
+      }
     }
   }
 
@@ -325,7 +328,8 @@ function main() {
   const hardTotal = incomplete.length;
   if (hardTotal === 0) {
   } else {
-    if (!STRICT)
+    if (!STRICT) {
+    }
   }
 
   process.exit(STRICT && hardTotal > 0 ? 1 : 0);

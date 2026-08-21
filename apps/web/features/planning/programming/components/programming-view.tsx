@@ -5,6 +5,7 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { AutoSkeleton, Button, Icon, tabPanelProps } from '@/shared/ui';
+import { Trash2 } from 'lucide-react';
 import { cloneElement, isValidElement, useEffect, useMemo, useState } from 'react';
 import { DayDetail, SessionRow } from './programming-day-detail';
 
@@ -45,12 +46,15 @@ export function ProgrammingView(props: ProgrammingViewProps) {
     onCloseSession,
     sikuSlot,
     librarySlot,
+    onDeleteEvent,
+    onDuplicateEvent,
   } = props;
 
   const t = useDict(PLANNING_DICTIONARIES).calendar;
 
   // State for tabs
   const [sidebarTab, setSidebarTab] = useState<'resumen' | 'siku' | 'biblioteca'>('biblioteca');
+  const [isDragOverSidebar, setIsDragOverSidebar] = useState(false);
 
   const showResumen = (!!dayDetail || dayLoading) && !openedSessionId;
 
@@ -147,6 +151,8 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                   activeView={activeTab}
                   onPrevPeriod={onPrevPeriod}
                   onNextPeriod={onNextPeriod}
+                  onDeleteEvent={onDeleteEvent}
+                  onDuplicateEvent={onDuplicateEvent}
                   renderInlineDetail={
                     openedSessionId
                       ? () => (
@@ -206,12 +212,45 @@ export function ProgrammingView(props: ProgrammingViewProps) {
               )}
 
               <div
+                onDragOver={(e) => {
+                  if (e.dataTransfer.types.includes('text/plain')) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                  }
+                }}
+                onDragEnter={() => setIsDragOverSidebar(true)}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setIsDragOverSidebar(false);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragOverSidebar(false);
+                  const eventId = e.dataTransfer.getData('text/plain');
+                  if (eventId && onDeleteEvent) {
+                    onDeleteEvent(eventId);
+                  }
+                }}
                 className={cn(
-                  'flex flex-col w-full flex-1 min-h-0 bg-[color:var(--color-surface)] rounded-2xl shadow-sm border border-[color:var(--color-border-soft)]',
+                  'flex flex-col w-full flex-1 min-h-0 bg-[color:var(--color-surface)] rounded-2xl shadow-sm border border-[color:var(--color-border-soft)] relative',
                   sidebarTab === 'siku' ? 'overflow-hidden' : 'p-5 overflow-y-auto',
                   sidebarTab !== 'siku' && 'gap-4',
+                  isDragOverSidebar &&
+                    'bg-[color:var(--color-surface-muted)] border-dashed border-gray-400 grayscale',
                 )}
               >
+                {/* Overlay de basura */}
+                {isDragOverSidebar && (
+                  <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[color:var(--color-surface-muted)]/80 backdrop-blur-sm rounded-2xl">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-200 text-gray-500 mb-4 shadow-sm">
+                      <Trash2 size={40} strokeWidth={1.5} />
+                    </div>
+                    <span className="text-sm font-bold text-gray-600 uppercase tracking-wider">
+                      Soltar para eliminar
+                    </span>
+                  </div>
+                )}
                 {sidebarTab === 'resumen' &&
                   (!dayDetail && !dayLoading ? (
                     <div className="flex flex-col items-center justify-center h-full text-center py-10 px-4 text-[color:var(--color-text-soft)]">
@@ -242,14 +281,14 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                             loading={dayLoading}
                             onOpenSession={onOpenSession}
                             onCloseDayDetail={onCloseDayDetail}
+                            chartSlot={
+                              <DayBarsChart
+                                weekDays={currentWeek?.days}
+                                onPrevPeriod={onPrevPeriod}
+                                onNextPeriod={onNextPeriod}
+                              />
+                            }
                           />
-                          <div className="flex justify-center items-center border-t border-[color:var(--color-border-soft)] pt-6 pb-2">
-                            <DayBarsChart
-                              weekDays={currentWeek?.days}
-                              onPrevPeriod={onPrevPeriod}
-                              onNextPeriod={onNextPeriod}
-                            />
-                          </div>
                         </div>
                       )}
                     </>

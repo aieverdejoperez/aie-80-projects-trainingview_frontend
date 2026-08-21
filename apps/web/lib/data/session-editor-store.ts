@@ -244,7 +244,11 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
         blocks: s.draft.blocks.map((b) => {
           if (b.id !== id) return b;
           const labelEraElPorDefecto = b.label === BLOCK_KIND_LABEL[b.kind];
-          return { ...b, kind, label: labelEraElPorDefecto ? BLOCK_KIND_LABEL[kind] : b.label };
+          return {
+            ...b,
+            kind,
+            label: labelEraElPorDefecto ? BLOCK_KIND_LABEL[kind] : b.label,
+          };
         }),
       }),
     ),

@@ -61,7 +61,7 @@ for (const page of pages) {
   replaced++;
 }
 if (missing.length) {
-  for (const x of missing) 
+  for (const x of missing) {}
 }
 if (noView.length) {
 }

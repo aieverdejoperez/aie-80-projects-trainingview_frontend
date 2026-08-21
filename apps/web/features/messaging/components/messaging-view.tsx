@@ -49,15 +49,15 @@ export function MessagingView(props: MessagingViewProps) {
       <ThreadListPane
         {...props}
         className={cn(
-          "w-full md:w-[360px] md:flex shrink-0 flex-col border-r border-[color:var(--color-card-border)]",
-          props.selectedThreadId ? "hidden" : "flex"
+          'w-full md:w-[360px] md:flex shrink-0 flex-col border-r border-[color:var(--color-card-border)]',
+          props.selectedThreadId ? 'hidden' : 'flex',
         )}
       />
 
       <section
         className={cn(
-          "min-w-0 flex-1 flex-col bg-[color:var(--color-surface)]",
-          props.selectedThreadId ? "flex" : "hidden md:flex"
+          'min-w-0 flex-1 flex-col bg-[color:var(--color-surface)]',
+          props.selectedThreadId ? 'flex' : 'hidden md:flex',
         )}
       >
         {selectedThread ? (
@@ -128,7 +128,12 @@ function ThreadListPane({
   ];
 
   return (
-    <aside className={className || "flex w-[360px] shrink-0 flex-col border-r border-[color:var(--color-card-border)]"}>
+    <aside
+      className={
+        className ||
+        'flex w-[360px] shrink-0 flex-col border-r border-[color:var(--color-card-border)]'
+      }
+    >
       {/* Buscador — 72 de alto, input de 40 (Figma) */}
       <div className="flex h-[72px] shrink-0 items-center px-4">
         <div className="flex h-10 w-full items-center gap-2.5 rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] px-4">
@@ -352,7 +357,7 @@ function ChatHeader({
         <button
           type="button"
           onClick={onBack}
-          aria-label={t.back_to_list || "Back"}
+          aria-label={t.back_to_list || 'Back'}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[color:var(--color-label)] transition-colors hover:bg-[color:var(--color-surface-muted)] md:hidden -ml-2 mr-1"
         >
           <Icon name="arrow-left" size={20} />

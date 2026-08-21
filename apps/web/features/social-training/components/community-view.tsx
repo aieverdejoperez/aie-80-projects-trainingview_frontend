@@ -207,7 +207,6 @@ export function CommunityView({
                       size="sm"
                       variant={event.attending ? 'primary' : 'secondary'}
                       eventId="social.community.event.rsvp"
-                      
                       onClick={() => onRsvpEvent(event.id)}
                     >
                       {event.attending ? 'Asistiré' : 'Apuntarse'}
@@ -222,6 +221,3 @@ export function CommunityView({
     </div>
   );
 }
-
-
-

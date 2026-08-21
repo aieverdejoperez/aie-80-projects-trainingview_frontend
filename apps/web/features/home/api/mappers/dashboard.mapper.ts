@@ -121,6 +121,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
         title: a.title || 'Sesión programada',
         timeLabel,
         color: 'var(--color-primary)',
+        sport: a.sportDisciplineId || undefined,
       });
     }
   }

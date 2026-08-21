@@ -175,7 +175,8 @@ export function useLocalSikuStream({
         openaiMessages.unshift({ role: 'system', content: systemPrompt });
 
         // Kill Switch check
-        const SIKU_SERVICE_URL = process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+        const SIKU_SERVICE_URL =
+          process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
         if (typeof navigator !== 'undefined' && navigator.onLine) {
           try {
             const statusRes = await fetch(`${SIKU_SERVICE_URL}/api/siku/status`);
@@ -202,8 +203,8 @@ export function useLocalSikuStream({
         for await (const chunk of chunks) {
           const delta = chunk.choices[0]?.delta.content || '';
           if (chunk.usage) {
-             inputTokens = chunk.usage.prompt_tokens;
-             outputTokens = chunk.usage.completion_tokens;
+            inputTokens = chunk.usage.prompt_tokens;
+            outputTokens = chunk.usage.completion_tokens;
           }
           if (delta) {
             assistantText += delta;

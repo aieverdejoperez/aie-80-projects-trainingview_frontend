@@ -23,19 +23,31 @@ export function CommunityContainer() {
   const gamificationQuery = useGamificationSummaryQuery();
 
   const joinChallenge = useJoinChallengeMutation({
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['social-training', 'challenges'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ['social-training', 'challenges'],
+      }),
   });
 
   const joinGroup = useJoinGroupMutation({
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['social-training', 'groups'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ['social-training', 'groups'],
+      }),
   });
 
   const leaveGroup = useLeaveGroupMutation({
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['social-training', 'groups'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ['social-training', 'groups'],
+      }),
   });
 
   const rsvpEvent = useRsvpEventMutation({
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['social-training', 'events'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ['social-training', 'events'],
+      }),
   });
 
   const isLoading =

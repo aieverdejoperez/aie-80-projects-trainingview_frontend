@@ -59,7 +59,9 @@ vi.mock('@/lib/coaching/use-subject', () => ({
 
 vi.mock('@/features/planning/seasons', () => ({
   useActiveSeason: () => ({ id: '2d580000-0000-4000-8000-000000000001' }),
-  useSubjectActiveSeason: () => ({ id: '2d580000-0000-4000-8000-000000000001' }),
+  useSubjectActiveSeason: () => ({
+    id: '2d580000-0000-4000-8000-000000000001',
+  }),
   useOwnedSeasons: () => [],
   useSubjectSeasons: () => [{ id: '2d580000-0000-4000-8000-000000000001', name: 'Temporada 2026' }],
 }));

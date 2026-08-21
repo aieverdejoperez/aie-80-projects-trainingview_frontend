@@ -428,15 +428,6 @@ export const routesConfig = {
                           kind: 'app-screen',
                           analytics: 'app.planning.calendar.week.view',
                         },
-                        edit: {
-                          path: 'edit',
-                          kind: 'app-screen',
-                          slice: {
-                            feature: 'planning/sessions',
-                            screen: 'session-editor',
-                          },
-                          analytics: 'app.planning.calendar.week.edit',
-                        },
                       },
                     },
                     month: {

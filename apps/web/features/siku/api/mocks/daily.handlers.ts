@@ -48,6 +48,8 @@ export const sikuDailyHandlers = [
     }
 
     // Default: Fetch real API via bypass
-    return fetch(bypass(request)).then((res) => res).catch(() => HttpResponse.json(SikuDailyResponseSchema.parse(dailyRecommendationFx)));
+    return fetch(bypass(request))
+      .then((res) => res)
+      .catch(() => HttpResponse.json(SikuDailyResponseSchema.parse(dailyRecommendationFx)));
   }),
 ];

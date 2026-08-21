@@ -38,6 +38,15 @@ import { Button, KpiStrip, Pill, TabBar, tabPanelProps } from '@/shared/ui';
 import { useState } from 'react';
 
 import type { Achievement } from '@/features/performance/api/contracts/performance.contract';
+import type {
+  Adherence,
+  PmcPoint,
+} from '@/features/performance/api/contracts/performance.contract';
+import type {
+  EvolutionPoint,
+  PerformanceSummaryResponse,
+  WeeklyBucket,
+} from '@/features/performance/api/contracts/performance.contract';
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
 import type { PerformanceViewProps } from './performance-view-props';
@@ -369,7 +378,7 @@ export function PerformanceTab({
   compare,
   onCompareChange,
 }: {
-  data: import('@/features/performance/api/contracts/performance.contract').PerformanceSummaryResponse;
+  data: PerformanceSummaryResponse;
   sport: SportCode;
   onSportChange: (s: SportCode) => void;
   period: PerformancePeriodId;
@@ -499,7 +508,9 @@ const PAST_INK = 0.12;
 
 function VolumeChart({
   weekly,
-}: { weekly: import('@/features/performance/api/contracts/performance.contract').WeeklyBucket[] }) {
+}: {
+  weekly: WeeklyBucket[];
+}) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const max = Math.max(1, ...weekly.map((w) => w.distanceKm));
   const W = 600;
@@ -590,7 +601,9 @@ function VolumeChart({
 
 function LoadACWRChart({
   weekly,
-}: { weekly: import('@/features/performance/api/contracts/performance.contract').WeeklyBucket[] }) {
+}: {
+  weekly: WeeklyBucket[];
+}) {
   const lastAcwr = weekly[weekly.length - 1]?.acwr ?? 1;
   const acwrColor =
     lastAcwr >= 1.5
@@ -794,7 +807,7 @@ function ZoneBars({
 function AdherenceWidget({
   adherence: a,
 }: {
-  adherence: import('@/features/performance/api/contracts/performance.contract').Adherence;
+  adherence: Adherence;
 }) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   return (
@@ -866,7 +879,9 @@ function Stat({
 
 function PMCChart({
   points,
-}: { points: import('@/features/performance/api/contracts/performance.contract').PmcPoint[] }) {
+}: {
+  points: PmcPoint[];
+}) {
   const W = 900;
   const H = 220;
   const padL = 36;
@@ -1033,7 +1048,7 @@ function PMCChart({
 function EvolutionChartCard({
   evolution,
 }: {
-  evolution: import('@/features/performance/api/contracts/performance.contract').EvolutionPoint[];
+  evolution: EvolutionPoint[];
 }) {
   if (evolution.length === 0) {
     return (

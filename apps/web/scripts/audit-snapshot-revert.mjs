@@ -141,8 +141,10 @@ if (findings.length === 0) {
 const verb = declared ? 'AVISO' : 'ERROR';
 
 for (const f of findings) {
-  for (const c of f.overwritten.slice(0, 8)) 
-  if (f.overwritten.length > 8) 
+  for (const c of f.overwritten.slice(0, 8)) {
+  }
+  if (f.overwritten.length > 8) {
+  }
 }
 
 if (declared) {

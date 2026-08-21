@@ -110,7 +110,9 @@ describe('SeasonSlugLayout — no puede entrar en bucle de redirects', () => {
     expect(screen.getByText('Temporada no encontrada')).toBeInTheDocument();
     expect(replace).not.toHaveBeenCalled();
 
-    const fallbackBtn = screen.getByRole('button', { name: /Ir a mi temporada activa/i });
+    const fallbackBtn = screen.getByRole('button', {
+      name: /Ir a mi temporada activa/i,
+    });
     fallbackBtn.click();
 
     expect(replace).toHaveBeenCalledTimes(1);

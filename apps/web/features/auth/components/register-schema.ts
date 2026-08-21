@@ -7,8 +7,8 @@
 //
 // Backend valida adicionalmente con zxcvbn ≥60 + email único en RegisterRequest.
 
-import { z } from 'zod';
 import { differenceInYears } from 'date-fns';
+import { z } from 'zod';
 
 export const RegisterFormSchema = z
   .object({
@@ -16,7 +16,7 @@ export const RegisterFormSchema = z
     email: z.string().email(),
     password: z.string().min(8).max(128),
     confirm_password: z.string().min(1),
-    birth_date: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
+    birth_date: z.string().refine((val) => !isNaN(Date.parse(val)), { message: 'Invalid date' }),
     guardian_email: z.string().email().optional().or(z.literal('')),
   })
   .refine((values) => values.password === values.confirm_password, {
@@ -35,7 +35,7 @@ export const RegisterFormSchema = z
     {
       path: ['guardian_email'],
       message: 'guardian_email_required_for_minors',
-    }
+    },
   );
 
 export type RegisterFormValues = z.infer<typeof RegisterFormSchema>;

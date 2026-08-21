@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { type UserProfile, isProfileIncomplete } from '@/features/account/api/contracts';
 import { useLogoutMutation } from '@/features/auth';
 import type { AuthCurrentUser } from '@/features/auth/api/contracts';
+import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { useSeasonStore } from '@/features/planning/seasons';
 import { useAuthStore } from '@/lib/auth/store';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
@@ -23,6 +24,9 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
   const router = useLocalizedRouter();
   const queryClient = useQueryClient();
   const logout = useAuthStore((s) => s.logout);
+  const { isSubscribed, subscribe, loading: pushLoading } = usePushNotifications();
+  const [pushSupported, setPushSupported] = useState(false);
+
   // TV-142: notifica al backend para revocar el refresh-token. Es idempotente:
   // si la red falla o el token ya estaba revocado, igualmente continuamos con el
   // server-route /logout que borra la cookie y redirige a /?logout=1.
@@ -48,6 +52,10 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
       .toUpperCase() ||
     displayName.slice(0, 2).toUpperCase() ||
     'TV';
+
+  useEffect(() => {
+    setPushSupported('serviceWorker' in navigator && 'PushManager' in window);
+  }, []);
 
   useEffect(() => {
     if (!anchor) return;
@@ -171,6 +179,24 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
           onClick={() => go(ROUTES.app.settings.subscription())}
         />
         <MenuRow icon="help" label="Centro de ayuda" onClick={() => go(ROUTES.landing.support())} />
+        {pushSupported && (
+          <MenuRow
+            icon={isSubscribed ? 'check' : 'bell'}
+            label={
+              isSubscribed
+                ? 'Notificaciones activadas'
+                : pushLoading
+                  ? 'Activando...'
+                  : 'Activar notificaciones'
+            }
+            onClick={() => {
+              if (!isSubscribed && !pushLoading) {
+                subscribe().catch(console.error);
+              }
+            }}
+            disabled={isSubscribed || pushLoading}
+          />
+        )}
         <li aria-hidden="true" className="mx-1.5 my-1.5 h-px bg-[color:var(--color-border)]" />
         <MenuRow icon="logout" label="Cerrar sesión" onClick={handleLogout} danger />
       </ul>
@@ -183,22 +209,26 @@ function MenuRow({
   label,
   onClick,
   danger,
+  disabled,
 }: {
   icon: string;
-  label: string;
+  label: React.ReactNode;
   onClick: () => void;
   danger?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <li>
       <button
         type="button"
         onClick={onClick}
+        disabled={disabled}
         className={cn(
           'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition',
           danger
             ? 'text-[color:var(--color-danger)] hover:bg-[rgb(255,235,235)]'
             : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
+          disabled && 'opacity-50 cursor-not-allowed',
         )}
       >
         <Icon name={icon} size={15} />

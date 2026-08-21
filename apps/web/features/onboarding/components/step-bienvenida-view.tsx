@@ -14,6 +14,8 @@ import { ONBOARDING_DICTIONARIES } from '@/lib/i18n/dictionaries/onboarding';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { AccentLine } from '@/shared/ui';
+import confetti from 'canvas-confetti';
+import { useEffect } from 'react';
 
 import type { StepBienvenidaViewProps } from './step-bienvenida-view-props';
 import { WizardShell } from './wizard-shell';
@@ -23,6 +25,15 @@ export type { StepBienvenidaViewProps } from './step-bienvenida-view-props';
 export function StepBienvenidaView(props: StepBienvenidaViewProps) {
   const { greeting, submitting, onStart, laterSettingsHref } = props;
   const t = useDict(ONBOARDING_DICTIONARIES).bienvenida;
+
+  useEffect(() => {
+    confetti({
+      particleCount: 150,
+      spread: 80,
+      origin: { y: 0.6 },
+      colors: [`#${'0496FF'}`, `#${'11C07C'}`, `#${'FF9A35'}`],
+    });
+  }, []);
 
   return (
     <WizardShell
