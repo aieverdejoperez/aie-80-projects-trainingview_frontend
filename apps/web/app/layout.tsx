@@ -1,5 +1,4 @@
 import { Providers } from '@/components/providers';
-import { CookieBanner } from '@/features/gdpr/components/CookieBanner';
 import { PwaSetup } from '@/features/notifications/PwaSetup';
 import { PushPromptBanner } from '@/features/notifications/components/PushPromptBanner';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales';
@@ -304,7 +303,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {children}
             <PwaSetup />
             <PushPromptBanner />
-            <CookieBanner />
           </Providers>
         </NuqsAdapter>
       </body>
