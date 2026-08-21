@@ -1,5 +1,5 @@
 {
-  "name": "siku-service",
+  "name": "@tv/siku",
   "version": "1.0.0",
   "private": true,
   "description": "Motor de Inteligencia Artificial (Node.js/Hono)",
