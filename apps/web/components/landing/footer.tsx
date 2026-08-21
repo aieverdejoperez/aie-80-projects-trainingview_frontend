@@ -25,6 +25,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
       { label: 'Precios', href: ROUTES.landing.pricing() },
       { label: 'Integraciones', href: '/#deportes' },
       { label: 'SIKU AI', href: `${ROUTES.landing.features()}#siku` },
+      { label: 'Casos de éxito', href: ROUTES.landing.cases() },
     ],
   },
   {
@@ -33,6 +34,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
       { label: 'Sobre nosotros', href: ROUTES.landing.company() },
       { label: 'Blog', href: ROUTES.landing.blog() },
       { label: 'Carreras', href: ROUTES.landing.careers() },
+      { label: 'Sala de prensa', href: ROUTES.landing.press() },
       { label: 'Partners', href: `${ROUTES.landing.contact()}?intent=partner` },
     ],
   },
@@ -49,9 +51,10 @@ const COLS: { title: string; links: FooterLink[] }[] = [
     title: 'Soporte',
     links: [
       { label: 'Centro de ayuda', href: ROUTES.landing.support() },
+      { label: 'Preguntas frecuentes', href: ROUTES.landing.faq() },
       { label: 'Contacto', href: ROUTES.landing.contact() },
       { label: 'Estado', href: EXTERNAL.status, external: true },
-      { label: 'Comunidad', href: '/#comunidad' },
+      { label: 'Comunidad', href: `${ROUTES.landing.features()}#social` },
     ],
   },
 ];

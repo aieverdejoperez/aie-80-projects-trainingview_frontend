@@ -26,7 +26,8 @@ export function FeatureBlock({
   const isVisualLeft = direction === 'visual-left';
   return (
     <section
-      className={`flex h-[560px] w-full items-center gap-20 px-20 py-[100px] ${bgWarm ? 'bg-[var(--color-bg)]' : 'bg-[var(--color-surface)]'}`}
+      className={`flex h-[560px] w-full scroll-mt-[88px] items-center gap-20 px-20 py-[100px] ${bgWarm ? 'bg-[var(--color-bg)]' : 'bg-[var(--color-surface)]'}`}
+      id={id}
       data-component-id="CMP-R001.C003-LND-FeatureBlock"
       data-feature-id={id}
     >

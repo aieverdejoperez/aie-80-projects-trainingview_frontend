@@ -24,16 +24,16 @@ export const TEAM: TeamMember[] = [
     bio: '15 años en proyectos digitales y gestión de proyectos AI.',
   },
   {
+    initials: 'LO',
+    name: 'Laurentiu Olariu',
+    role: 'CDO',
+    bio: 'Dirección de diseño y producto. Design system, identidad de marca y accesibilidad WCAG AA.',
+  },
+  {
     initials: 'MD',
     name: 'Marketing Lead',
     role: 'Marketing & Growth',
     bio: 'Posicionamiento, partnerships con federaciones y clubes top.',
-  },
-  {
-    initials: 'DS',
-    name: 'Design Lead',
-    role: 'Design & UX',
-    bio: 'UI/UX, design system, accesibilidad WCAG AA.',
   },
   {
     initials: 'AS',
