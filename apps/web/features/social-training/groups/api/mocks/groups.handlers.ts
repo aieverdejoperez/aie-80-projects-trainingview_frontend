@@ -13,11 +13,11 @@ import groupsFx from './fixtures/groups.json';
 
 const API = getApiBaseUrl();
 
-type GroupFixture = (typeof groupsFx.groups)[number];
+type GroupFixture = (typeof groupsFx.items)[number];
 
 /** Devuelve el grupo del fixture con isMember forzado, o un fallback mínimo. */
 function membershipResult(groupId: string, isMember: boolean) {
-  const found = groupsFx.groups.find((g) => g.id === groupId) as GroupFixture | undefined;
+  const found = groupsFx.items.find((g) => g.id === groupId) as GroupFixture | undefined;
   const base: GroupFixture =
     found ??
     ({
@@ -44,11 +44,11 @@ export const groupsHandlers = [
     const limit = parseInt(url.searchParams.get('limit') || '100', 10);
     const offset = parseInt(url.searchParams.get('offset') || '0', 10);
     
-    const items = groupsFx.groups.slice(offset, offset + limit);
+    const items = groupsFx.items.slice(offset, offset + limit);
     return HttpResponse.json({
       items,
-      totalCount: groupsFx.groups.length,
-      hasMore: offset + limit < groupsFx.groups.length
+      totalCount: groupsFx.items.length,
+      hasMore: offset + limit < groupsFx.items.length
     });
   }),
 

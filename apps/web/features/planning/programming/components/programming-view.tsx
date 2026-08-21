@@ -9,7 +9,7 @@ import { cloneElement, isValidElement, useEffect, useMemo, useState } from 'reac
 import { DayDetail, SessionRow } from './programming-day-detail';
 
 import { MonthGrid } from './programming-grid';
-import { ProgrammingHeader } from './programming-header';
+import { DayBarsChart, ProgrammingHeader } from './programming-header';
 import type { ProgrammingViewProps } from './programming-view-props';
 import { ProgrammingSidebarActivity } from './sidebar/programming-sidebar-activity';
 
@@ -236,12 +236,21 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                           onSelectActivity={onSelectActivity}
                         />
                       ) : (
-                        <DayDetail
-                          detail={dayDetail}
-                          loading={dayLoading}
-                          onOpenSession={onOpenSession}
-                          onCloseDayDetail={onCloseDayDetail}
-                        />
+                        <div className="flex flex-col gap-6">
+                          <DayDetail
+                            detail={dayDetail}
+                            loading={dayLoading}
+                            onOpenSession={onOpenSession}
+                            onCloseDayDetail={onCloseDayDetail}
+                          />
+                          <div className="flex justify-center items-center border-t border-[color:var(--color-border-soft)] pt-6 pb-2">
+                            <DayBarsChart
+                              weekDays={currentWeek?.days}
+                              onPrevPeriod={onPrevPeriod}
+                              onNextPeriod={onNextPeriod}
+                            />
+                          </div>
+                        </div>
                       )}
                     </>
                   ))}

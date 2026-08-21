@@ -6,7 +6,6 @@ import { type ReactNode, useState } from 'react';
 import type { ProgrammingDayCell, ProgrammingViewProps } from './programming-view-props';
 
 import { DayCell } from './programming-day-cell';
-import { DayBarsChart } from './programming-header';
 import { SessionChip } from './programming-session-chip';
 
 const WEEKDAY_NAMES = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
@@ -278,14 +277,6 @@ export function MonthGrid({
           <div className="w-full my-2">{renderInlineDetail()}</div>
         )}
 
-        {/* Gráfico semanal de barras de carga centrado al final del calendario de la semana */}
-        <div className="flex justify-center items-center pt-2 pb-4">
-          <DayBarsChart
-            weekDays={currentWeek?.days}
-            onPrevPeriod={onPrevPeriod}
-            onNextPeriod={onNextPeriod}
-          />
-        </div>
       </div>
     );
   }
