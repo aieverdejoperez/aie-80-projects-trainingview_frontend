@@ -28,6 +28,7 @@ export const UserPreferencesSchema = z
     week_starts_on: z.enum(['monday', 'sunday']),
     timezone: z.string().min(1),
     locale: z.string().min(2).max(8),
+    use_simplified_vocabulary: z.boolean(),
     date_format: z.enum(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']),
     reduce_motion: z.boolean(),
     high_contrast: z.boolean(),

@@ -85,4 +85,12 @@ fi
 # ---------------------------------------------------------------------------
 # 2. Audit suite
 # ---------------------------------------------------------------------------
-npm run verify:all
+echo "⏳ Ejecutando suite de verificación (verify:all)..."
+npm run verify:all --silent || {
+	echo ""
+	echo "❌ PRE-PUSH RECHAZADO: Un script de verificación ha fallado."
+	echo "   Revisa el log de arriba para ver el error exacto (lint, typecheck, boundaries, etc.)."
+	echo "   💡 Si es una emergencia absoluta puedes saltarlo usando --no-verify,"
+	echo "      pero recuerda que los pipelines de CI fallarán igual."
+	exit 1
+}

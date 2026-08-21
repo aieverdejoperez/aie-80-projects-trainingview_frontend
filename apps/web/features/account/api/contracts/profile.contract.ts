@@ -106,6 +106,7 @@ export const UserProfileViewSchema = z
     city: dtoNullable(z.string()),
     country: dtoNullable(z.string()),
     locale: dtoNullable(z.string()),
+    useSimplifiedVocabulary: z.boolean(),
     pwaInstallPromptCount: z.number().default(0),
     lastPwaInstallPromptAt: dtoNullable(z.string()),
   })
@@ -181,6 +182,7 @@ export function composeUserProfile(
     country: view.country,
     timezone: view.timeZone,
     locale: view.locale ?? 'es-ES',
+    use_simplified_vocabulary: view.useSimplifiedVocabulary ?? false,
     oauth_provider: extras.oauth_provider,
     is_minor: extras.is_minor,
     two_factor_enabled: extras.two_factor_enabled,
@@ -259,6 +261,7 @@ export const UserProfileUpdateSchema = z.object({
   country: z.string().length(2).nullable().optional(),
   timezone: z.string().trim().min(1, 'La zona horaria es obligatoria.').optional(),
   locale: z.string().min(2).max(8).optional(),
+  use_simplified_vocabulary: z.boolean().optional(),
   avatar_url: z
     .string()
     .url()
@@ -389,6 +392,7 @@ export async function updateUserProfile(body: UserProfileUpdate): Promise<UserPr
     city: parsed.city !== undefined ? parsed.city : current.city,
     country: parsed.country !== undefined ? parsed.country : current.country,
     locale: parsed.locale ?? current.locale ?? 'es-ES',
+    use_simplified_vocabulary: parsed.use_simplified_vocabulary ?? current.useSimplifiedVocabulary ?? false,
   };
 
   // Cuenta recién registrada: el perfil actual viene con los campos VACÍOS y el PUT

@@ -42,7 +42,7 @@
     "route-slice:audit:strict": "node scripts/audit-route-slice.mjs --strict",
     "sitemap:audit": "node scripts/sitemap-audit.mjs",
     "routes:guard": "node scripts/audit-admin-routes.mjs",
-    "audit:all": "npm run routes:guard && npm run typecheck && npm run lint",
+    "audit:all": "npm run routes:guard --silent && npm run typecheck --silent && npm run lint --silent",
     "audit:legacy": "npm run tokens:audit:full ; npm run boundaries:audit:full",
     "audit:cross-app": "node scripts/audit-cross-app.mjs"
   },
