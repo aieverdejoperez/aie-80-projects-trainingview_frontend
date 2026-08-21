@@ -19,7 +19,7 @@ describe('contrato social-training/routes', () => {
 
   it('golden: cada ruta del fixture parsea SharedRouteSchema', () => {
     const parsed = SharedRoutesResponseSchema.parse(fixture);
-    for (const route of parsed.routes) {
+    for (const route of parsed.items) {
       expect(() => SharedRouteSchema.parse(route)).not.toThrow();
     }
   });
@@ -30,12 +30,12 @@ describe('contrato social-training/routes', () => {
   });
 
   it('strict: una clave extra en una ruta lanza', () => {
-    const route = SharedRoutesResponseSchema.parse(fixture).routes[0];
+    const route = SharedRoutesResponseSchema.parse(fixture).items[0];
     expect(() => SharedRouteSchema.parse({ ...route, __extra: 1 })).toThrow();
   });
 
   it('mutación: el response de save/unsave parsea con la ruta actualizada', () => {
-    const route = SharedRoutesResponseSchema.parse(fixture).routes[0]!;
+    const route = SharedRoutesResponseSchema.parse(fixture).items[0]!;
     expect(() =>
       RouteSaveResponseSchema.parse({
         route: { ...route, savedByMe: !route.savedByMe },
@@ -44,7 +44,7 @@ describe('contrato social-training/routes', () => {
   });
 
   it('strict: una clave extra en el response de save lanza', () => {
-    const route = SharedRoutesResponseSchema.parse(fixture).routes[0];
+    const route = SharedRoutesResponseSchema.parse(fixture).items[0];
     expect(() => RouteSaveResponseSchema.parse({ route, __extra: 1 })).toThrow();
   });
 });

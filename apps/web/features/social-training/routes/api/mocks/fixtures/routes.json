@@ -1,5 +1,5 @@
 {
-  "routes": [
+  "items": [
     {
       "id": "rte-collserola-loop",
       "name": "Vuelta a Collserola",
@@ -46,5 +46,7 @@
       "surface": "trail",
       "savedByMe": false
     }
-  ]
+  ],
+  "totalCount": 5,
+  "hasMore": false
 }
