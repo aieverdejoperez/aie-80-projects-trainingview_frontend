@@ -1,5 +1,5 @@
 {
-  "groups": [
+  "items": [
     {
       "id": "grp-trail-cat",
       "name": "Trail Runners Catalunya",
@@ -40,5 +40,7 @@
       "isMember": false,
       "coverUrl": "https://cdn.trainingview.test/groups/tri-girona.jpg"
     }
-  ]
+  ],
+  "totalCount": 5,
+  "hasMore": false
 }

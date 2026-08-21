@@ -19,7 +19,7 @@ describe('contrato social-training/groups', () => {
 
   it('golden: cada grupo del fixture parsea TrainingGroupSchema', () => {
     const parsed = TrainingGroupsResponseSchema.parse(fixture);
-    for (const group of parsed.groups) {
+    for (const group of parsed.items) {
       expect(() => TrainingGroupSchema.parse(group)).not.toThrow();
     }
   });
@@ -30,12 +30,12 @@ describe('contrato social-training/groups', () => {
   });
 
   it('strict: una clave extra en un grupo lanza', () => {
-    const group = TrainingGroupsResponseSchema.parse(fixture).groups[0];
+    const group = TrainingGroupsResponseSchema.parse(fixture).items[0];
     expect(() => TrainingGroupSchema.parse({ ...group, __extra: 1 })).toThrow();
   });
 
   it('mutación: el response de join/leave parsea con el grupo actualizado', () => {
-    const group = TrainingGroupsResponseSchema.parse(fixture).groups[0]!;
+    const group = TrainingGroupsResponseSchema.parse(fixture).items[0]!;
     expect(() =>
       GroupMembershipResponseSchema.parse({
         group: { ...group, isMember: !group.isMember },
@@ -44,7 +44,7 @@ describe('contrato social-training/groups', () => {
   });
 
   it('strict: una clave extra en el response de membresía lanza', () => {
-    const group = TrainingGroupsResponseSchema.parse(fixture).groups[0];
+    const group = TrainingGroupsResponseSchema.parse(fixture).items[0];
     expect(() => GroupMembershipResponseSchema.parse({ group, __extra: 1 })).toThrow();
   });
 });
