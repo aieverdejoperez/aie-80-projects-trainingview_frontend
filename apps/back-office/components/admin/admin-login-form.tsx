@@ -267,7 +267,7 @@ export function AdminLoginForm({
         className={cn(
           'h-auto rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)]',
           'font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)]',
-          'text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity',
+          'text-[var(--brand-v2-color-text-on-primary)] uppercase tracking-wide shadow-none transition-opacity',
           'hover:bg-[var(--brand-v2-color-primary)] hover:opacity-95',
           'disabled:cursor-not-allowed disabled:opacity-50',
         )}
@@ -323,7 +323,7 @@ const ADMIN_INPUT_CLASSNAME = [
   'font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-input-value-weight)]',
   'px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)]',
   'shadow-none outline-none transition-colors',
-  'focus:ring-2 focus:ring-[var(--brand-v2-color-primary)]',
+  'focus-visible:ring-2 focus-visible:ring-[var(--brand-v2-color-primary)]',
   'disabled:opacity-60',
 ].join(' ');
 
