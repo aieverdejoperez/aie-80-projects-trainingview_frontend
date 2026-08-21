@@ -8,6 +8,7 @@ import {
 } from '@/features/admin/api/contracts/backoffice-auth.contract';
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { logError } from '@/lib/log-error';
+import { Alert } from '@shared/ui';
 import { safeInternalPath } from '@shared/utils/safe-path';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -23,6 +24,7 @@ type SubmitState =
   | { kind: 'error'; message: string }
   | { kind: 'success' };
 
+const RECOVERY_ERROR_TITLE = 'No hemos podido enviar el correo';
 const RECOVERY_SUCCESS_TITLE = 'Revisa tu correo';
 const RECOVERY_SUCCESS_MESSAGE =
   'Si existe una cuenta con ese correo, te hemos enviado un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada.';
@@ -183,13 +185,9 @@ function AdminRecoveryRequestContent() {
                   aria-busy={isSubmitting || undefined}
                 >
                   {serverError && (
-                    <div
-                      role="alert"
-                      aria-live="polite"
-                      className="rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-danger-bg)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[length:var(--brand-v2-text-input-helper-error-size)] text-[var(--brand-v2-color-danger-text)]"
-                    >
+                    <Alert tone="danger" title={RECOVERY_ERROR_TITLE}>
                       {serverError}
-                    </div>
+                    </Alert>
                   )}
 
                   <label className="flex flex-col gap-[var(--brand-v2-space-input-stack)]">
@@ -221,7 +219,7 @@ function AdminRecoveryRequestContent() {
                         onBlur={() => setEmailTouched(true)}
                         aria-invalid={Boolean(emailError)}
                         aria-describedby={emailError ? errorId : undefined}
-                        className="h-[var(--brand-v2-size-input-height)] w-full rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] py-[var(--brand-v2-space-input-py)] pl-11 pr-[var(--brand-v2-space-input-px)] font-[family-name:var(--brand-v2-font-family-body)] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus:ring-2 focus:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
+                        className="h-[var(--brand-v2-size-input-height)] w-full rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] py-[var(--brand-v2-space-input-py)] pl-11 pr-[var(--brand-v2-space-input-px)] font-[family-name:var(--brand-v2-font-family-body)] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
                       />
                     </div>
                     {emailError ? (
@@ -242,7 +240,7 @@ function AdminRecoveryRequestContent() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-on-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isSubmitting ? 'Enviando…' : 'Enviar enlace de recuperación'}
                   </button>

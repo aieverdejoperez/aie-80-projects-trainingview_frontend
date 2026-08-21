@@ -283,7 +283,7 @@ function AdminRecoveryVerifyContent() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href={ADMIN_ROUTES.login.recovery()}
-                  className="inline-flex items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] uppercase tracking-wide text-[var(--brand-v2-color-text-primary)]"
+                  className="inline-flex items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] uppercase tracking-wide text-[var(--brand-v2-color-text-on-primary)]"
                 >
                   Solicitar otro enlace
                 </Link>
@@ -303,7 +303,7 @@ function AdminRecoveryVerifyContent() {
               </p>
               <Link
                 href={loginHref}
-                className="inline-flex w-fit items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] uppercase tracking-wide text-[var(--brand-v2-color-text-primary)]"
+                className="inline-flex w-fit items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] uppercase tracking-wide text-[var(--brand-v2-color-text-on-primary)]"
               >
                 Ir al login
               </Link>
@@ -342,7 +342,7 @@ function AdminRecoveryVerifyContent() {
                   }}
                   aria-invalid={Boolean(passwordError)}
                   aria-describedby={passwordError ? errorId : undefined}
-                  className="h-[var(--brand-v2-size-input-height)] rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus:ring-2 focus:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
+                  className="h-[var(--brand-v2-size-input-height)] rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
                   placeholder="Nueva contraseña"
                 />
                 <PasswordStrengthMeter password={password} />
@@ -376,7 +376,7 @@ function AdminRecoveryVerifyContent() {
                     setConfirmationError(undefined);
                   }}
                   aria-invalid={Boolean(confirmationError)}
-                  className="h-[var(--brand-v2-size-input-height)] rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus:ring-2 focus:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
+                  className="h-[var(--brand-v2-size-input-height)] rounded-[var(--brand-v2-radius-pill)] border-0 bg-[var(--brand-v2-color-surface-muted)] px-[var(--brand-v2-space-input-px)] py-[var(--brand-v2-space-input-py)] font-[family-name:var(--brand-v2-font-family-body)] text-[var(--brand-v2-color-text-primary)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--brand-v2-color-primary)] disabled:opacity-60"
                   placeholder="Repite la nueva contraseña"
                 />
                 {confirmationError ? (
@@ -388,7 +388,7 @@ function AdminRecoveryVerifyContent() {
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-auto items-center justify-center rounded-[var(--brand-v2-radius-pill)] bg-[var(--brand-v2-color-primary)] px-[var(--brand-v2-space-button-px)] py-[var(--brand-v2-space-button-py)] font-[family-name:var(--brand-v2-font-family-body)] font-[number:var(--brand-v2-text-button-label-weight)] text-[length:var(--brand-v2-text-button-label-size)] text-[var(--brand-v2-color-text-on-primary)] uppercase tracking-wide shadow-none transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {state.kind === 'submitting' ? 'Guardando…' : 'Guardar contraseña'}
               </button>
