@@ -13,7 +13,7 @@
     "migrate:siku": "echo 'No migrations yet'"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^0.0.34",
+    "@ai-sdk/openai": "^4.0.42",
     "@hono/node-server": "^1.11.1",
     "@prisma/client": "^5.22.0",
     "ai": "^3.0.0",
