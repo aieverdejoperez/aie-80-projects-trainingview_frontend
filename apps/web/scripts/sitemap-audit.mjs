@@ -56,7 +56,6 @@ const orphans = pageRoutes.filter((r) => !declaredSet.has(r)); // página sin si
 const stale = declared.filter((r) => !pageSet.has(r)); // sitemap sin página
 
 if (orphans.length === 0 && stale.length === 0) {
-  console.log(`✓ sitemap coherente: ${pageRoutes.length} páginas públicas, todas declaradas.`);
   process.exit(0);
 }
 

@@ -54,7 +54,6 @@ export function usePushNotifications() {
             }
 
             if (!isSameKey) {
-              console.log('Clave VAPID distinta detectada. Regenerando suscripción push...');
               await sub.unsubscribe();
               sub = null; // Forzar regeneración
             }
@@ -69,9 +68,6 @@ export function usePushNotifications() {
 
         // Si el usuario ya había dado permisos pero no tiene suscripción (o se acaba de purgar por ser inválida)
         if (!sub && Notification.permission === 'granted' && VAPID_PUBLIC_KEY) {
-          console.log(
-            'Permiso concedido pero sin suscripción activa. Suscribiendo en segundo plano...',
-          );
           sub = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
@@ -92,9 +88,7 @@ export function usePushNotifications() {
             registerPushEndpoint(subscriptionJson.endpoint);
           }
         }
-      } catch (err) {
-        console.debug('Error en la verificación en segundo plano de push:', err);
-      }
+      } catch (err) {}
     }
 
     checkAndHealSubscription();

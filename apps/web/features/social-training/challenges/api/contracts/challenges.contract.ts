@@ -50,7 +50,9 @@ export const TrainingChallengesResponseSchema = z
   .strict();
 export type TrainingChallengesResponse = z.infer<typeof TrainingChallengesResponseSchema>;
 
-export async function getTrainingChallenges(params: { limit?: number; offset?: number } = {}): Promise<TrainingChallengesResponse> {
+export async function getTrainingChallenges(
+  params: { limit?: number; offset?: number } = {},
+): Promise<TrainingChallengesResponse> {
   const searchParams = new URLSearchParams();
   if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
   if (params.offset !== undefined) searchParams.set('offset', String(params.offset));

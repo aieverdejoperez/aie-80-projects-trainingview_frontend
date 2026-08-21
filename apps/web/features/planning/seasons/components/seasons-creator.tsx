@@ -343,8 +343,8 @@ function SeasonsCreatorBoard({ userId }: SeasonsCreatorViewProps) {
         onConfirm={saveAsTemplate}
       />
       <div className="tv-fade-up flex flex-col gap-4" data-page-id="PAGE-R013-Creator">
-        <ReorderablePanelsStack 
-          persistence={persistence} 
+        <ReorderablePanelsStack
+          persistence={persistence}
           actions={
             plannings.length > 0 ? (
               <div className="flex items-center gap-2">
@@ -481,7 +481,13 @@ function ReorderablePanelsStack({
     switch (id) {
       case 'roadmap':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Línea temporal de la temporada" actions={index === 0 ? actions : undefined}>
+          <ReorderablePanel
+            key={id}
+            id={id}
+            api={api}
+            label="Línea temporal de la temporada"
+            actions={index === 0 ? actions : undefined}
+          >
             <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
               <SeasonRoadmap />
             </div>
@@ -489,25 +495,49 @@ function ReorderablePanelsStack({
         );
       case 'chart':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Gráfica Volumen / Tiempo" actions={index === 0 ? actions : undefined}>
+          <ReorderablePanel
+            key={id}
+            id={id}
+            api={api}
+            label="Gráfica Volumen / Tiempo"
+            actions={index === 0 ? actions : undefined}
+          >
             <PlanningChartFrame />
           </ReorderablePanel>
         );
       case 'editor':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Editor de periodización" actions={index === 0 ? actions : undefined}>
+          <ReorderablePanel
+            key={id}
+            id={id}
+            api={api}
+            label="Editor de periodización"
+            actions={index === 0 ? actions : undefined}
+          >
             <PlanningEditor persistence={persistence} />
           </ReorderablePanel>
         );
       case 'microcycles':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Microciclos" actions={index === 0 ? actions : undefined}>
+          <ReorderablePanel
+            key={id}
+            id={id}
+            api={api}
+            label="Microciclos"
+            actions={index === 0 ? actions : undefined}
+          >
             <PlanningMicrocyclesPanel persistence={persistence} />
           </ReorderablePanel>
         );
       case 'sheet':
         return (
-          <ReorderablePanel key={id} id={id} api={api} label="Volumen / Tiempo (hoja)" actions={index === 0 ? actions : undefined}>
+          <ReorderablePanel
+            key={id}
+            id={id}
+            api={api}
+            label="Volumen / Tiempo (hoja)"
+            actions={index === 0 ? actions : undefined}
+          >
             <VolumeTimeSheet />
           </ReorderablePanel>
         );

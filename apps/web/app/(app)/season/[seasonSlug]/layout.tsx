@@ -160,7 +160,7 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
               disabled={requestAccess.isPending}
               onClick={() => {
                 requestAccess.mutate(checkData.seasonId!, {
-                  onSuccess: () => console.log('Invitación enviada correctamente.'),
+                  onSuccess: () => {},
                   onError: (err) => console.error('Error al enviar la invitación.', err),
                 });
               }}

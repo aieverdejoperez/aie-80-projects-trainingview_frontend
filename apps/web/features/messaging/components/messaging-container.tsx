@@ -383,6 +383,7 @@ export function MessagingContainer() {
       onStartRecording={handleStartRecording}
       onCancelRecording={handleCancelRecording}
       onSendRecording={handleSendRecording}
+      onClearSelection={() => setSelectedThreadId(null)}
     />
   );
 }

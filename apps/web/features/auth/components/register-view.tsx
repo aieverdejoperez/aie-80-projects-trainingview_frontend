@@ -26,6 +26,7 @@ import { Eye, EyeOff, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { useId, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+import { differenceInYears } from 'date-fns';
 
 import {
   AccentLine,
@@ -131,6 +132,10 @@ export function RegisterView(props: RegisterViewProps) {
     watch,
     formState: { errors },
   } = formApi;
+
+  const birthDate = watch('birth_date');
+  const age = birthDate && !isNaN(Date.parse(birthDate)) ? differenceInYears(new Date(), new Date(birthDate)) : null;
+  const showGuardian = age !== null && age < 18 && age >= 14;
 
   const dict = useDict(REGISTER_DICTIONARIES);
   const t = dict.step1;
@@ -356,6 +361,48 @@ export function RegisterView(props: RegisterViewProps) {
                 </span>
               )}
             </div>
+
+            
+            {/* BIRTH DATE */}
+            <div className="flex flex-col gap-[var(--space-input-stack)]">
+              <Label htmlFor="reg-birth-date" className={labelUppercaseClassName}>
+                Fecha de Nacimiento
+              </Label>
+              <Input
+                id="reg-birth-date"
+                type="date"
+                invalid={Boolean(errors.birth_date)}
+                className={cn(inputClassName, errors.birth_date && inputErrorClassName)}
+                {...register('birth_date')}
+              />
+              {errors.birth_date && (
+                <span role="alert" className={inlineErrorClassName}>
+                  Fecha inválida o menor de 14 años
+                </span>
+              )}
+            </div>
+
+            {/* GUARDIAN EMAIL */}
+            {showGuardian && (
+              <div className="flex flex-col gap-[var(--space-input-stack)]">
+                <Label htmlFor="reg-guardian-email" className={labelUppercaseClassName}>
+                  Email del Tutor Legal (Requerido para menores de 18)
+                </Label>
+                <Input
+                  id="reg-guardian-email"
+                  type="email"
+                  placeholder="tutor@ejemplo.com"
+                  invalid={Boolean(errors.guardian_email)}
+                  className={cn(inputClassName, errors.guardian_email && inputErrorClassName)}
+                  {...register('guardian_email')}
+                />
+                {errors.guardian_email && (
+                  <span role="alert" className={inlineErrorClassName}>
+                    Debes indicar el email de tu tutor legal
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* CONTRASEÑA con toggle ojo */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">

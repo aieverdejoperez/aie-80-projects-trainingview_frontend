@@ -55,6 +55,8 @@ export type MessagingDict = {
   recording_cancel: string;
   recording_send: string;
   attachment_remove: string;
+  // ── Acciones de móvil ──
+  back_to_list: string;
 };
 
 const es: MessagingDict = {
@@ -99,6 +101,7 @@ const es: MessagingDict = {
   recording_cancel: 'Cancelar grabación',
   recording_send: 'Enviar nota de voz',
   attachment_remove: 'Quitar adjunto',
+  back_to_list: 'Volver a la lista',
 };
 
 // Fallback honesto a `es` (deuda de traducción, ver cabecera + i18n:audit).

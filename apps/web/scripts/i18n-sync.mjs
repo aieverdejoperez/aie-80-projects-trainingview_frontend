@@ -127,11 +127,7 @@ function runExport(args) {
       const target = join(process.cwd(), args[outIdx + 1]);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, `${JSON.stringify(out, null, 2)}\n`);
-      console.log(
-        `i18n-export: ${out.entries.length} keys · ${out._meta.namespaces} namespaces → ${args[outIdx + 1]}`,
-      );
     } else {
-      console.log(JSON.stringify(out, null, 2));
     }
   })();
 }
@@ -402,34 +398,18 @@ async function runImport(args) {
   // ─── Reporte ───
   const totalUpdated = Object.values(globalPerLocale).reduce((a, s) => a + s.updated, 0);
   const totalFallback = Object.values(globalPerLocale).reduce((a, s) => a + s.fallback, 0);
-
-  console.log('');
-  console.log(`i18n-import ${dry ? '[DRY-RUN · no escribe]' : '[WRITE]'} ← ${inPathRel}`);
-  console.log(`  store: ${store.count} keys · locales destino: ${TARGET_LOCALES.join(', ')}`);
-  console.log('');
-  console.log('  Por namespace:');
   for (const { ns, perLocale, changed } of perNs) {
     const parts = TARGET_LOCALES.map((l) => {
       const s = perLocale[l] ?? { updated: 0, fallback: 0 };
       return `${l}:${s.updated}↑/${s.fallback}∅`;
     });
     const flag = !dry ? (changed ? ' (reescrito)' : ' (sin cambios)') : '';
-    console.log(`    ${ns.padEnd(14)} ${parts.join('  ')}${flag}`);
   }
-  console.log('');
-  console.log('  Por locale (global):');
   for (const l of TARGET_LOCALES) {
     const s = globalPerLocale[l] ?? { updated: 0, fallback: 0 };
-    console.log(`    ${l}: ${s.updated} actualizados · ${s.fallback} en fallback (deuda)`);
   }
-  console.log('');
-  console.log(
-    `  TOTAL: ${totalUpdated} valores desde el store · ${totalFallback} en fallback (deuda de traducción).`,
-  );
   if (!dry) {
-    console.log(`  Ficheros reescritos: ${writtenFiles.length}.`);
   } else {
-    console.log('  (dry-run: nada escrito. Re-ejecuta con --write para aplicar.)');
   }
 }
 

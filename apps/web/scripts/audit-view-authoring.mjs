@@ -85,7 +85,6 @@ for (const file of listViewFiles()) {
 }
 
 if (violations.length === 0) {
-  console.log('✓ view-authoring: todas las views usan ROUTES + i18n (sin hardcodes).');
   process.exit(0);
 }
 

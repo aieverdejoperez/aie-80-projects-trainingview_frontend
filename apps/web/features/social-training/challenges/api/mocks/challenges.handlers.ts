@@ -18,14 +18,14 @@ export const challengesHandlers = [
   // GET social-training/challenges → { items, totalCount, hasMore }
   http.get(`${API}/social-training/challenges`, ({ request }) => {
     const url = new URL(request.url);
-    const limit = parseInt(url.searchParams.get('limit') || '100', 10);
-    const offset = parseInt(url.searchParams.get('offset') || '0', 10);
-    
+    const limit = Number.parseInt(url.searchParams.get('limit') || '100', 10);
+    const offset = Number.parseInt(url.searchParams.get('offset') || '0', 10);
+
     const items = challengesFx.challenges.slice(offset, offset + limit);
     return HttpResponse.json({
       items,
       totalCount: challengesFx.challenges.length,
-      hasMore: offset + limit < challengesFx.challenges.length
+      hasMore: offset + limit < challengesFx.challenges.length,
     });
   }),
 

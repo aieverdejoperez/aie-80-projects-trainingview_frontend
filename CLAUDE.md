@@ -215,3 +215,14 @@ Para activarlo:
 2. Esto activará el endpoint `/api/telemetry` que captura excepciones del cliente (p.ej. fallos en `createActivityMutation`).
 3. Verás un bloque `============ FRONTEND TELEMETRY LOG ============` en los logs de Railway del frontend.
 4. Apágalo (`false` o bórralo) cuando termines para evitar spam en los logs.
+
+---
+
+## 8. Contratos Zod vs Backend DTOs (Regla de Serialización)
+
+Al diseñar o modificar los contratos entre Frontend y Backend, rige el principio de **Single Source of Truth con Zod `.strict()`**:
+
+- El serializador JSON del backend (.NET Minimal APIs) **transforma automáticamente** los campos `PascalCase` de C# a `camelCase` por la red.
+- Zod en el frontend siempre debe esperar propiedades en `camelCase` (ej. `mrrCents`).
+- Los esquemas Zod se definen con `.strict()`: el backend **no puede devolver objetos anidados si Zod espera una estructura plana**, y viceversa.
+- Antes de dar un endpoint por completado, hay que comparar visualmente el esquema de Zod (`z.object({...})`) contra el Record o DTO de C#. Deben calzar al milímetro en estructura y nombres (salvo por el `PascalCase` inicial).

@@ -18,6 +18,14 @@ interface EventSpec {
 }
 
 export const Events = {
+  'social.community.group.toggle': {
+    category: 'analytics',
+    description: 'User joined or left a community group.',
+  },
+  'social.community.event.rsvp': {
+    category: 'analytics',
+    description: 'User RSVPd to a community event.',
+  },
   'app.pwa.install': {
     category: 'analytics',
     description: 'User clicked to install the PWA',

@@ -35,6 +35,7 @@ import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
 import { useSeasonsHydrated, useSubjectSeasons } from '../../seasons/season-store';
 import { LIBRARY_ITEMS_BY_SPORT } from '../../sessions/api/mocks/weekly-planner-fixtures';
+import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
 import { useProgrammingViewQuery } from '../api/queries';
 import {
   useActivityVisibilityQuery,
@@ -668,12 +669,6 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
 
       const sportDisciplineId =
         match?.id || disciplines[0]?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01';
-
-      console.log('ProgrammingContainer: dispatching create activity for template', {
-        templateId,
-        dateISO,
-        sportDisciplineId,
-      });
 
       createActivityMutation.mutate(
         {

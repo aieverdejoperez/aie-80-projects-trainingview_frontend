@@ -66,9 +66,6 @@ if (missingProps.length > 0) {
 }
 
 if (missingView.length === 0) {
-  console.log(
-    `✓ view-required: ${containers.length} pantalla(s) (container), todas con su *-view.tsx.`,
-  );
   process.exit(0);
 }
 

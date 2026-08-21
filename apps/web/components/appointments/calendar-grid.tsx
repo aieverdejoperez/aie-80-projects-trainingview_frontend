@@ -236,7 +236,7 @@ export function CalendarGrid() {
           <div className="absolute inset-0 flex flex-col pointer-events-none">
             {TIME_SLOTS.slice(0, -1).map((_, i) => (
               <div
-                key={i}
+                key={`timeslot-divider-${TIME_SLOTS[i]}`}
                 className="h-[60px] border-b border-[color:var(--color-border-dim)] border-dashed"
               />
             ))}

@@ -52,7 +52,9 @@ export const SharedRoutesResponseSchema = z
   .strict();
 export type SharedRoutesResponse = z.infer<typeof SharedRoutesResponseSchema>;
 
-export async function getSharedRoutes(params: { limit?: number; offset?: number } = {}): Promise<SharedRoutesResponse> {
+export async function getSharedRoutes(
+  params: { limit?: number; offset?: number } = {},
+): Promise<SharedRoutesResponse> {
   const searchParams = new URLSearchParams();
   if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
   if (params.offset !== undefined) searchParams.set('offset', String(params.offset));

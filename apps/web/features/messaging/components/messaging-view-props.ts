@@ -98,4 +98,6 @@ export interface MessagingViewProps {
   onStartRecording: () => void;
   onCancelRecording: () => void;
   onSendRecording: () => void;
+  /** Limpia la selección, útil para volver a la lista en móvil. */
+  onClearSelection: () => void;
 }

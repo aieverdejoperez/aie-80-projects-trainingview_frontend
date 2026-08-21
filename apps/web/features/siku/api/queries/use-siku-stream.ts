@@ -452,7 +452,7 @@ export function useSikuStream({
       abortRef.current.abort();
       abortRef.current = null;
     }
-    
+
     // Si hay texto parcial generado, guardarlo como un mensaje final
     setStreamingText((currentStreamingText) => {
       if (currentStreamingText) {

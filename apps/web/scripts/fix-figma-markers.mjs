@@ -57,18 +57,12 @@ for (const page of pages) {
   }
   const newLine = `${m[1]}// figma-frame: ${desired}`;
   const next = src.replace(MARKER_RE, newLine);
-  console.log(`  ${route.padEnd(30)}  ${old}  →  ${desired}`);
   if (WRITE) writeFileSync(abs, next);
   replaced++;
 }
-
-console.log('');
-console.log(`figma-markers: ${replaced} reemplazado(s) · ${already} ya correcto(s)`);
 if (missing.length) {
-  console.log(`\n⚠ ${missing.length} view(s) SIN marcador (no se insertan — revisar a mano):`);
-  for (const x of missing) console.log(`  - ${x.path}  (${x.view})`);
+  for (const x of missing) 
 }
 if (noView.length) {
-  console.log(`\n⚠ ${noView.length} ruta(s) con slice pero SIN view: ${noView.join(', ')}`);
 }
-if (!WRITE) console.log('\n(dry-run: nada escrito. Re-ejecuta con --write para aplicar.)');
+if (!WRITE) 

@@ -110,7 +110,7 @@ export default function MonitoringPage() {
               <h3 className="text-xl font-bold mb-1 text-white">Dr. James</h3>
               <p className="text-sm text-gray-400">Head of Performance</p>
             </div>
-            <button className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors text-white">
+            <button type="button" className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors text-white">
               <ArrowUpRight size={20} />
             </button>
           </div>
@@ -145,7 +145,7 @@ export default function MonitoringPage() {
               className="object-cover"
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/30 transition-colors cursor-pointer group">
-              <button className="monitoring-play-btn group-hover:scale-110 transition-transform bg-white/20 border border-white/30">
+              <button type="button" className="monitoring-play-btn group-hover:scale-110 transition-transform bg-white/20 border border-white/30">
                 <Play size={20} className="text-white ml-1" fill="currentColor" />
               </button>
             </div>
@@ -220,7 +220,7 @@ export default function MonitoringPage() {
                   placeholder="Enter work email"
                   className="bg-transparent border-none outline-none px-4 flex-1 text-white placeholder-gray-500 text-sm"
                 />
-                <button className="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-blue-500 transition-colors shadow-md">
+                <button type="button" className="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-semibold hover:bg-blue-500 transition-colors shadow-md">
                   Get access
                 </button>
               </div>
@@ -228,7 +228,7 @@ export default function MonitoringPage() {
           </div>
 
           <div className="absolute top-8 right-8 z-10">
-            <button className="flex items-center gap-1 text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors bg-blue-500/10 px-3 py-1.5 rounded-full border border-blue-500/20">
+            <button type="button" className="flex items-center gap-1 text-sm font-medium text-blue-400 hover:text-blue-300 transition-colors bg-blue-500/10 px-3 py-1.5 rounded-full border border-blue-500/20">
               View Reports <ChevronRight size={16} />
             </button>
           </div>

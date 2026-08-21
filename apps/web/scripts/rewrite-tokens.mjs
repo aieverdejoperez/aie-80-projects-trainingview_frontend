@@ -198,15 +198,7 @@ for (const dir of SCAN_DIRS) {
 
 perFile.sort((a, b) => b.changes - a.changes);
 const top = perFile.slice(0, 15);
-
-console.log(
-  `${isDry ? '[dry-run]' : '[applied]'} files scanned ${total} · files changed ${touched} · total edits ${perFile.reduce((acc, p) => acc + p.changes, 0)}`,
-);
-console.log('');
-console.log('top changed files:');
 for (const { file, changes } of top) {
-  console.log(`  ${file.padEnd(60, ' ')} ${changes}`);
 }
 if (perFile.length > top.length) {
-  console.log(`  … and ${perFile.length - top.length} more`);
 }
