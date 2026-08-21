@@ -5,5 +5,9 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <FeedContainer />;
+  return (
+    <div className="mx-auto max-w-[600px] pb-24">
+      <FeedContainer />
+    </div>
+  );
 }

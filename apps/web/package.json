@@ -88,6 +88,7 @@
     "zustand": "^5.0.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@biomejs/biome": "^1.9.4",
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
@@ -102,6 +103,7 @@
     "@vitejs/plugin-react": "^5.0.0",
     "@vitest/coverage-v8": "^4.1.10",
     "@vitest/ui": "^4.1.8",
+    "axe-core": "^4.13.0",
     "chrome-launcher": "^1.2.1",
     "husky": "^9.1.6",
     "jsdom": "^25.0.1",
@@ -114,7 +116,8 @@
     "tailwindcss": "^4.0.0-beta.3",
     "tsx": "^4.23.1",
     "typescript": "^5.6.3",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.8",
+    "vitest-axe": "^0.1.0"
   },
   "optionalDependencies": {
     "@tailwindcss/oxide-linux-x64-gnu": "4.2.4",
@@ -128,17 +131,13 @@
     "node": ">=20.0.0"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": [
-      "biome check --write --no-errors-on-unmatched"
-    ],
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": ["biome check --write --no-errors-on-unmatched"],
     "{features,shared}/**/*.{ts,tsx,jsx}": [
       "node scripts/audit-theme-tokens.mjs --scope=new",
       "node scripts/audit-boundaries.mjs --scope=new"
     ]
   },
   "msw": {
-    "workerDirectory": [
-      "public"
-    ]
+    "workerDirectory": ["public"]
   }
 }

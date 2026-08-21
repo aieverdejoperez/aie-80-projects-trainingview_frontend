@@ -803,11 +803,21 @@ export function LibraryView({
           </Text>
         </div>
         <div className="flex w-full sm:w-auto flex-wrap sm:flex-nowrap items-center gap-2.5">
-          <Button variant="secondary" eventId="planning.library.open" onClick={onGenerateWithSiku} className="flex-1 sm:flex-none justify-center">
+          <Button
+            variant="secondary"
+            eventId="planning.library.open"
+            onClick={onGenerateWithSiku}
+            className="flex-1 justify-center sm:flex-none"
+          >
             <Sparkles size={15} strokeWidth={2} />
             {t.generate_with_siku}
           </Button>
-          <Button variant="primary" eventId="planning.library.open" onClick={onNewSession} className="flex-1 sm:flex-none justify-center">
+          <Button
+            variant="primary"
+            eventId="planning.library.open"
+            onClick={onNewSession}
+            className="flex-1 justify-center sm:flex-none"
+          >
             <Plus size={15} strokeWidth={2} />
             {t.new_session}
           </Button>

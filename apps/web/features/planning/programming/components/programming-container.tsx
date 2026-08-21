@@ -24,7 +24,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useCreateActivityMutation } from '../../activities/api/queries/use-activities';
+import {
+  useCreateActivityMutation,
+  useDeleteActivityMutation,
+} from '../../activities/api/queries/use-activities';
 import librarySessionsFixture from '../../library/api/mocks/fixtures/library-sessions.json';
 import { useLibrarySessionsQuery } from '../../library/api/queries/use-library';
 import { useActivePlanQuery } from '../../seasons/api/queries/use-planning';
@@ -529,13 +532,18 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     return Array.from(sports);
   }, [filteredEvents, resolveSportPresentation]);
 
+  const deleteActivityMutation = useDeleteActivityMutation();
+
   const onDeleteEvent = useCallback(
     (eventId: string) => {
       // Actualización optimista de eliminación
-      queryClient.setQueryData(['planning', 'programming'], (old: any) => {
+      queryClient.setQueryData(['planning', 'programming'], (old: ProgrammingEvent[]) => {
         if (!Array.isArray(old)) return old;
-        return old.filter((e) => e.eventId !== eventId && e.sessionId !== eventId);
+        return old.filter(
+          (e: ProgrammingEvent) => e.eventId !== eventId && e.sessionId !== eventId,
+        );
       });
+      deleteActivityMutation.mutate(eventId);
       // Invalida para asegurar coherencia
       setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });

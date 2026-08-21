@@ -6,25 +6,9 @@
 // mockup: Laurent refina contra el contrato. Lista de cards (autor, kind, texto/
 // resumen, like + comentar).
 
-import { Button } from '@/shared/ui';
-import { Card, CardBody } from '@/shared/ui';
-import { Icon } from '@/shared/ui';
-import { Pill } from '@/shared/ui';
 import { Text } from '@/shared/ui';
-import type { FeedItem } from '../api/contracts/feed.contract';
 import type { FeedViewProps } from './feed-view-props';
-
-const KIND_LABEL: Record<FeedItem['kind'], string> = {
-  activity: 'Actividad',
-  achievement: 'Logro',
-  post: 'Publicación',
-};
-
-const KIND_TONE: Record<FeedItem['kind'], 'primary' | 'success' | 'neutral'> = {
-  activity: 'primary',
-  achievement: 'success',
-  post: 'neutral',
-};
+import { WorkoutPostCard } from './workout-post-card';
 
 export function FeedView({
   items,
@@ -75,10 +59,10 @@ export function FeedView({
           </Text>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-1">
           {items.map((item) => (
             <li key={item.id}>
-              <FeedCard
+              <WorkoutPostCard
                 item={item}
                 liking={pendingLikeId === item.id}
                 onLike={onLike}
@@ -89,85 +73,6 @@ export function FeedView({
         </ul>
       )}
     </div>
-  );
-}
-
-// ── Card de item ─────────────────────────────────────────────────────────────
-
-interface FeedCardProps {
-  item: FeedItem;
-  liking: boolean;
-  onLike: FeedViewProps['onLike'];
-  onComment: FeedViewProps['onComment'];
-}
-
-function FeedCard({ item, liking, onLike, onComment }: FeedCardProps) {
-  return (
-    <Card>
-      <CardBody className="gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-            <Icon name="profile" size={18} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <Text as="span" size="sm" weight="semibold" tone="strong" truncate className="block">
-              {item.author.name}
-            </Text>
-          </div>
-          <Pill tone={KIND_TONE[item.kind]} variant="outline">
-            {KIND_LABEL[item.kind]}
-          </Pill>
-        </div>
-
-        {item.text ? (
-          <Text as="p" size="sm" tone="base">
-            {item.text}
-          </Text>
-        ) : null}
-
-        {item.activitySummary ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-[color:var(--color-surface-muted)] px-3 py-2">
-            <Text as="span" size="xs" weight="semibold" tone="strong">
-              {item.activitySummary.sport}
-            </Text>
-            {typeof item.activitySummary.distanceM === 'number' ? (
-              <Text as="span" size="xs" tone="muted">
-                {(item.activitySummary.distanceM / 1000).toFixed(1)} km
-              </Text>
-            ) : null}
-            {typeof item.activitySummary.durationMin === 'number' ? (
-              <Text as="span" size="xs" tone="muted">
-                {item.activitySummary.durationMin} min
-              </Text>
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className="flex items-center gap-2 pt-1">
-          <Button
-            eventId="feed.item.like"
-            eventProps={{ itemId: item.id, kind: item.kind }}
-            variant="ghost"
-            size="sm"
-            loading={liking}
-            iconLeft={<Icon name="heart" size={16} />}
-            onClick={() => onLike(item)}
-          >
-            {item.likeCount}
-          </Button>
-          <Button
-            eventId="feed.item.comment"
-            eventProps={{ itemId: item.id, kind: item.kind }}
-            variant="ghost"
-            size="sm"
-            iconLeft={<Icon name="message" size={16} />}
-            onClick={() => onComment(item)}
-          >
-            {item.commentCount}
-          </Button>
-        </div>
-      </CardBody>
-    </Card>
   );
 }
 
