@@ -52,7 +52,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
       >
         <div className="flex w-full max-w-[1280px] flex-col gap-3">
           <span className="flex items-center gap-1.5 font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
-            <ShieldCheck size={14} strokeWidth={2} className="text-[var(--color-primary-deep)]" />
+            <ShieldCheck size={14} strokeWidth={2} className="text-[var(--color-olive)]" />
             Legal
           </span>
           <h1 className="max-w-[24ch] font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-4xl lg:text-5xl">
@@ -135,7 +135,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
                 size={18}
                 strokeWidth={2}
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-[var(--color-primary-deep)]"
+                className="mt-0.5 shrink-0 text-[var(--color-olive)]"
               />
               <div className="flex flex-col gap-0.5">
                 <p className="text-sm font-bold text-[color:var(--color-text-strong)]">
@@ -150,7 +150,7 @@ export function LegalLayout({ doc }: { doc: LegalDoc }) {
               return (
                 <section key={s.id} id={s.id} className="flex scroll-mt-[88px] flex-col gap-3">
                   <h2 className="flex items-baseline gap-2 font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)]">
-                    {num && <span className="text-[var(--color-primary-deep)]">{num}.</span>}
+                    {num && <span className="text-[var(--color-olive)]">{num}.</span>}
                     {text}
                   </h2>
                   <p className="text-base leading-relaxed text-[var(--color-text)]">{s.body}</p>

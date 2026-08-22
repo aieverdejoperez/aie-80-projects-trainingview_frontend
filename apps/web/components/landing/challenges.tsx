@@ -44,7 +44,7 @@ export function Challenges() {
           </p>
           <Link
             href={ROUTES.auth.signUp()}
-            className="inline-flex w-fit items-center gap-1 rounded-[var(--radius-md)] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:text-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+            className="inline-flex w-fit items-center gap-1 rounded-[var(--radius-md)] text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:text-[var(--color-olive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             Ver retos activos <span aria-hidden="true">→</span>
           </Link>
@@ -56,7 +56,7 @@ export function Challenges() {
             <span className="font-[family-name:var(--font-display)] text-base font-semibold text-[color:var(--color-text-strong)]">
               Reto: 100 km en Marzo
             </span>
-            <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--color-primary)_20%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[1px] text-[var(--color-primary-deep)]">
+            <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--color-primary)_20%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[1px] text-[var(--color-on-primary)]">
               En curso
             </span>
           </div>
@@ -64,6 +64,7 @@ export function Challenges() {
           <div
             className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--color-surface-muted)]"
             role="progressbar"
+            tabIndex={0}
             aria-valuenow={PROGRESS_PCT}
             aria-valuemin={0}
             aria-valuemax={100}

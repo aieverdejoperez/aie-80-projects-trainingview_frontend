@@ -21,6 +21,10 @@ export function PricingMonthlyAnnualToggle({
       className="flex h-[52px] w-full max-w-[360px] items-center gap-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-1.5"
       data-component-id="CMP-R001.C002-PricingMonthlyAnnualToggle"
     >
+      {/* biome-ignore lint/a11y/useSemanticElements: control segmentado. El patron
+          WAI-ARIA correcto aqui es radiogroup + role="radio" con aria-checked; un
+          <input type="radio"> no puede llevar el estilo de pastilla sin envolverlo
+          en un label y rehacer el componente. */}
       <button
         type="button"
         role="radio"
@@ -34,6 +38,7 @@ export function PricingMonthlyAnnualToggle({
       >
         Mensual
       </button>
+      {/* biome-ignore lint/a11y/useSemanticElements: ver la nota del boton anterior. */}
       <button
         type="button"
         role="radio"
@@ -50,7 +55,7 @@ export function PricingMonthlyAnnualToggle({
           className={`flex h-[18px] items-center rounded-md px-2 text-2xs font-bold ${
             interval === 'annual'
               ? 'bg-[var(--color-training)] text-[color:var(--color-surface)]'
-              : 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]'
+              : 'bg-[var(--color-accent)] text-[var(--color-on-primary)]'
           }`}
         >
           -17%

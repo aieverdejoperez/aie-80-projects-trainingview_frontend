@@ -12,7 +12,7 @@ function Cell({ value }: { value: PricingComparisonRow['free'] }) {
         size={18}
         strokeWidth={2.4}
         aria-label="Incluido"
-        className="mx-auto text-[var(--color-primary-deep)]"
+        className="mx-auto text-[var(--color-olive)]"
       />
     );
   }

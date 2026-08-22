@@ -146,7 +146,7 @@ export default function SoportePage() {
         data-component-id="CMP-LND-HelpQuickFaqs"
       >
         <div className="flex flex-col items-center gap-2 text-center">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-primary)]">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-olive)]">
             Preguntas Frecuentes
           </span>
           <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
@@ -174,7 +174,7 @@ export default function SoportePage() {
 
         <Link
           href={ROUTES.landing.faq()}
-          className="inline-flex items-center gap-2 text-sm font-bold text-[color:var(--color-primary)] hover:underline mt-2"
+          className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-olive)] hover:underline mt-2"
         >
           Ver todas las preguntas frecuentes ({FAQ_ITEMS.length}) →
         </Link>

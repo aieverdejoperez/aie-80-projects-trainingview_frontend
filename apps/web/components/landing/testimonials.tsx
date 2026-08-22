@@ -35,7 +35,7 @@ const SECONDARY = [
 function Stars({ size = 'base' }: { size?: 'base' | 'sm' }) {
   return (
     <span
-      className={`font-semibold leading-none tracking-[1px] text-[var(--color-primary-deep)] ${
+      className={`font-semibold leading-none tracking-[1px] text-[var(--color-olive)] ${
         size === 'base' ? 'text-base' : 'text-sm'
       }`}
       aria-label="5 de 5 estrellas"
@@ -98,7 +98,7 @@ export function Testimonials() {
               <span className="font-[family-name:var(--font-display)] text-lg font-extrabold leading-tight text-[color:var(--color-text-strong)]">
                 {FEATURED.metricValue}
               </span>
-              <span className="text-2xs font-semibold text-[var(--color-primary-deep)]">
+              <span className="text-2xs font-semibold text-[var(--color-olive)]">
                 {FEATURED.metricUnit}
               </span>
             </span>

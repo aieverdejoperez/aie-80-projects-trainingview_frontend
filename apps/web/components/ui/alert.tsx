@@ -32,9 +32,12 @@ const palette: Record<AlertTone, { bg: string; border: string; text: string; ico
       icon: CheckCircle2,
     },
     info: {
-      bg: 'bg-[color:var(--color-primary-soft)]',
-      border: 'border-[color:var(--color-primary)]',
-      text: 'text-[color:var(--color-primary-deep)]',
+      // El tono info pintaba `--color-primary-deep` (#b2e000) sobre `--color-primary-soft`
+      // (#f4ffcc): 1,48:1, texto e icono invisibles. Se pasa al semántico propio, que
+      // además distingue un aviso informativo del acento de marca.
+      bg: 'bg-[color:var(--color-info-soft)]',
+      border: 'border-[color:var(--color-info)]',
+      text: 'text-[color:var(--color-info-strong)]',
       icon: Info,
     },
   };

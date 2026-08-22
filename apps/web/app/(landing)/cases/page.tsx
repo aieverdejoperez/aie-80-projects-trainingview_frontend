@@ -68,13 +68,13 @@ export default function CasosPage() {
                 className="flex flex-col gap-1.5 rounded-[var(--radius-lg)] bg-[var(--color-accent)]/30 p-5"
                 data-component-id="CMP-LND-MetricBadge"
               >
-                <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-primary-deep)]">
+                <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-olive)]">
                   Resultado clave
                 </span>
                 <span className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none text-[var(--color-training)]">
                   {c.metric}
                 </span>
-                <span className="text-xs text-[var(--color-primary-deep)]">{c.metricLabel}</span>
+                <span className="text-xs text-[var(--color-olive)]">{c.metricLabel}</span>
               </div>
             </div>
             <div className="flex flex-1 flex-col gap-6">

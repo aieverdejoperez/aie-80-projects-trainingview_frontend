@@ -96,7 +96,7 @@ export function TopBar() {
           className={`hidden text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:inline-flex ${
             isMonitoring
               ? 'text-white hover:text-gray-300'
-              : 'text-[color:var(--color-text-strong)] hover:text-[var(--color-primary-deep)]'
+              : 'text-[color:var(--color-text-strong)] hover:text-[var(--color-olive)]'
           }`}
         >
           Iniciar sesión

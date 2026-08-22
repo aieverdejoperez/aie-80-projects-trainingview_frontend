@@ -83,7 +83,7 @@ export default function CarrerasPage() {
                     {j.title}
                   </h3>
                   <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)]">
-                    <span className="rounded-sm bg-[var(--color-accent)] px-2 py-0.5 font-bold text-[var(--color-primary-deep)]">
+                    <span className="rounded-sm bg-[var(--color-accent)] px-2 py-0.5 font-bold text-[var(--color-on-primary)]">
                       {j.areaLabel}
                     </span>
                     <span>{j.locationLabel}</span>

@@ -25,11 +25,11 @@ export default function NotFound() {
 
         <div className="relative flex w-full max-w-[600px] flex-col items-center">
           {/* 404 grande de marca */}
-          <span className="font-[family-name:var(--font-display)] text-[120px] font-extrabold leading-none tracking-[-4px] text-[color:var(--color-primary-deep)] md:text-[160px]">
+          <span className="font-[family-name:var(--font-display)] text-[120px] font-extrabold leading-none tracking-[-4px] text-[var(--color-olive)] md:text-[160px]">
             404
           </span>
 
-          <span className="-mt-2 flex items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-3.5 py-1.5 text-2xs font-bold uppercase tracking-[2px] text-[color:var(--color-primary-deep)]">
+          <span className="-mt-2 flex items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-3.5 py-1.5 text-2xs font-bold uppercase tracking-[2px] text-[var(--color-on-primary)]">
             <Icon name="square" size={12} aria-hidden="true" />
             Sección en desarrollo
           </span>
