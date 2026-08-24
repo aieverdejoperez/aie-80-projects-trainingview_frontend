@@ -5,7 +5,6 @@ import { Challenges } from '@/components/landing/challenges';
 import { FaqSection } from '@/components/landing/faq-section';
 import { Features } from '@/components/landing/features';
 import { FinalCta } from '@/components/landing/final-cta';
-import { Hero } from '@/components/landing/hero';
 import { HowItWorks } from '@/components/landing/how-it-works';
 import { LogoWall } from '@/components/landing/logo-wall';
 import { LogoutToast } from '@/components/landing/logout-toast';
@@ -14,6 +13,7 @@ import { ProblemSection } from '@/components/landing/problem-section';
 import { SportsStrip } from '@/components/landing/sports-strip';
 import { Stats } from '@/components/landing/stats';
 import { Testimonials } from '@/components/landing/testimonials';
+import { CarlesHero } from './carles-hero';
 
 export const metadata = {
   title: 'TrainingView — IA para tu entrenamiento deportivo',
@@ -30,7 +30,7 @@ export default function CarlesLandingPage() {
         <LogoutToast />
       </Suspense>
       {/* 1. Hook + propuesta de valor */}
-      <Hero />
+      <CarlesHero />
       {/* 2. Señales de credibilidad */}
       <Stats />
       <SportsStrip />
