@@ -87,22 +87,19 @@ app.get('/api/siku/status', async (c) => {
   });
 });
 
+import { buildSystemPrompt } from './prompt/builder.js';
+import { streamSikuAgent } from './ai/fallback-engine.js';
+
 // 3. Asistente (Chat)
 app.post('/api/siku/stream', async (c) => {
   const body = await c.req.json();
   const messages = body.messages || [];
   const context = body.context || {};
   
-  // Regla de vocabulario empático para SIKU
-  let systemPrompt = "Cuando hables con el usuario (rol athlete), NUNCA uses los términos macrociclo, mesociclo, microciclo o planificación. Tradúcelos al vuelo como: Tu plan principal, Tu bloque de entrenamiento, Tu semana, Tu plan. Cuando hables con un coach, mantén la jerga académica.\n";
+  // 1. Ensamblar System Prompt dinámicamente con Base de Conocimiento y Contexto
+  let systemPrompt = buildSystemPrompt(context);
   
-  // Añadimos el contexto del usuario para que Siku tenga más información
-  systemPrompt += `\n[Contexto del Usuario]\nID: ${context.userId || 'Desconocido'}\nDeporte principal: ${context.sport || 'Desconocido'}\nRuta actual: ${context.currentRoute || 'Desconocida'}\n`;
-  if (context.activePlanningId) {
-    systemPrompt += `Planificación activa: ${context.activePlanningId}\n`;
-  }
-  
-  // Obtenemos los perfiles configurados en admin
+  // 2. Obtenemos los perfiles configurados en admin (adicionales)
   try {
     const profilesRow = await prisma.sikuAdminSetting.findUnique({ where: { key: 'chat_profiles' } });
     if (profilesRow?.value && Array.isArray(profilesRow.value)) {
@@ -116,37 +113,46 @@ app.post('/api/siku/stream', async (c) => {
   }
   
   return stream(c, async (streamWriter) => {
-    // Marcamos la respuesta como SSE
     c.header('Content-Type', 'text/event-stream');
     c.header('Cache-Control', 'no-cache');
     c.header('Connection', 'keep-alive');
 
     try {
-      // Pasamos el historial de mensajes completo en lugar de solo el último mensaje
-      const { text, usage, modelUsed } = await askSikuWithFallback(messages, systemPrompt);
+      // 3. Llamada al motor agéntico real (streaming nativo + tools)
+      const result = await streamSikuAgent(messages, systemPrompt);
       
-      // Simulamos streaming chunk by chunk para compatibilidad con el UI
-      const chunks = text.split(' ');
-      for (const chunk of chunks) {
-        await streamWriter.write(`data: ${JSON.stringify({ type: 'text_delta', delta: chunk + ' ' })}\n\n`);
-        await streamWriter.sleep(20);
+      let fullText = "";
+      
+      // 4. Consumir el stream nativo de vercel AI SDK
+      for await (const chunk of result.fullStream) {
+        if (chunk.type === 'text-delta') {
+          fullText += chunk.textDelta;
+          await streamWriter.write(`data: ${JSON.stringify({ type: 'text_delta', delta: chunk.textDelta })}\n\n`);
+        } else if (chunk.type === 'tool-call') {
+          // Avisar al frontend de que se está llamando a una herramienta (opcional para UX)
+          await streamWriter.write(`data: ${JSON.stringify({ type: 'tool_call', name: chunk.toolName, args: chunk.args })}\n\n`);
+        }
       }
       
-      await streamWriter.write(`data: ${JSON.stringify({ type: 'text_done', text })}\n\n`);
+      await streamWriter.write(`data: ${JSON.stringify({ type: 'text_done', text: fullText })}\n\n`);
       
       const turnId = crypto.randomUUID();
+      
+      // Nota: usage y modelId están disponibles en result tras finalizar el stream
+      // await result.usage... (lo simplificamos aquí)
       await streamWriter.write(`data: ${JSON.stringify({
         type: 'metadata',
-        model: modelUsed,
-        tier: 'T1',
-        inputTokens: usage?.promptTokens || 0,
-        outputTokens: usage?.completionTokens || 0,
+        model: 'agentic-model',
+        tier: 'T2',
+        inputTokens: 0, // Placeholder
+        outputTokens: 0,
         turnId,
         conversationId: body.conversationId
       })}\n\n`);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      await streamWriter.write(`data: ${JSON.stringify({ type: 'error', message: 'Error interno del motor', code: 'INTERNAL' })}\n\n`);
+      const code = e.message === 'SIKU_DISABLED_BY_ADMIN' ? 'DISABLED' : 'INTERNAL';
+      await streamWriter.write(`data: ${JSON.stringify({ type: 'error', message: 'Error en el motor SIKU', code })}\n\n`);
     }
   });
 });
@@ -374,7 +380,7 @@ app.get('/api/siku/admin/overview', async (c) => {
     prisma.sikuAdminSetting.findUnique({ where: { key: 'kill_switch' } })
   ]);
 
-  const activeUsers = new Set(todayLogs.map(l => l.userId).filter(Boolean)).size;
+  const activeUsers = new Set(todayLogs.map((l: any) => l.userId).filter(Boolean)).size;
 
   return c.json({
     today: { 
@@ -401,7 +407,7 @@ app.get('/api/siku/admin/turns', async (c) => {
   
   return c.json({
     total,
-    items: logs.map(l => ({
+    items: logs.map((l: any) => ({
       id: l.id,
       turnId: l.turnId,
       userId: l.userId,

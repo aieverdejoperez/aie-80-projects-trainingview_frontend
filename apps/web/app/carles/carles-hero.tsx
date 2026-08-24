@@ -71,7 +71,7 @@ export function CarlesHero() {
     return () => clearInterval(timer);
   }, []);
 
-  const activeState = SPORT_STATES[activeIndex] || SPORT_STATES[0];
+  const activeState = SPORT_STATES[activeIndex]!;
 
   return (
     <div className="relative w-full overflow-hidden bg-[var(--color-surface)] p-4 font-sans pb-12 lg:p-6 lg:pb-12">
@@ -251,7 +251,7 @@ function HeroMock({
   activeIndex,
   onSelectIndex,
 }: { activeIndex: number; onSelectIndex: (i: number) => void }) {
-  const activeState = SPORT_STATES[activeIndex] || SPORT_STATES[0];
+  const activeState = SPORT_STATES[activeIndex]!;
   return (
     <div className="relative z-[1] w-full max-w-[340px] rounded-3xl bg-[#f5d96a] p-6 shadow-2xl rotate-[-2deg] transition-transform hover:rotate-0">
       <div className="flex items-center justify-between border-b border-black/10 pb-4">
