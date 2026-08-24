@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // fix-figma-markers — alinea el marcador `// figma-frame:` de cada view con su
 // RUTA absoluta del cliente (sin prefijo de locale), tomada del SSoT `routes.json`
 // (page.path). Cierra la convención figma-frame = ruta.
@@ -61,8 +61,11 @@ for (const page of pages) {
   replaced++;
 }
 if (missing.length) {
-  for (const x of missing) {}
+  for (const x of missing) {
+  }
 }
 if (noView.length) {
 }
-if (!WRITE) 
+if (!WRITE) {
+  process.exit(0);
+}

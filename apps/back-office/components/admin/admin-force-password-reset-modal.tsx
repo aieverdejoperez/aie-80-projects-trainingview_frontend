@@ -81,7 +81,8 @@ export function AdminForcePasswordResetModal({
                 id={descId}
                 className="text-[12.5px] leading-relaxed text-[color:var(--color-text-muted)]"
               >
-                Cambiar la contraseña del usuario forzosamente. Quedará registrado en el audit_log junto con el motivo proporcionado.
+                Cambiar la contraseña del usuario forzosamente. Quedará registrado en el audit_log
+                junto con el motivo proporcionado.
               </Dialog.Description>
             </div>
           </div>
@@ -133,7 +134,7 @@ export function AdminForcePasswordResetModal({
               disabled={!canConfirm}
               onClick={handleConfirm}
               className={cn(
-                'flex h-9 items-center rounded-md px-3 text-[12.5px] font-semibold tracking-tight shadow-[var(--shadow-cta)] transition-all disabled:cursor-not-allowed disabled:opacity-60 bg-[color:var(--color-primary-deep)] hover:opacity-90'
+                'flex h-9 items-center rounded-md px-3 text-[12.5px] font-semibold tracking-tight shadow-[var(--shadow-cta)] transition-all disabled:cursor-not-allowed disabled:opacity-60 bg-[color:var(--color-primary-deep)] hover:opacity-90',
               )}
               style={{ color: 'rgb(255 255 255)' }}
             >

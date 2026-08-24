@@ -393,7 +393,8 @@ export async function updateUserProfile(body: UserProfileUpdate): Promise<UserPr
     city: parsed.city !== undefined ? parsed.city : current.city,
     country: parsed.country !== undefined ? parsed.country : current.country,
     locale: parsed.locale ?? current.locale ?? 'es-ES',
-    use_simplified_vocabulary: parsed.use_simplified_vocabulary ?? current.useSimplifiedVocabulary ?? false,
+    use_simplified_vocabulary:
+      parsed.use_simplified_vocabulary ?? current.useSimplifiedVocabulary ?? false,
   };
 
   // Cuenta recién registrada: el perfil actual viene con los campos VACÍOS y el PUT

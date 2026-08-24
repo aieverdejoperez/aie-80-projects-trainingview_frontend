@@ -1,5 +1,5 @@
+import { apiClient } from '@shared/api';
 import { z } from 'zod';
-import { apiClient } from '@/lib/api/client';
 
 export const PushBroadcastMetricSchema = z.object({
   id: z.string().uuid(),
@@ -23,7 +23,10 @@ export const PushBroadcastHistoryResponseSchema = z.object({
 
 export type PushBroadcastHistoryResponse = z.infer<typeof PushBroadcastHistoryResponseSchema>;
 
-export async function fetchPushBroadcastHistory(skip: number = 0, take: number = 50): Promise<PushBroadcastHistoryResponse> {
+export async function fetchPushBroadcastHistory(
+  skip = 0,
+  take = 50,
+): Promise<PushBroadcastHistoryResponse> {
   const payload = await apiClient.get('backoffice/notifications/push/history', {
     searchParams: { skip, take },
   });

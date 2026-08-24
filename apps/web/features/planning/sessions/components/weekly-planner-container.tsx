@@ -286,7 +286,7 @@ function WeeklyPlannerBoard({
       const next = prev.filter((cs) => {
         // Mantenemos la local sólo si NO hay una sesión real equivalente
         return !(sessions ?? []).some(
-          (s) => s.date === cs.date && s.title === cs.title && s.sportId === cs.sportId
+          (s) => s.date === cs.date && s.title === cs.title && s.sportId === cs.sportId,
         );
       });
       return next.length === prev.length ? prev : next;

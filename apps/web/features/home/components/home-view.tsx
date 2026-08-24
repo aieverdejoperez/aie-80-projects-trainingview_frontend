@@ -22,7 +22,10 @@ import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { sportColor, sportGlyphForCode } from '@/shared/sports-catalog/sport-presentation';
-import { useSportsQuery, useSportDisciplinesQuery } from '@/shared/sports-catalog/use-sports-catalog';
+import {
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog/use-sports-catalog';
 import { Button, Text, KpiStrip as UiKpiStrip } from '@/shared/ui';
 import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import { type ReactNode, useState } from 'react';
@@ -88,7 +91,16 @@ export function HomeView(props: HomeViewProps) {
       <Hero {...props} dashboard={dashboard} />
       {dashboard.siku && <SikuBar {...props} />}
 
-      {dashboard.stats.length > 0 && <KpiStrip stats={dashboard.stats} />}
+      {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
+        <div className="mt-5">
+          <TodayScheduleCard {...props} />
+        </div>
+      )}
+
+      {dashboard.stats.length > 0 &&
+        dashboard.stats.some((s) => s.key === 'sessions_period' && !s.value.endsWith('/0')) && (
+          <KpiStrip stats={dashboard.stats} />
+        )}
 
       {/* Rejilla 898 + 24 + 446 (Figma), CON UN PELDAÑO INTERMEDIO.
           Saltaba de dos columnas a UNA en `xl` (1280 px), así que entre 1024 y 1280 —que
@@ -99,9 +111,6 @@ export function HomeView(props: HomeViewProps) {
       <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex min-w-0 flex-col gap-5">
           <OnboardingCard isAthlete={props.isAthlete} />
-          {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
-            <TodayScheduleCard {...props} />
-          )}
           {dashboard.todaySession && <TodaySessionCard {...props} />}
           {dashboard.trainingLoad && <TrainingLoadCard load={dashboard.trainingLoad} />}
           {dashboard.performance && <PerformanceCard performance={dashboard.performance} />}
@@ -685,12 +694,17 @@ function TodayScheduleCard({ dashboard }: HomeViewProps) {
         <div className="flex flex-1 flex-col justify-center gap-3 p-5 bg-[color:var(--color-surface)]">
           {sessions.map((s, idx) => {
             const discipline = disciplines?.find((d) => d.id === s.sport || d.code === s.sport);
-            const realSport = sports?.find((sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport);
+            const realSport = sports?.find(
+              (sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport,
+            );
             const bgColor = realSport ? sportColor(realSport) : s.color || 'var(--color-primary)';
             return (
               <div
                 key={s.id || idx}
-                className="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-[color:var(--color-card-border)]"
+                className="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-lg)] px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-[color:var(--color-card-border)]"
+                style={{
+                  backgroundColor: `color-mix(in oklch, ${bgColor} 14%, transparent)`,
+                }}
               >
                 <div
                   className="absolute bottom-0 left-0 top-0 w-1.5"
@@ -721,9 +735,11 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
   if (!s) return null;
 
   const discipline = disciplines?.find((d) => d.id === s.sport || d.code === s.sport);
-  const realSport = sports?.find((sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport);
+  const realSport = sports?.find(
+    (sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport,
+  );
   const color = realSport ? sportColor(realSport) : s.sportColor;
-  const displayName = discipline ? discipline.name : (realSport ? realSport.name : s.sport);
+  const displayName = discipline ? discipline.name : realSport ? realSport.name : s.sport;
 
   return (
     <Card className="p-5">

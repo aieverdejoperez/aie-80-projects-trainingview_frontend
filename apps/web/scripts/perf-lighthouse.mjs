@@ -67,7 +67,6 @@ try {
   ];
   for (const [label, key] of metrics) {
     const a = audits[key];
-    if (a) 
   }
   const opps = Object.values(audits)
     .filter((a) => a.details?.type === 'opportunity' && a.numericValue > 0)

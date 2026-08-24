@@ -1,0 +1,5 @@
+The number of diagnostics exceeds the number allowed by Biome.
+Diagnostics not shown: 53.
+Checked 1678 files in 956ms. No fixes applied.
+Found 23 errors.
+Found 50 warnings.

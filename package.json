@@ -3,10 +3,7 @@
 	"version": "0.0.0",
 	"private": true,
 	"description": "TrainingView frontend — monorepo. apps/web (producto usuario) + apps/back-office (admin) + apps/siku-service (motor IA, API-only) + apps/desktop (Tauri).",
-	"workspaces": [
-		"apps/*",
-		"packages/*"
-	],
+	"workspaces": ["apps/*", "packages/*"],
 	"scripts": {
 		"prepare": "husky",
 		"dev": "npm --prefix apps/web run dev",

@@ -150,7 +150,6 @@ describe('NewSessionModal athlete intensity zones', () => {
             disciplineId: DISCIPLINE_ID,
             zone: null,
             status: 'planned',
-            // biome-ignore lint/suspicious/noExplicitAny: test double
           } as any
         }
       />,

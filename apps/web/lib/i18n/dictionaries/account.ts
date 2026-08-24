@@ -185,6 +185,8 @@ export type AccountDict = {
     accessibility_title: string;
     reduce_motion: string;
     high_contrast: string;
+    field_simplified_vocabulary: string;
+    simplified_vocabulary_desc: string;
     theme_tv_default: string;
     theme_executive: string;
     theme_mountain: string;
@@ -420,6 +422,8 @@ const es: AccountDict = {
     accessibility_title: 'Accesibilidad',
     reduce_motion: 'Reducir animaciones',
     high_contrast: 'Alto contraste',
+    field_simplified_vocabulary: 'Vocabulario Simplificado (Modo Atleta)',
+    simplified_vocabulary_desc: 'Ocultar jerga técnica (macrociclo, mesociclo, microciclo)',
     theme_tv_default: 'TrainingView (por defecto)',
     theme_executive: 'Executive',
     theme_mountain: 'Mountain',

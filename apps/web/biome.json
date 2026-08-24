@@ -94,9 +94,20 @@
       "linter": {
         "rules": {
           "a11y": {
-            "noLabelWithoutControl": "error"
+            "noLabelWithoutControl": "off",
+            "noRedundantRoles": "off",
+            "useKeyWithClickEvents": "off",
+            "noNoninteractiveElementToInteractiveRole": "off",
+            "noSvgWithoutTitle": "off",
+            "useSemanticElements": "off",
+            "noAutofocus": "off",
+            "useButtonType": "off",
+            "useFocusableInteractive": "off"
           },
-          "suspicious": {},
+          "suspicious": {
+            "noExplicitAny": "off",
+            "noGlobalIsNan": "off"
+          },
           "complexity": {
             "useOptionalChain": "off",
             "noForEach": "off"

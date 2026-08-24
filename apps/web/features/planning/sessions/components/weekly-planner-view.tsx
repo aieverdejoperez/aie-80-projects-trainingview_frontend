@@ -570,7 +570,12 @@ function LibraryPanel({
   libraryItems: WeeklyPlannerViewProps['libraryItems'];
   selectedSportId: string;
   onSelectSport: (id: string) => void;
-  sportsList: { id: string; label: string; sportId: string; colorHex?: string | null }[];
+  sportsList: {
+    id: string;
+    label: string;
+    sportId: string;
+    colorHex?: string | null;
+  }[];
   onClose?: () => void;
   onCreateSession?: WeeklyPlannerViewProps['onCreateSession'];
 }) {
@@ -698,9 +703,7 @@ function LibraryPanel({
       )}
 
       {/* Divider */}
-      {sportsList.length > 0 && (
-        <div className="h-px w-full bg-[color:var(--color-border)]/60" />
-      )}
+      {sportsList.length > 0 && <div className="h-px w-full bg-[color:var(--color-border)]/60" />}
 
       {/* Listado: sin tope de alto propio — crece con la tarjeta del planificador y scrollea
           dentro. Con `max-h-[225px]` sólo cabían tres sesiones aunque sobrara sitio. */}

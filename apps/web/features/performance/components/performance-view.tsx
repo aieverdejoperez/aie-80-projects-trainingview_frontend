@@ -1622,7 +1622,6 @@ function EmptyHint({ message }: { message: string }) {
 
 // ─── Tab 3: Goals ───────────────────────────────────────────────────────────
 
-// biome-ignore lint/suspicious/noExplicitAny: Temporary fix for TS error
 export function GoalsTab({ goals }: { goals: any[] }) {
   return (
     <div className="flex flex-col gap-4">
@@ -1657,7 +1656,6 @@ export function GoalsTab({ goals }: { goals: any[] }) {
   );
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Temporary fix for TS error
 function GoalCard({ goal }: { goal: any }) {
   return (
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">

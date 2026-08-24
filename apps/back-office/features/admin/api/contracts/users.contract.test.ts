@@ -1,10 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@shared/api';
-import {
-  BackofficeUserCatalogResponseSchema,
-  fetchAdminUserList,
-} from './users.contract';
+import { describe, expect, it, vi } from 'vitest';
 import { UserProfileTabResponseSchema } from './user-detail.contract';
+import { BackofficeUserCatalogResponseSchema, fetchAdminUserList } from './users.contract';
 
 vi.mock('@shared/api', () => ({
   apiClient: {

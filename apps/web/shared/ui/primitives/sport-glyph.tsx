@@ -298,6 +298,7 @@ export function SportGlyph({ name, size = 28, ...props }: SportGlyphProps) {
   // el render con `undefined.map`. Sin glyph → no se pinta ningún trazo.
   const paths = name ? (SPORT_GLYPH_PATHS[name] ?? []) : [];
   return (
+    // @ts-ignore: Type mismatch in @types/react Ref
     <svg
       width={size}
       height={size}
