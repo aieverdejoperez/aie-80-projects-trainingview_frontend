@@ -248,7 +248,23 @@ export function middleware(request: NextRequest) {
 export const config = {
   // Excluye TODO el árbol /_next/* (chunks, HMR, data, prefetch) y assets
   // estáticos comunes. Ver TV-567.
+  //
+  // OJO CON LOS PUNTOS. La versión anterior era:
+  //
+  //   .*.(?:svg|png|...|ico|css|js|map|...)
+  //
+  // con el punto SIN escapar y sin anclar al final, así que ese `.` casaba
+  // cualquier carácter y la excepción saltaba con la subcadena suelta. Cualquier
+  // URL que contuviera 'ico', 'css', 'js', 'map' o 'gif' en medio se saltaba el
+  // middleware ENTERO: sin negociación de locale y sin rewrite.
+  //
+  // Se comió /es/blog/club-nautico-levante-caso, porque 'náutico' contiene 'ico'.
+  // El enlace salía del propio hub del blog y daba 404 en beta. Y con él caía
+  // cualquier slug con técnico, físico, histórico, básico, médico o mapa dentro.
+  //
+  // Ahora el punto va escapado y la extensión anclada con $: solo casa un fichero
+  // que de verdad TERMINA en esa extensión.
   matcher: [
-    '/((?!_next/|favicon.ico|mockServiceWorker.js|.*.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)).*)',
+    '/((?!_next/|favicon.ico$|mockServiceWorker.js$|.*.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)$).*)',
   ],
 };

@@ -1,5 +1,6 @@
 'use client';
 
+import { ArticleCover } from '@/components/marketing/article-cover';
 import { Icon } from '@/components/ui/icon';
 import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory, FEATURED_POST } from '@/lib/data/blog';
 import { Link } from '@/lib/i18n/link';
@@ -88,13 +89,11 @@ export default function BlogHubPage() {
           href={`${ROUTES.landing.blog()}/${FEATURED_POST.slug}`}
           className="flex w-full max-w-[1280px] flex-col gap-6 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-[border-color] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:p-8 lg:flex-row lg:gap-10 lg:p-10"
         >
-          <div className="relative flex aspect-[16/9] w-full items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg)] lg:aspect-auto lg:h-[300px] lg:w-[640px] lg:shrink-0">
-            <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-on-primary)]">
+          <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-[var(--radius-lg)] lg:aspect-auto lg:h-[300px] lg:w-[640px] lg:shrink-0">
+            <span className="absolute left-[16px] top-[16px] z-10 rounded-sm bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-on-primary)]">
               Destacado
             </span>
-            <span className="text-sm text-[var(--color-text-faint)] sm:text-base">
-              Cover image placeholder
-            </span>
+            <ArticleCover category={FEATURED_POST.category} variant="hero" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <span className="text-xs font-semibold text-[var(--color-training)]">
@@ -129,11 +128,11 @@ export default function BlogHubPage() {
               className="flex w-full flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 lg:min-h-[420px]"
               data-component-id="CMP-LND-BlogPostCard"
             >
-              <div className="relative flex aspect-[16/9] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)] lg:aspect-auto lg:h-[200px]">
-                <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-accent)] px-2 py-0.5 text-2xs font-bold text-[var(--color-on-primary)]">
+              <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-t-[16px] lg:aspect-auto lg:h-[200px]">
+                <span className="absolute left-[16px] top-[16px] z-10 rounded-sm bg-[var(--color-accent)] px-2 py-0.5 text-2xs font-bold text-[var(--color-on-primary)]">
                   {p.categoryLabel}
                 </span>
-                <span className="text-xs text-[var(--color-text-faint)]">Cover</span>
+                <ArticleCover category={p.category} className="rounded-t-[16px]" />
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
                 <h3 className="text-md font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-lg">
