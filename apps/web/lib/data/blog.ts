@@ -66,12 +66,22 @@ export interface BlogPost {
   date: string;
   /** DERIVADO de `sections`. Nunca se escribe a mano. */
   readMin: number;
+  /**
+   * Ruta de la portada, DERIVADA de `SLUGS_CON_PORTADA`. Un post cuyo slug no esté en
+   * esa lista se queda sin `coverSrc` y la portada se dibuja por código
+   * (`components/marketing/article-cover.tsx`), que es el suelo del diseño.
+   *
+   * Se declara la lista en vez de derivar la ruta a ciegas de todos los slugs: si el
+   * fichero no existe, `next/image` pediría un PNG que da 404 y el hueco quedaría en
+   * blanco. La lista solo contiene las que están de verdad en `public/blog/`.
+   */
+  coverSrc?: string;
   sections: ReadonlyArray<BlogSection>;
   featured?: boolean;
 }
 
 /** Post tal como se declara, sin el minutaje: lo pone `conMinutos`. */
-type PostSinMinutos = Omit<BlogPost, 'readMin'>;
+type PostSinMinutos = Omit<BlogPost, 'readMin' | 'coverSrc'>;
 
 /**
  * 200 palabras por minuto es la media de lectura en pantalla para prosa técnica en
@@ -91,8 +101,27 @@ function calcularMinutos(sections: ReadonlyArray<BlogSection>): number {
   return Math.max(1, Math.round(palabras / 200));
 }
 
+/**
+ * Slugs que tienen portada propia en `public/blog/<slug>.png`. Son ilustraciones
+ * isométricas de la serie de marca: 1600x900, sin texto dentro, sin personas y sin
+ * logotipos. Comprobado fichero a fichero: los siete son PNG RGB de 1600x900.
+ */
+const SLUGS_CON_PORTADA = new Set([
+  'siku-vs-chatgpt',
+  'plantillas-siku-triatlon',
+  'bloque-base-half-ironman',
+  'train-link-reviews',
+  'club-nautico-levante-caso',
+  'sport-tech-2026',
+  'conecta-garmin-90s',
+]);
+
 function conMinutos(p: PostSinMinutos): BlogPost {
-  return { ...p, readMin: calcularMinutos(p.sections) };
+  return {
+    ...p,
+    readMin: calcularMinutos(p.sections),
+    ...(SLUGS_CON_PORTADA.has(p.slug) ? { coverSrc: `/blog/${p.slug}.png` } : {}),
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

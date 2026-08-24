@@ -1,146 +1,322 @@
 // Portada de artículo del blog.
 //
-// Sustituye a tres cajas grises con el literal «Cover image placeholder» y «Cover»: una
-// en el destacado del hub, otra en cada tarjeta de la rejilla y otra en la cabecera del
-// artículo. Un hueco gris con la palabra «placeholder» dentro no es un estado de carga,
-// es un aviso al lector de que el trabajo no está terminado.
+// V2 — POR QUÉ SE REHIZO
 //
-// La portada se DIBUJA a partir de la categoría del post: un patrón geométrico distinto
-// por sección, siempre sobre el gradiente de marca y siempre por token. Se descartó usar
-// fotografía de archivo por el mismo motivo que en los casos de éxito — una foto afirma
-// algo concreto sobre lo que ilustra — y porque seis categorías con foto genérica acaban
-// pareciéndose entre sí más que seis patrones deliberados.
+// La v1 era un gradiente lima muy claro con cuatro o cinco formas grises finas encima.
+// Sobre el fondo blanco de la página no tenía casi contraste, las siete se parecían entre
+// sí y a tamaño de tarjeta (200 px de alto) el trazo se perdía. Parecía un wireframe, no
+// una portada.
 //
-// `variant` controla la densidad: `card` para las miniaturas de 200 px de alto, donde un
-// patrón fino desaparece, y `hero` para la cabecera del artículo.
+// La v2 mantiene el papel como base pero le mete cuatro capas —rejilla de estructura,
+// halo de marca, motivo geométrico con peso y grano— para que haya profundidad de
+// verdad y no una silueta plana de cuatro líneas grises.
+//
+// La paleta es la MISMA que la de las portadas ilustradas de public/blog: papel, tinta
+// y lima. Un artículo futuro sin ilustración tiene que caer en la misma familia visual,
+// no en un rectángulo negro que desentone al lado de los otros seis.
+//
+// Cuando el post trae `coverSrc`, manda la imagen y esto no se dibuja. Este componente es
+// el suelo: un artículo sin foto tiene que verse igual de acabado que uno con ella.
+//
+// El fondo es `--color-on-primary` y no `--color-text-strong` a propósito: `text-strong`
+// se invierte a blanco en los temas oscuros y la portada se volvería un rectángulo
+// blanco. `on-primary` es la tinta que va SOBRE el lima, así que se mantiene oscura en
+// los 19 temas — que es justo la garantía que necesita una portada.
 
 import type { BlogCategory } from '@/lib/data/blog';
+import Image from 'next/image';
 
 type Categoria = Exclude<BlogCategory, 'all'>;
 
 export interface ArticleCoverProps {
   category: Categoria;
+  /** Portada real del post. Si viene, manda y no se dibuja nada. */
+  src?: string;
+  /** Texto alternativo. Las portadas son decorativas: por defecto van vacías. */
+  alt?: string;
+  /** `hero` sube la densidad del motivo; `card` la baja para 200 px de alto. */
   variant?: 'card' | 'hero';
+  /** Le dice a next/image cuánto ancho ocupa, para no servir 1600 px a una tarjeta. */
+  sizes?: string;
   className?: string;
 }
 
-/** Ángulo del gradiente por categoría, para que dos tarjetas seguidas no se calquen. */
-const ANGULO: Record<Categoria, string> = {
-  'siku-ai': '144deg',
-  periodizacion: '108deg',
-  'casos-de-exito': '162deg',
-  producto: '126deg',
-  industria: '90deg',
-  tutoriales: '135deg',
+/**
+ * Cada categoría tiene su sitio del halo y su ángulo de rejilla, para que dos tarjetas
+ * seguidas en la rejilla del hub no se vean calcadas.
+ */
+const AMBIENTE: Record<Categoria, { halo: string; giro: number }> = {
+  'siku-ai': { halo: '72% 22%', giro: -12 },
+  periodizacion: { halo: '24% 78%', giro: 8 },
+  'casos-de-exito': { halo: '80% 74%', giro: -6 },
+  producto: { halo: '30% 24%', giro: 14 },
+  industria: { halo: '52% 84%', giro: -18 },
+  tutoriales: { halo: '18% 46%', giro: 10 },
 };
 
-function Patron({ category, denso }: { category: Categoria; denso: boolean }) {
-  const trazo = denso ? 1.6 : 1.1;
-  const tinta = 'var(--color-text-strong)';
+const LIMA = 'var(--color-primary)';
+// Tinta estable en los 19 temas: 'on-primary' es la que va SOBRE el lima, así que no
+// se invierte a blanco como haría 'text-strong' en los temas oscuros.
+const TINTA = 'var(--color-on-primary)';
 
+function Motivo({ category, k }: { category: Categoria; k: number }) {
+  // `k` escala el trazo: en tarjeta pequeña un trazo de 1 px se evapora.
   switch (category) {
-    // SIKU AI — nodos conectados: la cadena de piezas del asistente.
+    // Sistema frente a ruido: una retícula exacta y su eco desalineado.
     case 'siku-ai':
       return (
-        <g stroke={tinta} strokeWidth={trazo} fill="none" opacity="0.5">
-          <title>Nodos conectados</title>
-          <path d="M20 60 L55 35 L90 60 L125 35 L160 60" />
-          <circle cx="20" cy="60" r="5" />
-          <circle cx="55" cy="35" r="5" />
-          <circle cx="90" cy="60" r="5" fill={tinta} />
-          <circle cx="125" cy="35" r="5" />
-          <circle cx="160" cy="60" r="5" />
-        </g>
+        <>
+          <g stroke={TINTA} strokeWidth={1.1 * k} opacity="0.28">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <path key={`r${i}`} d={`M42 ${28 + i * 13} H 150`} />
+            ))}
+          </g>
+          <g stroke={LIMA} strokeWidth={2.1 * k} strokeLinecap="round">
+            <path d="M42 80 L68 52 L94 66 L120 34 L150 44" fill="none" />
+          </g>
+          <g fill={LIMA}>
+            {[
+              [42, 80],
+              [68, 52],
+              [94, 66],
+              [120, 34],
+              [150, 44],
+            ].map(([x, y]) => (
+              <circle key={`n${x}`} cx={x} cy={y} r={3.1 * k} />
+            ))}
+          </g>
+          <g stroke={TINTA} strokeWidth={1.4 * k} opacity="0.45" strokeDasharray="3 5">
+            <path d="M42 92 L70 74 L92 88 L124 58 L150 70" fill="none" />
+          </g>
+        </>
       );
 
-    // Periodización — bloques escalonados con su semana de descarga.
-    case 'periodizacion':
+    // Carga escalonada con su valle de descarga cada cuatro.
+    case 'periodizacion': {
+      const alturas = [22, 32, 42, 16, 34, 46, 56, 20];
       return (
-        <g fill={tinta} opacity="0.45">
-          <title>Bloques de carga escalonada</title>
-          <rect x="16" y="58" width="18" height="26" rx="3" />
-          <rect x="40" y="46" width="18" height="38" rx="3" />
-          <rect x="64" y="34" width="18" height="50" rx="3" />
-          <rect x="88" y="66" width="18" height="18" rx="3" opacity="0.5" />
-          <rect x="112" y="40" width="18" height="44" rx="3" />
-          <rect x="136" y="28" width="18" height="56" rx="3" />
-        </g>
+        <>
+          <g>
+            {alturas.map((h, i) => (
+              <rect
+                key={`b${i}-${h}`}
+                x={30 + i * 17}
+                y={92 - h}
+                width={11}
+                height={h}
+                rx={2.5}
+                fill={i === 3 || i === 7 ? TINTA : LIMA}
+                opacity={i === 3 || i === 7 ? 0.5 : 0.92}
+              />
+            ))}
+          </g>
+          <path d="M30 92 H 168" stroke={TINTA} strokeWidth={1.2 * k} opacity="0.5" fill="none" />
+        </>
       );
+    }
 
-    // Casos de éxito — curva que sube y se estabiliza.
+    // La curva que sube y se estabiliza, con su banda de dispersión.
     case 'casos-de-exito':
       return (
-        <g stroke={tinta} strokeWidth={trazo * 1.4} fill="none" opacity="0.5">
-          <title>Curva de mejora</title>
-          <path d="M16 78 C 50 76, 66 40, 96 34 S 140 26, 168 24" strokeLinecap="round" />
-          <circle cx="168" cy="24" r="4.5" fill={tinta} stroke="none" />
-        </g>
+        <>
+          <path
+            d="M28 88 C 62 86, 78 46, 108 38 S 152 28, 172 26 L 172 96 L 28 96 Z"
+            fill={LIMA}
+            opacity="0.14"
+          />
+          <path
+            d="M28 88 C 62 86, 78 46, 108 38 S 152 28, 172 26"
+            stroke={LIMA}
+            strokeWidth={2.6 * k}
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d="M28 94 C 64 92, 82 62, 110 56 S 154 48, 172 46"
+            stroke={TINTA}
+            strokeWidth={1.3 * k}
+            fill="none"
+            opacity="0.4"
+            strokeDasharray="4 6"
+          />
+          <circle cx="172" cy="26" r={4.2 * k} fill={LIMA} />
+        </>
       );
 
-    // Producto — capas apiladas.
+    // Tres planos sellados por un eje.
     case 'producto':
       return (
-        <g stroke={tinta} strokeWidth={trazo} fill="none" opacity="0.45">
-          <title>Capas del producto</title>
-          <path d="M92 22 L152 44 L92 66 L32 44 Z" />
-          <path d="M32 58 L92 80 L152 58" />
-          <path d="M32 72 L92 94 L152 72" opacity="0.55" />
-        </g>
+        <>
+          {[0, 1, 2].map((i) => (
+            <path
+              key={`p${i}`}
+              d={`M100 ${30 + i * 20} L158 ${52 + i * 20} L100 ${74 + i * 20} L42 ${52 + i * 20} Z`}
+              fill={i === 0 ? LIMA : TINTA}
+              opacity={i === 0 ? 0.9 : 0.2 - i * 0.05}
+              stroke={i === 0 ? 'none' : TINTA}
+              strokeWidth={1.1 * k}
+            />
+          ))}
+          <path
+            d="M100 20 V 118"
+            stroke={LIMA}
+            strokeWidth={1.6 * k}
+            opacity="0.55"
+            strokeDasharray="5 5"
+          />
+        </>
       );
 
-    // Industria — barras comparadas.
-    case 'industria':
+    // Panorámica: campos comparados con horizonte.
+    case 'industria': {
+      const cols = [30, 46, 58, 38, 66, 50, 72, 42];
       return (
-        <g opacity="0.45">
-          <title>Comparativa del sector</title>
-          <g fill={tinta}>
-            <rect x="20" y="52" width="12" height="32" rx="2" />
-            <rect x="52" y="38" width="12" height="46" rx="2" />
-            <rect x="84" y="60" width="12" height="24" rx="2" />
-            <rect x="116" y="30" width="12" height="54" rx="2" />
-            <rect x="148" y="46" width="12" height="38" rx="2" />
+        <>
+          <g>
+            {cols.map((h, i) => (
+              <rect
+                key={`c${i}-${h}`}
+                x={24 + i * 19}
+                y={94 - h}
+                width={9}
+                height={h}
+                rx={1.5}
+                fill={i % 3 === 1 ? LIMA : TINTA}
+                opacity={i % 3 === 1 ? 0.9 : 0.22}
+              />
+            ))}
           </g>
-          <line x1="14" y1="86" x2="168" y2="86" stroke={tinta} strokeWidth={trazo} />
-        </g>
+          <path d="M18 94 H 176" stroke={TINTA} strokeWidth={1.2 * k} opacity="0.45" />
+          <path
+            d="M18 62 H 176"
+            stroke={LIMA}
+            strokeWidth={1 * k}
+            opacity="0.3"
+            strokeDasharray="2 6"
+          />
+        </>
       );
+    }
 
-    // Tutoriales — pasos numerados.
+    // Paso a paso: entra, pasa por el control, sale.
     default:
       return (
-        <g stroke={tinta} strokeWidth={trazo} fill="none" opacity="0.5">
-          <title>Pasos del tutorial</title>
-          <line x1="30" y1="56" x2="152" y2="56" strokeDasharray="5 7" />
-          <circle cx="30" cy="56" r="9" fill={tinta} stroke="none" />
-          <circle cx="91" cy="56" r="9" />
-          <circle cx="152" cy="56" r="9" />
-        </g>
+        <>
+          <path
+            d="M22 62 H 172"
+            stroke={TINTA}
+            strokeWidth={1.3 * k}
+            opacity="0.3"
+            strokeDasharray="4 7"
+          />
+          <path d="M22 62 H 100" stroke={LIMA} strokeWidth={2.4 * k} strokeLinecap="round" />
+          {[
+            [40, 1],
+            [100, 1],
+            [160, 0],
+          ].map(([x, lleno]) => (
+            <circle
+              key={`s${x}`}
+              cx={x}
+              cy={62}
+              r={8 * k}
+              fill={lleno ? LIMA : 'none'}
+              stroke={lleno ? 'none' : TINTA}
+              strokeWidth={1.5 * k}
+              opacity={lleno ? 0.95 : 0.45}
+            />
+          ))}
+        </>
       );
   }
 }
 
-export function ArticleCover({ category, variant = 'card', className }: ArticleCoverProps) {
-  const denso = variant === 'hero';
+export function ArticleCover({
+  category,
+  src,
+  alt = '',
+  variant = 'card',
+  sizes = '(min-width: 1024px) 420px, 100vw',
+  className,
+}: ArticleCoverProps) {
+  if (src) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        className={`object-cover ${className ?? ''}`}
+        // La portada es lo primero que se ve del artículo abierto: en `hero` se pide
+        // con prioridad para que no entre después del texto.
+        priority={variant === 'hero'}
+      />
+    );
+  }
+
+  const hero = variant === 'hero';
+  const k = hero ? 1 : 1.35;
+  const { halo, giro } = AMBIENTE[category];
+  const uid = `cv-${category}-${variant}`;
+
   return (
     <div
-      className={`absolute inset-0 overflow-hidden bg-[linear-gradient(var(--angulo),var(--color-primary-soft)_0%,var(--color-surface-muted)_74%)] ${className ?? ''}`}
-      style={{ '--angulo': ANGULO[category] } as React.CSSProperties}
+      className={`absolute inset-0 overflow-hidden bg-[var(--color-surface-muted)] ${className ?? ''}`}
       aria-hidden="true"
     >
+      {/* 1 · Rejilla de fondo: da escala y evita el negro plano. */}
       <div
-        className={`pointer-events-none absolute rounded-full bg-[var(--color-primary)] blur-3xl ${
-          denso
-            ? '-right-16 -top-24 h-64 w-64 opacity-25'
-            : '-right-10 -top-16 h-40 w-40 opacity-20'
-        }`}
+        className="absolute inset-0 opacity-[0.10]"
+        style={{
+          backgroundImage:
+            'linear-gradient(var(--color-on-primary) 1px, transparent 1px), linear-gradient(90deg, var(--color-on-primary) 1px, transparent 1px)',
+          backgroundSize: hero ? '34px 34px' : '22px 22px',
+          transform: `rotate(${giro / 3}deg) scale(1.35)`,
+        }}
       />
+
+      {/* 2 · Halo de marca: la única fuente de luz de la composición. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(58% 74% at ${halo}, color-mix(in srgb, var(--color-primary) 62%, transparent) 0%, transparent 68%)`,
+        }}
+      />
+
+      {/* 3 · Motivo geométrico por categoría. */}
       <svg
-        viewBox="0 0 184 108"
-        preserveAspectRatio="xMidYMid meet"
+        viewBox="0 0 200 124"
+        preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 h-full w-full"
         role="presentation"
       >
-        <Patron category={category} denso={denso} />
+        <title>Portada</title>
+        <defs>
+          <filter id={`${uid}-grano`} x="0" y="0" width="100%" height="100%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.85"
+              numOctaves="3"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+        </defs>
+        <g transform={`rotate(${giro} 100 62)`}>
+          <Motivo category={category} k={k} />
+        </g>
+        {/* 4 · Grano: quita el aspecto de vector limpio de plantilla. */}
+        <rect
+          width="100%"
+          height="100%"
+          filter={`url(#${uid}-grano)`}
+          opacity="0.10"
+          style={{ mixBlendMode: 'overlay' }}
+        />
       </svg>
+
+      {/* 5 · Viñeta inferior, para que la pastilla de categoría siempre tenga fondo. */}
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-on-primary)_22%,transparent),transparent)]" />
     </div>
   );
 }
