@@ -3,6 +3,7 @@
 import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategory, type FaqItem } from '@/lib/data/faq';
 import { ROUTES } from '@/lib/routes/gen';
 import { useDebounce } from '@/shared/utils/use-debounce';
+import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 // CMP-R001.C004-LND-FAQ* — réplica fiel del Figma 8454:18.
@@ -44,9 +45,25 @@ interface FaqAccordionProps {
 }
 
 export function FaqAccordion({ initialCategory = 'all' }: FaqAccordionProps) {
-  const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<FaqCategory>(initialCategory);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // El centro de ayuda enlaza aquí con `?cat=<categoría>`. Se lee en el cliente, como
+  // en /pricing con `?segment=`, para que la página siga siendo un server component y
+  // conserve su `metadata`. Una categoría desconocida cae a 'all' en vez de romper.
+  const searchParams = useSearchParams();
+  const catParam = searchParams?.get('cat') ?? '';
+  const catInicial: FaqCategory = FAQ_CATEGORIES.some((c) => c.id === catParam)
+    ? (catParam as FaqCategory)
+    : initialCategory;
+
+  // `q` llega del buscador del centro de ayuda, que antes apuntaba a /support/buscar
+  // —una ruta que no existe— y daba 404. `open` permite que un artículo destacado
+  // abra directamente su respuesta en vez de dejar al usuario buscándola.
+  const qParam = searchParams?.get('q') ?? '';
+  const openParam = searchParams?.get('open') ?? '';
+  const abrirInicial = FAQ_ITEMS.some((f) => f.id === openParam) ? openParam : null;
+
+  const [query, setQuery] = useState(qParam);
+  const [activeCategory, setActiveCategory] = useState<FaqCategory>(catInicial);
+  const [openId, setOpenId] = useState<string | null>(abrirInicial);
 
   // El input se mantiene bound a `query` (responsivo); solo el FILTRADO se
   // debouncea ~250ms para no recorrer la lista en cada pulsación de tecla.
