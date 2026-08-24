@@ -374,6 +374,13 @@ export const PRESS_BOILERPLATE =
 export interface CaseStudy {
   slug: string;
   initials: string;
+  /**
+   * Pictograma de disciplina (primitivo SportGlyph). Se declara como DATO en lugar de
+   * deducirlo del texto de `sport`: "Natacion - 320 socios" es copy de marketing, y
+   * adivinar el glifo parseando una cadena de copy se rompe la primera vez que alguien
+   * la reescribe. Los tres valores estan en SPORT_GLYPH_NAMES.
+   */
+  glyph: 'swimming' | 'triathlon' | 'kayak';
   name: string;
   sport: string;
   metric: string;
@@ -386,6 +393,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'club-nautico-levante',
     initials: 'CN',
+    glyph: 'swimming',
     name: 'Club Náutico Levante',
     sport: 'Natación · 320 socios',
     metric: '70%',
@@ -402,6 +410,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'carlos-m-coaching',
     initials: 'CM',
+    glyph: 'triathlon',
     name: 'Carlos M. Coaching',
     sport: 'Triatlón · 28 atletas',
     metric: '13h/sem',
@@ -410,7 +419,7 @@ export const CASES: CaseStudy[] = [
       'Tenía mi negocio paralizado por el tiempo administrativo. Train-Link y SIKU me devolvieron las tardes para programar de verdad.',
     bullets: [
       'SIKU draft inicial · revisión coach',
-      'Stripe Connect cobros automáticos',
+      'Contrato con hash inmutable por acuerdo',
       'Pipeline KYC verificado',
       'Panel performance unificado',
     ],
@@ -418,6 +427,7 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'federacion-piraguismo',
     initials: 'FP',
+    glyph: 'kayak',
     name: 'Federación Española de Pirag.',
     sport: 'Piragüismo · 6 clubes federados',
     metric: '0',
