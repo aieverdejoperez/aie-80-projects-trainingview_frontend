@@ -19,6 +19,7 @@
 // fixture: no toda ruta declara superficie ni miniatura).
 
 import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 import fixture from '../mocks/fixtures/routes.json';
 

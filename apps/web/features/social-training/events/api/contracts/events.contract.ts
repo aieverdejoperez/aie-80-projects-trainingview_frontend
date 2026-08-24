@@ -17,6 +17,7 @@
 // end-to-end. `location` es `.optional()` (eventos virtuales sin ubicación física).
 
 import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 import fixture from '../mocks/fixtures/events.json';
 
