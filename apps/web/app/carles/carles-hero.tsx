@@ -65,7 +65,7 @@ export function CarlesHero() {
     href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
 
   return (
-    <div className="relative min-h-screen bg-[var(--color-surface)] p-4 lg:p-6 font-sans">
+    <div className="relative w-full overflow-hidden bg-[var(--color-surface)] p-4 font-sans pb-12 lg:p-6 lg:pb-12">
       {/* HEADER */}
       <header className="relative z-20 flex h-[80px] w-full items-center justify-between">
         {/* Left: Logo & Nav */}
@@ -77,14 +77,14 @@ export function CarlesHero() {
             <BrandLockup />
           </Link>
 
-          <nav className="ml-12 hidden items-center gap-8 lg:flex">
+          <nav className="ml-10 hidden items-center gap-6 lg:flex xl:gap-8">
             {NAV_LINKS.map((l) => {
               const active = isActive(l.href);
               return (
                 <Link
                   key={l.href}
                   href={l.href}
-                  className={`text-sm font-bold tracking-wide uppercase transition-colors duration-150 ease-out ${
+                  className={`text-[13px] font-bold uppercase tracking-wider transition-colors duration-150 ease-out ${
                     active ? 'text-black' : 'text-neutral-500 hover:text-black'
                   }`}
                 >
@@ -96,16 +96,16 @@ export function CarlesHero() {
         </div>
 
         {/* Right: Actions (sits over the brown extension) */}
-        <div className="flex h-full w-[35%] items-center justify-end px-4 lg:px-8">
+        <div className="flex h-full w-[280px] items-center justify-end px-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
           <Link
             href={ROUTES.auth.login()}
-            className="hidden sm:inline-flex rounded-full border border-white/30 px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-white/10 transition-colors"
+            className="hidden rounded-full border border-white/30 px-5 py-2.5 text-xs font-bold uppercase text-white transition-colors hover:bg-white/10 sm:inline-flex lg:text-sm"
           >
             Iniciar sesión
           </Link>
           <Link
             href={ROUTES.auth.signUp()}
-            className="ml-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#f97316] text-white transition-transform hover:scale-105"
+            className="ml-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f97316] text-white transition-transform hover:scale-105 lg:ml-4 lg:h-11 lg:w-11"
           >
             <span aria-hidden="true" className="rotate-[-45deg]">
               <Icon name="arrowRight" size={20} />
@@ -115,15 +115,15 @@ export function CarlesHero() {
       </header>
 
       {/* MAIN BROWN HERO CARD */}
-      <div className="relative mt-4 w-full rounded-[40px] bg-[#3b2621] min-h-[700px] shadow-2xl">
+      <div className="relative mt-4 w-full rounded-[40px] bg-[#3b2621] shadow-2xl lg:rounded-tr-none">
         {/* RIGHT EXTENSION (The step up) */}
-        <div className="absolute -top-[96px] right-0 h-[96px] w-[35%] rounded-tl-[48px] rounded-tr-[40px] bg-[#3b2621] hidden lg:block">
+        <div className="absolute -top-[96px] right-0 hidden h-[96px] w-[280px] rounded-tl-[40px] rounded-tr-[40px] bg-[#3b2621] lg:block lg:w-[320px] xl:w-[360px]">
           {/* FILLET (Inner curve) to create the perfect S-curve */}
           <svg
-            viewBox="0 0 48 48"
-            className="absolute bottom-0 -left-[47.5px] h-[48px] w-[48px] fill-[#3b2621]"
+            viewBox="0 0 40 40"
+            className="absolute bottom-0 -left-[39.5px] h-[40px] w-[40px] fill-[#3b2621]"
           >
-            <path d="M48 0 V48 H0 C0 21.49 21.49 0 48 0 Z" />
+            <path d="M40 0 V40 H0 C0 17.9 17.9 0 40 0 Z" />
           </svg>
         </div>
 
