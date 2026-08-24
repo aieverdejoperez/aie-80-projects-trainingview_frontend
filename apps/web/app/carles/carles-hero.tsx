@@ -117,13 +117,13 @@ export function CarlesHero() {
       {/* MAIN BROWN HERO CARD */}
       <div className="relative mt-4 w-full rounded-[40px] bg-[#3b2621] shadow-2xl lg:rounded-tr-none">
         {/* RIGHT EXTENSION (The step up) */}
-        <div className="absolute -top-[96px] right-0 hidden h-[96px] w-[280px] rounded-tl-[40px] rounded-tr-[40px] bg-[#3b2621] lg:block lg:w-[320px] xl:w-[360px]">
-          {/* FILLET (Inner curve) to create the perfect S-curve */}
+        <div className="absolute -top-[96px] right-0 hidden h-[96px] w-[280px] rounded-tr-[40px] bg-[#3b2621] lg:block lg:w-[320px] xl:w-[360px]">
+          {/* PERFECT S-CURVE TRANSITION */}
           <svg
-            viewBox="0 0 40 40"
-            className="absolute bottom-0 -left-[39.5px] h-[40px] w-[40px] fill-[#3b2621]"
+            viewBox="0 0 120 96"
+            className="absolute bottom-0 -left-[119.5px] h-[96px] w-[120px] fill-[#3b2621]"
           >
-            <path d="M40 0 V40 H0 C0 17.9 17.9 0 40 0 Z" />
+            <path d="M0 96 C 60 96, 60 0, 120 0 L 120 96 Z" />
           </svg>
         </div>
 
