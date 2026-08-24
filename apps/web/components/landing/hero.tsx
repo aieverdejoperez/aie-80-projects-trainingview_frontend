@@ -1,3 +1,4 @@
+const VALORACION_ESTRELLAS = [0, 1, 2, 3, 4];
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { Icon, type IconName, SectionShell, SportGlyph, type SportGlyphName } from '@/shared/ui';
@@ -97,8 +98,18 @@ function HeroCopy() {
         </ul>
         <div className="flex flex-col gap-px">
           <div className="flex items-center gap-1.5">
-            <span className="text-sm tracking-[1px] text-[var(--color-olive)]" aria-hidden="true">
-              ★★★★★
+            {/* Cinco SVG, no el carácter U+2605 repetido: el glifo lo dibuja la fuente
+                del sistema, así que su grosor y su altura cambian en cada plataforma y
+                no hay forma de alinearlo con el 4,9 de al lado. */}
+            <span className="flex items-center gap-0.5" aria-hidden="true">
+              {VALORACION_ESTRELLAS.map((i) => (
+                <Icon
+                  key={i}
+                  name="star"
+                  size={14}
+                  className="fill-[var(--color-olive)] text-[var(--color-olive)]"
+                />
+              ))}
             </span>
             <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">4,9</span>
           </div>

@@ -248,7 +248,7 @@ const es: AccountDict = {
     loading: 'Cargando perfil...',
     load_error_title: 'No hemos podido cargar tu perfil',
     load_error_body: 'Recarga la página para volver a intentarlo.',
-    saved: '✓ Guardado',
+    saved: 'Guardado',
     discard: 'Descartar',
     save: 'Guardar cambios',
     save_error_title: 'Error',

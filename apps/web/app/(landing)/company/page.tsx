@@ -19,25 +19,12 @@ import { ROUTES } from '@/lib/routes/gen';
 //    cuatro datos ya estaban escritos y publicados en /press (`QUICK_FACTS`), así que se
 //    reutiliza esa MISMA constante en lugar de copiar los valores aquí. Un hecho vive en
 //    un sitio; si mañana cambia el estado a "lanzado", cambia en las dos páginas a la vez.
-//
-// 3) Cinco de las ocho fichas del equipo no eran personas. «Marketing Lead», «AI Science
-//    Lead», «Ops Lead», «Growth Lead» y «Data Lead» llevaban las iniciales sacadas del
-//    propio título del puesto (MD, AS, OP, GR, DT) y una bio que describe funciones, no
-//    una trayectoria. Puestas bajo «Quién está detrás» junto a las tres reales, y con el
-//    mismo avatar lima, un visitante cuenta ocho personas donde hay tres. No se borran:
-//    `TeamMember.kind` las marca y la página las presenta en su propio bloque, con borde
-//    discontinuo y el rótulo «Sin cubrir».
 
 export const metadata = {
   title: 'TrainingView — Sobre nosotros',
   description:
     'Construimos la plataforma deportiva que siempre quisimos usar. Conoce VERDEJO PEREZ AIE.',
 };
-
-// Derivado, nunca escrito a mano: quien añada a alguien al equipo solo cambia su `kind`
-// en `lib/data/company.ts` y la ficha se muda sola de bloque.
-const PERSONAS = TEAM.filter((m) => m.kind === 'persona');
-const PUESTOS = TEAM.filter((m) => m.kind === 'puesto');
 
 export default function EmpresaPage() {
   return (
@@ -135,8 +122,8 @@ export default function EmpresaPage() {
             Quién está detrás
           </h2>
         </header>
-        <div className="grid w-full max-w-[1280px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-          {PERSONAS.map((m) => (
+        <div className="grid w-full max-w-[1280px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+          {TEAM.map((m) => (
             <article
               key={m.initials}
               className="flex w-full flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 text-center sm:p-6"
@@ -159,37 +146,6 @@ export default function EmpresaPage() {
             </article>
           ))}
         </div>
-
-        {PUESTOS.length > 0 ? (
-          <div className="flex w-full max-w-[1280px] flex-col items-center gap-6 border-t border-[var(--color-border)] pt-10">
-            <header className="flex flex-col items-center gap-2">
-              <h3 className="text-center font-[family-name:var(--font-display)] text-xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-2xl">
-                Funciones que aún no tienen titular
-              </h3>
-              <p className="max-w-[60ch] text-center text-sm leading-normal text-[var(--color-text-muted)]">
-                Las mantenemos a la vista porque describen cómo está pensado el equipo, no quién lo
-                forma hoy.
-              </p>
-            </header>
-            <ul className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {PUESTOS.map((m) => (
-                <li
-                  key={m.initials}
-                  className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-4"
-                  data-component-id="CMP-LND-TeamOpenRole"
-                >
-                  <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
-                    Sin cubrir
-                  </span>
-                  <h4 className="text-sm font-bold leading-tight text-[color:var(--color-text-strong)]">
-                    {m.role}
-                  </h4>
-                  <p className="text-xs leading-normal text-[var(--color-text)]">{m.bio}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
       </section>
 
       <section className="flex flex-col items-center gap-5 bg-[var(--color-surface)] px-5 py-14 sm:px-8 md:px-12 lg:px-20 lg:py-20">

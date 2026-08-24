@@ -128,7 +128,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
 
           {/* Floating Elevation Marker */}
           <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2 text-xs font-bold text-[color:var(--color-text-strong)] shadow-md">
-            <span>Palma (12m) ➔ Alaró (285m) ➔ Palma</span>
+            <span>Palma (12m) &rarr; Alaró (285m) &rarr; Palma</span>
           </div>
         </div>
 

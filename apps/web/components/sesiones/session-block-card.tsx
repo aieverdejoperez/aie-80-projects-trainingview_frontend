@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 // CMP-R012.C001-EDITOR-BlockCard — tarjeta de un bloque de la sesión.
 // Patrón:
 //   1. Header (checkbox + label + acciones) clicable para expand/collapse.
@@ -511,7 +512,11 @@ export function SessionBlockCard({ block, index, total }: Props) {
                   <ul className="flex flex-col gap-1 font-mono text-xs text-[color:var(--color-text)] leading-snug">
                     {group.steps.map((s) => (
                       <li key={s.id} className="flex gap-1.5">
-                        <span className="text-[color:var(--color-text-faint)]">▸</span>
+                        <Icon
+                          name="chevron-right"
+                          size={12}
+                          className="mt-0.5 shrink-0 text-[color:var(--color-text-faint)]"
+                        />
                         <span>{s.label}</span>
                       </li>
                     ))}

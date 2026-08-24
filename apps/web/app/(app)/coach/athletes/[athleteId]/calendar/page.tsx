@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { useCoachRosterQuery, useCoachTemplatesQuery } from '@/features/coach';
 import { ContextSwitcher } from '@/features/identity';
 import Link from 'next/link';
@@ -194,7 +195,8 @@ export default function AthleteCalendarPage({ params }: AthleteCalendarPageProps
 
         {prescribeSuccess && (
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs font-bold text-emerald-400 shadow-lg">
-            ✓ {prescribeSuccess}
+            <Icon name="check" size={14} strokeWidth={3} className="mr-1.5 inline-block" />
+            {prescribeSuccess}
           </div>
         )}
 

@@ -390,7 +390,9 @@ export function MockMultiSportFeature() {
           pill={<PillEnVivo>{`${Object.keys(DEPORTES).length} activos`}</PillEnVivo>}
         />
         <div className="flex flex-col gap-3 p-3 sm:p-5">
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+          {/* 2 columnas hasta sm. A 360 px, cuatro casillas dejan ~57 px de texto util
+              y "Ciclismo indoor" pide 63: se cortaba (medido en beta). */}
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
             {Object.entries(DEPORTES).map(([code, nombre]) => (
               <div
                 key={code}
@@ -399,7 +401,7 @@ export function MockMultiSportFeature() {
                 <span className="text-[color:var(--color-text-strong)]">
                   <SportGlyph name={sportGlyphForCode(code)} size={18} />
                 </span>
-                <span className="w-full truncate text-center text-[9px] font-medium text-[var(--color-text-muted)]">
+                <span className="w-full text-balance text-center text-[10px] font-medium leading-tight text-[var(--color-text-muted)] sm:text-[9px]">
                   {nombre}
                 </span>
               </div>

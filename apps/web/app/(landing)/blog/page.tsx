@@ -1,11 +1,33 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory, FEATURED_POST } from '@/lib/data/blog';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { useMemo, useState } from 'react';
 
-// PAGE-R001.C019-blog-hub — réplica fiel del Figma 8455:6.
+// PAGE-R001.C019-blog-hub — Hero + filtros + post destacado + rejilla de artículos.
+//
+// POR QUÉ SE REESCRIBIÓ EL LAYOUT
+//
+// Era una transcripción literal del marco de Figma 8455:6, con los anchos del artboard
+// metidos en el código: `px-20` en las cuatro secciones, `h-[300px]` en el hero,
+// `w-[1280px]` en la tarjeta destacada, `h-[300px] w-[640px]` en su hueco de imagen,
+// `grid-cols-3` fijo y `h-[420px] w-[410px]` en cada tarjeta de la rejilla.
+//
+// A 360 px de ancho eso no encoge, y tampoco avisa: el tema declara `overflow-x: clip`
+// en app/theme.css:224, así que lo que sobresale NO genera barra de scroll — se recorta
+// y desaparece. La página cargaba, no había error y `document.scrollWidth` seguía
+// valiendo 360 mientras media tarjeta era invisible. Por eso `scrollWidth === 360` no
+// prueba nada aquí.
+//
+// Criterio del arreglo, el mismo ya aplicado en casos y empresa: móvil primero, una sola
+// columna hasta `lg`, anchos por `max-w` en vez de `w`, padding escalando 20 -> 32 -> 48 ->
+// 80 px y huecos de imagen por `aspect-*` en vez de alto y ancho fijos a la vez. A partir
+// de `lg` el artboard de escritorio queda intacto.
+//
+// Además, la flecha del enlace «Leer artículo» era el único glifo emoji del DOM de esta
+// página: pasa a <Icon name="arrow-right" />.
 
 export default function BlogHubPage() {
   const [active, setActive] = useState<BlogCategory>('all');
@@ -17,19 +39,19 @@ export default function BlogHubPage() {
 
   return (
     <div data-page-id="PAGE-R001.C019-blog-hub" data-figma-frame="R001.C019">
-      <section className="flex h-[300px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-20">
-        <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
+      <section className="flex h-auto min-h-[240px] flex-col items-center justify-center gap-4 bg-[var(--color-bg)] px-5 py-14 sm:px-8 md:px-12 lg:h-[300px] lg:px-20 lg:py-0">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)] sm:text-xs">
           Blog
         </span>
-        <h1 className="text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+        <h1 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-4xl lg:text-5xl">
           Conocimiento deportivo aplicado
         </h1>
-        <p className="max-w-[80ch] text-center text-md text-[var(--color-text)]">
+        <p className="max-w-[80ch] text-center text-[15px] leading-normal text-[var(--color-text)] sm:text-md">
           Plantillas, casos, periodización, producto e industria. Sin paja.
         </p>
       </section>
 
-      <section className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-6">
+      <section className="flex flex-col items-center bg-[var(--color-surface)] px-5 py-6 sm:px-8 md:px-12 lg:px-20">
         <ul
           role="tablist"
           aria-label="Filtrar por categoría"
@@ -59,68 +81,70 @@ export default function BlogHubPage() {
       </section>
 
       <section
-        className="flex flex-col items-center bg-[var(--color-surface)] px-20 py-10"
+        className="flex flex-col items-center bg-[var(--color-surface)] px-5 py-8 sm:px-8 md:px-12 lg:px-20 lg:py-10"
         data-component-id="CMP-LND-BlogFeaturedCard"
       >
         <Link
           href={`${ROUTES.landing.blog()}/${FEATURED_POST.slug}`}
-          className="flex w-[1280px] gap-10 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-10 transition-[border-color] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="flex w-full max-w-[1280px] flex-col gap-6 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-[border-color] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:p-8 lg:flex-row lg:gap-10 lg:p-10"
         >
-          <div className="relative flex h-[300px] w-[640px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg)]">
+          <div className="relative flex aspect-[16/9] w-full items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg)] lg:aspect-auto lg:h-[300px] lg:w-[640px] lg:shrink-0">
             <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-on-primary)]">
               Destacado
             </span>
-            <span className="text-base text-[var(--color-text-faint)]">
+            <span className="text-sm text-[var(--color-text-faint)] sm:text-base">
               Cover image placeholder
             </span>
           </div>
-          <div className="flex flex-1 flex-col gap-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
             <span className="text-xs font-semibold text-[var(--color-training)]">
               {FEATURED_POST.categoryLabel} · {FEATURED_POST.readMin} min lectura
             </span>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-3xl">
               {FEATURED_POST.title}
             </h2>
-            <p className="text-base leading-normal text-[var(--color-text)]">
+            <p className="text-[15px] leading-normal text-[var(--color-text)] sm:text-base">
               {FEATURED_POST.excerpt}
             </p>
             <p className="text-xs text-[var(--color-text-muted)]">
               {FEATURED_POST.author} · {FEATURED_POST.date}
             </p>
-            <span className="mt-auto text-base font-semibold text-[color:var(--color-text-strong)]">
-              Leer artículo →
+            <span className="mt-auto flex items-center gap-1.5 text-[15px] font-semibold text-[color:var(--color-text-strong)] sm:text-base">
+              Leer artículo
+              <Icon name="arrow-right" size={18} />
             </span>
           </div>
         </Link>
       </section>
 
-      <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
-        <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
+      <section className="flex flex-col items-center gap-8 bg-[var(--color-bg)] px-5 py-14 sm:px-8 md:px-12 lg:gap-10 lg:px-20 lg:py-20">
+        <h2 className="text-center font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)] sm:text-3xl">
           Últimos artículos
         </h2>
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid w-full max-w-[1280px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
             <Link
               key={p.slug}
               href={`${ROUTES.landing.blog()}/${p.slug}`}
-              className="flex h-[420px] w-[410px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex w-full flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 lg:min-h-[420px]"
               data-component-id="CMP-LND-BlogPostCard"
             >
-              <div className="relative flex h-[200px] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)]">
+              <div className="relative flex aspect-[16/9] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)] lg:aspect-auto lg:h-[200px]">
                 <span className="absolute left-[16px] top-[16px] rounded-sm bg-[var(--color-accent)] px-2 py-0.5 text-2xs font-bold text-[var(--color-on-primary)]">
                   {p.categoryLabel}
                 </span>
                 <span className="text-xs text-[var(--color-text-faint)]">Cover</span>
               </div>
-              <div className="flex flex-1 flex-col gap-2 p-4">
-                <h3 className="text-lg font-bold leading-tight text-[color:var(--color-text-strong)]">
+              <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+                <h3 className="text-md font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-lg">
                   {p.title}
                 </h3>
                 <p className="text-xs text-[var(--color-text-muted)]">
                   {p.author} · {p.date} · {p.readMin} min
                 </p>
-                <span className="mt-auto text-sm font-semibold text-[var(--color-training)]">
-                  Leer artículo →
+                <span className="mt-auto flex items-center gap-1.5 text-sm font-semibold text-[var(--color-training)]">
+                  Leer artículo
+                  <Icon name="arrow-right" size={16} />
                 </span>
               </div>
             </Link>

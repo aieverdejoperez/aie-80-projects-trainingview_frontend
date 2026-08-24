@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { apiClient } from '@/lib/api/client';
 import { detectIsStandalone } from '@/lib/telemetry/device-tracker';
 import { getOrInitDeviceId } from '@/lib/telemetry/device-tracker';
@@ -118,8 +119,8 @@ export function PushPromptBanner() {
     <div className="fixed inset-x-0 bottom-0 z-50 animate-in slide-in-from-bottom duration-300 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-md rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-xl">
         <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 text-lg">
-            🔔
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 text-[color:var(--color-text-strong)]">
+            <Icon name="bell" size={20} />
           </div>
           <div className="flex flex-col gap-1">
             <Text as="h3" size="sm" weight="semibold" tone="strong">

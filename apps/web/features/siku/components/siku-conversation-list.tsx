@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/shared/ui/primitives/text';
 import { MessageSquare, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -144,7 +145,7 @@ export function SikuConversationList({ onSelect }: SikuConversationListProps = {
                         setConfirmingDeleteId(null);
                       }}
                     >
-                      ✕
+                      <Icon name="x" size={13} />
                     </button>
                   </div>
                 ) : (

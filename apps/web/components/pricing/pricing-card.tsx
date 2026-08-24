@@ -1,3 +1,4 @@
+import { Icon } from '@/components/ui/icon';
 import {
   type BillingInterval,
   type PricingPlan,
@@ -70,7 +71,7 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
                   : 'bg-[var(--color-border)] text-[var(--color-text-faint)]'
               }`}
             >
-              {it.included ? '✓' : '✕'}
+              <Icon name={it.included ? 'check' : 'x'} size={11} strokeWidth={3} />
             </span>
             <span>{it.label}</span>
           </li>
