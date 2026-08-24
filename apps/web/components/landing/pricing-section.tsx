@@ -148,7 +148,7 @@ export function PricingSection() {
             key={plan.name}
             className={`relative flex h-full w-full flex-col gap-5 rounded-[var(--radius-xl)] motion-safe:tv-fade-up ${
               plan.featured
-                ? 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-7 py-[34px] shadow-[var(--shadow-lg)]'
+                ? 'border-[1.5px] border-[var(--color-olive)] bg-[var(--color-primary-soft)] px-7 py-[34px] shadow-[var(--shadow-lg)]'
                 : 'border border-[var(--color-border)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-md)]'
             }`}
             style={{ animationDelay: `${idx * 60}ms` }}
@@ -193,7 +193,7 @@ export function PricingSection() {
                   <Icon
                     name="check"
                     size={16}
-                    className="mt-0.5 shrink-0 text-[color:var(--color-primary-deep)]"
+                    className="mt-0.5 shrink-0 text-[var(--color-olive)]"
                     strokeWidth={2.5}
                   />
                   <span className="flex-1">{f}</span>
@@ -227,7 +227,7 @@ export function PricingSection() {
             key={item}
             className="flex items-center gap-1.5 text-sm text-[var(--color-text-faint)]"
           >
-            <Icon name="check" size={14} className="text-[color:var(--color-primary-deep)]" />
+            <Icon name="check" size={14} className="text-[var(--color-olive)]" />
             {item}
           </span>
         ))}

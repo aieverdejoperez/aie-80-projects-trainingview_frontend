@@ -77,10 +77,9 @@ export function ContactForm() {
 
   if (status === 'success') {
     return (
-      <div
+      <output
         className="flex w-full flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:w-[640px] lg:p-10"
         data-component-id="CMP-R001.C005-LND-ContactFormSuccess"
-        role="status"
       >
         <span className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[var(--color-training)]/15 text-2xl text-[var(--color-training)]">
           ✓
@@ -103,7 +102,7 @@ export function ContactForm() {
         >
           Enviar otro mensaje
         </button>
-      </div>
+      </output>
     );
   }
 
@@ -212,7 +211,7 @@ export function ContactForm() {
           Acepto la{' '}
           <Link
             href={ROUTES.landing.legal.privacy()}
-            className="text-[color:var(--color-text-strong)] underline underline-offset-2 hover:text-[var(--color-primary-deep)]"
+            className="text-[color:var(--color-text-strong)] underline underline-offset-2 hover:text-[var(--color-olive)]"
           >
             política de privacidad
           </Link>{' '}

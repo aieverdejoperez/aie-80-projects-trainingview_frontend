@@ -44,9 +44,9 @@ function HeroCopy() {
     <div className="relative z-[1] flex w-full max-w-[644px] flex-col gap-[26px] motion-safe:tv-hero-entrance">
       {/* Beta badge */}
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-primary-deep)]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-olive)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-on-primary)]">
           <span
-            className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary-deep)]"
+            className="h-1.5 w-1.5 rounded-full bg-[var(--color-on-primary)]"
             aria-hidden="true"
           />
           Beta abierta · España
@@ -73,7 +73,7 @@ function HeroCopy() {
         </Link>
         <Link
           href={`${ROUTES.landing.contact()}?intent=demo`}
-          className="inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--color-text-strong)] bg-transparent px-6 py-[15px] text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)] hover:text-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+          className="inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[var(--color-text-strong)] bg-transparent px-6 py-[15px] text-md font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:border-[var(--color-primary)] hover:text-[var(--color-olive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
         >
           Ver demo <span aria-hidden="true">→</span>
         </Link>
@@ -97,10 +97,7 @@ function HeroCopy() {
         </ul>
         <div className="flex flex-col gap-px">
           <div className="flex items-center gap-1.5">
-            <span
-              className="text-sm tracking-[1px] text-[var(--color-primary-deep)]"
-              aria-hidden="true"
-            >
+            <span className="text-sm tracking-[1px] text-[var(--color-olive)]" aria-hidden="true">
               ★★★★★
             </span>
             <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">4,9</span>
@@ -181,11 +178,11 @@ function HeroMock() {
           Esta semana
         </span>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-primary-deep)]">
+          <span className="inline-flex items-center rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[var(--color-on-primary)]">
             Semana 32
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-muted)] px-2 py-1 text-2xs font-medium text-[var(--color-text-muted)]">
-            <span className="h-1 w-1 rounded-full bg-[var(--color-primary-deep)]" />
+            <span className="h-1 w-1 rounded-full bg-[var(--color-on-primary)]" />
             CTL 82
           </span>
         </div>
@@ -243,7 +240,7 @@ function HeroMock() {
             SIKU ajustó tu martes — dormiste poco
           </span>
         </div>
-        <span className="text-2xs font-medium text-[var(--color-primary-deep)]">hace 3 min</span>
+        <span className="text-2xs font-medium text-[var(--color-olive)]">hace 3 min</span>
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ export function ProblemSection() {
     >
       <div className="flex w-full max-w-[1184px] flex-col items-center gap-12">
         <div className="flex max-w-[640px] flex-col items-center gap-4 text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary-deep)]">
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-olive)]">
             El problema
           </span>
           <h2 className="font-[family-name:var(--font-display)] text-[38px] font-extrabold leading-[1.08] tracking-[-0.76px] text-[color:var(--color-text-strong)]">
@@ -74,7 +74,7 @@ export function ProblemSection() {
         {/* Transición al siguiente punto */}
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-[var(--color-border)]" />
-          <span className="flex items-center gap-2 rounded-full border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-4 py-2 text-sm font-semibold text-[color:var(--color-primary-deep)]">
+          <span className="flex items-center gap-2 rounded-full border border-[var(--color-olive)] bg-[var(--color-primary-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-on-primary)]">
             <Icon name="bot" size={16} />
             TrainingView resuelve esto
           </span>

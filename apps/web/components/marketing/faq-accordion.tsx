@@ -168,7 +168,7 @@ function FaqItemRow({
         aria-controls={`${item.id}-panel`}
         className="flex w-full items-start gap-4 px-8 py-5 text-left transition-colors duration-150 ease-out hover:bg-[var(--color-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
       >
-        <span className="flex h-[20px] w-[52px] shrink-0 items-center justify-center rounded-sm bg-[var(--color-accent)] text-xs font-bold text-[var(--color-primary-deep)]">
+        <span className="flex h-[20px] w-[52px] shrink-0 items-center justify-center rounded-sm bg-[var(--color-accent)] text-xs font-bold text-[var(--color-on-primary)]">
           {CATEGORY_LABEL[item.category]}
         </span>
         <span className="flex-1 text-md font-bold text-[color:var(--color-text-strong)]">
@@ -183,13 +183,12 @@ function FaqItemRow({
         </span>
       </button>
       {isOpen && (
-        <div
+        <section
           id={`${item.id}-panel`}
-          role="region"
           className="border-t border-[var(--color-border)] px-8 pb-5 pt-4 text-sm leading-normal text-[var(--color-text)]"
         >
           {item.answer}
-        </div>
+        </section>
       )}
     </li>
   );

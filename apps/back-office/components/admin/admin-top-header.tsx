@@ -124,11 +124,19 @@ function Badge({
   tone: 'info' | 'warn' | 'success' | 'danger';
   title?: string;
 }) {
+  // Cada tono se distingue por su FONDO semántico, no por la tinta. Antes los tres
+  // últimos compartían `--color-accent-soft` y sólo cambiaba el color del texto:
+  //   · `success` era lima sobre lima pálido -> 1,12:1, invisible (medido en el DOM).
+  //   · `warn` y `danger` quedaban idénticos byte a byte (#f4ffcc + #000, 20,02:1),
+  //     así que un aviso de peligro se veía igual que uno de advertencia y el color
+  //     dejaba de significar nada.
+  // Los pares `-soft`/`-strong` son invariantes a propósito (ver theme.css): el fondo
+  // claro no cambia entre temas y la tinta no se vuelve blanca en los oscuros.
   const styles: Record<typeof tone, string> = {
-    info: 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]',
-    warn: 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-primary-deep)]',
-    success: 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent)]',
-    danger: 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-primary-deep)]',
+    info: 'bg-[color:var(--color-info-soft)] text-[color:var(--color-info-strong)]',
+    warn: 'bg-[color:var(--color-warn-soft)] text-[color:var(--color-warn-strong)]',
+    success: 'bg-[color:var(--color-success-soft)] text-[color:var(--color-success-strong)]',
+    danger: 'bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger-strong)]',
   };
   return (
     <span

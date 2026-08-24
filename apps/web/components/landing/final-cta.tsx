@@ -20,9 +20,9 @@ export function FinalCta() {
       data-figma-node="13960:8920"
     >
       <div className="flex w-full max-w-[720px] flex-col items-center gap-6 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-primary-deep)]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-olive)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-on-primary)]">
           <span
-            className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary-deep)]"
+            className="h-1.5 w-1.5 rounded-full bg-[var(--color-on-primary)]"
             aria-hidden="true"
           />
           Beta abierta — plazas limitadas
@@ -60,7 +60,7 @@ export function FinalCta() {
               key={g}
               className="flex items-center gap-1.5 text-sm text-[var(--color-text-faint)]"
             >
-              <Icon name="check" size={13} className="text-[color:var(--color-primary-deep)]" />
+              <Icon name="check" size={13} className="text-[var(--color-olive)]" />
               {g}
             </span>
           ))}

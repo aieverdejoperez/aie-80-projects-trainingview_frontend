@@ -56,7 +56,7 @@ const TRIO: { iconName: IconName; title: string; body: string }[] = [
 // Eyebrow olivo de las filas-feature (#5c7300 → primary-deep). Figma 12px / tracking 2px.
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary-deep)]">
+    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-olive)]">
       {children}
     </span>
   );
@@ -84,7 +84,7 @@ function FeatureCopy({ row }: { row: FeatureRow }) {
         {row.bullets.map((b) => (
           <li key={b} className="flex items-center gap-2.5">
             <span
-              className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[color:var(--color-primary-deep)]"
+              className="flex h-[18px] w-[18px] shrink-0 items-center justify-center text-[var(--color-olive)]"
               aria-hidden="true"
             >
               <Icon name="check" size={18} />
@@ -95,7 +95,7 @@ function FeatureCopy({ row }: { row: FeatureRow }) {
       </ul>
       <Link
         href={row.ctaHref}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors hover:text-[color:var(--color-primary-deep)]"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--color-text-strong)] transition-colors hover:text-[var(--color-olive)]"
       >
         {row.ctaLabel}
         <Icon name="chevron-right" size={16} aria-hidden="true" />
@@ -203,7 +203,7 @@ function MockCalendario() {
         <ChromeBar
           title="Calendario"
           pill={
-            <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-primary-deep)]">
+            <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-on-primary)]">
               Semana 32
             </span>
           }
@@ -291,9 +291,9 @@ function MockSiku() {
         <ChromeBar
           title="SIKU AI"
           pill={
-            <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--color-primary-deep)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--color-on-primary)]">
               <span
-                className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary-deep)]"
+                className="h-1.5 w-1.5 rounded-full bg-[var(--color-on-primary)]"
                 aria-hidden="true"
               />
               En vivo
@@ -327,7 +327,7 @@ function MockSiku() {
                 <span className="flex items-center gap-1 font-[family-name:var(--font-display)] text-sm font-semibold text-[color:var(--color-text-strong)]">
                   {sig.value}
                   {sig.trend ? (
-                    <span className="font-[family-name:var(--font-body)] text-xs font-semibold text-[color:var(--color-primary-deep)]">
+                    <span className="font-[family-name:var(--font-body)] text-xs font-semibold text-[var(--color-olive)]">
                       {sig.trend}
                     </span>
                   ) : null}
@@ -460,7 +460,7 @@ function MockDashboard() {
                     {k.value}
                   </span>
                   {k.tag ? (
-                    <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-1.5 py-0.5 text-[9px] font-semibold text-[color:var(--color-primary-deep)]">
+                    <span className="rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--color-on-primary)]">
                       {k.tag}
                     </span>
                   ) : null}
@@ -606,7 +606,7 @@ export function Features() {
             <p className="text-[15px] leading-[1.52] text-[var(--color-text-muted)]">{card.body}</p>
             <Link
               href={ROUTES.auth.signUp()}
-              className="mt-auto inline-flex items-center gap-1.5 pt-1 text-[13px] font-semibold text-[color:var(--color-primary-deep)] transition-colors hover:text-[color:var(--color-text-strong)]"
+              className="mt-auto inline-flex items-center gap-1.5 pt-1 text-[13px] font-semibold text-[var(--color-olive)] transition-colors hover:text-[color:var(--color-text-strong)]"
             >
               Saber más
               <Icon name="chevron-right" size={14} aria-hidden="true" />

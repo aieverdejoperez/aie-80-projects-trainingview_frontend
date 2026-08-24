@@ -31,7 +31,7 @@ export function Stats() {
               <span
                 className={`font-[family-name:var(--font-display)] text-[34px] font-extrabold leading-none tracking-[-0.68px] ${
                   stat.accent
-                    ? 'text-[color:var(--color-primary-deep)]'
+                    ? 'text-[var(--color-olive)]'
                     : 'text-[color:var(--color-text-strong)]'
                 }`}
               >

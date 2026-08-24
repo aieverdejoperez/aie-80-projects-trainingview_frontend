@@ -59,7 +59,7 @@ export function LogoWall() {
               key={b.label}
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-muted)]"
             >
-              <Icon name="check" size={12} className="text-[color:var(--color-primary-deep)]" />
+              <Icon name="check" size={12} className="text-[var(--color-olive)]" />
               {b.label}
             </span>
           ))}

@@ -82,8 +82,7 @@ export function CookieBanner() {
         data-component-id="CMP-LND-CookieBanner"
         data-figma-node="8454:26"
       >
-        <div
-          role="region"
+        <section
           aria-label="Aviso de cookies"
           className="flex h-auto w-full max-w-[1280px] flex-col items-start gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-4 lg:h-[84px] lg:flex-row lg:items-center lg:gap-6 lg:px-6 lg:py-5"
           style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.15)' }}
@@ -146,7 +145,7 @@ export function CookieBanner() {
               Más info →
             </Link>
           </div>
-        </div>
+        </section>
       </div>
 
       {modalOpen && (
@@ -180,6 +179,9 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
   }, [onClose]);
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: migrar a <dialog> exige showModal(),
+    // que cambia el manejo de foco y el bloqueo de scroll de la pagina. Fuera del
+    // alcance de este cambio, que es de color.
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 px-4"
       role="dialog"
@@ -187,6 +189,9 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
       aria-labelledby="cookie-modal-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
       }}
       data-component-id="CMP-LND-CookieModal"
       data-figma-node="8454:30"
@@ -233,7 +238,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
                       {cat.title}
                     </span>
                     <span
-                      className={`flex h-[20px] items-center rounded-md px-2 text-2xs font-bold ${cat.badge.tone === 'mint' ? 'bg-[var(--color-accent)] text-[var(--color-primary-deep)]' : 'bg-[var(--color-border)] text-[var(--color-text)]'}`}
+                      className={`flex h-[20px] items-center rounded-md px-2 text-2xs font-bold ${cat.badge.tone === 'mint' ? 'bg-[var(--color-accent)] text-[var(--color-on-primary)]' : 'bg-[var(--color-border)] text-[var(--color-text)]'}`}
                     >
                       {cat.badge.label}
                     </span>
