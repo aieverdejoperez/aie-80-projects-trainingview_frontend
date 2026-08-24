@@ -65,49 +65,27 @@ export function CarlesHero() {
     href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
 
   return (
-    <div className="relative w-full bg-white overflow-hidden pb-20">
-      {/* 
-        The shape:
-        The dark blue hero block takes up the full width minus the top-left area which is white.
-        To achieve this seamlessly, we can make the main dark blue block fill the whole area,
-        and place a white "cutout" over the top left.
-        Wait, if we put a white cutout over the top left, it's easier: 
-        We just draw the white header with a rounded bottom-right corner OVER the dark blue background!
-      */}
-
-      {/* Main dark blue background (acts as the right side header + full hero body) */}
-      <div className="absolute inset-0 bg-[#0a1e2f] z-0" />
-
-      {/* Top Left White Header Cutout */}
-      {/* It covers the left side, with a border-bottom-right-radius, and an inverse curve to connect to the right */}
-      <div className="absolute top-0 left-0 w-full lg:w-[70%] h-[88px] bg-white rounded-br-[40px] z-10 hidden lg:block">
-        {/* Inverse curve (fillet) to smooth the corner between the white header and the dark blue right section */}
-        <div className="absolute top-0 -right-[40px] w-[40px] h-[40px]">
-          <svg viewBox="0 0 40 40" className="w-full h-full fill-white">
-            <path d="M40 0 H0 V40 C0 17.9086 17.9086 0 40 0 Z" />
-          </svg>
-        </div>
-      </div>
-
-      {/* Header Content */}
-      <header className="relative z-20 flex h-[88px] w-full items-center justify-between px-6 md:px-12">
-        {/* Left: Logo and Nav (Inside the white cutout on desktop, white on mobile too if we adjust) */}
-        <div className="flex items-center">
+    <div className="relative min-h-screen bg-[var(--color-surface)] p-4 lg:p-6 font-sans">
+      
+      {/* HEADER */}
+      <header className="relative z-20 flex h-[80px] w-full items-center justify-between">
+        {/* Left: Logo & Nav */}
+        <div className="flex h-full items-center px-4 lg:px-8">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 focus-visible:ring-offset-2"
+            className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             <BrandLockup />
           </Link>
-
-          <nav className="hidden lg:flex items-center gap-[30px] ml-12">
+          
+          <nav className="ml-12 hidden items-center gap-8 lg:flex">
             {NAV_LINKS.map((l) => {
               const active = isActive(l.href);
               return (
                 <Link
                   key={l.href}
                   href={l.href}
-                  className={`relative text-sm font-semibold transition-colors duration-150 ease-out ${
+                  className={`text-sm font-bold tracking-wide uppercase transition-colors duration-150 ease-out ${
                     active ? 'text-black' : 'text-neutral-500 hover:text-black'
                   }`}
                 >
@@ -117,118 +95,120 @@ export function CarlesHero() {
             })}
           </nav>
         </div>
-
-        {/* Right: Actions (Inside the dark blue area) */}
-        <div className="flex items-center gap-4 lg:gap-6 lg:pl-10">
+        
+        {/* Right: Actions (sits over the brown extension) */}
+        <div className="flex h-full w-[35%] items-center justify-end px-4 lg:px-8">
           <Link
             href={ROUTES.auth.login()}
-            className="hidden sm:inline-flex text-sm font-semibold text-white/90 hover:text-white transition-colors"
+            className="hidden sm:inline-flex rounded-full border border-white/30 px-6 py-2.5 text-sm font-bold uppercase text-white hover:bg-white/10 transition-colors"
           >
             Iniciar sesión
           </Link>
           <Link
             href={ROUTES.auth.signUp()}
-            className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold uppercase text-[var(--color-on-primary)] transition-colors hover:bg-[var(--color-primary-deep)]"
+            className="ml-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#f97316] text-white transition-transform hover:scale-105"
           >
-            Empieza gratis
+            <span aria-hidden="true" className="rotate-[-45deg]">
+              <Icon name="arrowRight" size={20} />
+            </span>
           </Link>
         </div>
       </header>
 
-      {/* Hero Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 pt-16 pb-12 lg:pt-24 lg:pb-20">
-        <div className="flex flex-col-reverse lg:flex-row items-center gap-16 lg:gap-8">
-          {/* Left Side: Mockup */}
-          <div className="w-full lg:w-5/12 flex justify-center lg:justify-start">
-            <HeroMock />
-          </div>
+      {/* MAIN BROWN HERO CARD */}
+      <div className="relative mt-4 w-full rounded-[40px] bg-[#3b2621] min-h-[700px] shadow-2xl">
+        
+        {/* RIGHT EXTENSION (The step up) */}
+        <div className="absolute -top-[96px] right-0 h-[96px] w-[35%] rounded-tl-[48px] rounded-tr-[40px] bg-[#3b2621] hidden lg:block">
+          {/* FILLET (Inner curve) to create the perfect S-curve */}
+          <svg 
+            viewBox="0 0 48 48" 
+            className="absolute bottom-0 -left-[47.5px] h-[48px] w-[48px] fill-[#3b2621]"
+          >
+            <path d="M48 0 V48 H0 C0 21.49 21.49 0 48 0 Z" />
+          </svg>
+        </div>
 
-          {/* Right Side: Copy */}
-          <div className="w-full lg:w-7/12 flex flex-col gap-6 items-start">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-olive)]/30 bg-[var(--color-olive)]/10 px-3 py-1 text-xs font-semibold text-[var(--color-olive)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-olive)]" />
-                Beta abierta · España
-              </span>
-              <span className="text-xs text-white/60">Acceso gratuito limitado</span>
-            </div>
-
-            <h1 className="font-[family-name:var(--font-display)] text-5xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-[72px]">
-              EL PLAN QUE SE AJUSTA A TI.
-              <br />
-              CADA DÍA.
-            </h1>
-
-            <p className="max-w-[520px] text-lg leading-[1.6] text-white/80">
-              SIKU AI analiza tu sueño, tu fatiga y tu historial para reescribir tu plan cada
-              mañana. Sin configurar. Sin adivinar. Solo entrenar.
-            </p>
-
-            <div className="flex flex-col items-stretch gap-4 pt-4 sm:flex-row sm:items-center">
-              <Link
-                href={ROUTES.auth.signUp()}
-                className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-md font-bold text-[#0a1e2f] transition-transform hover:scale-105"
-              >
-                Empieza gratis — 14 días
-              </Link>
-              <Link
-                href={`${ROUTES.landing.contact()}?intent=demo`}
-                className="inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-white/30 bg-transparent px-8 py-4 text-md font-semibold text-white transition-colors hover:border-white hover:bg-white/5"
-              >
-                Ver demo <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-
-            <p className="text-sm text-white/50">
-              Sin tarjeta · Cancela cuando quieras · Configuración en 5 minutos
-            </p>
-
-            {/* Stats */}
-            <div className="flex flex-wrap items-center gap-4 pt-6 border-t border-white/10 mt-2 w-full max-w-[500px]">
-              <ul className="flex items-center">
+        {/* HERO CONTENT */}
+        <div className="relative z-10 mx-auto flex w-full flex-col lg:flex-row items-stretch justify-between p-8 lg:p-16 gap-12 lg:gap-8">
+          
+          {/* Left Column: Stats & Trust */}
+          <div className="flex w-full lg:w-[25%] flex-col items-center lg:items-start justify-center gap-12 border-r-0 lg:border-r border-white/10 lg:pr-8">
+            <div className="flex flex-col items-center lg:items-start gap-4">
+              <div className="flex -space-x-3">
                 {AVATARS.map((initials, i) => (
-                  <li
+                  <div
                     key={initials}
-                    className="-mr-2.5 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0a1e2f] bg-white text-xs font-bold text-[#0a1e2f] last:mr-0"
+                    className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#3b2621] bg-white text-sm font-bold text-[#3b2621]"
                     style={{ zIndex: AVATARS.length - i }}
                   >
                     {initials}
-                  </li>
+                  </div>
                 ))}
-              </ul>
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="flex items-center gap-0.5">
-                    {VALORACION_ESTRELLAS.map((i) => (
-                      <Icon
-                        key={i}
-                        name="star"
-                        size={14}
-                        className="fill-[var(--color-olive)] text-[var(--color-olive)]"
-                      />
-                    ))}
-                  </span>
-                  <span className="text-sm font-bold text-white">4,9</span>
-                </div>
-                <span className="text-xs text-white/60">
-                  +12.000 atletas · 8 deportes · 2,4 M sesiones
-                </span>
+              </div>
+              <div className="text-center lg:text-left">
+                <p className="text-sm font-bold text-white uppercase tracking-wider">Únete a nosotros</p>
+                <p className="text-xs text-white/60 mt-1">+12.000 atletas en beta</p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <span className="text-sm text-white/50">Conecta con</span>
-              {INTEGRATIONS.map((it) => (
-                <span
-                  key={it.label}
-                  className="inline-flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2"
-                >
-                  <Icon name={it.icon} size={16} className="text-white/80" />
-                  <span className="text-xs font-semibold text-white/90">{it.label}</span>
-                </span>
-              ))}
+            <div className="flex flex-col items-center lg:items-start gap-4">
+              <div className="flex items-center gap-1 text-[#f97316]">
+                {VALORACION_ESTRELLAS.map((i) => (
+                  <Icon key={i} name="star" size={20} className="fill-current" />
+                ))}
+              </div>
+              <div className="text-center lg:text-left">
+                <p className="text-sm font-bold text-white uppercase tracking-wider">Valoración 4.9</p>
+                <p className="text-xs text-white/60 mt-1">2.4M sesiones registradas</p>
+              </div>
+            </div>
+            
+            <div className="flex flex-col items-center lg:items-start gap-4">
+               <p className="text-sm font-bold text-white uppercase tracking-wider">Conecta con</p>
+               <div className="flex flex-wrap justify-center lg:justify-start gap-2">
+                 {INTEGRATIONS.map((it) => (
+                    <span key={it.label} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white" title={it.label}>
+                      <Icon name={it.icon} size={18} />
+                    </span>
+                 ))}
+               </div>
             </div>
           </div>
+
+          {/* Middle Column: Mockup */}
+          <div className="flex w-full lg:w-[35%] items-center justify-center">
+            <HeroMock />
+          </div>
+
+          {/* Right Column: Copy */}
+          <div className="flex w-full lg:w-[40%] flex-col justify-center gap-6 lg:pl-8">
+            <div className="inline-flex items-center gap-2 self-start rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
+              <span className="h-2 w-2 rounded-full bg-[#f97316]" />
+              Elevate your sports
+            </div>
+            
+            <h1 className="font-[family-name:var(--font-display)] text-5xl font-extrabold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[80px] uppercase">
+              El plan <br />
+              que se ajusta <br />
+              a ti.
+            </h1>
+
+            <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center justify-between border-t border-white/20 pt-6">
+               <div className="flex items-center gap-3">
+                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white">
+                   <Icon name="mail" size={18} />
+                 </div>
+                 <span className="text-sm font-bold uppercase tracking-wider text-white">
+                   Let's get moving
+                 </span>
+               </div>
+               <p className="max-w-[200px] text-xs font-medium text-white/70 leading-relaxed uppercase tracking-wider">
+                 SIKU AI analiza tu fatiga para reescribir tu plan cada mañana.
+               </p>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -238,72 +218,43 @@ export function CarlesHero() {
 function HeroMock() {
   return (
     <div
-      className="relative z-[1] w-full max-w-[460px] rounded-3xl border border-white/10 bg-white/10 backdrop-blur-md p-6 shadow-2xl"
+      className="relative z-[1] w-full max-w-[340px] rounded-3xl bg-[#f5d96a] p-6 shadow-2xl rotate-[-2deg] transition-transform hover:rotate-0"
       aria-hidden="true"
     >
-      <div className="flex items-center justify-between">
-        <span className="font-[family-name:var(--font-display)] text-lg font-semibold text-white">
+      <div className="flex items-center justify-between border-b border-black/10 pb-4">
+        <span className="font-[family-name:var(--font-display)] text-lg font-black uppercase text-[#3b2621]">
           Esta semana
         </span>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center rounded-full bg-[var(--color-olive)]/20 px-2.5 py-1 text-xs font-semibold text-[var(--color-olive)]">
-            Semana 32
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-xs font-medium text-white/80">
-            <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            CTL 82
-          </span>
-        </div>
+        <span className="inline-flex items-center rounded-full bg-[#3b2621] px-3 py-1 text-xs font-bold text-white">
+          CTL 82
+        </span>
       </div>
 
-      <div className="mt-6 flex gap-1">
-        {WEEK_DAYS.map((day) => (
-          <div key={day.d} className="flex min-w-0 flex-1 flex-col items-center gap-2 py-1">
-            <span className="text-[10px] font-bold tracking-wider text-white/50">{day.d}</span>
-            {day.active ? (
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-olive)] font-[family-name:var(--font-display)] text-sm font-bold text-[#0a1e2f]">
-                {day.n}
+      <div className="mt-4 flex flex-col gap-3">
+        {EVENTS.map((ev) => (
+          <div
+            key={ev.title}
+            className="flex items-center gap-3 rounded-2xl bg-white/40 p-3"
+          >
+            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-[#3b2621] text-white">
+              <SportGlyph name={ev.glyph} size={24} />
+            </span>
+            <div className="flex flex-col">
+              <span className="text-sm font-bold uppercase text-[#3b2621]">
+                {ev.title}
               </span>
-            ) : (
-              <span className="flex h-8 items-center justify-center font-[family-name:var(--font-display)] text-sm font-semibold text-white/80">
-                {day.n}
-              </span>
-            )}
+              <span className="text-xs font-bold text-[#3b2621]/70">{ev.time}</span>
+            </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-6 h-px w-full bg-white/10" />
-
-      <ul className="mt-6 flex flex-col gap-3">
-        {EVENTS.map((ev) => (
-          <li
-            key={ev.title}
-            className="flex items-center gap-4 rounded-xl bg-white/5 py-3 px-4 transition-colors hover:bg-white/10"
-          >
-            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white/10 text-white">
-              <SportGlyph name={ev.glyph} size={22} />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-sm font-bold text-white">{ev.title}</span>
-              <span className="truncate text-xs font-medium text-white/60">{ev.detail}</span>
-            </span>
-            <span className="flex-none text-sm font-bold text-white/40">{ev.time}</span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-6 flex items-center justify-between gap-3 rounded-xl bg-[var(--color-olive)]/10 px-4 py-3 border border-[var(--color-olive)]/20">
-        <div className="flex items-center gap-3">
-          <span className="text-[var(--color-olive)]">
-            <Icon name="bot" size={18} />
-          </span>
-          <span className="text-xs font-semibold text-white/90">
-            SIKU ajustó tu martes — dormiste poco
-          </span>
-        </div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-olive)]">
-          hace 3 min
+      <div className="mt-4 flex items-start gap-3 rounded-2xl bg-[#3b2621] p-4">
+        <span className="text-[#f5d96a] mt-0.5">
+          <Icon name="bot" size={20} />
+        </span>
+        <span className="text-xs font-bold uppercase leading-snug text-white">
+          SIKU ajustó tu martes<br />dormiste poco
         </span>
       </div>
     </div>
