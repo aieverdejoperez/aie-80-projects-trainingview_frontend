@@ -95,7 +95,7 @@ export function CarlesHero() {
       {/* HEADER */}
       <header className="relative z-20 flex h-[80px] w-full items-center justify-between">
         {/* Left: Logo */}
-        <div className="flex h-full w-[150px] items-center px-4 sm:w-[280px] lg:w-[320px] lg:px-8 xl:w-[360px]">
+        <div className="flex h-full items-center pl-3 pr-2 sm:w-[280px] sm:px-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
           <Link
             href="/"
             className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
@@ -123,16 +123,16 @@ export function CarlesHero() {
         </nav>
 
         {/* Right: Actions (sits over the dynamic extension) */}
-        <div className="flex h-full w-[160px] items-center justify-end gap-3 px-4 sm:w-[220px] sm:gap-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
+        <div className="flex h-full w-[190px] items-center justify-end gap-2.5 px-3 sm:w-[240px] sm:gap-4 sm:px-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
           <Link
             href={ROUTES.auth.signUp()}
-            className="text-[9px] font-bold uppercase tracking-wider text-white transition-colors hover:text-white/80 sm:text-[13px]"
+            className="whitespace-nowrap text-[10px] font-bold uppercase tracking-wider text-white transition-colors hover:text-white/80 sm:text-[13px]"
           >
             Regístrate
           </Link>
           <Link
             href={ROUTES.auth.login()}
-            className="rounded-full border border-white/30 px-3 py-1.5 text-[9px] font-bold uppercase text-white transition-colors hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-xs lg:text-sm"
+            className="whitespace-nowrap rounded-full border border-white/30 px-3 py-1.5 text-[10px] font-bold uppercase text-white transition-colors hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-xs lg:text-sm"
           >
             Iniciar sesión
           </Link>
@@ -141,18 +141,18 @@ export function CarlesHero() {
 
       {/* MAIN DYNAMIC HERO CARD */}
       <div
-        className="relative mt-4 w-full rounded-[40px] shadow-2xl lg:rounded-tr-none transition-colors duration-700 ease-in-out"
+        className="relative mt-4 w-full rounded-[40px] rounded-tr-none shadow-2xl transition-colors duration-700 ease-in-out"
         style={{ backgroundColor: activeState.color }}
       >
         {/* RIGHT EXTENSION (The step up) */}
         <div
-          className="absolute -top-[96px] right-0 h-[96px] w-[160px] rounded-tr-[32px] sm:w-[220px] lg:w-[320px] xl:w-[360px] lg:rounded-tr-[40px] transition-colors duration-700 ease-in-out"
+          className="absolute -top-[96px] right-0 h-[96px] w-[190px] rounded-tr-[40px] sm:w-[240px] lg:w-[320px] xl:w-[360px] transition-colors duration-700 ease-in-out"
           style={{ backgroundColor: activeState.color }}
         >
           {/* PERFECT S-CURVE TRANSITION */}
           <svg
             viewBox="0 0 120 96"
-            className="absolute bottom-0 -left-[59.5px] h-[96px] w-[60px] sm:-left-[119.5px] sm:w-[120px] transition-colors duration-700 ease-in-out"
+            className="absolute bottom-0 -left-[39.5px] h-[96px] w-[40px] sm:-left-[79.5px] sm:w-[80px] lg:-left-[119.5px] lg:w-[120px] transition-colors duration-700 ease-in-out"
             preserveAspectRatio="none"
             style={{ fill: activeState.color }}
           >
