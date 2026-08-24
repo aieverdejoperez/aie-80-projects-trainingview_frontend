@@ -39,7 +39,7 @@ export function PricingTabsBar({ active, onChange }: PricingTabsBarProps) {
             className={`rounded-full px-[22px] py-2.5 text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 ${
               isActive
                 ? 'bg-[var(--color-text-strong)] text-[var(--color-surface)]'
-                : 'text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]'
+                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]'
             }`}
           >
             {label}

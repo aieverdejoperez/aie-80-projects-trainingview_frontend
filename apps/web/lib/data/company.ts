@@ -8,56 +8,74 @@ export interface TeamMember {
   name: string;
   role: string;
   bio: string;
+  /**
+   * Retrato en `public/team/<slug>.png`. Los siete son los mismos que publica
+   * aieverdejoperez.com, descargados de ahí y reescalados a 600x800.
+   */
+  photo: string;
 }
 
+/**
+ * El equipo REAL, tal como lo publica la propia AIE en aieverdejoperez.com/es bajo
+ * «Las personas detrás del proyecto».
+ *
+ * Antes había ocho fichas y cinco no eran personas: «Marketing Lead», «AI Science Lead»,
+ * «Ops Lead», «Growth Lead» y «Data Lead», con las iniciales sacadas del propio título
+ * del puesto (MD, AS, OP, GR, DT) y una bio que describía funciones. Un visitante contaba
+ * ocho personas donde había tres.
+ *
+ * Ahora son siete personas con nombre, cargo y cara. Faltaban Marcus Cooper, Pablo R.,
+ * Xisco V. y Luis Montis.
+ */
 export const TEAM: TeamMember[] = [
   {
     initials: 'MV',
-    name: 'Marti Verdejo',
-    role: 'Founder & CEO',
-    bio: 'Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.',
+    name: 'Martí V.',
+    role: 'CEO · Fundador',
+    bio: 'Dirección de la agrupación y del proyecto.',
+    photo: '/team/marti.png',
+  },
+  {
+    initials: 'MC',
+    name: 'Marcus Cooper',
+    role: 'Project Ambassador',
+    bio: 'Representación del proyecto ante el ecosistema deportivo.',
+    photo: '/team/marcus.png',
+  },
+  {
+    initials: 'PR',
+    name: 'Pablo R.',
+    role: 'Co-fundador',
+    bio: 'Co-fundación y desarrollo del proyecto.',
+    photo: '/team/pablo.png',
   },
   {
     initials: 'CS',
-    name: 'Carles Siles',
-    role: 'CTO',
-    bio: '15 años en proyectos digitales y gestión de proyectos AI.',
+    name: 'Carles S.',
+    role: 'CTO · Product Owner',
+    bio: 'Tecnología y producto. Arquitectura de la plataforma.',
+    photo: '/team/carles.png',
   },
   {
     initials: 'LO',
-    name: 'Laurentiu Olariu',
-    role: 'CDO',
-    bio: 'Dirección de diseño y producto. Design system, identidad de marca y accesibilidad WCAG AA.',
+    name: 'Laurentiu O.',
+    role: 'CDO · Director Creativo',
+    bio: 'Dirección de diseño y de marca. Design system y accesibilidad.',
+    photo: '/team/laurentiu.png',
   },
   {
-    initials: 'MD',
-    name: 'Marketing Lead',
-    role: 'Marketing & Growth',
-    bio: 'Posicionamiento, partnerships con federaciones y clubes top.',
+    initials: 'XV',
+    name: 'Xisco V.',
+    role: 'I+D',
+    bio: 'Investigación y desarrollo.',
+    photo: '/team/xisco.png',
   },
   {
-    initials: 'AS',
-    name: 'AI Science Lead',
-    role: 'Sport Science & AI',
-    bio: 'Periodización aplicada y validación de los modelos SIKU con coaches certificados.',
-  },
-  {
-    initials: 'OP',
-    name: 'Ops Lead',
-    role: 'Operations & Success',
-    bio: 'Onboarding de clubes y federaciones. QBRs, NPS y prevención de churn.',
-  },
-  {
-    initials: 'GR',
-    name: 'Growth Lead',
-    role: 'Growth & Partnerships',
-    bio: 'SEO programático, adquisición multicanal y acuerdos con federaciones.',
-  },
-  {
-    initials: 'DT',
-    name: 'Data Lead',
-    role: 'Data & Analytics',
-    bio: 'Modelo de datos unificado, métricas de producto y reporting agregado.',
+    initials: 'LM',
+    name: 'Luis Montis',
+    role: 'Legal',
+    bio: 'Asesoría jurídica y cumplimiento.',
+    photo: '/team/luis.png',
   },
 ];
 
@@ -439,8 +457,22 @@ export const CASES: CaseStudy[] = [
   },
 ];
 
+/**
+ * La cifra de deportistas vive AQUÍ y en ningún otro sitio.
+ *
+ * El sitio se contradecía consigo mismo: /pricing y el hero de la home decían
+ * «+12.000 atletas activos» y /cases decía «+2.400 deportistas activos beta». Dos
+ * números para lo mismo, en páginas que se enlazan entre sí.
+ *
+ * Se conserva el CONSERVADOR y con su matiz: la empresa está en beta abierta con
+ * lanzamiento en 2026 (ver QUICK_FACTS), así que «+12.000 atletas activos» sin más no se
+ * sostiene y «+2.400 en beta» sí. Ante dos cifras incompatibles, la que se publica es la
+ * que se puede defender.
+ */
+export const DEPORTISTAS_BETA = '+2.400';
+
 export const HERO_STATS = [
-  { value: '+2.400', label: 'deportistas activos beta' },
+  { value: DEPORTISTAS_BETA, label: 'deportistas activos beta' },
   { value: '+180', label: 'entrenadores certificados' },
   { value: '+27', label: 'clubes y centros' },
   { value: '67%', label: 'tiempo gestión ahorrado' },

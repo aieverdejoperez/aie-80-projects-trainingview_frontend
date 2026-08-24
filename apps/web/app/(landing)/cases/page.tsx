@@ -65,7 +65,7 @@ export default function CasosPage() {
         {CASES.map((c, i) => (
           <article
             key={c.slug}
-            className="flex w-full max-w-[1280px] flex-col gap-8 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 lg:grid lg:grid-cols-[340px_1fr_380px] lg:items-start lg:gap-10 lg:p-10 xl:grid-cols-[380px_1fr_420px] xl:gap-12 xl:p-12"
+            className="flex w-full max-w-[1280px] flex-col gap-8 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-[border-color,box-shadow] duration-200 ease-out hover:border-[var(--color-primary)]/40 hover:shadow-[var(--shadow-lg)] sm:p-8 lg:grid lg:grid-cols-[340px_1fr_380px] lg:items-start lg:gap-10 lg:p-10 xl:grid-cols-[380px_1fr_420px] xl:gap-12 xl:p-12"
             data-component-id="CMP-LND-CaseCard"
           >
             <div className="flex w-full flex-col gap-5 sm:gap-6">
@@ -135,7 +135,7 @@ export default function CasosPage() {
         </p>
         <Link
           href={`${ROUTES.landing.contact()}?intent=demo`}
-          className="flex h-[52px] w-full max-w-[280px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:w-[220px]"
+          className="flex h-[52px] w-full max-w-[280px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-base font-semibold text-[var(--color-on-primary)] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-primary-deep)] hover:shadow-[var(--shadow-lg)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:w-[220px]"
         >
           Solicita una demo
         </Link>

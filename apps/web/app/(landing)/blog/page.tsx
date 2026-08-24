@@ -70,7 +70,7 @@ export default function BlogHubPage() {
                   className={`flex h-[32px] items-center rounded-[var(--radius-md)] px-3.5 text-xs font-semibold transition-colors duration-150 ease-out ${
                     isActive
                       ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
-                      : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]/40'
+                      : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-surface-muted)]'
                   } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40`}
                 >
                   {c.label}

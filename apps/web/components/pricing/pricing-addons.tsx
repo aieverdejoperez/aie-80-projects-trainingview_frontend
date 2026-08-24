@@ -27,7 +27,7 @@ export function PricingAddons() {
         {ADDONS.map((a) => (
           <li
             key={a.slug}
-            className="flex min-h-[316px] w-full flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
+            className="flex min-h-[316px] w-full flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] transition-[border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-primary)]/50 hover:shadow-[var(--shadow-lg)] bg-[var(--color-surface)] p-6 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]"
           >
             <span
               className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[color:var(--color-text-strong)]"

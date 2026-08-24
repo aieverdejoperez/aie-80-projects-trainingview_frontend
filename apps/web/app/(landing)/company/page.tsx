@@ -2,6 +2,7 @@ import { CompanyPillarGlyph } from '@/components/marketing/company-pillar-glyph'
 import { PILLARS, QUICK_FACTS, TEAM } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import Image from 'next/image';
 
 // PAGE-R001.C015-empresa-about — Hero + ficha + cita + pilares + equipo + CTA.
 //
@@ -75,7 +76,7 @@ export default function EmpresaPage() {
             eliminar esa fragmentación.»
           </p>
           <footer className="text-sm text-[var(--color-text-muted)]">
-            — Marti Verdejo, founder &amp; CEO
+            — Martí V., CEO y fundador
           </footer>
         </blockquote>
       </section>
@@ -93,7 +94,7 @@ export default function EmpresaPage() {
           {PILLARS.map((p) => (
             <article
               key={p.title}
-              className="flex w-full flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-bg)] p-6 sm:p-8 lg:min-h-[360px]"
+              className="flex w-full flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-bg)] p-6 transition-[border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-primary)]/50 hover:shadow-[var(--shadow-lg)] sm:p-8"
               data-component-id="CMP-LND-PillarCard"
             >
               <span
@@ -122,19 +123,24 @@ export default function EmpresaPage() {
             Quién está detrás
           </h2>
         </header>
-        <div className="grid w-full max-w-[1280px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+        <div className="grid w-full max-w-[1280px] grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
           {TEAM.map((m) => (
             <article
               key={m.initials}
-              className="flex w-full flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 text-center sm:p-6"
+              className="group flex w-full flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 text-center transition-[border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-primary)]/50 hover:shadow-[var(--shadow-lg)] sm:p-6"
               data-component-id="CMP-LND-TeamCard"
             >
-              {/* Lima de FONDO, tinta --color-on-primary. Nunca lima sobre lima. */}
-              <span
-                className="flex h-[80px] w-[80px] items-center justify-center rounded-full bg-[var(--color-primary)] font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-on-primary)] sm:h-[96px] sm:w-[96px] sm:text-3xl"
-                aria-hidden="true"
-              >
-                {m.initials}
+              {/* Retrato real, el mismo que publica aieverdejoperez.com. El aro lima se
+                  enciende al pasar el ratón: es la única pieza de la tarjeta que puede
+                  moverse sin desplazar el texto. */}
+              <span className="relative h-[96px] w-[96px] shrink-0 overflow-hidden rounded-full ring-2 ring-[var(--color-border)] transition-[box-shadow] duration-200 ease-out group-hover:ring-[var(--color-primary)] sm:h-[112px] sm:w-[112px]">
+                <Image
+                  src={m.photo}
+                  alt={m.name}
+                  fill
+                  sizes="112px"
+                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                />
               </span>
               <h3 className="text-md font-bold leading-tight text-[color:var(--color-text-strong)]">
                 {m.name}
@@ -166,7 +172,7 @@ export default function EmpresaPage() {
         <div className="flex w-full max-w-[420px] flex-col items-stretch gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
           <Link
             href={ROUTES.landing.careers()}
-            className="flex h-[52px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:w-[200px]"
+            className="flex h-[52px] w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-md font-semibold text-[var(--color-on-primary)] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-primary-deep)] hover:shadow-[var(--shadow-lg)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:w-[200px]"
           >
             Ver vacantes
           </Link>

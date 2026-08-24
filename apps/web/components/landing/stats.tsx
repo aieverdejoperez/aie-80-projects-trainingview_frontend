@@ -1,10 +1,11 @@
+import { DEPORTISTAS_BETA } from '@/lib/data/company';
 // CMP-R001.C001-LND-Stats — Figma 13960:8424 (Sec-Stats).
 // Actualizado: métricas más técnicas y con contexto.
 
 import { SectionShell } from '@/shared/ui';
 
 const STATS = [
-  { value: '+12.000', label: 'Atletas activos en beta', accent: false },
+  { value: DEPORTISTAS_BETA, label: 'Atletas activos en beta', accent: false },
   { value: '2,4M', label: 'Sesiones analizadas por SIKU', accent: true },
   { value: '8', label: 'Disciplinas integradas', accent: false },
   { value: '99,9%', label: 'Uptime garantizado SLA', accent: false },
