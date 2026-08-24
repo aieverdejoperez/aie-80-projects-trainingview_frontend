@@ -25,6 +25,12 @@ import { ROUTES } from '@/lib/routes/gen';
 //   · "Lenguaje natural ES/EN/CA" — los diccionarios de SIKU en en/ca son copia literal
 //     del español a la espera de traducción real.
 //   · "Histórico de prompts reusables" — no existe esa entidad en el modelo.
+//   · "…y senderismo" en el bloque multi-deporte — el catálogo no sirve senderismo. Los
+//     ocho `code` canónicos están enumerados en shared/sports-catalog/sport-presentation.ts
+//     (con un test que obliga a cubrirlos todos) y son ciclismo, ciclismo-indoor, gimnasio,
+//     natacion, piraguismo, running, trailrunning y triatlon. La lista antigua venía del
+//     PRD en inglés. GET /api/v1/sports-catalog/sports responde 401 sin sesión: existe,
+//     pero no se puede leer desde la landing, así que la fuente es el módulo del catálogo.
 //
 // Lo que las sustituye no es marketing suave: es lo que el producto sí hace y casi nadie
 // promete (confirmación humana obligatoria, razonamiento citando la carga real, y SIKU
@@ -117,7 +123,7 @@ const FEATURES = [
     direction: 'visual-left' as const,
     eyebrow: 'Multi-deporte real',
     title: '8 deportes sobre un mismo modelo',
-    body: 'Natación, ciclismo, running, fuerza, triatlón, trail, piragüismo y senderismo. Un único modelo de datos con las métricas propias de cada disciplina —potencia, ritmo por 100 m, desnivel— en lugar de ocho aplicaciones cosidas.',
+    body: 'Natación, ciclismo, ciclismo indoor, running, trail, fuerza, triatlón y piragüismo. Un único modelo de datos con las métricas propias de cada disciplina —potencia, ritmo por 100 m, desnivel— en lugar de ocho aplicaciones cosidas.',
     bullets: [
       'Los 8 deportes desde el lanzamiento',
       'Métricas propias de cada disciplina',

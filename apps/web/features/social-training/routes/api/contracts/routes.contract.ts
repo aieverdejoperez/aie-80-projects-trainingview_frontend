@@ -84,9 +84,9 @@ export async function saveRoute(routeId: string): Promise<RouteSaveResponse> {
     const response = await apiClient.post(`social-training/routes/${routeId}/save`).json();
     return RouteSaveResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture for mutations
-    const item = fixture.items ? fixture.items[0] : (fixture as any);
-    return { [Object.keys(fixture)[0] || item]: item } as any;
+    // Fallback al fixture: se devuelve la ruta pedida marcada como guardada.
+    const base = fixture.items.find((r) => r.id === routeId) ?? fixture.items[0];
+    return { route: { ...base, savedByMe: true } } as RouteSaveResponse;
   }
 }
 
@@ -95,8 +95,8 @@ export async function unsaveRoute(routeId: string): Promise<RouteSaveResponse> {
     const response = await apiClient.post(`social-training/routes/${routeId}/unsave`).json();
     return RouteSaveResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture for mutations
-    const item = fixture.items ? fixture.items[0] : (fixture as any);
-    return { [Object.keys(fixture)[0] || item]: item } as any;
+    // Fallback al fixture: se devuelve la ruta pedida sin guardar.
+    const base = fixture.items.find((r) => r.id === routeId) ?? fixture.items[0];
+    return { route: { ...base, savedByMe: false } } as RouteSaveResponse;
   }
 }

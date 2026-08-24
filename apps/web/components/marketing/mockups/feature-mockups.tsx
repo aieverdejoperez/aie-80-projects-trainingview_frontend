@@ -14,6 +14,7 @@
 //   · Deportes: los 8 del catálogo canónico (`handbook/.../catalogos-seed.md`), no la
 //     lista de la landing vieja, que traía Yoga, CrossFit y Esquí — que no son del MVP.
 
+import { sportGlyphForCode } from '@/shared/sports-catalog';
 import { Icon } from '@/shared/ui';
 import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 
@@ -99,11 +100,13 @@ export function MockSikuFeature() {
 
 // ── 2 · Calendario ──────────────────────────────────────────────────────────
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-const SESIONES = [
-  { dia: 'Lun', deporte: 'swimming' as const, titulo: 'Natación · técnica Z2', detalle: '1.500 m' },
-  { dia: 'Mié', deporte: 'strength' as const, titulo: 'Fuerza · 5 series', detalle: '45 min' },
-  { dia: 'Sáb', deporte: 'running' as const, titulo: 'Tirada larga', detalle: '18 km' },
-];
+// Indexado POR code de catálogo, no una lista de codes: lo que el frontend pone aquí es
+// la etiqueta de cada sesión de ejemplo, no la decisión de qué deportes existen.
+const SESIONES: Record<string, { dia: string; titulo: string; detalle: string }> = {
+  swimming: { dia: 'Lun', titulo: 'Natación · técnica Z2', detalle: '1.500 m' },
+  strength: { dia: 'Mié', titulo: 'Fuerza · 5 series', detalle: '45 min' },
+  running: { dia: 'Sáb', titulo: 'Tirada larga', detalle: '18 km' },
+};
 
 export function MockCalendarFeature() {
   return (
@@ -135,13 +138,13 @@ export function MockCalendarFeature() {
             ))}
           </div>
           <div className="flex flex-col gap-1.5">
-            {SESIONES.map((s) => (
+            {Object.entries(SESIONES).map(([code, s]) => (
               <div
-                key={s.titulo}
+                key={code}
                 className="flex items-center gap-2.5 rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)] px-2.5 py-2"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-surface)] text-[color:var(--color-text-strong)]">
-                  <SportGlyph name={s.deporte} size={16} />
+                  <SportGlyph name={sportGlyphForCode(code)} size={16} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[12px] font-semibold text-[color:var(--color-text-strong)]">
@@ -360,35 +363,44 @@ export function MockSocialFeature() {
 }
 
 // ── 6 · Multi-deporte ───────────────────────────────────────────────────────
-// Los 8 canónicos del catálogo, no la lista vieja de la landing.
-const DEPORTES = [
-  { glifo: 'swimming' as const, nombre: 'Natación' },
-  { glifo: 'cycling' as const, nombre: 'Ciclismo' },
-  { glifo: 'running' as const, nombre: 'Running' },
-  { glifo: 'strength' as const, nombre: 'Fuerza' },
-  { glifo: 'triathlon' as const, nombre: 'Triatlón' },
-  { glifo: 'trail' as const, nombre: 'Trail' },
-  { glifo: 'kayak' as const, nombre: 'Piragüismo' },
-  { glifo: 'trail' as const, nombre: 'Senderismo' },
-];
+// Los ocho `code` CANÓNICOS que sirve hoy GET /api/v1/sports-catalog/sports, tal como
+// los enumera shared/sports-catalog/sport-presentation.ts (donde un test obliga a
+// cubrirlos todos). La lista anterior era la del handbook en inglés e incluía
+// «Senderismo», que el catálogo no sirve, y omitía gimnasio y ciclismo indoor.
+//
+// Indexado POR code: el pictograma lo resuelve `sportGlyphForCode`, así que aquí solo
+// vive la etiqueta en castellano de cada casilla, que sí es cosa del frontend.
+const DEPORTES: Record<string, string> = {
+  natacion: 'Natación',
+  ciclismo: 'Ciclismo',
+  'ciclismo-indoor': 'Ciclismo indoor',
+  running: 'Running',
+  gimnasio: 'Fuerza',
+  triatlon: 'Triatlón',
+  trailrunning: 'Trail',
+  piraguismo: 'Piragüismo',
+};
 
 export function MockMultiSportFeature() {
   return (
     <>
       <MockupWindow>
-        <MockupChromeBar title="Catálogo de deportes" pill={<PillEnVivo>8 activos</PillEnVivo>} />
+        <MockupChromeBar
+          title="Catálogo de deportes"
+          pill={<PillEnVivo>{`${Object.keys(DEPORTES).length} activos`}</PillEnVivo>}
+        />
         <div className="flex flex-col gap-3 p-3 sm:p-5">
           <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-            {DEPORTES.map((d) => (
+            {Object.entries(DEPORTES).map(([code, nombre]) => (
               <div
-                key={d.nombre}
+                key={code}
                 className="flex flex-col items-center gap-1 rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)] px-1 py-2"
               >
                 <span className="text-[color:var(--color-text-strong)]">
-                  <SportGlyph name={d.glifo} size={18} />
+                  <SportGlyph name={sportGlyphForCode(code)} size={18} />
                 </span>
                 <span className="w-full truncate text-center text-[9px] font-medium text-[var(--color-text-muted)]">
-                  {d.nombre}
+                  {nombre}
                 </span>
               </div>
             ))}

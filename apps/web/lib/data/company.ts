@@ -8,52 +8,74 @@ export interface TeamMember {
   name: string;
   role: string;
   bio: string;
+  /**
+   * `persona` = alguien que ya esta en el equipo. `puesto` = una funcion que todavia
+   * no tiene titular.
+   *
+   * Existe porque cinco de las ocho fichas no eran personas: "Marketing Lead",
+   * "AI Science Lead", "Ops Lead", "Growth Lead" y "Data Lead", con las iniciales
+   * sacadas del propio titulo del puesto (MD, AS, OP, GR, DT) y una bio que describe
+   * responsabilidades, no una trayectoria. Pintadas junto a las tres reales bajo el
+   * titulo "Quien esta detras", un visitante cuenta ocho personas donde hay tres.
+   *
+   * No se borran —la informacion de que esas funciones existen es real y util—: se
+   * marcan, y la pagina las presenta en su propio bloque.
+   */
+  kind: 'persona' | 'puesto';
 }
 
 export const TEAM: TeamMember[] = [
   {
+    kind: 'persona' as const,
     initials: 'MV',
     name: 'Marti Verdejo',
     role: 'Founder & CEO',
     bio: 'Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.',
   },
   {
+    kind: 'persona' as const,
     initials: 'CS',
     name: 'Carles Siles',
     role: 'CTO',
     bio: '15 años en proyectos digitales y gestión de proyectos AI.',
   },
   {
+    kind: 'persona' as const,
     initials: 'LO',
     name: 'Laurentiu Olariu',
     role: 'CDO',
     bio: 'Dirección de diseño y producto. Design system, identidad de marca y accesibilidad WCAG AA.',
   },
   {
+    kind: 'puesto' as const,
     initials: 'MD',
     name: 'Marketing Lead',
     role: 'Marketing & Growth',
     bio: 'Posicionamiento, partnerships con federaciones y clubes top.',
   },
   {
+    kind: 'puesto' as const,
     initials: 'AS',
     name: 'AI Science Lead',
     role: 'Sport Science & AI',
     bio: 'Periodización aplicada y validación de los modelos SIKU con coaches certificados.',
   },
   {
+    kind: 'puesto' as const,
     initials: 'OP',
     name: 'Ops Lead',
     role: 'Operations & Success',
     bio: 'Onboarding de clubes y federaciones. QBRs, NPS y prevención de churn.',
   },
   {
+    kind: 'puesto' as const,
     initials: 'GR',
     name: 'Growth Lead',
     role: 'Growth & Partnerships',
     bio: 'SEO programático, adquisición multicanal y acuerdos con federaciones.',
   },
   {
+    kind: 'puesto' as const,
     initials: 'DT',
     name: 'Data Lead',
     role: 'Data & Analytics',
@@ -81,7 +103,11 @@ export const PILLARS: Pillar[] = [
   {
     icon: 'multisport',
     title: 'Multi-deporte real',
-    body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin, Strava, Apple Health, Zwift.',
+    // Se retiran Apple Health y Zwift, igual que en /features: el enum real de
+    // proveedores las contempla, pero solo Garmin y Strava tienen OAuth y webhook
+    // implementados. Anunciar como "nativa" una integracion que no existe no es
+    // una imprecision de copy, es una promesa que el producto no cumple.
+    body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin y Strava.',
   },
   {
     icon: 'privacy',
@@ -410,7 +436,7 @@ export const CASES: CaseStudy[] = [
       'Tenía mi negocio paralizado por el tiempo administrativo. Train-Link y SIKU me devolvieron las tardes para programar de verdad.',
     bullets: [
       'SIKU draft inicial · revisión coach',
-      'Stripe Connect cobros automáticos',
+      'Contrato con hash inmutable por acuerdo',
       'Pipeline KYC verificado',
       'Panel performance unificado',
     ],
@@ -418,7 +444,9 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'federacion-piraguismo',
     initials: 'FP',
-    name: 'Federación Española de Pirag.',
+    // Nombre completo: la abreviatura 'Pirag.' venia de que la tarjeta tenia 420 px
+    // fijos y no cabia. Ya no los tiene.
+    name: 'Federación Española de Piragüismo',
     sport: 'Piragüismo · 6 clubes federados',
     metric: '0',
     metricLabel: 'Formularios manuales',

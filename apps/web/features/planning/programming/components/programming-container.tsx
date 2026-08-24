@@ -754,7 +754,9 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       <SikuGlobalPanel
         mode="inline"
         context={{
-          surface: activeView === 'week' ? 'semana' : 'coach_assistant',
+          // 'plan_mutator' y no 'semana': el union SikuContextSurface (features/siku/store.ts)
+          // no tiene 'semana', y la vista semanal es justo la que muta el plan.
+          surface: activeView === 'week' ? 'plan_mutator' : 'coach_assistant',
           ...(activeView === 'week' && effectiveSelectedDate
             ? { activePlanningId: effectiveSelectedDate }
             : {}),
