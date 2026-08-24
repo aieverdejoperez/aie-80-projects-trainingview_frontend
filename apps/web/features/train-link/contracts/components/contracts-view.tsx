@@ -34,14 +34,6 @@ export function ContractsView({ contracts, loading, error }: ContractsViewProps)
   return (
     <div data-page-id="PAGE-R038-contracts" data-figma-frame="R038" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-            {t.brand}
-          </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
-            R038
-          </span>
-        </div>
         <Text as="h2" size="2xl" weight="semibold" tone="strong">
           {t.contracts.title}
         </Text>

@@ -117,14 +117,9 @@ function ThreadListPane({
   const t = useDict(MESSAGING_DICTIONARIES);
   const FILTERS: Array<{ key: ThreadFilter; label: string; count?: number }> = [
     { key: 'all', label: t.filter_all },
-    // El contador sólo aparece si hay algo que contar: «Sin leer 0» es una cifra que
-    // ocupa sitio para decir que no hay nada.
-    {
-      key: 'unread',
-      label: t.filter_unread,
-      count: unreadThreadCount || undefined,
-    },
     { key: 'groups', label: t.filter_groups },
+    { key: 'athletes', label: t.filter_athletes },
+    { key: 'archived', label: t.filter_archived },
   ];
 
   return (

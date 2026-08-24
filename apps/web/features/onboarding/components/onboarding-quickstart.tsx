@@ -94,8 +94,8 @@ export function OnboardingQuickStart() {
                   confetti({
                     particleCount: 100,
                     spread: 70,
-                    origin: { y: 0.6 },
-                    zIndex: 9999,
+                    origin: { x: 0.85, y: 0.8 },
+                    zIndex: 90,
                   });
                   setOpen(false);
                 }}

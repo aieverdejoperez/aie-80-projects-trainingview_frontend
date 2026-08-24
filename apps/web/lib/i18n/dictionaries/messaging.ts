@@ -11,8 +11,9 @@ export type MessagingDict = {
   // ── Lista de conversaciones ──
   search_placeholder: string;
   filter_all: string;
-  filter_unread: string;
   filter_groups: string;
+  filter_athletes: string;
+  filter_archived: string;
   empty_threads: string;
   empty_search: string;
   muted_aria: string;
@@ -64,8 +65,9 @@ const es: MessagingDict = {
   message_aria: 'Mensaje',
   search_placeholder: 'Buscar conversaciones',
   filter_all: 'Todos',
-  filter_unread: 'No leídos',
   filter_groups: 'Equipos',
+  filter_athletes: 'Atletas',
+  filter_archived: 'Archivados',
   empty_threads: 'Aún no tienes conversaciones.',
   empty_search: 'Ninguna conversación coincide con la búsqueda.',
   muted_aria: 'Notificaciones silenciadas',

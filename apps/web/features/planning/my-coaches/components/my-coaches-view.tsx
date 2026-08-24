@@ -35,7 +35,6 @@ import {
   Card,
   CardBody,
   Icon,
-  Pill,
   SportTile,
   TabBar,
   Text,
@@ -249,21 +248,6 @@ export function MyCoachesView({
     <div data-page-id="PAGE-R014-MyCoaches" data-figma-frame="R014" className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2.5">
-            <Text
-              as="span"
-              family="mono"
-              size="xs"
-              weight="semibold"
-              tone="faint"
-              className="uppercase tracking-widest"
-            >
-              {t.eyebrow}
-            </Text>
-            <Pill tone="primary" variant="solid">
-              R014
-            </Pill>
-          </div>
           <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
             {t.title}
           </Text>

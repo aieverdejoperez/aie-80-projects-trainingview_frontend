@@ -21,21 +21,6 @@ export function FeedView({
   return (
     <div data-page-id="PAGE-R009-feed" data-figma-frame="R009" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <Text
-            as="span"
-            family="mono"
-            size="xs"
-            tone="faint"
-            weight="semibold"
-            className="uppercase tracking-widest"
-          >
-            Feed social
-          </Text>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-[length:var(--text-2xs,0.625rem)] font-medium text-[color:var(--color-text-strong)]">
-            R009
-          </span>
-        </div>
         <Text as="h2" size="2xl" weight="semibold" tone="strong" className="tracking-tight">
           Feed Social
         </Text>

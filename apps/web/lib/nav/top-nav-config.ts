@@ -212,8 +212,8 @@ export const TOP_NAV: TopNavSection[] = [
     icon: 'message',
     route: ROUTES.app.messages(),
     roles: ALL_ROLES,
-    // Sub-nav fiel a Figma R007: las pestañas son FILTROS de la misma bandeja,
-    // no páginas distintas. Se navegan con `?filter=` sobre `/messages`.
+    // Sub-nav fiel a Figma R007: las pestañas navegan a páginas hijas
+    // para los diferentes filtros de la bandeja.
     sub: [
       {
         id: 'msg-todos',
@@ -224,19 +224,19 @@ export const TOP_NAV: TopNavSection[] = [
       {
         id: 'msg-equipos',
         label: 'Equipos',
-        route: `${ROUTES.app.messages()}?filter=teams`,
+        route: ROUTES.app.messages.groups(),
         icon: 'team',
       },
       {
         id: 'msg-atletas',
         label: 'Atletas',
-        route: `${ROUTES.app.messages()}?filter=athletes`,
+        route: ROUTES.app.messages.athletes(),
         icon: 'profile',
       },
       {
         id: 'msg-archivados',
         label: 'Archivados',
-        route: `${ROUTES.app.messages()}?filter=archived`,
+        route: ROUTES.app.messages.archived(),
         icon: 'library',
       },
     ],

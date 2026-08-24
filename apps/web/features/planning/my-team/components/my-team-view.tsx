@@ -83,7 +83,7 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
-import { AutoSkeleton, Button, Card, CardBody, Icon, Pill, SportTile, Text } from '@/shared/ui';
+import { AutoSkeleton, Button, Card, CardBody, Icon, SportTile, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -180,21 +180,6 @@ export function MyTeamView({
     <div data-page-id="PAGE-R015-MyTeam" data-figma-frame="R015" className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2.5">
-            <Text
-              as="span"
-              family="mono"
-              size="xs"
-              weight="semibold"
-              tone="faint"
-              className="uppercase tracking-widest"
-            >
-              {t.eyebrow}
-            </Text>
-            <Pill tone="primary" variant="solid">
-              R015
-            </Pill>
-          </div>
           <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
             {teamName ?? t.title_default}
           </Text>

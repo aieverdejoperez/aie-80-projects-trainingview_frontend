@@ -27,6 +27,9 @@
     "app.home": "/home",
     "app.feed": "/feed",
     "app.messages": "/messages",
+    "app.messages.groups": "/messages/groups",
+    "app.messages.athletes": "/messages/athletes",
+    "app.messages.archived": "/messages/archived",
     "app.relationships": "/relationships",
     "app.myTeam": "/my-team",
     "app.invitations": "/invitations",
@@ -280,6 +283,33 @@
     {
       "key": "app.messages",
       "path": "/messages",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "messaging",
+        "screen": "messaging"
+      }
+    },
+    {
+      "key": "app.messages.groups",
+      "path": "/messages/groups",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "messaging",
+        "screen": "messaging"
+      }
+    },
+    {
+      "key": "app.messages.athletes",
+      "path": "/messages/athletes",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "messaging",
+        "screen": "messaging"
+      }
+    },
+    {
+      "key": "app.messages.archived",
+      "path": "/messages/archived",
       "kind": "app-screen",
       "slice": {
         "feature": "messaging",

@@ -1557,13 +1557,6 @@ function MessagesCard({
             key={m.id}
             className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] p-3"
           >
-            <div className="flex items-center gap-2.5">
-              <Avatar initials={m.initials} size={30} />
-              <Text as="span" size="sm" weight="bold" tone="strong" truncate>
-                {m.from}
-              </Text>
-              <Pill>{m.tag}</Pill>
-            </div>
             <Text as="p" size="xs" className="text-[color:var(--color-text)]">
               {m.preview}
             </Text>

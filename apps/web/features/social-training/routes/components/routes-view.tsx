@@ -40,14 +40,6 @@ export function RoutesView({
   return (
     <div data-page-id="PAGE-R025-Routes" data-figma-frame="R025" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-            Social Training
-          </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
-            R025
-          </span>
-        </div>
         <h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
           Rutas
         </h2>

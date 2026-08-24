@@ -283,9 +283,26 @@ export const routesConfig = {
           kind: 'app-screen',
           slice: { feature: 'messaging', screen: 'messaging' },
           analytics: 'app.messages.view',
-          // Las pestañas de la bandeja (Todos·Equipos·Atletas·Archivados) son
-          // FILTROS de la misma página, no rutas hijas. Se navegan con `?filter=`.
-          query: { filter: 'string?' },
+          children: {
+            groups: {
+              path: 'groups',
+              kind: 'app-screen',
+              slice: { feature: 'messaging', screen: 'messaging' },
+              analytics: 'app.messages.groups.view',
+            },
+            athletes: {
+              path: 'athletes',
+              kind: 'app-screen',
+              slice: { feature: 'messaging', screen: 'messaging' },
+              analytics: 'app.messages.athletes.view',
+            },
+            archived: {
+              path: 'archived',
+              kind: 'app-screen',
+              slice: { feature: 'messaging', screen: 'messaging' },
+              analytics: 'app.messages.archived.view',
+            },
+          },
         },
         relationships: {
           path: 'relationships',

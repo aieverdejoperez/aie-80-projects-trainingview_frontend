@@ -186,6 +186,8 @@ export function ProgrammingHeader({
   onChangeTab,
   onFilterChange,
   rightExtra,
+  isSyncing,
+  currentWeekDays,
 }: {
   dateRangeLabel: string;
   activeTab: ProgrammingViewTab;
