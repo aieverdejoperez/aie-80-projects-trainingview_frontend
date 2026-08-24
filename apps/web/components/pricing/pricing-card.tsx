@@ -34,12 +34,27 @@ interface PricingCardProps {
   variant?: 'standard' | 'wide';
 }
 
-/** Ahorro anual en euros. `null` si el plan es gratis o a medida. */
-function ahorroAnual(plan: PricingPlan): number | null {
+/**
+ * Ahorro anual, YA FORMATEADO. `null` si el plan es gratis o a medida.
+ *
+ * Se redondea a céntimos antes de mostrarlo: `29.95 * 12 - 299.4` da en coma flotante
+ * `60.39999999999998`, y eso es lo que se estaba pintando en la tarjeta de Coach Pro.
+ * Y el separador decimal es la coma, como en el resto de precios del sitio.
+ */
+function ahorroAnual(plan: PricingPlan): string | null {
   if (plan.priceMonthly === null || plan.priceAnnual === null) return null;
   if (plan.priceMonthly === 0) return null;
-  const dif = plan.priceMonthly * 12 - plan.priceAnnual;
-  return dif > 0 ? dif : null;
+  const dif = Math.round((plan.priceMonthly * 12 - plan.priceAnnual) * 100) / 100;
+  if (dif <= 0) return null;
+  // Sin decimales si son cero: «18 €» y no «18,00 €».
+  const txt = Number.isInteger(dif) ? String(dif) : dif.toFixed(2);
+  return txt.replace('.', ',');
+}
+
+/** Precio mensual con coma decimal, para la línea tachada. */
+function mensualFormateado(plan: PricingPlan): string {
+  const v = plan.priceMonthly ?? 0;
+  return (Number.isInteger(v) ? String(v) : v.toFixed(2)).replace('.', ',');
 }
 
 export function PricingCard({ plan, interval, variant = 'standard' }: PricingCardProps) {
@@ -53,13 +68,17 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
   const excluidos = items.filter((i) => !i.included).slice(0, 3);
   const ahorro = interval === 'annual' ? ahorroAnual(plan) : null;
   const esGratis = plan.priceMonthly === 0;
+  // Enterprise no tiene precio ('A medida'): no hay prueba de 14 días que ofrecer, hay
+  // una conversación. Anunciarle una prueba con tarjeta es prometer un flujo que no
+  // existe para ese plan.
+  const esAMedida = plan.priceMonthly === null;
 
   return (
     <article
-      className={`relative flex w-full ${maxWidthClass} flex-col gap-4 rounded-[var(--radius-xl)] ${
+      className={`group relative flex w-full ${maxWidthClass} flex-col gap-4 rounded-[var(--radius-xl)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-lg)] ${
         featured
-          ? 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-lg)]'
-          : 'border border-[var(--color-border)] bg-[var(--color-surface)] p-5'
+          ? 'border-[1.5px] border-[var(--color-primary)] bg-[var(--color-accent-soft)] p-6 shadow-[var(--shadow-lg)]'
+          : 'border border-[var(--color-border)] bg-[var(--color-surface)] p-5 hover:border-[var(--color-primary)]/60'
       }`}
       data-component-id="CMP-R001.C002-PricingCard"
       data-plan={plan.slug}
@@ -86,13 +105,8 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
             anunciar un descuento que el dato no sostenga. */}
         {ahorro !== null ? (
           <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-[var(--color-text-muted)]">
-            <span className="line-through">
-              €{plan.priceMonthly}
-              {'/mes'}
-            </span>
-            <span className="font-semibold text-[var(--color-olive)]">
-              Ahorras {ahorro} € al año
-            </span>
+            <span className="line-through">€{mensualFormateado(plan)}/mes</span>
+            <span className="font-semibold text-[var(--color-olive)]">{ahorro} € al año</span>
           </p>
         ) : (
           <p className="text-xs leading-snug text-[var(--color-text-muted)]">{plan.tagline}</p>
@@ -111,7 +125,11 @@ export function PricingCard({ plan, interval, variant = 'standard' }: PricingCar
           {plan.ctaLabel}
         </Link>
         <p className="text-center text-2xs text-[var(--color-text-muted)]">
-          {esGratis ? 'Gratis para siempre · Sin tarjeta' : '14 días de prueba · Sin tarjeta'}
+          {esAMedida
+            ? 'Presupuesto a medida · Sin compromiso'
+            : esGratis
+              ? 'Gratis para siempre · Sin tarjeta'
+              : '14 días de prueba · Sin tarjeta'}
         </p>
       </div>
 

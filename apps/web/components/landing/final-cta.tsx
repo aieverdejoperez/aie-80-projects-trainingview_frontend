@@ -1,3 +1,4 @@
+import { DEPORTISTAS_BETA } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { Icon, SectionShell } from '@/shared/ui';
@@ -35,8 +36,8 @@ export function FinalCta() {
         </h2>
 
         <p className="max-w-[540px] text-lg leading-[1.55] text-[var(--color-text-muted)]">
-          Únete a +12.000 atletas que ya entrenan con IA. Configura tu primera semana en 5 minutos —
-          SIKU analiza tu historial y te genera un plan real, no genérico.
+          Únete a {DEPORTISTAS_BETA} atletas que ya entrenan con IA. Configura tu primera semana en
+          5 minutos — SIKU analiza tu historial y te genera un plan real, no genérico.
         </p>
 
         <div className="flex w-full flex-col items-center justify-center gap-3 sm:flex-row">

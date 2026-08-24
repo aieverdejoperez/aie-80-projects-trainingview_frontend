@@ -27,7 +27,8 @@ export function PricingMonthlyAnnualToggle({
   const base =
     'rounded-full px-[18px] py-2.5 text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40';
   const activo = 'bg-[var(--color-text-strong)] text-[var(--color-surface)]';
-  const inactivo = 'text-[var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]';
+  const inactivo =
+    'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]';
 
   return (
     <div

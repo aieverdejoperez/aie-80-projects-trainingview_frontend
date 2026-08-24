@@ -1,3 +1,4 @@
+import { DEPORTISTAS_BETA } from '@/lib/data/company';
 const VALORACION_ESTRELLAS = [0, 1, 2, 3, 4];
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -114,7 +115,7 @@ function HeroCopy() {
             <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">4,9</span>
           </div>
           <span className="text-xs text-[var(--color-text-muted)]">
-            +12.000 atletas · 8 deportes · 2,4 M sesiones registradas
+            {DEPORTISTAS_BETA} atletas en beta · 8 deportes · 2,4 M sesiones registradas
           </span>
         </div>
       </div>

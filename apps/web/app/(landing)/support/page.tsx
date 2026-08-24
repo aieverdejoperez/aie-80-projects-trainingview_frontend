@@ -92,7 +92,7 @@ export default function SoportePage() {
           />
           <button
             type="submit"
-            className="flex h-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-[15px] font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:h-[40px] sm:w-[140px] sm:px-0 sm:text-base"
+            className="flex h-[38px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-4 text-[15px] font-semibold text-[var(--color-on-primary)] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-primary-deep)] hover:shadow-[var(--shadow-lg)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:h-[40px] sm:w-[140px] sm:px-0 sm:text-base"
           >
             Buscar
           </button>
@@ -215,7 +215,7 @@ export default function SoportePage() {
         <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
           <Link
             href={ROUTES.landing.contact()}
-            className="flex h-[52px] w-full max-w-[280px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-colors duration-150 ease-out hover:bg-[var(--color-primary-deep)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:w-[200px]"
+            className="flex h-[52px] w-full max-w-[280px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] text-base font-semibold text-[var(--color-on-primary)] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-primary-deep)] hover:shadow-[var(--shadow-lg)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:w-[200px]"
           >
             Contacta soporte
           </Link>

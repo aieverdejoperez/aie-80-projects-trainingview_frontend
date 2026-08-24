@@ -4,6 +4,7 @@
 // Cuando negocio actualice Figma o Q&A, alinear ambos. Por ahora frontend = Figma fiel.
 
 import type { PricingAddonGlyphName } from '@/components/pricing/pricing-addon-glyph';
+import { DEPORTISTAS_BETA } from '@/lib/data/company';
 import { ROUTES } from '@/lib/routes/gen';
 
 export type PricingSegment = 'athlete' | 'coach' | 'org' | 'health';
@@ -419,7 +420,11 @@ export interface PricingStat {
 }
 
 export const PRICING_STATS: PricingStat[] = [
-  { value: '+12.000', label: 'Atletas activos' },
+  // Antes decía '+12.000'. /cases decía '+2.400 deportistas activos beta' para lo mismo:
+  // dos números incompatibles en páginas que se enlazan. La cifra vive ahora en un solo
+  // sitio (DEPORTISTAS_BETA, en lib/data/company.ts) y se conserva la conservadora, que
+  // es la que la fase de beta abierta sostiene.
+  { value: DEPORTISTAS_BETA, label: 'Deportistas en beta' },
   { value: '2,4M', label: 'Sesiones registradas' },
   { value: '99,9%', label: 'Uptime del servicio' },
   { value: '4,9', label: 'Valoración media', star: true },
