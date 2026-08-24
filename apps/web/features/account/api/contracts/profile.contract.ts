@@ -141,6 +141,7 @@ export interface UserProfile {
   country: string | null;
   timezone: string;
   locale: string;
+  use_simplified_vocabulary: boolean;
   oauth_provider: 'google' | 'apple' | 'microsoft' | null;
   is_minor: boolean;
   two_factor_enabled: boolean;

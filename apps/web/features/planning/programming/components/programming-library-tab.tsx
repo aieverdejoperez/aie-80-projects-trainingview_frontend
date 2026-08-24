@@ -70,25 +70,8 @@ export function ProgrammingLibraryTab({
     // Sort by label so it is deterministic
     filtered.sort((a, b) => a.label.localeCompare(b.label));
 
-    // Fallback if empty (e.g. no sessions match calendar sports)
-    if (filtered.length > 0) {
-      return filtered;
-    }
-
-    // FALLBACK: Use real sports from the database so we have real colors
-    if (sportsQuery.data) {
-      return sportsQuery.data
-        .filter((sport) => sport.isActive && sport.type === 'Deportiva')
-        .map((sport) => ({
-          id: `lib-${sport.code}`,
-          label: sport.name,
-          sportId: sport.code,
-          colorHex: sport.colorHex,
-        }));
-    }
-
-    return [];
-  }, [sessions, resolvePresentation, activeCalendarSports, sportsQuery.data]);
+    return filtered;
+  }, [sessions, activeCalendarSports, resolvePresentation, sportsQuery.data]);
 
   const libraryItems: WeeklyPlannerLibraryItemVM[] = useMemo(() => {
     const selectedSportCode =

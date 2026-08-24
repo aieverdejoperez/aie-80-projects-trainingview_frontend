@@ -145,7 +145,7 @@ export function LibraryPanel({
       <div className="flex flex-1 flex-col gap-2.5 max-h-[225px] overflow-y-auto pr-0.5 py-1">
         {(libraryItems ?? []).length === 0 ? (
           <div className="flex flex-1 items-center justify-center px-4 py-8 text-center text-xs text-[color:var(--color-text-muted)]">
-            No hay sesiones en la biblioteca para este deporte.
+            Aún no tienes sesiones guardadas en la biblioteca.
           </div>
         ) : (
           (libraryItems ?? []).map((item) => (

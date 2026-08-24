@@ -570,7 +570,7 @@ function LibraryPanel({
   libraryItems: WeeklyPlannerViewProps['libraryItems'];
   selectedSportId: string;
   onSelectSport: (id: string) => void;
-  sportsList: { id: string; label: string; sportId: string }[];
+  sportsList: { id: string; label: string; sportId: string; colorHex?: string | null }[];
   onClose?: () => void;
   onCreateSession?: WeeklyPlannerViewProps['onCreateSession'];
 }) {
@@ -634,79 +634,80 @@ function LibraryPanel({
         </Button>
       </div>
 
-      {/* Filtro de deporte: tarjetas de 64 px con icono y etiqueta debajo (antes 84). */}
-      <div className="flex w-full items-center gap-1">
-        <Button
-          variant="ghost"
-          eventId="planning.session.create"
-          onClick={handlePrevSport}
-          disabled={!canPage}
-          className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
-        >
-          <ChevronLeft size={16} />
-        </Button>
+      {sportsList.length > 0 && (
+        <div className="flex w-full items-center gap-1">
+          <Button
+            variant="ghost"
+            eventId="planning.session.create"
+            onClick={handlePrevSport}
+            disabled={!canPage}
+            className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
+          >
+            <ChevronLeft size={16} />
+          </Button>
 
-        <div className="grid flex-1 grid-cols-4 gap-1.5">
-          {visibleSports.map((sport) => {
-            const isActive =
-              sport.id === selectedSportId ||
-              (selectedSportId === '' && sport.sportId === 'swimming');
-            const sportColor = resolveColor(sport.sportId);
-            return (
-              <Button
-                key={sport.id}
-                variant="ghost"
-                eventId="planning.session.create"
-                onClick={() => onSelectSport(sport.id)}
-                // Marca la selección para lectores de pantalla y, con ella, el primitivo
-                // `Button` desactiva su hover en el chip ya elegido.
-                aria-pressed={isActive}
-                style={isActive ? { backgroundColor: sportColor } : undefined}
-                className={cn(
-                  'flex h-[64px] w-full flex-col items-center justify-center gap-1.5 rounded-[13px] border-0 px-1 py-2 text-center transition-all duration-200 active:scale-95',
-                  isActive
-                    ? 'text-white shadow-xs'
-                    : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border)]/50 hover:text-[color:var(--color-text-strong)]',
-                )}
-              >
-                <SportGlyph
-                  name={resolveGlyph(sport.sportId) as never}
-                  size={21}
-                  className={isActive ? 'text-white' : 'text-[color:var(--color-text-strong)]'}
-                />
-                <span
+          <div className="grid flex-1 grid-cols-4 gap-1.5">
+            {visibleSports.map((sport) => {
+              const isActive =
+                sport.id === selectedSportId ||
+                (selectedSportId === '' && sport.sportId === 'swimming');
+              const sportColor = resolveColor(sport.sportId);
+              return (
+                <Button
+                  key={sport.id}
+                  variant="ghost"
+                  eventId="planning.session.create"
+                  onClick={() => onSelectSport(sport.id)}
+                  aria-pressed={isActive}
+                  style={isActive ? { backgroundColor: sport.colorHex || sportColor } : undefined}
                   className={cn(
-                    'w-full truncate text-center text-xs font-bold leading-none',
-                    isActive ? 'text-white' : 'text-[color:var(--color-text-muted)]',
+                    'flex h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-[12px] border-0 px-1 py-1 text-center transition-all duration-150 active:scale-95',
+                    isActive
+                      ? 'text-white shadow-sm'
+                      : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border)]/70 hover:text-[color:var(--color-text-strong)]',
                   )}
                 >
-                  {sport.label}
-                </span>
-              </Button>
-            );
-          })}
-        </div>
+                  <SportGlyph
+                    name={resolveGlyph(sport.sportId) as never}
+                    size={21}
+                    className={isActive ? 'text-white' : 'text-[color:var(--color-text-strong)]'}
+                  />
+                  <span
+                    className={cn(
+                      'w-full truncate text-center text-xs font-bold leading-none',
+                      isActive ? 'text-white' : 'text-[color:var(--color-text-muted)]',
+                    )}
+                  >
+                    {sport.label}
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
 
-        <Button
-          variant="ghost"
-          eventId="planning.session.create"
-          onClick={handleNextSport}
-          disabled={!canPage}
-          className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
-        >
-          <ChevronRight size={16} />
-        </Button>
-      </div>
+          <Button
+            variant="ghost"
+            eventId="planning.session.create"
+            onClick={handleNextSport}
+            disabled={!canPage}
+            className="h-auto shrink-0 p-0.5 text-[color:var(--color-text-muted)] transition-transform hover:text-[color:var(--color-text-strong)] active:scale-90"
+          >
+            <ChevronRight size={16} />
+          </Button>
+        </div>
+      )}
 
       {/* Divider */}
-      <div className="h-px w-full bg-[color:var(--color-border)]/60" />
+      {sportsList.length > 0 && (
+        <div className="h-px w-full bg-[color:var(--color-border)]/60" />
+      )}
 
       {/* Listado: sin tope de alto propio — crece con la tarjeta del planificador y scrollea
           dentro. Con `max-h-[225px]` sólo cabían tres sesiones aunque sobrara sitio. */}
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5">
         {(libraryItems ?? []).length === 0 ? (
           <div className="flex flex-1 items-center justify-center px-3 py-6 text-center text-2xs text-[color:var(--color-text-muted)]">
-            No hay sesiones en la biblioteca para este deporte.
+            Aún no tienes sesiones guardadas en la biblioteca.
           </div>
         ) : (
           (libraryItems ?? []).map((item) => (

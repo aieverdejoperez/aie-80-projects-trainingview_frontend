@@ -22,7 +22,7 @@ import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { sportColor, sportGlyphForCode } from '@/shared/sports-catalog/sport-presentation';
-import { useSportsQuery } from '@/shared/sports-catalog/use-sports-catalog';
+import { useSportsQuery, useSportDisciplinesQuery } from '@/shared/sports-catalog/use-sports-catalog';
 import { Button, Text, KpiStrip as UiKpiStrip } from '@/shared/ui';
 import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import { type ReactNode, useState } from 'react';
@@ -647,6 +647,7 @@ function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
 
 function TodayScheduleCard({ dashboard }: HomeViewProps) {
   const { data: sports } = useSportsQuery();
+  const { data: disciplines } = useSportDisciplinesQuery();
   const sessions = dashboard?.todaySchedule;
   if (!sessions || sessions.length === 0) return null;
 
@@ -683,7 +684,8 @@ function TodayScheduleCard({ dashboard }: HomeViewProps) {
         {/* Lado derecho: Sesiones */}
         <div className="flex flex-1 flex-col justify-center gap-3 p-5 bg-[color:var(--color-surface)]">
           {sessions.map((s, idx) => {
-            const realSport = sports?.find((sp) => sp.code === s.sport || sp.id === s.sport);
+            const discipline = disciplines?.find((d) => d.id === s.sport || d.code === s.sport);
+            const realSport = sports?.find((sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport);
             const bgColor = realSport ? sportColor(realSport) : s.color || 'var(--color-primary)';
             return (
               <div
@@ -714,12 +716,14 @@ function TodayScheduleCard({ dashboard }: HomeViewProps) {
 function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
   const t = useDict(HOME_DICTIONARIES);
   const { data: sports } = useSportsQuery();
+  const { data: disciplines } = useSportDisciplinesQuery();
   const s = dashboard?.todaySession;
   if (!s) return null;
 
-  const realSport = sports?.find((sp) => sp.code === s.sport || sp.id === s.sport);
+  const discipline = disciplines?.find((d) => d.id === s.sport || d.code === s.sport);
+  const realSport = sports?.find((sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport);
   const color = realSport ? sportColor(realSport) : s.sportColor;
-  const displayName = realSport ? realSport.name : s.sport;
+  const displayName = discipline ? discipline.name : (realSport ? realSport.name : s.sport);
 
   return (
     <Card className="p-5">

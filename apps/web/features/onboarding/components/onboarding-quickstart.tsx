@@ -60,7 +60,7 @@ export function OnboardingQuickStart() {
           hasSubNav
             ? 'bottom-[calc(114px+env(safe-area-inset-bottom))]'
             : 'bottom-[calc(60px+env(safe-area-inset-bottom))]',
-          isSikuActive ? 'right-[68px] sm:right-20' : 'right-4 sm:right-6',
+          isSikuActive ? 'right-[88px] sm:right-28' : 'right-4 sm:right-6',
         )}
       >
         <Zap className="h-4 w-4 fill-current" />

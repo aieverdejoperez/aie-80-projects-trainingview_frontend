@@ -41,6 +41,7 @@ interface WeeklyPlannerContainerProps {
   selectedSessionId?: string | null;
   onSelectSession?: (id: string) => void;
   onCreateSession?: () => void;
+  onSaveLibrarySession?: (item: WeeklyPlannerLibraryItemVM, dateISO: string) => void;
   creating?: boolean;
   initialDate?: Date;
 }
@@ -135,6 +136,7 @@ function WeeklyPlannerBoard({
   selectedSessionId,
   onSelectSession,
   onCreateSession,
+  onSaveLibrarySession,
   creating,
   initialDate,
 }: WeeklyPlannerContainerProps) {
@@ -181,6 +183,8 @@ function WeeklyPlannerBoard({
           tss: 45,
         };
         setCreatedSessions((prev) => [...prev, newSess]);
+        // Disparamos la persistencia real en background
+        onSaveLibrarySession?.(item, dateForNew);
         // OJO — `docs/BACKEND_GAPS.md` § G4: la mini ventana crea con `POST /activities`
         // (dominio calendario) mientras el planificador lista `GET /training-sessions`, así
         // que lo creado aquí NO aparece en la semana hasta que se resuelva ese cruce.
@@ -271,6 +275,21 @@ function WeeklyPlannerBoard({
         }
       }
       return changed ? next : prev;
+    });
+  }, [sessions]);
+
+  // Limpieza de arrastres optimistas desde la biblioteca: si el backend devuelve
+  // una sesión en la misma fecha, con mismo título y deporte, la consideramos resuelta.
+  useEffect(() => {
+    setCreatedSessions((prev) => {
+      if (prev.length === 0) return prev;
+      const next = prev.filter((cs) => {
+        // Mantenemos la local sólo si NO hay una sesión real equivalente
+        return !(sessions ?? []).some(
+          (s) => s.date === cs.date && s.title === cs.title && s.sportId === cs.sportId
+        );
+      });
+      return next.length === prev.length ? prev : next;
     });
   }, [sessions]);
 
@@ -505,21 +524,7 @@ function WeeklyPlannerBoard({
     const filtered = Array.from(activeSportsMap.values());
     filtered.sort((a, b) => a.label.localeCompare(b.label));
 
-    if (filtered.length > 0) return filtered;
-
-    // FALLBACK: Use real sports from the database so we have real colors
-    if (sportsQuery.data) {
-      return sportsQuery.data
-        .filter((sport) => sport.isActive && sport.type === 'Deportiva')
-        .map((sport) => ({
-          id: `lib-${sport.code}`,
-          label: sport.name,
-          sportId: sport.code,
-          colorHex: sport.colorHex,
-        }));
-    }
-
-    return [];
+    return filtered;
   }, [sessions, resolvePresentation, sportsQuery.data]);
 
   useEffect(() => {

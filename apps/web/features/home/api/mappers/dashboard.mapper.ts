@@ -77,7 +77,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     const act = dto.todayActivities[0];
     if (act) {
       todaySession = {
-        sport: act.title || 'Actividad',
+        sport: act.sportDisciplineId || 'swimming',
         sportColor: 'var(--color-primary-base)',
         sportIcon: 'session',
         title: act.title || 'Sesión programada',

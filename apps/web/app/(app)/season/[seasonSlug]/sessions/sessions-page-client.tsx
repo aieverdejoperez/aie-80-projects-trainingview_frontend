@@ -184,6 +184,16 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
           selectedSessionId={selectedSessionId ?? null}
           onSelectSession={setSelectedSessionId}
           onCreateSession={onCreateSession}
+          onSaveLibrarySession={(item, dateISO) => {
+            const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
+            createSession.mutate({
+              seasonId: seasonId,
+              sportId: item.sportId ?? defaultDisciplineId ?? 'swimming',
+              date: dateISO,
+              time: '09:00',
+              title: item.title,
+            });
+          }}
           creating={createSession.isPending}
           initialDate={initialDate}
         />
