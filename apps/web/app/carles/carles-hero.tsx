@@ -266,6 +266,17 @@ function HeroMock({
   onSelectIndex,
 }: { activeIndex: number; onSelectIndex: (i: number) => void }) {
   const activeState = SPORT_STATES[activeIndex]!;
+
+  const [currentDate, setCurrentDate] = useState('HOY');
+  useEffect(() => {
+    setCurrentDate(
+      new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
+        .format(new Date())
+        .toUpperCase()
+        .replace('.', ''),
+    );
+  }, []);
+
   return (
     <div className="relative z-[1] w-full max-w-[340px] rounded-3xl bg-[#f5d96a] p-6 shadow-2xl rotate-[-2deg] transition-transform hover:rotate-0">
       <div className="flex items-center justify-between border-b border-black/10 pb-4">
@@ -273,7 +284,7 @@ function HeroMock({
           Esta semana
         </span>
         <span className="inline-flex items-center rounded-full bg-[#3b2621] px-3 py-1 text-xs font-bold text-white">
-          CTL 82
+          {currentDate}
         </span>
       </div>
 
@@ -284,15 +295,15 @@ function HeroMock({
             <button
               key={ev.title}
               onClick={() => onSelectIndex(i)}
-              className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors duration-300 ${
+              className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-all duration-300 ${
                 isActive
                   ? 'bg-white shadow-sm ring-1 ring-black/5'
                   : 'bg-white/40 hover:bg-white/60'
               }`}
             >
               <span
-                className="flex h-12 w-12 flex-none items-center justify-center rounded-xl text-white transition-colors duration-500"
-                style={{ backgroundColor: isActive ? ev.color : '#3b2621' }}
+                className={`flex h-12 w-12 flex-none items-center justify-center rounded-xl text-white transition-all duration-500 ${!isActive ? 'opacity-70 saturate-50' : 'opacity-100 saturate-100'}`}
+                style={{ backgroundColor: ev.color }}
               >
                 <SportGlyph name={ev.glyph} size={24} />
               </span>
