@@ -194,6 +194,7 @@ export function ProgrammingHeader({
   onNextPeriod: () => void;
   onChangeTab: (tab: ProgrammingViewTab) => void;
   onFilterChange?: (filter: string) => void;
+  isSyncing?: boolean;
   rightExtra?: React.ReactNode;
   currentWeekDays?: ProgrammingDayCell[];
 }) {
@@ -203,6 +204,17 @@ export function ProgrammingHeader({
     week: t.tab_week,
     month: t.tab_month,
   };
+
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [prevIsSyncing, setPrevIsSyncing] = useState(isSyncing);
+
+  if (isSyncing !== prevIsSyncing) {
+    if (prevIsSyncing && !isSyncing) {
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 2000);
+    }
+    setPrevIsSyncing(isSyncing);
+  }
 
   return (
     <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
@@ -258,6 +270,18 @@ export function ProgrammingHeader({
       {/* Right side action (filter, etc) */}
       <div className="flex flex-wrap items-center gap-2 w-full justify-center md:gap-3 md:w-auto md:justify-end min-w-0">
         <ProgrammingFilter onFilterChange={onFilterChange} />
+        <div className="flex items-center justify-center w-[20px] h-[20px] mx-1 transition-opacity duration-300">
+          {isSyncing && (
+            <Icon
+              name="loader"
+              size={16}
+              className="text-[color:var(--color-primary)] animate-spin"
+            />
+          )}
+          {!isSyncing && showSuccess && (
+            <Icon name="check-circle" size={16} className="text-[color:var(--color-success)]" />
+          )}
+        </div>
         {rightExtra}
       </div>
     </header>

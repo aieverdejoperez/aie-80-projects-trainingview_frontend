@@ -251,7 +251,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     setHasTimedOut(false);
   }, [viewQuery.isPending, viewQuery.data, activeView]);
 
-  const { apiSync, onMoveEvent, onResizeEvent } = useProgrammingSync({
+  const { apiSync, onMoveEvent, onResizeEvent, isSyncing } = useProgrammingSync({
     isPending: viewQuery.isPending,
     isError: viewQuery.isError,
     hasData: !!viewQuery.data,
@@ -568,6 +568,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     monthGrid,
     dayDetail,
     apiSync,
+    isSyncing,
     // El detalle del día se deriva de los mismos eventos: no tiene carga propia.
     dayLoading: apiSync === 'loading',
     apiEventCount,
@@ -786,7 +787,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
           onClose={handleCloseNewSession}
         />
       )}
-      {openedSessionId && activeView !== 'month' && (
+      {openedSessionId && activeView !== 'month' && activeView !== 'week' && (
         <SessionDetailModal
           open={!!openedSessionId}
           sessionId={effectiveOpenedSessionId}

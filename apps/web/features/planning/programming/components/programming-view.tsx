@@ -22,6 +22,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
     dayDetail,
     dayLoading,
     apiSync,
+    isSyncing,
     periodLabel,
     onPrevPeriod,
     onNextPeriod,
@@ -105,6 +106,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
         onNextPeriod={onNextPeriod}
         onChangeTab={onChangeTab}
         onFilterChange={onFilterChange}
+        isSyncing={isSyncing}
         currentWeekDays={currentWeek?.days}
         rightExtra={
           <Button

@@ -269,9 +269,11 @@ export interface ProgrammingViewProps {
   /** Detalle del día seleccionado (null mientras carga / sin selección). */
   dayDetail: ProgrammingDayDetailVM | null;
 
-  /** Estado del fetch de los contratos (MSW en dev, backend real con flag). */
+  /** Estado de sincronización del board en cliente. */
   apiSync: ProgrammingApiSync;
-  /** True mientras el detalle del día está en vuelo. */
+  /** Indica si hay operaciones de guardado (ej. mover/arrastrar) en background. */
+  isSyncing?: boolean;
+  /** True si el detalle del día aún no tiene eventos porque está cargando el rango. */
   dayLoading: boolean;
   /** Nº total de eventos devueltos por el contrato. */
   apiEventCount: number;

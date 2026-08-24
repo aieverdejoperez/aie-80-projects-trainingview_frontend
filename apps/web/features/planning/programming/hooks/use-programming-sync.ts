@@ -27,7 +27,7 @@ export function applyOptimisticMove(
     (old: unknown) => {
       if (!Array.isArray(old)) return old;
       return (old as ProgrammingEvent[]).map((ev) =>
-        ev.eventId === eventId
+        ev.eventId === eventId || ev.sessionId === eventId
           ? {
               ...ev,
               startAtUtc: `${targetDateISO}T${targetTimeUtc}`,
@@ -56,6 +56,7 @@ export function useProgrammingSync({
   const queryClient = useQueryClient();
   const [moveSyncFailed, setMoveSyncFailed] = useState(false);
 
+  const [isSyncing, setIsSyncing] = useState(false);
   const pendingMovesRef = useRef(
     new Map<string, { targetDateISO: string; targetTimeUtc: string }>(),
   );
@@ -64,6 +65,7 @@ export function useProgrammingSync({
   const flushPendingMoves = useCallback(
     async (init?: { keepalive?: boolean }) => {
       if (pendingMovesRef.current.size === 0) return;
+      setIsSyncing(true);
       const moves = Array.from(pendingMovesRef.current.entries());
 
       let hadErrors = false;
@@ -85,6 +87,7 @@ export function useProgrammingSync({
         }
       }
       setMoveSyncFailed(hadErrors);
+      setIsSyncing(false);
       queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
       queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
     },
@@ -115,7 +118,7 @@ export function useProgrammingSync({
       if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
       flushTimerRef.current = setTimeout(() => {
         void flushPendingMoves();
-      }, 2000);
+      }, 500);
     },
     [queryClient, flushPendingMoves],
   );
@@ -145,5 +148,6 @@ export function useProgrammingSync({
     onMoveEvent,
     onResizeEvent,
     apiSync,
+    isSyncing,
   };
 }
