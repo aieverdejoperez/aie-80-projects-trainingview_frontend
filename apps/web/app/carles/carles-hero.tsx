@@ -4,6 +4,7 @@ import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { BrandLockup, Icon, type IconName, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 const VALORACION_ESTRELLAS = [0, 1, 2, 3, 4];
 const INTEGRATIONS: { label: string; icon: IconName }[] = [
@@ -13,42 +14,6 @@ const INTEGRATIONS: { label: string; icon: IconName }[] = [
   { label: 'Apple Health', icon: 'heart' },
 ];
 const AVATARS = ['MG', 'CL', 'LM'];
-
-const WEEK_DAYS = [
-  { d: 'LUN', n: '12' },
-  { d: 'MAR', n: '13' },
-  { d: 'MIÉ', n: '14' },
-  { d: 'JUE', n: '15' },
-  { d: 'VIE', n: '16', active: true },
-  { d: 'SÁB', n: '17' },
-  { d: 'DOM', n: '18' },
-];
-
-const EVENTS: {
-  glyph: SportGlyphName;
-  title: string;
-  detail: string;
-  time: string;
-}[] = [
-  {
-    glyph: 'swimming',
-    title: 'Natación',
-    detail: '1.500 m · técnica Z2',
-    time: '07:00',
-  },
-  {
-    glyph: 'strength',
-    title: 'Fuerza',
-    detail: '5 series · 45 min',
-    time: '18:00',
-  },
-  {
-    glyph: 'running',
-    title: 'Tirada larga',
-    detail: '18 km · FC 145 ppm',
-    time: '09:00',
-  },
-];
 
 const HOME_HREF = ROUTES.landing.home();
 const NAV_LINKS = [
@@ -60,12 +25,53 @@ const NAV_LINKS = [
   { label: 'Recursos', href: ROUTES.landing.blog() },
 ];
 
+const SPORT_STATES = [
+  {
+    glyph: 'swimming' as SportGlyphName,
+    title: 'Natación',
+    time: '07:00',
+    color: '#1800D1',
+    tag: 'Domina el agua',
+    heading: 'Fluidez\ny técnica\nen el agua.',
+    subheading: 'SIKU AI ajusta tus series según tu fatiga para que nades mejor.',
+  },
+  {
+    glyph: 'strength' as SportGlyphName,
+    title: 'Fuerza',
+    time: '18:00',
+    color: '#3b2621',
+    tag: 'Elevate your sports',
+    heading: 'El plan\nque se ajusta\na ti.',
+    subheading: 'SIKU AI analiza tu fatiga para reescribir tu plan cada mañana.',
+  },
+  {
+    glyph: 'running' as SportGlyphName,
+    title: 'Tirada larga',
+    time: '09:00',
+    color: '#f97316',
+    tag: 'Rompe tus marcas',
+    heading: 'Suma\nkilómetros\nsin lesiones.',
+    subheading: 'SIKU AI controla tu carga para que llegues fresco al día de la carrera.',
+  },
+];
+
 export function CarlesHero() {
   const rawPath = usePathname() ?? '/';
   const path = rawPath.replace(/^\/(?:es|en|ca|fr|de|it|pt)(?=\/|$)/, '') || '/';
 
   const isActive = (href: string) =>
     href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
+
+  const [activeIndex, setActiveIndex] = useState(1); // 1 = Fuerza (brown) by default
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % SPORT_STATES.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const activeState = SPORT_STATES[activeIndex];
 
   return (
     <div className="relative w-full overflow-hidden bg-[var(--color-surface)] p-4 font-sans pb-12 lg:p-6 lg:pb-12">
@@ -118,14 +124,21 @@ export function CarlesHero() {
         </div>
       </header>
 
-      {/* MAIN BROWN HERO CARD */}
-      <div className="relative mt-4 w-full rounded-[40px] bg-[#3b2621] shadow-2xl lg:rounded-tr-none">
+      {/* MAIN DYNAMIC HERO CARD */}
+      <div
+        className="relative mt-4 w-full rounded-[40px] shadow-2xl lg:rounded-tr-none transition-colors duration-700 ease-in-out"
+        style={{ backgroundColor: activeState.color }}
+      >
         {/* RIGHT EXTENSION (The step up) */}
-        <div className="absolute -top-[96px] right-0 hidden h-[96px] w-[280px] rounded-tr-[40px] bg-[#3b2621] lg:block lg:w-[320px] xl:w-[360px]">
+        <div
+          className="absolute -top-[96px] right-0 hidden h-[96px] w-[280px] rounded-tr-[40px] lg:block lg:w-[320px] xl:w-[360px] transition-colors duration-700 ease-in-out"
+          style={{ backgroundColor: activeState.color }}
+        >
           {/* PERFECT S-CURVE TRANSITION */}
           <svg
             viewBox="0 0 120 96"
-            className="absolute bottom-0 -left-[119.5px] h-[96px] w-[120px] fill-[#3b2621]"
+            className="absolute bottom-0 -left-[119.5px] h-[96px] w-[120px] transition-colors duration-700 ease-in-out"
+            style={{ fill: activeState.color }}
           >
             <path d="M0 96 C 60 96, 60 0, 120 0 L 120 96 Z" />
           </svg>
@@ -140,8 +153,12 @@ export function CarlesHero() {
                 {AVATARS.map((initials, i) => (
                   <div
                     key={initials}
-                    className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#3b2621] bg-white text-sm font-bold text-[#3b2621]"
-                    style={{ zIndex: AVATARS.length - i }}
+                    className="flex h-12 w-12 items-center justify-center rounded-full border-2 bg-white text-sm font-bold transition-colors duration-700 ease-in-out"
+                    style={{
+                      zIndex: AVATARS.length - i,
+                      borderColor: activeState.color,
+                      color: activeState.color,
+                    }}
                   >
                     {initials}
                   </div>
@@ -187,19 +204,24 @@ export function CarlesHero() {
 
           {/* Middle Column: Mockup */}
           <div className="flex w-full lg:w-[35%] items-center justify-center">
-            <HeroMock />
+            <HeroMock activeIndex={activeIndex} onSelectIndex={setActiveIndex} />
           </div>
 
           {/* Right Column: Copy */}
           <div className="flex w-full lg:w-[40%] flex-col justify-center gap-6 lg:pl-8">
             <div className="inline-flex items-center gap-2 self-start rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
-              <span className="h-2 w-2 rounded-full bg-[#f97316]" />
-              Elevate your sports
+              <span
+                className="h-2 w-2 rounded-full transition-colors duration-700 ease-in-out"
+                style={{ backgroundColor: activeState.color === '#f97316' ? '#fff' : '#f97316' }}
+              />
+              {activeState.tag}
             </div>
 
-            <h1 className="font-[family-name:var(--font-display)] text-5xl font-extrabold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[80px] uppercase">
-              El plan <br />
-              que se ajusta <br />a ti.
+            <h1
+              key={activeIndex}
+              className="font-[family-name:var(--font-display)] text-5xl font-extrabold leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[80px] uppercase whitespace-pre-line animate-in fade-in slide-in-from-bottom-2 duration-700"
+            >
+              {activeState.heading}
             </h1>
 
             <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center justify-between border-t border-white/20 pt-6">
@@ -211,8 +233,11 @@ export function CarlesHero() {
                   Let's get moving
                 </span>
               </div>
-              <p className="max-w-[200px] text-xs font-medium text-white/70 leading-relaxed uppercase tracking-wider">
-                SIKU AI analiza tu fatiga para reescribir tu plan cada mañana.
+              <p
+                key={activeIndex + '-sub'}
+                className="max-w-[200px] text-xs font-medium text-white/70 leading-relaxed uppercase tracking-wider animate-in fade-in duration-700"
+              >
+                {activeState.subheading}
               </p>
             </div>
           </div>
@@ -222,12 +247,13 @@ export function CarlesHero() {
   );
 }
 
-function HeroMock() {
+function HeroMock({
+  activeIndex,
+  onSelectIndex,
+}: { activeIndex: number; onSelectIndex: (i: number) => void }) {
+  const activeState = SPORT_STATES[activeIndex];
   return (
-    <div
-      className="relative z-[1] w-full max-w-[340px] rounded-3xl bg-[#f5d96a] p-6 shadow-2xl rotate-[-2deg] transition-transform hover:rotate-0"
-      aria-hidden="true"
-    >
+    <div className="relative z-[1] w-full max-w-[340px] rounded-3xl bg-[#f5d96a] p-6 shadow-2xl rotate-[-2deg] transition-transform hover:rotate-0">
       <div className="flex items-center justify-between border-b border-black/10 pb-4">
         <span className="font-[family-name:var(--font-display)] text-lg font-black uppercase text-[#3b2621]">
           Esta semana
@@ -238,20 +264,37 @@ function HeroMock() {
       </div>
 
       <div className="mt-4 flex flex-col gap-3">
-        {EVENTS.map((ev) => (
-          <div key={ev.title} className="flex items-center gap-3 rounded-2xl bg-white/40 p-3">
-            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-[#3b2621] text-white">
-              <SportGlyph name={ev.glyph} size={24} />
-            </span>
-            <div className="flex flex-col">
-              <span className="text-sm font-bold uppercase text-[#3b2621]">{ev.title}</span>
-              <span className="text-xs font-bold text-[#3b2621]/70">{ev.time}</span>
-            </div>
-          </div>
-        ))}
+        {SPORT_STATES.map((ev, i) => {
+          const isActive = i === activeIndex;
+          return (
+            <button
+              key={ev.title}
+              onClick={() => onSelectIndex(i)}
+              className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors duration-300 ${
+                isActive
+                  ? 'bg-white shadow-sm ring-1 ring-black/5'
+                  : 'bg-white/40 hover:bg-white/60'
+              }`}
+            >
+              <span
+                className="flex h-12 w-12 flex-none items-center justify-center rounded-xl text-white transition-colors duration-500"
+                style={{ backgroundColor: isActive ? ev.color : '#3b2621' }}
+              >
+                <SportGlyph name={ev.glyph} size={24} />
+              </span>
+              <div className="flex flex-col">
+                <span className="text-sm font-bold uppercase text-[#3b2621]">{ev.title}</span>
+                <span className="text-xs font-bold text-[#3b2621]/70">{ev.time}</span>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="mt-4 flex items-start gap-3 rounded-2xl bg-[#3b2621] p-4">
+      <div
+        className="mt-4 flex items-start gap-3 rounded-2xl p-4 transition-colors duration-700 ease-in-out"
+        style={{ backgroundColor: activeState.color }}
+      >
         <span className="text-[#f5d96a] mt-0.5">
           <Icon name="bot" size={20} />
         </span>
