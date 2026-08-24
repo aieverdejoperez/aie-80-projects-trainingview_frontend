@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { useNavLayoutStore } from '@/lib/nav/layout-store';
 import { cn } from '@/shared/utils/cn';
 import confetti from 'canvas-confetti';
@@ -117,7 +118,7 @@ export function OnboardingQuickStart() {
           <div className="flex flex-col p-5">
             {/* Barra de progreso */}
             <div className="mb-6 flex items-center gap-3">
-              <span className="text-xl">👏</span>
+              <Icon name="sparkles" size={20} className="text-[var(--color-text-strong)]" />
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
                 <div
                   className="h-full rounded-full bg-[color:var(--color-primary)] transition-all duration-500"

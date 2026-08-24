@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { CONTACT_REASONS, type ContactReason } from '@/lib/data/contact';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -81,8 +82,8 @@ export function ContactForm() {
         className="flex w-full flex-col gap-4 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 lg:w-[640px] lg:p-10"
         data-component-id="CMP-R001.C005-LND-ContactFormSuccess"
       >
-        <span className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[var(--color-training)]/15 text-2xl text-[var(--color-training)]">
-          ✓
+        <span className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-[var(--color-training)]/15 text-[var(--color-training)]">
+          <Icon name="check" size={24} strokeWidth={2.5} />
         </span>
         <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--color-text-strong)]">
           Mensaje enviado
@@ -123,7 +124,7 @@ export function ContactForm() {
           role="alert"
           className="flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-3 text-sm text-[var(--color-danger)]"
         >
-          <span aria-hidden="true">⚠</span>
+          <Icon name="alert-triangle" size={16} className="mt-0.5 shrink-0" />
           <span>Ha ocurrido un error. Inténtalo de nuevo en unos segundos.</span>
         </div>
       )}

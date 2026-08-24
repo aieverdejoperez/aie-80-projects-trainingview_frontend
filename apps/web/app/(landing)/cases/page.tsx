@@ -1,3 +1,4 @@
+import { CaseVisual } from '@/components/marketing/case-visual';
 import { CASES, HERO_STATS } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
@@ -61,13 +62,13 @@ export default function CasosPage() {
       </section>
 
       <section className="flex flex-col items-center gap-8 bg-[var(--color-bg)] px-5 py-14 sm:gap-10 sm:px-8 md:px-12 lg:px-20 lg:py-20">
-        {CASES.map((c) => (
+        {CASES.map((c, i) => (
           <article
             key={c.slug}
-            className="flex w-full max-w-[1280px] flex-col gap-8 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 lg:flex-row lg:gap-12 lg:p-12"
+            className="flex w-full max-w-[1280px] flex-col gap-8 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 lg:grid lg:grid-cols-[340px_1fr_380px] lg:items-start lg:gap-10 lg:p-10 xl:grid-cols-[380px_1fr_420px] xl:gap-12 xl:p-12"
             data-component-id="CMP-LND-CaseCard"
           >
-            <div className="flex w-full flex-col gap-5 sm:gap-6 lg:w-[420px] lg:shrink-0">
+            <div className="flex w-full flex-col gap-5 sm:gap-6">
               <div className="flex items-center gap-4">
                 {/* Lima de FONDO, tinta --color-on-primary. Nunca lima sobre lima. */}
                 <span
@@ -120,6 +121,7 @@ export default function CasosPage() {
                 </ul>
               </div>
             </div>
+            <CaseVisual slug={c.slug} ellipsePos={i % 2 === 0 ? 'right' : 'left'} />
           </article>
         ))}
       </section>

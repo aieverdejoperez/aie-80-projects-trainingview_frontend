@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
@@ -391,7 +392,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                         }}
                         className="text-[color:var(--color-text-faint)] hover:text-green-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
                       >
-                        👍
+                        <Icon name="check" size={13} />
                       </button>
                       <button
                         title="Mala respuesta o alucinación"
@@ -412,7 +413,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
                         }}
                         className="text-[color:var(--color-text-faint)] hover:text-red-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
                       >
-                        👎
+                        <Icon name="x" size={13} />
                       </button>
                     </div>
                   )}

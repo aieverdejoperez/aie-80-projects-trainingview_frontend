@@ -4,8 +4,31 @@ import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { notFound } from 'next/navigation';
 
-// PAGE-R001.C020-blog-article — réplica fiel del Figma 8455:10.
+// PAGE-R001.C020-blog-article — hero + portada + índice + artículo + relacionados.
 // Article example: "Por qué construimos SIKU desde cero en lugar de usar ChatGPT".
+//
+// POR QUÉ SE REESCRIBIÓ EL LAYOUT
+//
+// Era una transcripción literal del marco de Figma 8455:10, con los anchos del artboard
+// escritos en el código: `px-20` en las cuatro secciones, `text-5xl` en el h1,
+// `h-[420px] w-[1280px]` en la portada, `w-[1280px]` en la fila del cuerpo, `w-[240px]`
+// en el índice lateral, `w-[720px]` en el artículo y `w-[410px]` en cada relacionado.
+//
+// A 360 px de ancho nada de eso encoge, y no lo delata ningún error: el tema declara
+// `overflow-x: clip` en app/theme.css:224, así que lo que sobresale NO produce barra de
+// scroll — se recorta y desaparece. `document.scrollWidth` seguía valiendo 360 con el
+// artículo entero fuera de pantalla, así que esa medida no prueba nada aquí.
+//
+// Criterio del arreglo, el mismo ya aplicado en casos y empresa: móvil primero, una sola
+// columna hasta `lg`, anchos por `max-w` en vez de `w`, padding escalando 20 -> 32 -> 48 ->
+// 80 px y huecos de imagen por `aspect-*` en vez de alto y ancho fijos a la vez. A partir
+// de `lg` el artboard de escritorio queda intacto.
+//
+// EL ÍNDICE LATERAL: en móvil NO se oculta. Un `sticky` de 240 px flotando sobre una
+// columna de 320 tapa el texto, y esconderlo deja al lector del artículo largo (6
+// secciones) sin forma de saltar. Pasa a flujo normal a ancho completo por encima del
+// artículo, con un filete inferior que lo separa; a partir de `lg` recupera exactamente
+// `sticky top-[88px] h-fit w-[240px]` y pierde el filete.
 
 export function generateStaticParams() {
   return [...BLOG_POSTS, FEATURED_POST].map((p) => ({ slug: p.slug }));
@@ -58,7 +81,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   return (
     <div data-page-id="PAGE-R001.C020-blog-article" data-figma-frame="R001.C020">
       <section
-        className="flex flex-col items-center gap-4 bg-[var(--color-bg)] px-20 py-16"
+        className="flex flex-col items-center gap-4 bg-[var(--color-bg)] px-5 py-12 sm:px-8 md:px-12 lg:px-20 lg:py-16"
         data-component-id="CMP-LND-ArticleHero"
       >
         <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-text-muted)]">
@@ -73,10 +96,10 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             {post.categoryLabel}
           </span>
         </nav>
-        <h1 className="max-w-[1100px] text-center font-[family-name:var(--font-display)] text-5xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+        <h1 className="w-full max-w-[1100px] text-center font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-4xl lg:text-5xl">
           {post.title}
         </h1>
-        <div className="flex items-center gap-4 text-sm text-[var(--color-text)]">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--color-text)]">
           <span>{post.author}</span>
           <span aria-hidden="true">·</span>
           <span>{post.date}</span>
@@ -86,17 +109,19 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         <ArticleShare title={post.title} />
       </section>
 
-      <section className="flex justify-center bg-[var(--color-surface)] px-20 py-10">
-        <div className="flex h-[420px] w-[1280px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-bg)]">
-          <span className="text-base text-[var(--color-text-faint)]">Cover image placeholder</span>
+      <section className="flex justify-center bg-[var(--color-surface)] px-5 py-8 sm:px-8 md:px-12 lg:px-20 lg:py-10">
+        <div className="flex aspect-[16/9] w-full max-w-[1280px] items-center justify-center rounded-[var(--radius-xl)] bg-[var(--color-bg)] lg:aspect-auto lg:h-[420px]">
+          <span className="text-sm text-[var(--color-text-faint)] sm:text-base">
+            Cover image placeholder
+          </span>
         </div>
       </section>
 
-      <section className="flex justify-center bg-[var(--color-surface)] px-20 pb-20">
-        <div className="flex w-[1280px] gap-16">
+      <section className="flex justify-center bg-[var(--color-surface)] px-5 pb-14 sm:px-8 md:px-12 lg:px-20 lg:pb-20">
+        <div className="flex w-full max-w-[1280px] flex-col gap-10 lg:flex-row lg:gap-16">
           {isFeatured && (
             <aside
-              className="sticky top-[88px] flex h-fit w-[240px] flex-col gap-4"
+              className="flex h-fit w-full flex-col gap-4 border-b border-[var(--color-border)] pb-6 lg:sticky lg:top-[88px] lg:w-[240px] lg:shrink-0 lg:border-b-0 lg:pb-0"
               data-component-id="CMP-LND-ArticleTOC"
             >
               <p className="font-mono text-2xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
@@ -116,20 +141,24 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
               </ul>
             </aside>
           )}
-          <article className="flex w-[720px] flex-col gap-10">
+          <article className="flex w-full min-w-0 flex-col gap-8 lg:w-[720px] lg:gap-10">
             {(isFeatured ? SECTIONS : [{ id: 'lead', title: post.title, body: post.excerpt }]).map(
               (s, _i) => (
                 <section key={s.id} id={s.id} className="flex flex-col gap-4">
-                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
+                  <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)] sm:text-3xl">
                     {s.title}
                   </h2>
-                  <p className="text-md leading-relaxed text-[var(--color-text)]">{s.body}</p>
+                  <p className="text-[15px] leading-relaxed text-[var(--color-text)] sm:text-md">
+                    {s.body}
+                  </p>
                   {'body2' in s && s.body2 && (
-                    <p className="text-md leading-relaxed text-[var(--color-text)]">{s.body2}</p>
+                    <p className="text-[15px] leading-relaxed text-[var(--color-text)] sm:text-md">
+                      {s.body2}
+                    </p>
                   )}
                   {'quote' in s && s.quote && (
                     <blockquote
-                      className="rounded-[var(--radius-lg)] border border-[var(--color-accent)] bg-[var(--color-accent)]/15 p-6 text-md italic leading-normal text-[color:var(--color-text-strong)]"
+                      className="rounded-[var(--radius-lg)] border border-[var(--color-accent)] bg-[var(--color-accent)]/15 p-5 text-[15px] italic leading-normal text-[color:var(--color-text-strong)] sm:p-6 sm:text-md"
                       data-component-id="CMP-MDX-Quote"
                     >
                       <span
@@ -148,22 +177,22 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         </div>
       </section>
 
-      <section className="flex flex-col items-center gap-10 bg-[var(--color-bg)] px-20 py-20">
-        <h2 className="text-center font-[family-name:var(--font-display)] text-3xl font-bold text-[color:var(--color-text-strong)]">
+      <section className="flex flex-col items-center gap-8 bg-[var(--color-bg)] px-5 py-14 sm:px-8 md:px-12 lg:gap-10 lg:px-20 lg:py-20">
+        <h2 className="text-center font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)] sm:text-3xl">
           Sigue leyendo
         </h2>
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid w-full max-w-[1280px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((p) => (
             <Link
               key={p.slug}
               href={`${ROUTES.landing.blog()}/${p.slug}`}
-              className="flex h-[260px] w-[410px] flex-col gap-2 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
+              className="flex w-full flex-col gap-2 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 lg:min-h-[260px]"
               data-component-id="CMP-LND-RelatedPostCard"
             >
-              <div className="flex h-[140px] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)]">
+              <div className="flex aspect-[16/9] w-full items-center justify-center rounded-t-[16px] bg-[var(--color-bg)] lg:aspect-auto lg:h-[140px]">
                 <span className="text-xs text-[var(--color-text-faint)]">Cover</span>
               </div>
-              <div className="flex flex-1 flex-col gap-1.5 p-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
                 <span className="text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
                   {p.categoryLabel}
                 </span>

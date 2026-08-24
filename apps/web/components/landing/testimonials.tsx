@@ -1,9 +1,13 @@
 // CMP-R001.C001-LND-Testimonials — Figma 13960:8883 (Sec-Testimonios).
 // Actualizado: quotes con datos concretos, roles verificables, métricas reales.
 
+import { Icon } from '@/components/ui/icon';
 import { SectionHeader, SectionShell } from '@/shared/ui';
 
-const STARS = '★★★★★';
+// Cinco SVG en vez del carácter U+2605 repetido cinco veces. Un glifo de fuente lo
+// dibuja el sistema: cambia de grosor y de alto en cada plataforma, no se puede alinear
+// con el texto de al lado y no hereda el color como sí hace un SVG.
+const ESTRELLAS = [0, 1, 2, 3, 4];
 
 const FEATURED = {
   quote:
@@ -35,12 +39,13 @@ const SECONDARY = [
 function Stars({ size = 'base' }: { size?: 'base' | 'sm' }) {
   return (
     <span
-      className={`font-semibold leading-none tracking-[1px] text-[var(--color-olive)] ${
-        size === 'base' ? 'text-base' : 'text-sm'
-      }`}
+      className="flex items-center gap-0.5 text-[var(--color-olive)]"
+      role="img"
       aria-label="5 de 5 estrellas"
     >
-      {STARS}
+      {ESTRELLAS.map((i) => (
+        <Icon key={i} name="star" size={size === 'base' ? 15 : 13} className="fill-current" />
+      ))}
     </span>
   );
 }

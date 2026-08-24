@@ -123,7 +123,13 @@ export function WorkoutPostCard({ item, liking, onLike, onComment }: WorkoutPost
             variant="ghost"
             size="sm"
             loading={liking}
-            iconLeft={<span className="text-xl leading-none">{item.likedByMe ? '🔥' : '👊'}</span>}
+            iconLeft={
+              <Icon
+                name="flame"
+                size={18}
+                className={item.likedByMe ? 'fill-current' : undefined}
+              />
+            }
             onClick={() => onLike(item)}
             className={`flex-1 transition-all duration-[color:var(--motion-duration-fast)] ease-[color:var(--motion-ease)] ${item.likedByMe ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]' : ''}`}
           >

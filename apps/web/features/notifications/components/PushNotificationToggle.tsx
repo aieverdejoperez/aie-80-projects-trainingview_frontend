@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { Button, Text } from '@/shared/ui';
 import { usePushNotifications } from '../usePushNotifications';
 
@@ -39,9 +40,14 @@ export function PushNotificationToggle() {
             }
           }}
         >
-          {isSubscribed
-            ? 'Notificaciones Push Activadas ✓'
-            : 'Habilitar Notificaciones en este Dispositivo'}
+          {isSubscribed ? (
+            <span className="flex items-center gap-1.5">
+              Notificaciones Push Activadas
+              <Icon name="check" size={14} strokeWidth={3} />
+            </span>
+          ) : (
+            'Habilitar Notificaciones en este Dispositivo'
+          )}
         </Button>
       </div>
     </div>

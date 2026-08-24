@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import {
   COOKIE_CATEGORIES,
   type ConsentState,
@@ -218,7 +219,7 @@ function CookieModal({ draft, onChange, onClose, onRejectAll, onSave }: CookieMo
             aria-label="Cerrar"
             className="flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[var(--color-bg)] text-base text-[var(--color-text)] transition-colors duration-150 ease-out hover:bg-[var(--color-border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
-            ✕
+            <Icon name="x" size={16} />
           </button>
         </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { orderSessionFields } from '@/shared/session-format';
 import { Button, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import { Check, ChevronDown, ChevronUp, GripVertical, Plus, Sparkles } from 'lucide-react';
@@ -295,7 +296,14 @@ export function SessionDetailSesionesTab({
                 }}
                 className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
               >
-                {appliedSessionId === 'quick-1' ? 'AÑADIDA ✓' : 'USAR SESIÓN'}
+                {appliedSessionId === 'quick-1' ? (
+                  <span className="flex items-center gap-1">
+                    AÑADIDA
+                    <Icon name="check" size={12} strokeWidth={3} />
+                  </span>
+                ) : (
+                  'USAR SESIÓN'
+                )}
               </Button>
             </div>
           </div>
@@ -348,7 +356,14 @@ export function SessionDetailSesionesTab({
                 }}
                 className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
               >
-                {appliedSessionId === 'quick-2' ? 'AÑADIDA ✓' : 'USAR SESIÓN'}
+                {appliedSessionId === 'quick-2' ? (
+                  <span className="flex items-center gap-1">
+                    AÑADIDA
+                    <Icon name="check" size={12} strokeWidth={3} />
+                  </span>
+                ) : (
+                  'USAR SESIÓN'
+                )}
               </Button>
             </div>
           </div>
@@ -406,7 +421,14 @@ export function SessionDetailSesionesTab({
                 }}
                 className="rounded-full bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)] font-black text-xs border-0 shadow-2xs hover:opacity-90 px-0 py-0 max-w-0 opacity-0 overflow-hidden group-hover:max-w-[130px] group-hover:px-3 group-hover:py-1 group-hover:opacity-100 transition-all duration-300 ease-out whitespace-nowrap uppercase"
               >
-                {appliedSessionId === 'quick-3' ? 'AÑADIDA ✓' : 'USAR SESIÓN'}
+                {appliedSessionId === 'quick-3' ? (
+                  <span className="flex items-center gap-1">
+                    AÑADIDA
+                    <Icon name="check" size={12} strokeWidth={3} />
+                  </span>
+                ) : (
+                  'USAR SESIÓN'
+                )}
               </Button>
             </div>
           </div>
@@ -469,7 +491,14 @@ export function SessionDetailSesionesTab({
                           isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                         }`}
                       >
-                        {appliedSessionId === card.id ? 'AÑADIDA ✓' : 'USAR SESIÓN'}
+                        {appliedSessionId === card.id ? (
+                          <span className="flex items-center gap-1">
+                            AÑADIDA
+                            <Icon name="check" size={12} strokeWidth={3} />
+                          </span>
+                        ) : (
+                          'USAR SESIÓN'
+                        )}
                       </Button>
 
                       {card.expanded ? (
