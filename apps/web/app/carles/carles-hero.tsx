@@ -54,6 +54,8 @@ const HOME_HREF = ROUTES.landing.home();
 const NAV_LINKS = [
   { label: 'Producto', href: HOME_HREF },
   { label: 'Funciones', href: ROUTES.landing.features() },
+  { label: 'For Athletes', href: '#athletes' },
+  { label: 'For Coaches', href: '#coaches' },
   { label: 'Precios', href: ROUTES.landing.pricing() },
   { label: 'Recursos', href: ROUTES.landing.blog() },
 ];
@@ -61,6 +63,7 @@ const NAV_LINKS = [
 export function CarlesHero() {
   const rawPath = usePathname() ?? '/';
   const path = rawPath.replace(/^\/(?:es|en|ca|fr|de|it|pt)(?=\/|$)/, '') || '/';
+
   const isActive = (href: string) =>
     href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
 
@@ -68,32 +71,33 @@ export function CarlesHero() {
     <div className="relative w-full overflow-hidden bg-[var(--color-surface)] p-4 font-sans pb-12 lg:p-6 lg:pb-12">
       {/* HEADER */}
       <header className="relative z-20 flex h-[80px] w-full items-center justify-between">
-        {/* Left: Logo & Nav */}
-        <div className="flex h-full items-center px-4 lg:px-8">
+        {/* Left: Logo */}
+        <div className="flex h-full w-[280px] items-center px-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
           <Link
             href="/"
             className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
           >
             <BrandLockup />
           </Link>
-
-          <nav className="ml-10 hidden items-center gap-6 lg:flex xl:gap-8">
-            {NAV_LINKS.map((l) => {
-              const active = isActive(l.href);
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`text-[13px] font-bold uppercase tracking-wider transition-colors duration-150 ease-out ${
-                    active ? 'text-black' : 'text-neutral-500 hover:text-black'
-                  }`}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </nav>
         </div>
+
+        {/* Center: Nav */}
+        <nav className="hidden flex-1 items-center justify-center gap-4 lg:flex xl:gap-8">
+          {NAV_LINKS.map((l) => {
+            const active = isActive(l.href);
+            return (
+              <Link
+                key={l.label}
+                href={l.href}
+                className={`text-[13px] font-bold uppercase tracking-wider transition-colors duration-150 ease-out ${
+                  active ? 'text-black' : 'text-neutral-500 hover:text-black'
+                }`}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
+        </nav>
 
         {/* Right: Actions (sits over the brown extension) */}
         <div className="flex h-full w-[280px] items-center justify-end px-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
