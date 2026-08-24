@@ -174,7 +174,25 @@ const APPOINTMENTS: Appointment[] = [
   },
 ];
 
+import { useEffect, useState } from 'react';
+
 export function CalendarGrid() {
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Calculate top offset for current time line
+  // Calendar starts at 9:00. 30 minutes = 60px -> 1 min = 2px.
+  const hours = currentTime.getHours();
+  const minutes = currentTime.getMinutes();
+  const minutesFrom9 = (hours - 9) * 60 + minutes;
+  const showTimeIndicator = hours >= 9 && hours < 17;
+  const timeTopPx = minutesFrom9 * 2;
+  const timeString = currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
   return (
     <div className="flex flex-col mt-4 bg-[color:var(--color-surface)] border border-[color:var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-sm">
       {/* Header Row */}
@@ -215,13 +233,18 @@ export function CalendarGrid() {
             </div>
           ))}
 
-          {/* Current Time Indicator (mocked at 11:07) */}
-          <div className="absolute top-[127px] left-0 right-0 z-20 flex items-center">
-            <span className="text-[10px] text-red-500 font-bold bg-[color:var(--color-surface)] pr-1">
-              11:07
-            </span>
-            <div className="h-[1px] bg-red-500 flex-1 w-screen -mr-[100vw]" />
-          </div>
+          {/* Current Time Indicator */}
+          {showTimeIndicator && (
+            <div
+              className="absolute left-0 right-0 z-20 flex items-center"
+              style={{ top: `${timeTopPx}px` }}
+            >
+              <span className="text-[10px] text-red-500 font-bold bg-[color:var(--color-surface)] pr-1">
+                {timeString}
+              </span>
+              <div className="h-[1px] bg-red-500 flex-1 w-screen -mr-[100vw]" />
+            </div>
+          )}
         </div>
 
         {/* Content Area */}

@@ -26,7 +26,7 @@ async function getFallbackModel() {
   return context;
 }
 
-export async function askSikuWithFallback(prompt: string, systemPrompt?: string): Promise<{ text: string, usage: any, modelUsed: string }> {
+export async function askSikuWithFallback(messages: any[], systemPrompt?: string): Promise<{ text: string, usage: any, modelUsed: string }> {
   // --- A. Kill Switch Check ---
   try {
     const ksRow = await prisma.sikuAdminSetting.findUnique({ where: { key: 'kill_switch' } });
@@ -80,7 +80,7 @@ export async function askSikuWithFallback(prompt: string, systemPrompt?: string)
     const { text, usage } = await generateText({
       model: primaryGpuProvider(primaryModelName) as any,
       system: systemPrompt,
-      prompt,
+      messages: messages as any,
       maxTokens: 500,
       abortSignal: AbortSignal.timeout(5000), // Si la GPU tarda más de 5s, asumimos caída
     });
@@ -99,7 +99,10 @@ export async function askSikuWithFallback(prompt: string, systemPrompt?: string)
       contextSequence: localContext.getSequence()
     });
 
-    const response = await session.prompt(prompt);
+    const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
+    const promptText = lastUserMsg ? (typeof lastUserMsg.content === 'string' ? lastUserMsg.content : JSON.stringify(lastUserMsg.content)) : 'Hola';
+
+    const response = await session.prompt(promptText);
     return { text: response, usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0 }, modelUsed: 'node-llama-cpp' };
   }
 }

@@ -34,7 +34,7 @@ app.get('/api/siku/daily', async (c) => {
   const systemPrompt = "Cuando hables con el usuario (rol athlete), NUNCA uses los términos macrociclo, mesociclo, microciclo o planificación. Tradúcelos al vuelo como: Tu plan principal, Tu bloque de entrenamiento, Tu semana, Tu plan. Cuando hables con un coach, mantén la jerga académica.";
   
   // Usamos el motor principal con fallback automático
-  const { text: recomendacion, modelUsed } = await askSikuWithFallback(prompt, systemPrompt);
+  const { text: recomendacion, modelUsed } = await askSikuWithFallback([{ role: 'user', content: prompt }], systemPrompt);
 
   return c.json({
     message: recomendacion,
@@ -61,7 +61,7 @@ app.get('/api/siku/memory', (c) => {
   });
 });
 
-});
+
 
 // Telemetría de WebGPU (Token counting para Local Mode)
 app.post('/api/siku/log', async (c) => {
@@ -91,32 +91,39 @@ app.get('/api/siku/status', async (c) => {
 app.post('/api/siku/stream', async (c) => {
   const body = await c.req.json();
   const messages = body.messages || [];
+  const context = body.context || {};
   
-  // Extraemos el prompt real del usuario de la lista de mensajes
-  let userMessage = "Hola Siku";
-  for (let i = messages.length - 1; i >= 0; i--) {
-    if (messages[i].role === 'user') {
-      const content = messages[i].content;
-      if (typeof content === 'string') {
-        userMessage = content;
-      } else if (Array.isArray(content)) {
-        userMessage = content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n');
-      }
-      break;
-    }
+  // Regla de vocabulario empático para SIKU
+  let systemPrompt = "Cuando hables con el usuario (rol athlete), NUNCA uses los términos macrociclo, mesociclo, microciclo o planificación. Tradúcelos al vuelo como: Tu plan principal, Tu bloque de entrenamiento, Tu semana, Tu plan. Cuando hables con un coach, mantén la jerga académica.\n";
+  
+  // Añadimos el contexto del usuario para que Siku tenga más información
+  systemPrompt += `\n[Contexto del Usuario]\nID: ${context.userId || 'Desconocido'}\nDeporte principal: ${context.sport || 'Desconocido'}\nRuta actual: ${context.currentRoute || 'Desconocida'}\n`;
+  if (context.activePlanningId) {
+    systemPrompt += `Planificación activa: ${context.activePlanningId}\n`;
   }
-    
-    // Regla de vocabulario empático para SIKU
-    const systemPrompt = "Cuando hables con el usuario (rol athlete), NUNCA uses los términos macrociclo, mesociclo, microciclo o planificación. Tradúcelos al vuelo como: Tu plan principal, Tu bloque de entrenamiento, Tu semana, Tu plan. Cuando hables con un coach, mantén la jerga académica.";
-    
-    return stream(c, async (streamWriter) => {
-      // Marcamos la respuesta como SSE
-      c.header('Content-Type', 'text/event-stream');
-      c.header('Cache-Control', 'no-cache');
-      c.header('Connection', 'keep-alive');
   
-      try {
-        const { text, usage, modelUsed } = await askSikuWithFallback(userMessage, systemPrompt);
+  // Obtenemos los perfiles configurados en admin
+  try {
+    const profilesRow = await prisma.sikuAdminSetting.findUnique({ where: { key: 'chat_profiles' } });
+    if (profilesRow?.value && Array.isArray(profilesRow.value)) {
+      const activeProfile = profilesRow.value.find((p: any) => p.id === context.surface);
+      if (activeProfile?.system_prompt) {
+        systemPrompt += `\n[Instrucciones del Perfil de Chat: ${activeProfile.name}]\n${activeProfile.system_prompt}\n`;
+      }
+    }
+  } catch (e) {
+    console.error("No se pudo cargar el perfil de chat", e);
+  }
+  
+  return stream(c, async (streamWriter) => {
+    // Marcamos la respuesta como SSE
+    c.header('Content-Type', 'text/event-stream');
+    c.header('Cache-Control', 'no-cache');
+    c.header('Connection', 'keep-alive');
+
+    try {
+      // Pasamos el historial de mensajes completo en lugar de solo el último mensaje
+      const { text, usage, modelUsed } = await askSikuWithFallback(messages, systemPrompt);
       
       // Simulamos streaming chunk by chunk para compatibilidad con el UI
       const chunks = text.split(' ');
@@ -144,8 +151,7 @@ app.post('/api/siku/stream', async (c) => {
   });
 });
 
-import { PrismaClient } from '@prisma/client';
-const prisma = new PrismaClient();
+
 
 app.get('/api/siku/conversations', async (c) => {
   try {
@@ -314,20 +320,101 @@ app.put('/api/siku/admin/agent-config', async (c) => {
   return c.json({ config: body.config, updated_at: row.updated_at, updated_reason: row.updated_reason });
 });
 
-// 8. Admin Overview (Mocked to prevent UI crash)
+// 7.5 Admin Chat Profiles
+app.get('/api/siku/admin/profiles', async (c) => {
+  const row = await prisma.sikuAdminSetting.findUnique({ where: { key: 'chat_profiles' } });
+  const profiles = Array.isArray(row?.value) ? row.value : [];
+  return c.json(profiles);
+});
+
+app.post('/api/siku/admin/profiles', async (c) => {
+  const body = await c.req.json();
+  const row = await prisma.sikuAdminSetting.findUnique({ where: { key: 'chat_profiles' } });
+  let profiles: any[] = Array.isArray(row?.value) ? row.value : [];
+  
+  const existingIdx = profiles.findIndex(p => p.id === body.id);
+  if (existingIdx >= 0) {
+    profiles[existingIdx] = body;
+  } else {
+    profiles.push(body);
+  }
+  
+  await prisma.sikuAdminSetting.upsert({
+    where: { key: 'chat_profiles' },
+    update: { value: profiles as any, updated_at: new Date() },
+    create: { key: 'chat_profiles', value: profiles as any }
+  });
+  
+  return c.json(body);
+});
+
+app.delete('/api/siku/admin/profiles/:id', async (c) => {
+  const id = c.req.param('id');
+  const row = await prisma.sikuAdminSetting.findUnique({ where: { key: 'chat_profiles' } });
+  let profiles: any[] = Array.isArray(row?.value) ? row.value : [];
+  
+  profiles = profiles.filter(p => p.id !== id);
+  
+  await prisma.sikuAdminSetting.update({
+    where: { key: 'chat_profiles' },
+    data: { value: profiles as any, updated_at: new Date() }
+  });
+  
+  return c.json({ success: true });
+});
+
+// 8. Admin Overview
 app.get('/api/siku/admin/overview', async (c) => {
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  const [todayLogs, allRules, ksRow] = await Promise.all([
+    prisma.sikuProductionLog.findMany({ where: { createdAt: { gte: startOfToday } } }),
+    prisma.sikuRoutingRule.findMany({ where: { isActive: true } }),
+    prisma.sikuAdminSetting.findUnique({ where: { key: 'kill_switch' } })
+  ]);
+
+  const activeUsers = new Set(todayLogs.map(l => l.userId).filter(Boolean)).size;
+
   return c.json({
-    today: { turns: 0, input_tokens: 0, output_tokens: 0, cache_hits: 0, active_users: 0 },
+    today: { 
+      turns: todayLogs.length, 
+      input_tokens: 0, 
+      output_tokens: 0, 
+      cache_hits: 0, 
+      active_users: activeUsers 
+    },
     budgets: { per_user_limit: 1000, global_limit: null, global_spent_today: 0 },
-    kill_switch: false,
-    patterns: { active: 0, candidate: 0, retired: 0 },
+    kill_switch: ksRow?.value ? (ksRow.value as any).on : false,
+    patterns: { active: allRules.length, candidate: 0, retired: 0 },
     memory: { enabled: true, athletes: 0 }
   });
 });
 
-// 9. Admin Turns (Mocked)
+// 9. Admin Turns
 app.get('/api/siku/admin/turns', async (c) => {
-  return c.json({ total: 0, items: [] });
+  const logs = await prisma.sikuProductionLog.findMany({
+    orderBy: { createdAt: 'desc' },
+    take: 50
+  });
+  const total = await prisma.sikuProductionLog.count();
+  
+  return c.json({
+    total,
+    items: logs.map(l => ({
+      id: l.id,
+      turnId: l.turnId,
+      userId: l.userId,
+      surfaceContext: l.surfaceContext,
+      modelUsed: l.modelUsed,
+      userPrompt: l.userPrompt,
+      sikuResponse: l.sikuResponse,
+      ttftMs: l.ttftMs,
+      totalLatencyMs: l.totalLatencyMs,
+      userFeedback: l.userFeedback,
+      createdAt: l.createdAt
+    }))
+  });
 });
 
 const port = 3005;
