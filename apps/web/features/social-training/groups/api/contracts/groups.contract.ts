@@ -80,9 +80,9 @@ export async function joinTrainingGroup(groupId: string): Promise<GroupMembershi
     const response = await apiClient.post(`social-training/groups/${groupId}/join`).json();
     return GroupMembershipResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture for mutations
-    const item = fixture.items ? fixture.items[0] : (fixture as any);
-    return { [Object.keys(fixture)[0] || item]: item } as any;
+    // Fallback al fixture: se devuelve el grupo pedido ya como miembro.
+    const base = fixture.items.find((g) => g.id === groupId) ?? fixture.items[0];
+    return { group: { ...base, isMember: true } } as GroupMembershipResponse;
   }
 }
 
@@ -91,8 +91,8 @@ export async function leaveTrainingGroup(groupId: string): Promise<GroupMembersh
     const response = await apiClient.post(`social-training/groups/${groupId}/leave`).json();
     return GroupMembershipResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture for mutations
-    const item = fixture.items ? fixture.items[0] : (fixture as any);
-    return { [Object.keys(fixture)[0] || item]: item } as any;
+    // Fallback al fixture: se devuelve el grupo pedido ya sin membresia.
+    const base = fixture.items.find((g) => g.id === groupId) ?? fixture.items[0];
+    return { group: { ...base, isMember: false } } as GroupMembershipResponse;
   }
 }

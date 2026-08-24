@@ -63,8 +63,11 @@ export async function getTrainingChallenges(
     const response = await apiClient.get('social-training/challenges', { searchParams }).json();
     return TrainingChallengesResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture
-    return fixture as any;
+    // Fallback al fixture. El fixture crudo NO es la respuesta: el handler MSW la
+    // construye envolviendo el array. Devolverlo tal cual dejaba `items` en undefined
+    // y la pantalla vacia sin un solo error en consola.
+    const items = fixture.challenges as TrainingChallengesResponse['items'];
+    return { items, totalCount: items.length, hasMore: false };
   }
 }
 
@@ -82,8 +85,9 @@ export async function joinTrainingChallenge(challengeId: string): Promise<Challe
     const response = await apiClient.post(`social-training/challenges/${challengeId}/join`).json();
     return ChallengeJoinResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture for mutations
-    const item = fixture.items ? fixture.items[0] : (fixture as any);
-    return { [Object.keys(fixture)[0] || item]: item } as any;
+    // Fallback al fixture: se devuelve el reto pedido ya unido, que es lo que
+    // responde el backend. Si el id no esta en el fixture, se usa el primero.
+    const base = fixture.challenges.find((c) => c.id === challengeId) ?? fixture.challenges[0];
+    return { challenge: { ...base, joined: true } } as ChallengeJoinResponse;
   }
 }

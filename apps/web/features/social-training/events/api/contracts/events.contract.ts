@@ -63,8 +63,11 @@ export async function getTrainingEvents(
     const response = await apiClient.get('social-training/events', { searchParams }).json();
     return TrainingEventsResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture
-    return fixture as any;
+    // Fallback al fixture. El fixture crudo NO es la respuesta: el handler MSW la
+    // construye envolviendo el array. Devolverlo tal cual dejaba `items` en undefined
+    // y la pantalla vacia sin un solo error en consola.
+    const items = fixture.events as TrainingEventsResponse['items'];
+    return { items, totalCount: items.length, hasMore: false };
   }
 }
 
@@ -82,8 +85,8 @@ export async function rsvpTrainingEvent(eventId: string): Promise<EventRsvpRespo
     const response = await apiClient.post(`social-training/events/${eventId}/rsvp`).json();
     return EventRsvpResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture for mutations
-    const item = fixture.items ? fixture.items[0] : (fixture as any);
-    return { [Object.keys(fixture)[0] || item]: item } as any;
+    // Fallback al fixture: se devuelve el evento pedido con la asistencia marcada.
+    const base = fixture.events.find((e) => e.id === eventId) ?? fixture.events[0];
+    return { event: { ...base, attending: true } } as EventRsvpResponse;
   }
 }
