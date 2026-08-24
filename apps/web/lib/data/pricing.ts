@@ -165,7 +165,6 @@ export const COACH_PLANS: PricingPlan[] = [
       'Train-Link Marketplace activo',
       'SIKU AI Pro · 500 generaciones/mes',
       'Editor avanzado + plantillas',
-      'Stripe Connect (KYB)',
       'Performance dashboard',
       'Facturación automatizada',
       'Comisión Train-Link 5%',
@@ -258,7 +257,6 @@ export const ORG_PLANS: PricingPlan[] = [
       'Comunicación masiva (email + push)',
       'Booking instalaciones',
       'SIKU AI compartido',
-      'Stripe Connect (KYB completo)',
       'Soporte prioritario',
       'Comisión TrainingView 4%',
     ],
@@ -512,7 +510,10 @@ export const SEGMENT_HERO: Record<
 export const SEGMENT_FOOTNOTE: Record<PricingSegment, string> = {
   athlete: '',
   coach:
-    'Comisión TrainingView 5% (3% en Elite) + Stripe 1,5% + 0,25€ por transacción Train-Link. IVA no incluido para B2B.',
+    // Se retira la mención a la pasarela y a su tarifa: TrainingView NO procesa hoy el
+    // pago entre atleta y profesional (ADR-003 lo descarta en MVP), así que no se puede
+    // anunciar su comisión. La comisión de TrainingView sí es real y se mantiene.
+    'Comisión TrainingView 5% (3% en Elite) sobre los acuerdos de Train-Link. IVA no incluido para B2B.',
   health:
     'KYC obligatorio: titulación oficial + ID + registro profesional. Activación 24-72h. Onboarding 1:1 incluido.',
   org: 'Comisión TrainingView 4% (3% Enterprise) sobre transacciones de cuotas y servicios. ROI calculator disponible bajo demanda.',
