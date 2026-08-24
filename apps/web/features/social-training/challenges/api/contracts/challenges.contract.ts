@@ -17,6 +17,7 @@
 // end-to-end. `progress` es `.optional()` porque sólo existe si el usuario participa.
 
 import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 import fixture from '../mocks/fixtures/challenges.json';
 

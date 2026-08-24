@@ -19,6 +19,7 @@
 // (coverUrl / description no están en todos los grupos).
 
 import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 import fixture from '../mocks/fixtures/groups.json';
 
