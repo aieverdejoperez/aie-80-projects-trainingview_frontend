@@ -1,5 +1,6 @@
 'use client';
 
+import { TopBar } from '@/components/landing/top-bar';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
 import { BrandLockup, Icon, type IconName, SportGlyph, type SportGlyphName } from '@/shared/ui';
@@ -63,6 +64,13 @@ export function CarlesHero() {
     href === HOME_HREF ? path === HOME_HREF : path === href || path.startsWith(`${href}/`);
 
   const [activeIndex, setActiveIndex] = useState(1); // 1 = Fuerza (brown) by default
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 150);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -75,10 +83,19 @@ export function CarlesHero() {
 
   return (
     <div className="relative w-full overflow-hidden bg-[var(--color-surface)] p-4 font-sans pb-12 lg:p-6 lg:pb-12">
+      {/* FLOATING STICKY HEADER */}
+      <div
+        className={`fixed inset-x-0 top-0 z-[100] transition-transform duration-500 ease-in-out ${
+          isScrolled ? 'translate-y-0 shadow-md' : '-translate-y-full'
+        }`}
+      >
+        <TopBar />
+      </div>
+
       {/* HEADER */}
       <header className="relative z-20 flex h-[80px] w-full items-center justify-between">
         {/* Left: Logo */}
-        <div className="flex h-full w-[280px] items-center px-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
+        <div className="flex h-full w-[150px] items-center px-4 sm:w-[280px] lg:w-[320px] lg:px-8 xl:w-[360px]">
           <Link
             href="/"
             className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
@@ -105,22 +122,18 @@ export function CarlesHero() {
           })}
         </nav>
 
-        {/* Right: Actions (sits over the brown extension) */}
-        <div className="flex h-full w-[280px] items-center justify-end px-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
+        {/* Right: Actions (sits over the dynamic extension) */}
+        <div className="flex h-full w-[160px] items-center justify-end px-4 sm:w-[220px] lg:w-[320px] lg:px-8 xl:w-[360px]">
           <Link
             href={ROUTES.auth.login()}
-            className="hidden rounded-full border border-white/30 px-5 py-2.5 text-xs font-bold uppercase text-white transition-colors hover:bg-white/10 sm:inline-flex lg:text-sm"
+            className="rounded-full border border-white/30 px-3 py-1.5 text-[9px] font-bold uppercase text-white transition-colors hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-xs lg:text-sm"
           >
             Iniciar sesión
           </Link>
-          <Link
-            href={ROUTES.auth.signUp()}
-            className="ml-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f97316] text-white transition-transform hover:scale-105 lg:ml-4 lg:h-11 lg:w-11"
-          >
-            <span aria-hidden="true" className="rotate-[-45deg]">
-              <Icon name="arrowRight" size={20} />
-            </span>
-          </Link>
+          <button
+            type="button"
+            className="ml-2 flex h-6 w-6 shrink-0 rotate-45 items-center justify-center rounded-[4px] border border-white/40 text-white transition-transform hover:scale-105 hover:bg-white/10 sm:h-8 sm:w-8 lg:ml-4 lg:h-10 lg:w-10 lg:rounded-[6px]"
+          />
         </div>
       </header>
 
@@ -131,13 +144,14 @@ export function CarlesHero() {
       >
         {/* RIGHT EXTENSION (The step up) */}
         <div
-          className="absolute -top-[96px] right-0 hidden h-[96px] w-[280px] rounded-tr-[40px] lg:block lg:w-[320px] xl:w-[360px] transition-colors duration-700 ease-in-out"
+          className="absolute -top-[96px] right-0 h-[96px] w-[160px] rounded-tr-[32px] sm:w-[220px] lg:w-[320px] xl:w-[360px] lg:rounded-tr-[40px] transition-colors duration-700 ease-in-out"
           style={{ backgroundColor: activeState.color }}
         >
           {/* PERFECT S-CURVE TRANSITION */}
           <svg
             viewBox="0 0 120 96"
-            className="absolute bottom-0 -left-[119.5px] h-[96px] w-[120px] transition-colors duration-700 ease-in-out"
+            className="absolute bottom-0 -left-[59.5px] h-[96px] w-[60px] sm:-left-[119.5px] sm:w-[120px] transition-colors duration-700 ease-in-out"
+            preserveAspectRatio="none"
             style={{ fill: activeState.color }}
           >
             <path d="M0 96 C 60 96, 60 0, 120 0 L 120 96 Z" />
