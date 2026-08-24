@@ -5,7 +5,7 @@
 // se hace via lib/api/contracts/r012-siku.contract.ts (opcional, post-MSW).
 
 import { create } from 'zustand';
-import { INITIAL_BLOCKS, emptyDraft } from './session-editor-mocks';
+import { emptyDraft } from './session-editor-mocks';
 import type {
   BlockKind,
   ChatMessage,
@@ -292,7 +292,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       return withDirty(s, { blocks });
     }),
 
-  resetBlocks: () => set((s) => withDirty(s, { blocks: [...INITIAL_BLOCKS] })),
+  resetBlocks: () => set((s) => withDirty(s, { blocks: [] })),
 
   updateNodeField: (blockId, nodeId, patch) =>
     set((s) => {

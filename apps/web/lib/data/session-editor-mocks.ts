@@ -401,8 +401,8 @@ export function emptyDraft(athleteId = 'marti', seasonId = 'tri-2024'): SessionD
     intensityProfileId: 'swim-pace-pool',
     materialProfileId: 'swim-default',
     title: 'Sesión SIKU · Natación · Bloques Z3',
-    blocks: [...INITIAL_BLOCKS],
-    chat: [...INITIAL_CHAT],
+    blocks: [],
+    chat: [],
     status: 'planned',
     dirty: false,
   };
