@@ -526,8 +526,8 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     for (const ev of filteredEvents) {
       if (ev.sportDisciplineId) {
         const presentation = presentationOf(ev, resolveSportPresentation);
-        if (presentation.sport) {
-          sports.add(normalizeSportCode(presentation.sport));
+        if (presentation.sportId) {
+          sports.add(presentation.sportId);
         }
       }
     }
