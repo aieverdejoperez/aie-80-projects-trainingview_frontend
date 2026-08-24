@@ -87,13 +87,18 @@ export default function BlogHubPage() {
       >
         <Link
           href={`${ROUTES.landing.blog()}/${FEATURED_POST.slug}`}
-          className="flex w-full max-w-[1280px] flex-col gap-6 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-[border-color] duration-200 ease-out hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:p-8 lg:flex-row lg:gap-10 lg:p-10"
+          className="group flex w-full max-w-[1280px] flex-col gap-6 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-[border-color,box-shadow] duration-200 ease-out hover:border-[var(--color-primary)]/50 hover:shadow-[var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:p-8 lg:flex-row lg:gap-10 lg:p-10"
         >
-          <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-[var(--radius-lg)] lg:aspect-auto lg:h-[300px] lg:w-[640px] lg:shrink-0">
-            <span className="absolute left-[16px] top-[16px] z-10 rounded-sm bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-on-primary)]">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[var(--radius-lg)] lg:aspect-auto lg:h-[320px] lg:w-[600px] lg:shrink-0">
+            <span className="absolute left-4 top-4 z-10 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-on-primary)] sm:left-5 sm:top-5">
               Destacado
             </span>
-            <ArticleCover category={FEATURED_POST.category} variant="hero" />
+            <ArticleCover
+              category={FEATURED_POST.category}
+              src={FEATURED_POST.coverSrc}
+              variant="hero"
+              sizes="(min-width: 1024px) 600px, 100vw"
+            />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <span className="text-xs font-semibold text-[var(--color-training)]">
@@ -110,7 +115,11 @@ export default function BlogHubPage() {
             </p>
             <span className="mt-auto flex items-center gap-1.5 text-[15px] font-semibold text-[color:var(--color-text-strong)] sm:text-base">
               Leer artículo
-              <Icon name="arrow-right" size={18} />
+              <Icon
+                name="arrow-right"
+                size={18}
+                className="transition-transform duration-200 ease-out group-hover:translate-x-1"
+              />
             </span>
           </div>
         </Link>
@@ -125,26 +134,43 @@ export default function BlogHubPage() {
             <Link
               key={p.slug}
               href={`${ROUTES.landing.blog()}/${p.slug}`}
-              className="flex w-full flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 lg:min-h-[420px]"
+              className="group flex w-full flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-primary)]/50 hover:shadow-[var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               data-component-id="CMP-LND-BlogPostCard"
             >
-              <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-t-[16px] lg:aspect-auto lg:h-[200px]">
-                <span className="absolute left-[16px] top-[16px] z-10 rounded-sm bg-[var(--color-accent)] px-2 py-0.5 text-2xs font-bold text-[var(--color-on-primary)]">
+              <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden">
+                {/* Pastilla en TINTA sobre la portada oscura. En lima quedaba lima sobre
+                    lima y no se leía. */}
+                <span className="absolute left-4 top-4 z-10 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-[var(--color-on-primary)]">
                   {p.categoryLabel}
                 </span>
-                <ArticleCover category={p.category} className="rounded-t-[16px]" />
+                <ArticleCover
+                  category={p.category}
+                  src={p.coverSrc}
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                />
               </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
-                <h3 className="text-md font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-lg">
+              <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-5">
+                <h3 className="text-balance text-md font-bold leading-snug text-[color:var(--color-text-strong)] sm:text-lg">
                   {p.title}
                 </h3>
-                <p className="text-xs text-[var(--color-text-muted)]">
-                  {p.author} · {p.date} · {p.readMin} min
+                {/* El resumen es lo que llenaba el hueco muerto que dejaba la tarjeta:
+                    antes iba título, meta y 180 px de nada hasta el pie. */}
+                <p className="line-clamp-3 text-sm leading-normal text-[var(--color-text)]">
+                  {p.excerpt}
                 </p>
-                <span className="mt-auto flex items-center gap-1.5 text-sm font-semibold text-[var(--color-training)]">
-                  Leer artículo
-                  <Icon name="arrow-right" size={16} />
-                </span>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-3">
+                  <span className="text-xs text-[var(--color-text-muted)]">
+                    {p.author} · {p.date}
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-[color:var(--color-text-strong)]">
+                    {p.readMin} min
+                    <Icon
+                      name="arrow-right"
+                      size={14}
+                      className="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </div>
               </div>
             </Link>
           ))}

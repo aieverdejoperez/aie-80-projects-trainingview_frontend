@@ -69,10 +69,16 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             {post.categoryLabel}
           </span>
         </nav>
-        <h1 className="w-full max-w-[1100px] text-center font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-4xl lg:text-5xl">
+        <span className="rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-2.5 py-1 text-2xs font-bold uppercase tracking-widest text-[var(--color-on-primary)]">
+          {post.categoryLabel}
+        </span>
+        <h1 className="w-full max-w-[20ch] text-balance text-center font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] text-[color:var(--color-text-strong)] sm:max-w-[24ch] sm:text-4xl lg:text-[52px]">
           {post.title}
         </h1>
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--color-text)]">
+        <p className="max-w-[62ch] text-balance text-center text-md leading-relaxed text-[var(--color-text)] sm:text-lg">
+          {post.excerpt}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-[var(--color-text-muted)]">
           <span>{post.author}</span>
           <span aria-hidden="true">·</span>
           <span>{post.date}</span>
@@ -84,7 +90,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
       <section className="flex justify-center bg-[var(--color-surface)] px-5 py-8 sm:px-8 md:px-12 lg:px-20 lg:py-10">
         <div className="relative flex aspect-[16/9] w-full max-w-[1280px] items-center justify-center overflow-hidden rounded-[var(--radius-xl)] lg:aspect-auto lg:h-[420px]">
-          <ArticleCover category={post.category} variant="hero" />
+          <ArticleCover
+            category={post.category}
+            src={post.coverSrc}
+            variant="hero"
+            sizes="(min-width: 1280px) 1280px, 100vw"
+          />
         </div>
       </section>
 
@@ -112,10 +123,10 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
               </ul>
             </aside>
           )}
-          <article className="flex w-full min-w-0 flex-col gap-8 lg:w-[720px] lg:gap-10">
+          <article className="flex w-full min-w-0 flex-col gap-10 lg:w-[720px] lg:gap-14">
             {post.sections.map((s) => (
-              <section key={s.id} id={s.id} className="flex flex-col gap-4">
-                <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[color:var(--color-text-strong)] sm:text-3xl">
+              <section key={s.id} id={s.id} className="flex scroll-mt-[104px] flex-col gap-4">
+                <h2 className="text-balance font-[family-name:var(--font-display)] text-xl font-bold leading-snug text-[color:var(--color-text-strong)] sm:text-2xl lg:text-[28px]">
                   {s.title}
                 </h2>
                 <p className="text-[15px] leading-relaxed text-[var(--color-text)] sm:text-md">
@@ -149,17 +160,19 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                 )}
                 {s.quote && (
                   <blockquote
-                    className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-[var(--color-accent)] bg-[var(--color-accent)]/15 p-5 text-[15px] italic leading-normal text-[color:var(--color-text-strong)] sm:p-6 sm:text-md"
+                    className="my-2 flex flex-col gap-3 border-l-[3px] border-[var(--color-primary)] py-1 pl-5 sm:pl-7"
                     data-component-id="CMP-MDX-Quote"
                   >
                     {/* SVG y no el carácter “: en display se dibuja como dos barras. */}
                     <Icon
                       name="quote"
-                      size={20}
+                      size={22}
                       strokeWidth={1.5}
-                      className="shrink-0 text-[var(--color-olive)]"
+                      className="shrink-0 text-[var(--color-border)]"
                     />
-                    {s.quote}
+                    <p className="font-[family-name:var(--font-display)] text-lg font-semibold leading-snug text-[color:var(--color-text-strong)] sm:text-xl">
+                      {s.quote}
+                    </p>
                   </blockquote>
                 )}
               </section>
@@ -177,21 +190,33 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             <Link
               key={p.slug}
               href={`${ROUTES.landing.blog()}/${p.slug}`}
-              className="flex w-full flex-col gap-2 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--color-primary)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 lg:min-h-[260px]"
+              className="group flex w-full flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-primary)]/50 hover:shadow-[var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               data-component-id="CMP-LND-RelatedPostCard"
             >
-              <div className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-t-[16px] lg:aspect-auto lg:h-[140px]">
-                <ArticleCover category={p.category} className="rounded-t-[16px]" />
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
-                <span className="text-2xs font-semibold uppercase tracking-widest text-[var(--color-training)]">
+              <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden">
+                <span className="absolute left-4 top-4 z-10 rounded-[var(--radius-sm)] bg-[var(--color-primary)] px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-[var(--color-on-primary)]">
                   {p.categoryLabel}
                 </span>
-                <h3 className="text-md font-bold leading-tight text-[color:var(--color-text-strong)]">
+                <ArticleCover
+                  category={p.category}
+                  src={p.coverSrc}
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-5">
+                <h3 className="text-balance text-md font-bold leading-snug text-[color:var(--color-text-strong)]">
                   {p.title}
                 </h3>
-                <span className="mt-auto text-xs text-[var(--color-text-muted)]">
+                <p className="line-clamp-2 text-sm leading-normal text-[var(--color-text)]">
+                  {p.excerpt}
+                </p>
+                <span className="mt-auto flex items-center gap-1.5 pt-2 text-xs font-semibold text-[color:var(--color-text-strong)]">
                   {p.readMin} min lectura
+                  <Icon
+                    name="arrow-right"
+                    size={14}
+                    className="transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                  />
                 </span>
               </div>
             </Link>
