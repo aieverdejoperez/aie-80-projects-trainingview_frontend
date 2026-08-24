@@ -15,8 +15,9 @@
 //
 // 📘 Guía de integración: `apps/web/docs/specs/MESSAGING_BACKEND_ALIGNMENT.md`.
 
+import { ROUTES } from '@/lib/routes/gen';
 import { useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, useSelectedLayoutSegment } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
@@ -58,6 +59,9 @@ const TICK_MS = 1000 / SAMPLES_PER_SEC;
 
 export function MessagingContainer() {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const segment = useSelectedLayoutSegment();
+  const currentFilter = (segment as ThreadFilter) || 'all';
 
   /**
    * `?thread=<id>` abre esa conversación al entrar.
@@ -70,7 +74,6 @@ export function MessagingContainer() {
   const initialThreadId = useSearchParams().get('thread');
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(initialThreadId);
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<ThreadFilter>('all');
   const [draft, setDraft] = useState('');
   const [pendingAttachment, setPendingAttachment] = useState<SendAttachment | null>(null);
   const [recording, setRecording] = useState<RecordingState>(IDLE_RECORDING);
@@ -102,8 +105,12 @@ export function MessagingContainer() {
   const threads = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allThreads.filter((thread) => {
-      if (filter === 'unread' && thread.unreadCount === 0) return false;
-      if (filter === 'groups' && thread.kind !== 'group') return false;
+      // NOTE: Filtering logic based on `ThreadFilter`
+      if (currentFilter === 'groups' && thread.kind !== 'group') return false;
+      if (currentFilter === 'athletes' && thread.kind !== 'dm') return false;
+      // Archived threads are not currently supported by backend, assuming none are archived.
+      if (currentFilter === 'archived') return false;
+
       if (!q) return true;
       // Un hilo recién abierto no tiene último mensaje: se busca solo por el nombre.
       return (
@@ -111,7 +118,7 @@ export function MessagingContainer() {
         (thread.lastMessage?.text.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [allThreads, filter, search]);
+  }, [allThreads, currentFilter, search]);
 
   const unreadThreadCount = useMemo(
     () => allThreads.filter((thread) => thread.unreadCount > 0).length,
@@ -363,7 +370,7 @@ export function MessagingContainer() {
       hasOlderMessages={Boolean(messagesQuery.hasNextPage)}
       loadingOlderMessages={messagesQuery.isFetchingNextPage}
       search={search}
-      filter={filter}
+      filter={currentFilter}
       draft={draft}
       pendingAttachment={pendingAttachment}
       recording={recording}
@@ -372,7 +379,12 @@ export function MessagingContainer() {
       onToggleMuted={handleToggleMuted}
       onSelectThread={handleSelectThread}
       onSearchChange={setSearch}
-      onFilterChange={setFilter}
+      onFilterChange={(f) => {
+        if (f === 'all') router.push(ROUTES.app.messages());
+        else if (f === 'groups') router.push(ROUTES.app.messages.groups());
+        else if (f === 'athletes') router.push(ROUTES.app.messages.athletes());
+        else if (f === 'archived') router.push(ROUTES.app.messages.archived());
+      }}
       onDraftChange={handleDraftChange}
       onSend={handleSend}
       onLoadOlderMessages={() => messagesQuery.fetchNextPage()}

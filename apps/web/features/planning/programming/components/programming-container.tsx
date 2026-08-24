@@ -10,6 +10,7 @@
 
 import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
+import { SikuGlobalPanel } from '@/components/sesiones/siku-global-panel';
 import { apiClient } from '@/lib/api/client';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
@@ -742,12 +743,22 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
         },
       });
     },
-    sikuSlot: (
+    sikuSlot: effectiveOpenedSessionId ? (
       <SikuChatPanel
         variant="embedded"
         contextSessionId={effectiveOpenedSessionId}
         contextSessionTitle={openedSessionTitle}
         onClearContext={() => setOpenedSessionId(null)}
+      />
+    ) : (
+      <SikuGlobalPanel
+        mode="inline"
+        context={{
+          surface: activeView === 'week' ? 'semana' : 'coach_assistant',
+          ...(activeView === 'week' && effectiveSelectedDate
+            ? { activePlanningId: effectiveSelectedDate }
+            : {}),
+        }}
       />
     ),
     librarySlot: (
