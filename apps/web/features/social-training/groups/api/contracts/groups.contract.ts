@@ -1,3 +1,4 @@
+import { z } from 'zod';
 // API contract — SOCIAL TRAINING · GRUPOS (R023).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -19,7 +20,6 @@
 // (coverUrl / description no están en todos los grupos).
 
 import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
 
 import fixture from '../mocks/fixtures/groups.json';
 

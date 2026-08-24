@@ -1,3 +1,4 @@
+import { z } from 'zod';
 // API contract — SOCIAL TRAINING · EVENTOS (R026).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -17,7 +18,6 @@
 // end-to-end. `location` es `.optional()` (eventos virtuales sin ubicación física).
 
 import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
 
 import fixture from '../mocks/fixtures/events.json';
 
