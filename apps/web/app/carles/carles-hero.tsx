@@ -123,17 +123,19 @@ export function CarlesHero() {
         </nav>
 
         {/* Right: Actions (sits over the dynamic extension) */}
-        <div className="flex h-full w-[160px] items-center justify-end px-4 sm:w-[220px] lg:w-[320px] lg:px-8 xl:w-[360px]">
+        <div className="flex h-full w-[160px] items-center justify-end gap-3 px-4 sm:w-[220px] sm:gap-4 lg:w-[320px] lg:px-8 xl:w-[360px]">
+          <Link
+            href={ROUTES.auth.signUp()}
+            className="text-[9px] font-bold uppercase tracking-wider text-white transition-colors hover:text-white/80 sm:text-[13px]"
+          >
+            Regístrate
+          </Link>
           <Link
             href={ROUTES.auth.login()}
             className="rounded-full border border-white/30 px-3 py-1.5 text-[9px] font-bold uppercase text-white transition-colors hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-xs lg:text-sm"
           >
             Iniciar sesión
           </Link>
-          <button
-            type="button"
-            className="ml-2 flex h-6 w-6 shrink-0 rotate-45 items-center justify-center rounded-[4px] border border-white/40 text-white transition-transform hover:scale-105 hover:bg-white/10 sm:h-8 sm:w-8 lg:ml-4 lg:h-10 lg:w-10 lg:rounded-[6px]"
-          />
         </div>
       </header>
 
