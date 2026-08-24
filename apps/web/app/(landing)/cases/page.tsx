@@ -1,7 +1,6 @@
 import { CASES, HERO_STATS } from '@/lib/data/company';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 
 // PAGE-R001.C021-casos-default — Hero + barra de cifras + 3 casos + CTA.
 //
@@ -18,9 +17,6 @@ import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 // El criterio del rediseño es móvil primero: una sola columna hasta `lg`, anchos por
 // `max-w` en vez de `w`, y el padding escalando 20 → 32 → 48 → 80 px. El artboard de
 // escritorio queda intacto a partir de `lg`.
-//
-// El pictograma de disciplina sale del dato (`CaseStudy.glyph`), no de parsear el texto de
-// `sport`, que es copy de marketing y cambia sin avisar.
 
 export const metadata = {
   title: 'TrainingView — Casos de éxito',
@@ -84,15 +80,7 @@ export default function CasosPage() {
                   <h2 className="font-[family-name:var(--font-display)] text-xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-2xl">
                     {c.name}
                   </h2>
-                  <p className="flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
-                    <SportGlyph
-                      name={c.glyph}
-                      size={18}
-                      className="shrink-0 text-[color:var(--color-text-muted)]"
-                      aria-hidden="true"
-                    />
-                    <span className="min-w-0">{c.sport}</span>
-                  </p>
+                  <p className="text-sm text-[var(--color-text-muted)]">{c.sport}</p>
                 </div>
               </div>
               <div
