@@ -224,15 +224,15 @@ export function AdminPushBroadcast() {
         body: trimmedMessage,
         url: url.trim() || undefined,
         scope: scope,
+        method: deliveryMethod,
         user_ids: resolvedUserIds,
       });
 
-      // F7/F8: Usar strings trimmeados y método "pwa" (el único que soporta el backend)
       const newRecord: BroadcastHistoryRecord = {
         id: `pending-${Date.now()}`,
         title: trimmedTitle,
         message: trimmedMessage,
-        method: 'pwa',
+        method: deliveryMethod,
         scope,
         sentAt: new Date().toISOString(),
         stats: {
@@ -315,24 +315,20 @@ export function AdminPushBroadcast() {
                       icon="device"
                       onChange={() => setDeliveryMethod('pwa')}
                     />
-                    <div className="opacity-50 cursor-not-allowed" title="Próximamente">
-                      <DeliveryOption
-                        checked={false}
-                        label="Inbox (Próximamente)"
-                        description="Queda guardada en la campanita superior."
-                        icon="bell"
-                        onChange={() => {}}
-                      />
-                    </div>
-                    <div className="opacity-50 cursor-not-allowed" title="Próximamente">
-                      <DeliveryOption
-                        checked={false}
-                        label="Toast (Próximamente)"
-                        description="Mensaje flotante rápido en la UI."
-                        icon="message"
-                        onChange={() => {}}
-                      />
-                    </div>
+                    <DeliveryOption
+                      checked={deliveryMethod === 'inbox'}
+                      label="Inbox"
+                      description="Queda guardada en la campanita superior."
+                      icon="bell"
+                      onChange={() => setDeliveryMethod('inbox')}
+                    />
+                    <DeliveryOption
+                      checked={deliveryMethod === 'toast'}
+                      label="Toast"
+                      description="Mensaje flotante rápido en la UI."
+                      icon="message"
+                      onChange={() => setDeliveryMethod('toast')}
+                    />
                   </div>
                 </fieldset>
 

@@ -1,3 +1,5 @@
+'use client';
+
 import * as Dialog from '@radix-ui/react-dialog';
 import { Button, Icon, Input, Label } from '@shared/ui';
 import { useState } from 'react';

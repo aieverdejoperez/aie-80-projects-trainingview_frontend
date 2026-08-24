@@ -20,6 +20,8 @@ import { diffBlocks } from '@tv/siku-contracts';
 import { ArrowUp, Loader2, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 function nowHHmm(): string {
   const d = new Date();
@@ -80,7 +82,9 @@ function MessageBubble({
               {msg.text}
             </span>
           ) : (
-            <span className="block whitespace-pre-wrap break-words">{msg.text}</span>
+            <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mb-2 [&>ol]:list-decimal [&>ol]:ml-4 [&>ol]:mb-2 [&_strong]:font-bold [&_a]:text-[color:var(--color-primary)] [&_a]:underline [&_code]:bg-[color:var(--color-surface)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_pre]:bg-[color:var(--color-surface)] [&_pre]:p-2 [&_pre]:rounded-md [&_pre]:overflow-x-auto">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+            </div>
           )}
         </div>
         <span

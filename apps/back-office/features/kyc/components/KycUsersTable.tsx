@@ -1,3 +1,5 @@
+'use client';
+
 import { cn } from '@shared/utils/cn';
 import { useKycUsersQuery } from '../api/queries/useKycUsersQuery';
 

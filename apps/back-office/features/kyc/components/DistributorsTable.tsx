@@ -1,3 +1,5 @@
+'use client';
+
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { Button } from '@shared/ui';
 import { cn } from '@shared/utils/cn';

@@ -84,6 +84,26 @@ function createLoadState<T>(): LoadState<T> {
   return { status: 'idle', data: null, error: null };
 }
 
+function parseDeviceAndBrowser(userAgent: string): string {
+  if (!userAgent) return 'Desconocido';
+  let os = 'Desconocido';
+  if (/Windows/.test(userAgent)) os = 'Windows';
+  else if (/iPhone/.test(userAgent)) os = 'iPhone';
+  else if (/iPad/.test(userAgent)) os = 'iPad';
+  else if (/Mac OS X/.test(userAgent)) os = 'Mac';
+  else if (/Android/.test(userAgent)) os = 'Android';
+  else if (/Linux/.test(userAgent)) os = 'Linux';
+
+  let browser = '';
+  if (/Edg\//.test(userAgent)) browser = 'Edge';
+  else if (/OPR\//.test(userAgent)) browser = 'Opera';
+  else if (/Chrome\//.test(userAgent) || /CriOS\//.test(userAgent)) browser = 'Chrome';
+  else if (/Firefox\//.test(userAgent) || /FxiOS\//.test(userAgent)) browser = 'Firefox';
+  else if (/Safari\//.test(userAgent)) browser = 'Safari';
+
+  return browser ? `${os} · ${browser}` : os;
+}
+
 export function AdminUserDrawer({
   userId,
   summaryUser,
@@ -384,7 +404,11 @@ export function AdminUserDrawer({
     ]).then(([permissionsData, pushData, devicesData]) => {
       if (!cancelled) {
         if (permissionsData !== null) {
-          setPushPermissionState({ status: 'ready', data: permissionsData, error: null });
+          setPushPermissionState({
+            status: 'ready',
+            data: permissionsData,
+            error: null,
+          });
         }
         setPushState({ status: 'ready', data: pushData, error: null });
         setDevicesState({ status: 'ready', data: devicesData, error: null });
@@ -1877,12 +1901,17 @@ function PushTab({
                         {resp.deviceId}
                       </div>
                       {resp.userAgent && (
-                        <div
-                          className="mt-0.5 text-[10px] text-[color:var(--color-text-muted)] truncate max-w-[300px]"
-                          title={resp.userAgent}
-                        >
-                          {resp.userAgent}
-                        </div>
+                        <>
+                          <div className="mt-0.5 text-[11px] font-medium text-[color:var(--color-text)]">
+                            {parseDeviceAndBrowser(resp.userAgent)}
+                          </div>
+                          <div
+                            className="mt-0.5 text-[10px] text-[color:var(--color-text-muted)] truncate max-w-[300px]"
+                            title={resp.userAgent}
+                          >
+                            {resp.userAgent}
+                          </div>
+                        </>
                       )}
                     </Td>
                     <Td>
@@ -2303,7 +2332,11 @@ function PushTab({
   );
 }
 
-function UnavailableTab({ state }: { state: LoadState<UserDetailUnavailableTabResponse> }) {
+function UnavailableTab({
+  state,
+}: {
+  state: LoadState<UserDetailUnavailableTabResponse>;
+}) {
   if (state.status === 'loading' || state.status === 'idle') {
     return <SectionLoader label="Cargando pestaña..." />;
   }

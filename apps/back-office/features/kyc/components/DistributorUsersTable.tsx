@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { useInviteSingleUserMutation } from '../api/mutations/useInviteMutations';

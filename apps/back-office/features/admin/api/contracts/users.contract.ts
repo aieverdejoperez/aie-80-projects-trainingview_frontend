@@ -437,6 +437,7 @@ export const AdminUserBroadcastPushRequestSchema = z
     body: z.string().min(1),
     url: z.string().optional(),
     scope: z.enum(['all', 'selected']),
+    method: z.enum(['pwa', 'inbox', 'toast']),
     user_ids: z.array(z.string().uuid()).optional(),
   })
   .strict();

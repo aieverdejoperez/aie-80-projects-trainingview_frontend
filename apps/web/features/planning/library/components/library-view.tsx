@@ -683,7 +683,7 @@ function SessionCard({
           </div>
         </section>
 
-        {session.splits.length > 1 && (
+        {session.splits.length > 0 && (
           <section className="flex flex-col gap-2.5">
             <h5 className="text-2xs font-semibold uppercase tracking-[0.6px] text-[color:var(--color-label)]">
               {t.by_sport}
