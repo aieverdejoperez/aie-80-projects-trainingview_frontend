@@ -2,6 +2,7 @@
 
 import { useNavLayoutStore } from '@/lib/nav/layout-store';
 import { cn } from '@/shared/utils/cn';
+import confetti from 'canvas-confetti';
 import { Calendar, Check, ChevronRight, PlaySquare, User, X, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -86,14 +87,31 @@ export function OnboardingQuickStart() {
           {/* Header oscurecido como en la imagen */}
           <header className="flex items-center justify-between bg-[color:var(--color-text-strong)] px-5 py-4 text-[color:var(--color-surface)]">
             <span className="font-semibold">¡A un paso de empezar!</span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar asistente"
-              className="rounded-full bg-white/10 p-1 transition-colors hover:bg-white/20"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    zIndex: 9999,
+                  });
+                  setOpen(false);
+                }}
+                className="text-xs font-medium bg-white/10 hover:bg-white/20 transition-colors px-3 py-1.5 rounded-full"
+              >
+                Saltar
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Cerrar asistente"
+                className="rounded-full bg-white/10 p-1 transition-colors hover:bg-white/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </header>
 
           <div className="flex flex-col p-5">
