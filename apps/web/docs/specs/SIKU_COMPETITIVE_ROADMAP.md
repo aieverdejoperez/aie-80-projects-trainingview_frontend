@@ -80,3 +80,41 @@ Mercado/mecanismos: [sensai.fit](https://www.sensai.fit/blog/ai-coaching-enduran
 
 ## Revision Log
 **v1.0 (2026-07-08)** — Roadmap inicial. Investigación competitiva (líderes 2026 + ciencia del deporte) cruzada con auditoría técnica del código real (frontend + backend + siku-service). Veredicto: el foso de SIKU es el flywheel + integración multideporte; las apuestas ganadoras (#1 cerrar el bucle, #2 cross-sport, #3 wearables, #6 proactividad) están **bloqueadas por backend de Pedro**; SIKU puede atacar YA **#5 Trust&Safety** (mayor ROI) y **#4 Explicabilidad**; el techo real es el dominio `[CARLES]`. Fase A/B/C + lista priorizada de peticiones a Pedro.
+
+
+---
+
+## 5. Iniciativa en Curso: Graph RAG (Base de Conocimiento Científico)
+
+Para evitar la monotonía en la prescripción y elevar a SIKU al nivel de un coach de élite real sin explotar la ventana de tokens, se ha diseñado la arquitectura **Graph RAG**. Esta iniciativa inyectará ciencia deportiva hiper-específica en cada turno de forma auditable.
+
+### Roadmap de Ejecución (Graph RAG)
+
+#### Fase 1: Arquitectura Core y V6 (✅ YA REALIZADA - Agosto 2026)
+**Responsable:** SDD Engineer / Backend
+- Refactor del motor de SIKU al *Vercel AI SDK* (streamText).
+- Implementación de **Tools Estructurados** (pply_session_blocks adaptado al árbol de élite V6ExerciseNode).
+- Creación del **System Prompt Builder** (uilder.ts) y de los guardarraíles clínicos (safety.md, 
+otation.md).
+- Inyección de **Semilla de Variabilidad** matemática para evitar monotonía estructural de forma inmediata.
+
+#### Fase 2: Definición Ontológica y Curación de Datos (⏳ PENDIENTE)
+**Responsable:** Equipo de Deporte / Entrenadores Élite (Carles) + CTO
+- Recopilar los libros, manuales y directrices científicas en una carpeta (en PDF o Markdown).
+- Definir la **Ontología Básica**: Aprobar si dejamos que el LLM invente entidades (Nodos) libremente o si el equipo deportivo define una lista maestra de Nodos permitidos (Ej. 'Umbral', 'VO2Max', 'TSB').
+- Arbitrar cómo manejar las contradicciones entre libros.
+
+#### Fase 3: Tuberías de Base de Datos y Backend (⏳ PENDIENTE)
+**Responsable:** SDD Engineer / Backend (Ingeniería de Datos)
+- Escribir y ejecutar la **Migración SQL** en PostgreSQL para crear el grafo (kg_nodes y kg_edges).
+- Desarrollar el script de **Ingesta Offline** (scripts/ingest-graph.ts) que use openai.embeddings para procesar los libros de la Fase 2 y llenar las tablas.
+
+#### Fase 4: Conexión RAG al Motor de SIKU (⏳ PENDIENTE)
+**Responsable:** SDD Engineer / Backend + Prompt Engineer
+- Modificar el archivo uilder.ts (preparado con un TODO) para conectarse a Postgres.
+- Programar la **Query SQL de Recuperación** (Sub-Graph Fetch) que lee la frase del atleta, busca en el grafo y concatena los principios científicos relevantes.
+
+#### Fase 5: QA y Consumo Frontend (⏳ PENDIENTE)
+**Responsable:** Frontend / QA
+- Verificar que las sesiones devueltas por pply_session_blocks se renderizan perfectamente en el V6ExerciseNode de la UI.
+- Realizar tests adversariales (Ej. intentar que SIKU contradiga el grafo o los límites de safety.md).

@@ -16,8 +16,10 @@ export function PwaSetup() {
       // una versión nueva y en sw.js hacemos skipWaiting), forzamos la recarga de la app
       // para que el usuario reciba la última versión sin tener que cerrar la app ni refrescar.
       let refreshing = false;
+      const hadController = !!navigator.serviceWorker.controller;
+
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!refreshing) {
+        if (hadController && !refreshing) {
           refreshing = true;
           window.location.reload();
         }

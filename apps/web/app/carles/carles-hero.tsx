@@ -161,9 +161,9 @@ export function CarlesHero() {
         </div>
 
         {/* HERO CONTENT */}
-        <div className="relative z-10 mx-auto flex w-full flex-col lg:flex-row items-stretch justify-between p-8 lg:p-16 gap-12 lg:gap-8">
+        <div className="relative z-10 mx-auto flex w-full flex-col lg:flex-row items-stretch justify-between px-6 pt-2 pb-8 sm:p-8 lg:p-16 gap-8 sm:gap-12 lg:gap-8">
           {/* Left Column: Stats & Trust */}
-          <div className="flex w-full lg:w-[25%] flex-col items-center lg:items-start justify-center gap-12 border-r-0 lg:border-r border-white/10 lg:pr-8">
+          <div className="flex w-full lg:w-[25%] flex-col items-center lg:items-start justify-center gap-8 sm:gap-12 border-r-0 lg:border-r border-white/10 lg:pr-8">
             <div className="flex flex-col items-center lg:items-start gap-4">
               <div className="flex -space-x-3">
                 {AVATARS.map((initials, i) => (
