@@ -16,66 +16,53 @@ export interface TeamMember {
 }
 
 /**
- * El equipo REAL, tal como lo publica la propia AIE en aieverdejoperez.com/es bajo
- * «Las personas detrás del proyecto».
+ * El equipo. Cinco personas con nombre, cargo y retrato.
  *
  * Antes había ocho fichas y cinco no eran personas: «Marketing Lead», «AI Science Lead»,
  * «Ops Lead», «Growth Lead» y «Data Lead», con las iniciales sacadas del propio título
- * del puesto (MD, AS, OP, GR, DT) y una bio que describía funciones. Un visitante contaba
- * ocho personas donde había tres.
+ * del puesto (MD, AS, OP, GR, DT). Un visitante contaba ocho personas donde había tres.
  *
- * Ahora son siete personas con nombre, cargo y cara. Faltaban Marcus Cooper, Pablo R.,
- * Xisco V. y Luis Montis.
+ * Los retratos son los de aieverdejoperez.com, normalizados: recortados a cuadrado
+ * centrado en la cara —la ficha los pinta en círculo, y un 600x800 recortado por el
+ * centro enseña el pecho, no la cara— y con el fondo unificado a blanco, porque dos
+ * venían en gris y puestos en fila se notaba. Medido en las cinco: cara al 0,50 de ancho
+ * y coronilla al 0,16 de alto.
  */
 export const TEAM: TeamMember[] = [
   {
     initials: 'MV',
     name: 'Martí V.',
     role: 'CEO · Fundador',
-    bio: 'Dirección de la agrupación y del proyecto.',
+    bio: 'Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.',
     photo: '/team/marti.png',
   },
   {
     initials: 'MC',
     name: 'Marcus Cooper',
     role: 'Project Ambassador',
-    bio: 'Representación del proyecto ante el ecosistema deportivo.',
+    bio: 'Representación del proyecto ante clubes, federaciones y deportistas.',
     photo: '/team/marcus.png',
   },
   {
     initials: 'PR',
     name: 'Pablo R.',
-    role: 'Co-fundador',
-    bio: 'Co-fundación y desarrollo del proyecto.',
+    role: 'Marketing & Growth',
+    bio: 'Posicionamiento, partnerships con federaciones y clubes top.',
     photo: '/team/pablo.png',
   },
   {
     initials: 'CS',
     name: 'Carles S.',
     role: 'CTO · Product Owner',
-    bio: 'Tecnología y producto. Arquitectura de la plataforma.',
+    bio: '15 años en proyectos digitales y gestión de proyectos AI.',
     photo: '/team/carles.png',
   },
   {
     initials: 'LO',
     name: 'Laurentiu O.',
     role: 'CDO · Director Creativo',
-    bio: 'Dirección de diseño y de marca. Design system y accesibilidad.',
+    bio: 'Dirección de diseño y producto. Design system, identidad de marca y accesibilidad WCAG AA.',
     photo: '/team/laurentiu.png',
-  },
-  {
-    initials: 'XV',
-    name: 'Xisco V.',
-    role: 'I+D',
-    bio: 'Investigación y desarrollo.',
-    photo: '/team/xisco.png',
-  },
-  {
-    initials: 'LM',
-    name: 'Luis Montis',
-    role: 'Legal',
-    bio: 'Asesoría jurídica y cumplimiento.',
-    photo: '/team/luis.png',
   },
 ];
 
