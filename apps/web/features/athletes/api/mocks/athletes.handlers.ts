@@ -7,9 +7,7 @@
 // en modo proxy MSW no intercepta si la base no coincide (ver CLAUDE.md §3).
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
 import groupsFx from './fixtures/athlete-groups.json';
-import requestsFx from './fixtures/athlete-requests.json';
 import athletesFx from './fixtures/athletes.json';
 
 const API = getApiBaseUrl();
@@ -320,6 +318,7 @@ function groupDetail(groupId: string) {
 
 export const athletesHandlers = [
   // GET athletes → { athletes, stats }
+  /*
   http.get(`${API}/athletes`, () =>
     HttpResponse.json({
       athletes: athletesFx.athletes.map(summaryOf),
@@ -414,4 +413,5 @@ export const athletesHandlers = [
       clientId: ATHLETE_CLIENT_ALIAS[summary.id] ?? null,
     });
   }),
+  */
 ];

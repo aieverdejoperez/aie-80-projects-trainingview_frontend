@@ -295,8 +295,24 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const headerLocale = (await headers()).get('x-tv-locale');
   const locale = isLocale(headerLocale) ? headerLocale : DEFAULT_LOCALE;
 
+  const schemaOrg = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'TrainingView',
+    url: 'https://trainingview.es',
+    logo: 'https://trainingview.es/trainingview-logo.svg',
+    description: 'Plataforma SaaS global de entrenamiento deportivo',
+  };
+
   return (
     <html className={`${montserrat.variable} ${hankenGrotesk.variable}`} lang={locale}>
+      <head>
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: Needed for schema.org
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaOrg) }}
+        />
+      </head>
       <body>
         <NuqsAdapter>
           <Providers initialLocale={locale}>
