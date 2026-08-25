@@ -1,7 +1,6 @@
 'use client';
 
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 const SIKU_SERVICE_URL = '';
@@ -78,4 +77,3 @@ export function useSikuConversationMessagesQuery(conversationId: string | null) 
     enabled: !!conversationId,
   });
 }
-

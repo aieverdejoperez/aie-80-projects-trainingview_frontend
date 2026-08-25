@@ -7,7 +7,6 @@
 // bounded context. El shape del evento sigue siendo el compartido @tv/siku/schemas.
 
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import { type FeedbackEvent, FeedbackEventSchema } from '@tv/siku-contracts';
 
 // Mismo fallback que siku-daily.contract.ts (puerto dev 3300 del servicio).
@@ -47,4 +46,3 @@ export function sendSikuDailyFeedback(draft: SikuDailyFeedbackDraft): void {
     console.warn('[siku] feedback del widget no enviado (ignorado):', err);
   });
 }
-

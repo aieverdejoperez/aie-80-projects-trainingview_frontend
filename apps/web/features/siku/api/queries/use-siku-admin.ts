@@ -180,17 +180,12 @@ export const useSikuAdminTurnsQuery = (params: TurnsQueryParams = {}) => {
       if (params.user_id) search.set('user_id', params.user_id);
       if (params.surface) search.set('surface', params.surface);
 
-      const res = await fetch(
-        `$/api/siku/admin/turns?${search.toString()}`,
-        {
-          headers: await getHeaders(),
-        },
-      );
+      const res = await fetch(`$/api/siku/admin/turns?${search.toString()}`, {
+        headers: await getHeaders(),
+      });
       if (!res.ok) throw new Error('Failed to fetch admin turns');
       return res.json();
     },
     placeholderData: keepPreviousData,
   });
 };
-
-

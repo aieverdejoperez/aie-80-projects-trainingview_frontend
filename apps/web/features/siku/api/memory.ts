@@ -9,7 +9,6 @@
 // funcionan HOY contra el mock MSW (mocks/memory.handlers.ts) sin backend.
 
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import {
   type SikuMemoryDeleteResponse,
   SikuMemoryDeleteResponseSchema,
@@ -48,4 +47,3 @@ export async function deleteSikuMemory(): Promise<SikuMemoryDeleteResponse> {
   }
   return SikuMemoryDeleteResponseSchema.parse(await response.json());
 }
-
