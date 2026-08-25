@@ -2,7 +2,7 @@ import { env } from '@/lib/env';
 import { emptyAthleteMemoryFacts } from '@tv/siku-contracts';
 import { http, HttpResponse, bypass } from 'msw';
 
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 export const sikuMemoryHandlers = [
   http.get(`${SIKU_SERVICE_URL}/api/siku/memory`, ({ request }) => {
@@ -22,3 +22,4 @@ export const sikuMemoryHandlers = [
       .catch(() => new HttpResponse(null, { status: 200 }));
   }),
 ];
+

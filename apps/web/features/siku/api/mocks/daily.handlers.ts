@@ -17,7 +17,7 @@ import { http, HttpResponse, bypass } from 'msw';
 import dailyRecommendationFx from './fixtures/daily-recommendation.json';
 
 // Mismo fallback que daily.ts / use-siku-stream.ts (puerto dev del servicio).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 export const sikuDailyHandlers = [
   http.get(`${SIKU_SERVICE_URL}/api/siku/daily`, ({ request }) => {
@@ -53,3 +53,4 @@ export const sikuDailyHandlers = [
       .catch(() => HttpResponse.json(SikuDailyResponseSchema.parse(dailyRecommendationFx)));
   }),
 ];
+

@@ -240,3 +240,4 @@ describe('useSikuStream — historial con server-tools sin tool frontend', () =>
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
   });
 });
+

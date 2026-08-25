@@ -17,7 +17,7 @@ import { http, bypass } from 'msw';
 import streamGenerateFixture from './fixtures/stream-generate.json';
 
 // Mismo fallback que use-siku-stream.ts — misma fuente (env.NEXT_PUBLIC_SIKU_SERVICE_URL).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 const GENERATE_REPLY =
   'He generado una sesión de natación con calentamiento suave y una serie principal en Z3. ¿Quieres que la aplique?';
@@ -576,3 +576,4 @@ export const sikuStreamHandlers = [
     );
   }),
 ];
+

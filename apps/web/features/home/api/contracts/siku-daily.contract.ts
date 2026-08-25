@@ -16,7 +16,7 @@ import { env } from '@/lib/env';
 import { type SikuDailyResponse, SikuDailyResponseSchema } from '@tv/siku-contracts';
 
 // Mismo fallback que los clientes de features/siku (puerto dev 3300 del servicio).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 export type { SikuDailyResponse };
 
@@ -32,3 +32,4 @@ export async function fetchSikuDaily(): Promise<SikuDailyResponse> {
   }
   return SikuDailyResponseSchema.parse(await response.json());
 }
+

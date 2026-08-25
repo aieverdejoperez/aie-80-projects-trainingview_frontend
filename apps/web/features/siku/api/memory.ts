@@ -18,7 +18,7 @@ import {
 } from '@tv/siku-contracts';
 
 // Mismo fallback que use-siku-stream.ts / feedback.ts (puerto dev del servicio).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 function authHeaders(): Record<string, string> {
   const token = getAccessToken();
@@ -48,3 +48,4 @@ export async function deleteSikuMemory(): Promise<SikuMemoryDeleteResponse> {
   }
   return SikuMemoryDeleteResponseSchema.parse(await response.json());
 }
+

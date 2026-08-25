@@ -11,7 +11,7 @@ import { env } from '@/lib/env';
 import { type FeedbackEvent, FeedbackEventSchema } from '@tv/siku-contracts';
 
 // Mismo fallback que use-siku-stream.ts / stream.handlers.ts (puerto dev del servicio).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 export type SikuFeedbackDraft = Omit<FeedbackEvent, 'client_ts'>;
 
@@ -46,3 +46,4 @@ export function sendSikuFeedback(draft: SikuFeedbackDraft): void {
     console.warn('[siku] feedback no enviado (ignorado):', err);
   });
 }
+

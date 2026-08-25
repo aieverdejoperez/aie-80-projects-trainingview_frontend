@@ -89,7 +89,7 @@ export const useAgentConfigQuery = () => {
   return useQuery<AgentConfigResponse>({
     queryKey: ['siku-agent-config'],
     queryFn: async () => {
-      const res = await fetch(`${env.NEXT_PUBLIC_SIKU_SERVICE_URL}/api/siku/admin/agent-config`, {
+      const res = await fetch(`$/api/siku/admin/agent-config`, {
         headers: await getHeaders(),
       });
       if (!res.ok) throw new Error('Failed to fetch agent config');
@@ -102,7 +102,7 @@ export const useAgentConfigMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: { reason: string } & AgentConfigData) => {
-      const res = await fetch(`${env.NEXT_PUBLIC_SIKU_SERVICE_URL}/api/siku/admin/agent-config`, {
+      const res = await fetch(`$/api/siku/admin/agent-config`, {
         method: 'PUT',
         headers: await getHeaders(),
         body: JSON.stringify(data),
@@ -120,7 +120,7 @@ export const useKillSwitchQuery = () => {
   return useQuery<KillSwitchResponse>({
     queryKey: ['siku-kill-switch'],
     queryFn: async () => {
-      const res = await fetch(`${env.NEXT_PUBLIC_SIKU_SERVICE_URL}/api/siku/admin/settings`, {
+      const res = await fetch(`$/api/siku/admin/settings`, {
         headers: await getHeaders(),
       });
       if (!res.ok) throw new Error('Failed to fetch kill switch');
@@ -133,7 +133,7 @@ export const useKillSwitchMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: { kill_switch: boolean; reason: string }) => {
-      const res = await fetch(`${env.NEXT_PUBLIC_SIKU_SERVICE_URL}/api/siku/admin/settings`, {
+      const res = await fetch(`$/api/siku/admin/settings`, {
         method: 'PUT',
         headers: await getHeaders(),
         body: JSON.stringify(data),
@@ -151,7 +151,7 @@ export const useSikuAdminOverviewQuery = () => {
   return useQuery<AdminOverviewResponse>({
     queryKey: ['siku-admin-overview'],
     queryFn: async () => {
-      const res = await fetch(`${env.NEXT_PUBLIC_SIKU_SERVICE_URL}/api/siku/admin/overview`, {
+      const res = await fetch(`$/api/siku/admin/overview`, {
         headers: await getHeaders(),
       });
       if (!res.ok) throw new Error('Failed to fetch admin overview');
@@ -181,7 +181,7 @@ export const useSikuAdminTurnsQuery = (params: TurnsQueryParams = {}) => {
       if (params.surface) search.set('surface', params.surface);
 
       const res = await fetch(
-        `${env.NEXT_PUBLIC_SIKU_SERVICE_URL}/api/siku/admin/turns?${search.toString()}`,
+        `$/api/siku/admin/turns?${search.toString()}`,
         {
           headers: await getHeaders(),
         },
@@ -192,3 +192,5 @@ export const useSikuAdminTurnsQuery = (params: TurnsQueryParams = {}) => {
     placeholderData: keepPreviousData,
   });
 };
+
+

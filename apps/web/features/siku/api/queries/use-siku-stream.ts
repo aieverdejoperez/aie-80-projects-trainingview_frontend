@@ -31,7 +31,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // [v1.2, SIKU_SPEC.md §2.1] El motor vive en apps/siku-service (cross-origin) desde que
 // se extrajo de apps/web. Fallback a localhost:3300 solo en dev cuando la env var no
 // está seteada (mismo puerto que apps/siku-service/package.json `dev`).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 // Stable empty array to avoid creating a new [] on every render when
 // initialMessages is not provided — prevents infinite re-render loops
@@ -480,3 +480,4 @@ export function useSikuStream({
     getLastTurnId,
   };
 }
+

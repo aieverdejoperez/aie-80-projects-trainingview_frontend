@@ -98,6 +98,14 @@ const nextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: '/api/siku/:path*',
+        destination: `${process.env.RAILWAY_ENVIRONMENT_NAME ? 'http://siku-api.railway.internal:8080' : (process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300')}/api/siku/:path*`,
+      },
+    ];
+  },
   async redirects() {
     return [];
   },
