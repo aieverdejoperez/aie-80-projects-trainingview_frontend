@@ -307,7 +307,7 @@ function DaySelector({
             type="button"
             onClick={() => onSelectDay(cell.dateISO)}
             className={cn(
-              'flex flex-col items-center justify-center p-2 rounded-full gap-2 transition-all min-w-[64px]',
+              'flex flex-col items-center justify-center p-1.5 rounded-full gap-1.5 transition-all min-w-[52px]',
               isSelected
                 ? 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-label)] shadow-sm'
                 : 'bg-transparent text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] border-[1.5px] border-transparent',

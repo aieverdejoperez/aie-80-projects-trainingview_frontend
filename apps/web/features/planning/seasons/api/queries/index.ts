@@ -6,6 +6,7 @@ export {
   TRAINING_VISIBILITY_KEY,
   useSeasonListQuery,
   useCreateSeasonMutation,
+  useUpdateSeasonMutation,
   useDeleteSeasonMutation,
   useDuplicateSeasonMutation,
   useSetSeasonStatusMutation,

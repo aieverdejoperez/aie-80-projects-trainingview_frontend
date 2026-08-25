@@ -141,8 +141,9 @@ export function Providers({
             window.location.reload();
             return;
           }
+        } else {
+          sessionStorage.removeItem(MSW_CLEANUP_RELOAD_KEY);
         }
-        sessionStorage.removeItem(MSW_CLEANUP_RELOAD_KEY);
         setMswReady(true);
       })().catch(() => setMswReady(true));
       return () => {

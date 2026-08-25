@@ -44,6 +44,7 @@ interface SessionEditorState {
   setSpecificSport: (id: string) => void;
   setIntensityProfile: (id: string) => void;
   setMaterialProfile: (id: string) => void;
+  setRawText: (text: string) => void;
   /** Bloques. */
   toggleBlockExpanded: (id: string) => void;
   toggleBlockSelected: (id: string) => void;
@@ -179,6 +180,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
   setSpecificSport: (specificSportId) => set((s) => withDirty(s, { specificSportId })),
   setIntensityProfile: (intensityProfileId) => set((s) => withDirty(s, { intensityProfileId })),
   setMaterialProfile: (materialProfileId) => set((s) => withDirty(s, { materialProfileId })),
+  setRawText: (rawText) => set((s) => withDirty(s, { rawText })),
 
   toggleBlockExpanded: (id) =>
     set((s) => ({
