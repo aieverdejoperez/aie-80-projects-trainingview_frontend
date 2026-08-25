@@ -7,6 +7,7 @@ import { accountHandlers } from '@/features/account/api/mocks';
 import { athletesHandlers } from '@/features/athletes/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
 import { businessHandlers } from '@/features/business/mocks';
+import { coachHandlers } from '@/features/coach/api/mocks/coach.handlers';
 import { feedHandlers } from '@/features/feed/mocks';
 import { invitationsHandlers } from '@/features/invitations/api/mocks';
 import { marketplaceHandlers } from '@/features/marketplace/mocks';
@@ -31,6 +32,7 @@ const ALL_APP_HANDLERS = [
   ...accountHandlers,
   // Catálogo deportivo: módulo COMPARTIDO (shared/sports-catalog), no de planning.
   // Va antes que las features para que cualquiera que lea deportes lo tenga servido.
+  ...coachHandlers,
   ...sportsCatalogHandlers,
   ...planningHandlers,
   ...relationshipsHandlers,
