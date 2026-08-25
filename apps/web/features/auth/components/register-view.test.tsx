@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { useTypedForm } from '@/shared/forms';
 import { renderWithProviders, screen } from '@/tests/shared/render';
 
+import { asyncNoop } from '@/tests/shared/noop';
 import { RegisterFormSchema } from './register-schema';
 import { RegisterView, type RegisterViewProps } from './register-view';
 
@@ -21,7 +22,7 @@ function useTestForm() {
       email: '',
       password: '',
     },
-    onSubmit: async () => {},
+    onSubmit: asyncNoop,
   });
 }
 

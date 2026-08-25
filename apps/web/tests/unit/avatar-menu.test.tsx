@@ -29,6 +29,7 @@ vi.mock('@/lib/i18n/navigation', () => ({
 }));
 
 import { AvatarMenu } from '@/components/nav/avatar-menu';
+import { noop } from '@/tests/shared/noop';
 
 const authUser = {
   id: 'user-1',
@@ -68,7 +69,7 @@ describe('AvatarMenu — aviso de perfil incompleto', () => {
         authUser={authUser}
         profile={profileWith({ first_name: '', last_name: '' })}
         anchor={anchorEl()}
-        onClose={() => {}}
+        onClose={noop}
       />,
     );
 
@@ -81,7 +82,7 @@ describe('AvatarMenu — aviso de perfil incompleto', () => {
         authUser={authUser}
         profile={profileWith({})}
         anchor={anchorEl()}
-        onClose={() => {}}
+        onClose={noop}
       />,
     );
 

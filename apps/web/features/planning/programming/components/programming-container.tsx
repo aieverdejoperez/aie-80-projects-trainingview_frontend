@@ -478,10 +478,6 @@ function ProgrammingBoard({
     setFilterType(filter);
   }, []);
 
-  // No-op deliberado: sin catálogo de disciplinas no se puede filtrar por deporte (ver
-  // `sportFilterLabel`). Se mantiene el handler para no cambiar el contrato del view.
-  const onToggleSportFilter = useCallback(() => {}, []);
-
   const onSelectActivity = useCallback(
     (activityId: string | null) => {
       setSelectedActivityId(activityId);
@@ -610,7 +606,6 @@ function ProgrammingBoard({
     onNextPeriod,
     onChangeTab,
     onFilterChange,
-    onToggleSportFilter,
     onSelectDay,
     onOpenSession,
     onExpandDay,
@@ -732,7 +727,12 @@ function ProgrammingBoard({
                 payload: { templateId, dateISO, sportDisciplineId },
               }),
               keepalive: true,
-            }).catch(() => {});
+            }).catch(() => {
+              // A propósito. Esto es el envío del informe de un error que YA se está tratando
+              // arriba; si el propio informe falla no hay nada que hacer con ello, y encadenar un
+              // error sobre otro solo taparía el original. Sin este `.catch` sería además una
+              // promesa rechazada sin dueño.
+            });
           },
         },
       );

@@ -116,7 +116,12 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(function Otp
             maxLength={1}
             value={chars[i]?.trim() ?? ''}
             disabled={disabled}
-            onChange={() => {}}
+            // El valor lo lleva `handleKey` (teclado) y `handlePaste` (pegar), no el
+            // `onChange`: cada casilla es de un solo carácter y escribir encima de una
+            // llena no dispara `change`. React exige el handler en un input controlado.
+            onChange={() => {
+              /* el valor se gobierna desde handleKey / handlePaste */
+            }}
             onKeyDown={(e) => handleKey(i, e)}
             onPaste={handlePaste}
             aria-label={`Dígito ${i + 1} de ${length}`}

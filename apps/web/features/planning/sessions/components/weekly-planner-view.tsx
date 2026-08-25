@@ -1429,7 +1429,12 @@ export function WeeklyPlannerView({
           <LibraryPanel
             libraryItems={libraryItems ?? []}
             selectedSportId={selectedLibrarySportId ?? ''}
-            onSelectSport={onSelectLibrarySport ?? (() => {})}
+            onSelectSport={
+              onSelectLibrarySport ??
+              (() => {
+                /* el contenedor no filtra por deporte en esta pantalla */
+              })
+            }
             sportsList={librarySportsList ?? []}
             onClose={() => setLibraryOpen(false)}
             onCreateSession={onCreateSession}

@@ -17,9 +17,17 @@ import { clearAdapters } from '@/shared/analytics';
 // `Popover.Root` (EditPopover, PopoverContent, menús de acciones…).
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserver {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
+    // Los tres métodos existen para que Radix pueda llamarlos; medir de verdad no tiene
+    // sentido en jsdom, donde todo mide 0.
+    observe() {
+      /* jsdom no mide */
+    }
+    unobserve() {
+      /* jsdom no mide */
+    }
+    disconnect() {
+      /* jsdom no mide */
+    }
   };
 }
 
@@ -42,10 +50,20 @@ if (typeof globalThis.matchMedia === 'undefined') {
     matches: false,
     media: query,
     onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
+    // Obsoletos, pero todavía los llaman librerías sin migrar. No hay nada que registrar:
+    // la consulta nunca cambia dentro de un test.
+    addListener: () => {
+      /* la media query no cambia en un test */
+    },
+    removeListener: () => {
+      /* la media query no cambia en un test */
+    },
+    addEventListener: () => {
+      /* la media query no cambia en un test */
+    },
+    removeEventListener: () => {
+      /* la media query no cambia en un test */
+    },
     dispatchEvent: () => false,
   })) as unknown as typeof globalThis.matchMedia;
 }

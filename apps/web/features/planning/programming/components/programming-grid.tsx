@@ -153,7 +153,11 @@ function WeekDayColumn({
                 return;
               }
             }
-          } catch {}
+          } catch {
+            // Lo soltado no es JSON nuestro: puede venir de otra pestaña, del escritorio o
+            // de cualquier sitio. No es un fallo, es un formato que no nos toca. Se sigue
+            // abajo probando con `text/plain`, que es como se mueve un evento ya existente.
+          }
 
           const eventId = e.dataTransfer.getData('text/plain');
           if (eventId) {
