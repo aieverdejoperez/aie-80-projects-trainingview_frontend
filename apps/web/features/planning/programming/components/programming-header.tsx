@@ -188,6 +188,7 @@ export function ProgrammingHeader({
   rightExtra,
   isSyncing,
   currentWeekDays,
+  daySelectorSlot,
 }: {
   dateRangeLabel: string;
   activeTab: ProgrammingViewTab;
@@ -199,6 +200,7 @@ export function ProgrammingHeader({
   isSyncing?: boolean;
   rightExtra?: React.ReactNode;
   currentWeekDays?: ProgrammingDayCell[];
+  daySelectorSlot?: React.ReactNode;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const tabLabel: Record<ProgrammingViewTab, string> = {
@@ -224,13 +226,26 @@ export function ProgrammingHeader({
       {/* Left side: Date range */}
       <div className="flex items-center gap-4 w-full md:w-auto md:justify-start min-w-0">
         {/* Rango de fechas */}
-        <Heading
-          level={1}
-          className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap"
-          size="xl"
-        >
-          {dateRangeLabel}
-        </Heading>
+        {activeTab === 'day' && daySelectorSlot ? (
+          <>
+            <Heading
+              level={1}
+              className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap hidden md:block"
+              size="xl"
+            >
+              {dateRangeLabel}
+            </Heading>
+            <div className="block md:hidden w-full">{daySelectorSlot}</div>
+          </>
+        ) : (
+          <Heading
+            level={1}
+            className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap"
+            size="xl"
+          >
+            {dateRangeLabel}
+          </Heading>
+        )}
       </div>
 
       {/* Pestañas de vista y Navegación — en el flujo mediante Grid de 3 columnas (1fr - auto - 1fr) */}

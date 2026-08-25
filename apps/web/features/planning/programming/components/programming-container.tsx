@@ -798,6 +798,7 @@ function ProgrammingBoard({
     librarySlot: (
       <ProgrammingLibraryTab
         activeCalendarSports={activeCalendarSports}
+        calendarEvents={filteredEvents}
         onCreateSession={(item) => {
           if (!item) return;
           const params = new URLSearchParams(search);

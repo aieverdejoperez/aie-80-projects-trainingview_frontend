@@ -17,6 +17,7 @@ import { useSportPresentationResolver } from '../lib/sport-presentation';
 export function ProgrammingLibraryTab({
   onCreateSession,
   activeCalendarSports = [],
+  calendarEvents = [],
 }: {
   onCreateSession?: (
     item?: WeeklyPlannerLibraryItemVM,
@@ -24,6 +25,7 @@ export function ProgrammingLibraryTab({
     dateISO?: string,
   ) => void;
   activeCalendarSports?: Array<{ sportId: string; label: string; colorHex: string | null }>;
+  calendarEvents?: any[]; // use any for now to avoid circular deps if needed, or import it.
 }) {
   const librarySessionsQuery = useLibrarySessionsQuery();
   const sportsQuery = useSportsQuery();
@@ -66,18 +68,15 @@ export function ProgrammingLibraryTab({
       return [];
     }
 
-    // Filtramos las sesiones por el deporte seleccionado y las mapeamos al VM
-    return sessions
+    // 1. Filtramos las sesiones de la biblioteca y las mapeamos al VM
+    const mappedLibraryItems = sessions
       .filter((s) => {
         const rawSport = s.activities?.[0]?.sport;
         if (!rawSport) return false;
 
         const presentation = resolvePresentation(rawSport);
-
-        // Match with real sportId or fallback to codes if using LIBRARY_SPORTS
         if (presentation.sportId === selectedSportCode) return true;
 
-        // Fallback for LIBRARY_SPORTS strings (e.g. 'swimming', 'running')
         const normalized = normalizeSportCode(rawSport);
         return (
           normalized.includes(selectedSportCode) ||
@@ -96,7 +95,51 @@ export function ProgrammingLibraryTab({
           colorHex: presentation.sportColor,
         };
       });
-  }, [sessions, effectiveSelectedId, activeLibrarySportsList, resolvePresentation]);
+
+    // 2. Filtramos los eventos del calendario y los mapeamos al VM
+    const mappedCalendarItems = calendarEvents
+      .filter((ev) => {
+        const presentation = resolvePresentation(ev.sportDisciplineId);
+        if (presentation.sportId === selectedSportCode) return true;
+
+        const normalized = normalizeSportCode(presentation.sport || 'running');
+        return (
+          normalized.includes(selectedSportCode) ||
+          (selectedSportCode === 'running' &&
+            (normalized.includes('run') || normalized.includes('carrera')))
+        );
+      })
+      .map((ev) => {
+        const durationMin = ev.sessionPlan?.durationMinutes || ev.durationMin || 0;
+        const presentation = resolvePresentation(ev.sportDisciplineId);
+        return {
+          id: ev.sessionId || ev.eventId,
+          title: ev.title || 'Nueva sesión',
+          detail: durationMin > 0 ? `${durationMin} min` : 'Sin detalle',
+          sportId: presentation.sportId ?? 'swimming',
+          colorHex: presentation.sportColor,
+        };
+      });
+
+    // 3. Combinamos y deduplicamos por título
+    const allItems = [...mappedLibraryItems, ...mappedCalendarItems];
+    const seenTitles = new Set<string>();
+    const uniqueItems: WeeklyPlannerLibraryItemVM[] = [];
+
+    for (const item of allItems) {
+      const key = (item.title || '').trim().toLowerCase();
+      if (!key) {
+        uniqueItems.push(item);
+        continue;
+      }
+      if (!seenTitles.has(key)) {
+        seenTitles.add(key);
+        uniqueItems.push(item);
+      }
+    }
+
+    return uniqueItems;
+  }, [sessions, calendarEvents, effectiveSelectedId, activeLibrarySportsList, resolvePresentation]);
 
   return (
     <div className="h-full flex flex-col min-h-0 [&>aside]:w-full [&>aside]:h-full [&>aside]:border-0 [&>aside]:shadow-none [&>aside]:rounded-none [&>aside]:p-2 [&>aside>div:first-child]:hidden">

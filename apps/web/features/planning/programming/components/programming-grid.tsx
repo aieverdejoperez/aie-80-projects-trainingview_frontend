@@ -288,17 +288,19 @@ function WeekDayColumn({
 
 const WEEKDAY_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-function DaySelector({
+export function DaySelector({
   week,
   selectedDate,
   onSelectDay,
+  className,
 }: {
   week: { days: ProgrammingDayCell[] };
   selectedDate: string;
   onSelectDay: (dateISO: string) => void;
+  className?: string;
 }) {
   return (
-    <div className="flex items-center justify-center gap-2 mb-4">
+    <div className={cn('flex items-center justify-center gap-2 mb-4', className)}>
       {week.days.map((cell, index) => {
         const isSelected = cell.dateISO === selectedDate;
         return (
@@ -392,6 +394,7 @@ export function MonthGrid({
           week={currentWeek}
           selectedDate={currentDay.dateISO}
           onSelectDay={onSelectDay}
+          className="hidden md:flex"
         />
         <div className="flex-1 overflow-y-auto min-h-0 bg-[color:var(--color-surface)] border border-[color:var(--color-border-soft)] rounded-xl">
           <WeekTimeGridBody

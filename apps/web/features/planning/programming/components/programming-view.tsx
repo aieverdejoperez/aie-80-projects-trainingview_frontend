@@ -9,7 +9,7 @@ import { Trash2 } from 'lucide-react';
 import { cloneElement, isValidElement, useEffect, useMemo, useState } from 'react';
 import { DayDetail, SessionRow } from './programming-day-detail';
 
-import { MonthGrid } from './programming-grid';
+import { DaySelector, MonthGrid } from './programming-grid';
 import { DayBarsChart, ProgrammingHeader } from './programming-header';
 import type { ProgrammingViewProps } from './programming-view-props';
 import { ProgrammingSidebarActivity } from './sidebar/programming-sidebar-activity';
@@ -112,6 +112,14 @@ export function ProgrammingView(props: ProgrammingViewProps) {
     );
   }, [monthGrid.weeks]);
 
+  const currentDay = useMemo(() => {
+    return (
+      currentWeek?.days.find((d) => d.isSelected) ||
+      currentWeek?.days.find((d) => d.isToday) ||
+      currentWeek?.days[0]
+    );
+  }, [currentWeek]);
+
   return (
     <div
       data-page-id="PAGE-R011.C001-Programming-Calendar"
@@ -127,6 +135,16 @@ export function ProgrammingView(props: ProgrammingViewProps) {
         onFilterChange={onFilterChange}
         isSyncing={isSyncing}
         currentWeekDays={currentWeek?.days}
+        daySelectorSlot={
+          currentWeek && currentDay ? (
+            <DaySelector
+              week={currentWeek}
+              selectedDate={currentDay.dateISO}
+              onSelectDay={onSelectDay}
+              className="mb-0 mt-2"
+            />
+          ) : undefined
+        }
         rightExtra={
           <Button
             eventId="planning.calendar.create"
@@ -201,7 +219,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                 'flex-col gap-4 w-full sticky top-6 self-start',
                 showSidebar ? 'flex' : 'hidden',
               )}
-              style={{ height: 'calc(100vh - 3rem)' }}
+              style={{ height: 'calc(100dvh - 11rem)' }}
             >
               {!openedSessionId && !showResumen && (
                 <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
