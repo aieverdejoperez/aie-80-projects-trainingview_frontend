@@ -841,7 +841,7 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
               const peak = v >= max;
               return (
                 <span
-                  key={i}
+                  key={String(i)}
                   className={cn(
                     'w-[11px] rounded-[var(--radius-sm)]',
                     peak
@@ -1212,7 +1212,7 @@ function Sparkbars({ values, className }: { values: number[]; className?: string
     <span className={cn('items-end justify-between gap-[3px]', className)} aria-hidden="true">
       {values.map((v, i) => (
         <span
-          key={i}
+          key={String(i)}
           className="w-[4px] rounded-full bg-[color:var(--color-border)]"
           style={{ height: `${Math.max(15, (v / max) * 100)}%` }}
         />
@@ -1309,7 +1309,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
       <Micro className="mt-4 block">{t.week_volume_label}</Micro>
       <div className="mt-2 grid h-[58px] grid-cols-7 items-end gap-1.5" aria-hidden="true">
         {week.volume.map((v, i) => (
-          <span key={i} className="flex h-full items-end justify-center">
+          <span key={String(i)} className="flex h-full items-end justify-center">
             <span
               className={cn(
                 'w-[18px] rounded-[var(--radius-sm)]',
@@ -1461,7 +1461,7 @@ function BusinessCard({ business: b }: { business: HomeBusiness }) {
         <span className="flex h-10 shrink-0 items-end gap-1" aria-hidden="true">
           {b.spark.map((v, i) => (
             <span
-              key={i}
+              key={String(i)}
               className={cn(
                 'w-2.5 rounded-[var(--radius-sm)]',
                 i === b.spark.length - 1

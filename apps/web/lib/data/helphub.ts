@@ -119,9 +119,17 @@ export interface PopularArticle {
  * Se retiró el campo `views` ('12.4k', '9.8k'…): eran literales de vanidad sobre
  * artículos inexistentes, y no hay telemetría que los respalde.
  */
-const DESTACADAS: ReadonlyArray<{ id: string; category: string; cat: PopularArticle['cat'] }> = [
+const DESTACADAS: ReadonlyArray<{
+  id: string;
+  category: string;
+  cat: PopularArticle['cat'];
+}> = [
   { id: 'como-creo-cuenta', category: 'Cuenta', cat: 'cuenta' },
-  { id: 'dispositivos-soportados', category: 'Dispositivos', cat: 'integraciones' },
+  {
+    id: 'dispositivos-soportados',
+    category: 'Dispositivos',
+    cat: 'integraciones',
+  },
   { id: 'siku-que-es', category: 'SIKU AI', cat: 'siku-ai' },
   { id: 'cancelar-suscripcion', category: 'Facturación', cat: 'facturacion' },
   { id: 'propietario-datos', category: 'Privacidad', cat: 'privacidad' },

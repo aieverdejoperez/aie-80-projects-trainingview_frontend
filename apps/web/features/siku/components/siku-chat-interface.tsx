@@ -122,7 +122,7 @@ const ChatMessageItem = memo(
       </div>
     </div>
   ),
-  (prev, next) => prev.message === next.message
+  (prev, next) => prev.message === next.message,
 );
 
 export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
@@ -420,9 +420,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
         ) : (
           displayMessages
             .filter((m) => m.role !== 'tool')
-            .map((m, i) => (
-              <ChatMessageItem key={i} message={m} />
-            ))
+            .map((m, i) => <ChatMessageItem key={i} message={m} />)
         )}
 
         {isStreaming && (

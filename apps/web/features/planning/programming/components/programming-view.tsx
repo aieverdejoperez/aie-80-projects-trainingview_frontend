@@ -34,6 +34,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
     onCreate,
     onCreateFromTemplate,
     onMoveEvent,
+    onResizeEvent,
     onCloseDayDetail,
     selectedActivityId,
     activityVisibility,

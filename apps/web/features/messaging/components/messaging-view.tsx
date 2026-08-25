@@ -171,7 +171,7 @@ function ThreadListPane({
           <ul className="flex flex-col">
             {[0, 1, 2, 3, 4].map((i) => (
               <li
-                key={i}
+                key={String(i)}
                 className="h-[68px] animate-pulse border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
               />
             ))}
@@ -822,7 +822,7 @@ function Waveform({
     >
       {values.map((v, i) => (
         <span
-          key={i}
+          key={String(i)}
           className={cn(
             'rounded-full',
             color,
@@ -843,7 +843,7 @@ function TypingIndicator({ label }: { label: string }) {
       <span className="flex items-center gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <span
-            key={i}
+            key={String(i)}
             className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--color-text-faint)]"
             style={{ animationDelay: `${i * 150}ms` }}
           />

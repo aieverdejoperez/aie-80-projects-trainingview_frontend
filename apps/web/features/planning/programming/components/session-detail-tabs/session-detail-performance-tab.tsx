@@ -196,7 +196,7 @@ export function SessionDetailPerformanceTab() {
                 label: '60 min',
               },
             ].map((pt, idx) => (
-              <g key={idx}>
+              <g key={String(idx)}>
                 {/* Baseline dot & text */}
                 <circle cx={pt.x} cy={pt.baseY} r="3" fill="var(--color-text-faint)" />
                 <text
@@ -284,7 +284,7 @@ export function SessionDetailPerformanceTab() {
           },
         ].map((row, idx) => (
           <div
-            key={idx}
+            key={String(idx)}
             className="grid grid-cols-[minmax(64px,auto)_1fr_1fr_minmax(120px,2fr)] items-center text-xs font-bold py-2 border-b border-[color:var(--color-border)]/40 last:border-b-0"
           >
             <span className="text-[color:var(--color-text-strong)] font-black">{row.dur}</span>

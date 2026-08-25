@@ -1012,7 +1012,7 @@ function PMCChart({
         ))}
         {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
           <text
-            key={i}
+            key={String(i)}
             x={x(i)}
             y={H - 6}
             fontSize="9"
@@ -1118,7 +1118,7 @@ function EvolutionLineChart({
       <path d={path} fill="none" stroke="var(--color-text-strong)" strokeWidth={2} />
       {points.map((p, i) =>
         p.isPR ? (
-          <g key={i}>
+          <g key={String(i)}>
             {/* Un récord es LO TUYO LOGRADO: la señal de la casa, lima con canto onyx.
                 En ámbar parecía una advertencia — un PR avisando de peligro. */}
             <circle
@@ -1144,7 +1144,7 @@ function EvolutionLineChart({
       )}
       {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
         <text
-          key={i}
+          key={String(i)}
           x={x(i)}
           y={H - 6}
           fontSize="9"
@@ -1156,7 +1156,7 @@ function EvolutionLineChart({
       ))}
       {[min, (min + max) / 2, max].map((v, i) => (
         <text
-          key={i}
+          key={String(i)}
           x={padL - 4}
           y={y(v) + 3}
           fontSize="9"

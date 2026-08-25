@@ -851,7 +851,7 @@ export const usePlanningCreatorStore = create<PlanningCreatorState>()(
                       ...meso,
                       microcycles: meso.microcycles.map((micro) => {
                         if (micro.id !== microId) return micro;
-                        // biome-ignore lint/suspicious/noExplicitAny: Temporary fix for TS error
+
                         if (micro.days.length <= 2) return micro as any;
                         const filtered = micro.days.filter((d) => d.id !== dayId);
                         const start = parseISO(micro.start_date);

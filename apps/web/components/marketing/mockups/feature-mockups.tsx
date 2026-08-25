@@ -252,8 +252,16 @@ export function MockPerformanceFeature() {
 
 // ── 4 · Train-Link ──────────────────────────────────────────────────────────
 const PROFESIONALES = [
-  { iniciales: 'AM', nombre: 'Entrenador de triatlón', detalle: 'Verificado · KYC' },
-  { iniciales: 'RS', nombre: 'Fisioterapeuta deportivo', detalle: 'Colegiación validada' },
+  {
+    iniciales: 'AM',
+    nombre: 'Entrenador de triatlón',
+    detalle: 'Verificado · KYC',
+  },
+  {
+    iniciales: 'RS',
+    nombre: 'Fisioterapeuta deportivo',
+    detalle: 'Colegiación validada',
+  },
 ];
 
 export function MockTrainLinkFeature() {

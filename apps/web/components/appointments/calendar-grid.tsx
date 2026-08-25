@@ -191,7 +191,10 @@ export function CalendarGrid() {
   const minutesFrom9 = (hours - 9) * 60 + minutes;
   const showTimeIndicator = hours >= 9 && hours < 17;
   const timeTopPx = minutesFrom9 * 2;
-  const timeString = currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const timeString = currentTime.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   return (
     <div className="flex flex-col mt-4 bg-[color:var(--color-surface)] border border-[color:var(--color-border)] rounded-[var(--radius-lg)] overflow-hidden shadow-sm">

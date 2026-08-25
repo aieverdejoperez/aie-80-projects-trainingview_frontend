@@ -26,7 +26,10 @@ const COLS: { title: string; links: FooterLink[] }[] = [
       { label: 'Integraciones', href: '/#deportes' },
       { label: 'SIKU AI', href: `${ROUTES.landing.features()}#siku` },
       { label: 'Casos de éxito', href: ROUTES.landing.cases() },
-      { label: 'Alternativas', href: ROUTES.landing.trainingpeaksAlternative() },
+      {
+        label: 'Alternativas',
+        href: ROUTES.landing.trainingpeaksAlternative(),
+      },
     ],
   },
   {

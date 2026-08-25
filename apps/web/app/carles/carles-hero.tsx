@@ -228,7 +228,9 @@ export function CarlesHero() {
             <div className="inline-flex items-center gap-2 self-start rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
               <span
                 className="h-2 w-2 rounded-full transition-colors duration-700 ease-in-out"
-                style={{ backgroundColor: activeState.color === '#f97316' ? '#fff' : '#f97316' }}
+                style={{
+                  backgroundColor: activeState.color === '#f97316' ? '#fff' : '#f97316',
+                }}
               />
               {activeState.tag}
             </div>
