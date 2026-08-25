@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-static';
 
+const FALLBACK_VERSION = process.env.NODE_ENV === 'development' ? 'dev' : Date.now().toString();
+
 export async function GET() {
-  const version = process.env.RAILWAY_GIT_COMMIT_SHA || Date.now().toString();
+  const version = process.env.RAILWAY_GIT_COMMIT_SHA || FALLBACK_VERSION;
   const isMswEnabled = process.env.NEXT_PUBLIC_MOCK_API === 'true';
 
   const script = `// BUILD_VERSION: ${version}
