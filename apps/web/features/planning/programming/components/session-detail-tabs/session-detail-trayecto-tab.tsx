@@ -229,7 +229,7 @@ export function SessionDetailTrayectoTab({ sportColor }: SessionDetailTrayectoTa
               },
             ].map((route, idx) => (
               <div
-                key={idx}
+                key={String(idx)}
                 className="flex items-center justify-between border-b last:border-b-0 border-[color:var(--color-border-soft)] pb-3 pt-1 group cursor-pointer hover:bg-[color:var(--color-surface-muted)]/50 rounded-xl px-2 transition"
               >
                 <div className="flex items-center gap-3">

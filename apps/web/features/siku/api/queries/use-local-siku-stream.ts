@@ -307,7 +307,7 @@ export function useLocalSikuStream({
           }
           if (delta) {
             assistantText += delta;
-            
+
             // Throttle UI updates to ~50ms (20fps) to avoid React Virtual DOM blocking
             const now = Date.now();
             if (now - lastUpdateTime > 50) {

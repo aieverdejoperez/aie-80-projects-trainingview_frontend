@@ -307,7 +307,7 @@ export function NewSeasonModal({
                             <div className="flex -space-x-1.5 mb-2">
                               {group.avatars.map((avatar, idx) => (
                                 <div
-                                  key={idx}
+                                  key={String(idx)}
                                   className={cn(
                                     'w-6 h-6 rounded-full flex items-center justify-center text-white text-3xs font-bold border border-[color:var(--color-surface)] shrink-0',
                                     avatar.bg,

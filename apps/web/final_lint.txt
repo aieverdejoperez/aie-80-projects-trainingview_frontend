@@ -1,0 +1,900 @@
+npm warn Unknown project config "link-workspace-packages". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+.\app\(app)\season\[seasonSlug]\sessions\sessions-page-client.tsx:67:5 suppressions/unused ━━━━━━━━━━
+
+  ! Suppression comment has no effect. Remove the suppression or make sure you are suppressing the correct rule.
+  
+    65 │   const sessions = useMemo<ResolvedSessionSummary[]>(() => {
+    66 │     if (!activities) return [];
+  > 67 │     // biome-ignore lint/suspicious/noExplicitAny: <explanation>
+       │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    68 │     return activities.map((a: any) => {
+    69 │       // Calculamos la hora y fecha local a partir de startAtUtc
+  
+
+.\app\(landing)\trainingpeaks-alternative\page.tsx:166:28 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    164 │                   },
+    165 │                 ].map((row, i) => (
+  > 166 │                   <tr key={i} className="hover:bg-[var(--color-surface)]/50 transition-colors">
+        │                            ^
+    167 │                     <td className="py-4 px-4 text-[var(--color-text-strong)] font-medium">
+    168 │                       {row.feature}
+  
+  i This is the source of the key value.
+  
+    163 │                     tpIcon: <XCircle className="w-5 h-5 text-red-400 mx-auto mb-1" />,
+    164 │                   },
+  > 165 │                 ].map((row, i) => (
+        │                             ^
+    166 │                   <tr key={i} className="hover:bg-[var(--color-surface)]/50 transition-colors">
+    167 │                     <td className="py-4 px-4 text-[var(--color-text-strong)] font-medium">
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\components\landing\top-bar.tsx:58:3 suppressions/unused ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Suppression comment has no effect. Remove the suppression or make sure you are suppressing the correct rule.
+  
+    56 │   // Al navegar, el panel se cierra. Sin esto te quedas con el menú encima de la página
+    57 │   // nueva, que es el fallo clásico de los menús montados a mano.
+  > 58 │   // biome-ignore lint/correctness/useExhaustiveDependencies: el efecto reacciona al
+       │   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    59 │   // CAMBIO DE RUTA, no al estado del panel; incluir `abierto` lo dispararía al abrirlo.
+    60 │   useEffect(() => {
+  
+
+.\components\marketing\cookie-banner.tsx:183:5 suppressions/unused ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Suppression comment has no effect. Remove the suppression or make sure you are suppressing the correct rule.
+  
+    182 │   return (
+  > 183 │     // biome-ignore lint/a11y/useSemanticElements: migrar a <dialog> exige showModal(),
+        │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    184 │     // que cambia el manejo de foco y el bloqueo de scroll de la pagina. Fuera del
+    185 │     // alcance de este cambio, que es de color.
+  
+
+.\components\planning\planning-chart-frame.tsx:306:28 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    304 │         {buildMonthLabels(seasonStart, seasonEnd).map((m, idx) => (
+    305 │           <span
+  > 306 │             key={`xlabel-${idx}`}
+        │                            ^^^
+    307 │             className="absolute top-0 -translate-x-1/2 text-3xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]"
+    308 │             style={{ left: `${m.pct}%` }}
+  
+  i This is the source of the key value.
+  
+    302 │       {/* Eje X — meses (alineado con plot area, mismo offset que el plot) */}
+    303 │       <div className="relative h-5 overflow-hidden" style={{ marginLeft: `${PLOT_LEFT_PX}px` }}>
+  > 304 │         {buildMonthLabels(seasonStart, seasonEnd).map((m, idx) => (
+        │                                                           ^^^
+    305 │           <span
+    306 │             key={`xlabel-${idx}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\components\pricing\pricing-toggle.tsx:40:8 suppressions/unused ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Suppression comment has no effect. Remove the suppression or make sure you are suppressing the correct rule.
+  
+    38 │       data-component-id="CMP-R001.C002-PricingMonthlyAnnualToggle"
+    39 │     >
+  > 40 │       {/* biome-ignore lint/a11y/useSemanticElements: control segmentado. El patrón
+       │        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  > 41 │           WAI-ARIA correcto aquí es radiogroup + role="radio" con aria-checked; un
+  > 42 │           <input type="radio"> no puede llevar el estilo de pastilla sin envolverlo
+  > 43 │           en un label y rehacer el componente. */}
+       │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    44 │       <button
+    45 │         type="button"
+  
+
+.\components\pricing\pricing-toggle.tsx:53:8 suppressions/unused ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Suppression comment has no effect. Remove the suppression or make sure you are suppressing the correct rule.
+  
+    51 │         Mensual
+    52 │       </button>
+  > 53 │       {/* biome-ignore lint/a11y/useSemanticElements: ver la nota del botón anterior. */}
+       │        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    54 │       <button
+    55 │         type="button"
+  
+
+.\components\planning\season-roadmap.tsx:189:36 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    187 │           .map((marker, idx) => (
+    188 │             <span
+  > 189 │               key={`year-divider-${idx}`}
+        │                                    ^^^
+    190 │               aria-hidden="true"
+    191 │               className="pointer-events-none absolute top-6 bottom-0 w-px bg-[color:var(--color-primary)]/30"
+  
+  i This is the source of the key value.
+  
+    185 │         {monthMarkers
+    186 │           .filter((m) => m.isYearStart && m.offsetPct > 0)
+  > 187 │           .map((marker, idx) => (
+        │                         ^^^
+    188 │             <span
+    189 │               key={`year-divider-${idx}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\onboarding\components\branch-topbar.tsx:55:27 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    53 │           {Array.from({ length: totalSegments }, (_, i) => (
+    54 │             <span
+  > 55 │               key={`seg-${i}`}
+       │                           ^
+    56 │               className={cn(
+    57 │                 'h-1.5 rounded-[var(--radius-pill)]',
+  
+  i This is the source of the key value.
+  
+    51 │         </Text>
+    52 │         <div className="flex items-center gap-[5px]" aria-hidden="true">
+  > 53 │           {Array.from({ length: totalSegments }, (_, i) => (
+       │                                                      ^
+    54 │             <span
+    55 │               key={`seg-${i}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\home\components\home-view.tsx:578:20 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    576 │           return (
+    577 │             <div
+  > 578 │               key={idx}
+        │                    ^^^
+    579 │               className={cn(
+    580 │                 'flex flex-col rounded-xl transition-all duration-200 overflow-hidden border',
+  
+  i This is the source of the key value.
+  
+    571 │       <div className="flex flex-col gap-1.5">
+  > 572 │         {steps.map((step, idx) => {
+        │                           ^^^
+    573 │           const isExpanded = expandedStep === idx;
+    574 │           const isCompleted = completedSteps.has(idx);
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\onboarding\components\pro-session-tour-view.tsx:81:32 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    79 │               {PYRAMID_BARS.map((h, i) => (
+    80 │                 <span
+  > 81 │                   key={`${h}-${i}`}
+       │                                ^
+    82 │                   className="w-7 rounded-[var(--radius-sm)] bg-[var(--color-primary)]"
+    83 │                   style={{ height: `${h}px` }}
+  
+  i This is the source of the key value.
+  
+    77 │             <p className="text-sm text-[var(--color-text-muted)]">{t.main_desc}</p>
+    78 │             <div className="mt-1 flex items-end gap-1.5" aria-hidden="true">
+  > 79 │               {PYRAMID_BARS.map((h, i) => (
+       │                                     ^
+    80 │                 <span
+    81 │                   key={`${h}-${i}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\planning\programming\components\programming-grid.tsx:455:30 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    453 │         {grid.weekdayLabels.map((label, i) => (
+    454 │           <Text
+  > 455 │             key={`${label}-${i}`}
+        │                              ^
+    456 │             tone="faint"
+    457 │             className="text-center text-xs font-bold uppercase tracking-wider text-[color:var(--color-text-faint)]"
+  
+  i This is the source of the key value.
+  
+    451 │       <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-4 mb-2 items-center">
+    452 │         <div /> {/* Hueco para la barra de macro/mesociclo */}
+  > 453 │         {grid.weekdayLabels.map((label, i) => (
+        │                                         ^
+    454 │           <Text
+    455 │             key={`${label}-${i}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\planning\programming\components\programming-grid.tsx:473:41 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    471 │             cells.push(
+    472 │               <div
+  > 473 │                 key={`macro-indicator-${weekIndex}`}
+        │                                         ^^^^^^^^^
+    474 │                 style={{
+    475 │                   gridColumn: 1,
+  
+  i This is the source of the key value.
+  
+    464 │       {/* Grid de días (6 semanas en mes) */}
+    465 │       <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-4">
+  > 466 │         {grid.weeks.flatMap((week, weekIndex) => {
+        │                                    ^^^^^^^^^
+    467 │           const cells: ReactNode[] = [];
+    468 │ 
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\planning\programming\components\programming-grid.tsx:489:40 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    487 │             cells.push(
+    488 │               <div
+  > 489 │                 key={`meso-indicator-${weekIndex}`}
+        │                                        ^^^^^^^^^
+    490 │                 style={{
+    491 │                   gridColumn: 1,
+  
+  i This is the source of the key value.
+  
+    464 │       {/* Grid de días (6 semanas en mes) */}
+    465 │       <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-4">
+  > 466 │         {grid.weeks.flatMap((week, weekIndex) => {
+        │                                    ^^^^^^^^^
+    467 │           const cells: ReactNode[] = [];
+    468 │ 
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\planning\programming\components\programming-grid.tsx:529:42 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    527 │           if (hasSelected && renderInlineDetail) {
+    528 │             cells.push(
+  > 529 │               <div key={`inline-detail-${weekIndex}`} className="col-span-full my-2">
+        │                                          ^^^^^^^^^
+    530 │                 {renderInlineDetail()}
+    531 │               </div>,
+  
+  i This is the source of the key value.
+  
+    464 │       {/* Grid de días (6 semanas en mes) */}
+    465 │       <div className="grid grid-cols-[14px_repeat(7,minmax(0,1fr))] gap-4">
+  > 466 │         {grid.weeks.flatMap((week, weekIndex) => {
+        │                                    ^^^^^^^^^
+    467 │           const cells: ReactNode[] = [];
+    468 │ 
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\planning\seasons\components\planning-chart-frame.tsx:272:28 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    270 │         {buildMonthLabels(seasonStart, seasonEnd).map((m, idx) => (
+    271 │           <span
+  > 272 │             key={`xlabel-${idx}`}
+        │                            ^^^
+    273 │             className="absolute top-0 -translate-x-1/2 text-3xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]"
+    274 │             style={{ left: `${m.pct}%` }}
+  
+  i This is the source of the key value.
+  
+    269 │       <div className="relative h-5 overflow-hidden" style={{ marginLeft: `${PLOT_LEFT_PX}px` }}>
+  > 270 │         {buildMonthLabels(seasonStart, seasonEnd).map((m, idx) => (
+        │                                                           ^^^
+    271 │           <span
+    272 │             key={`xlabel-${idx}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\planning\programming\components\session-detail-tabs\session-detail-siku-tab.tsx:1348:36 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    1346 │                           return (
+    1347 │                             <div
+  > 1348 │                               key={idx}
+         │                                    ^^^
+    1349 │                               onClick={() => setEditingSubZoneIdx(idx)}
+    1350 │                               className={`flex items-center gap-2 rounded-xl px-3 py-1.5 border text-xs cursor-pointer transition ${
+  
+  i This is the source of the key value.
+  
+    1341 │                               pct: '25%',
+    1342 │                             }))
+  > 1343 │                         ).map((mz, idx) => {
+         │                                    ^^^
+    1344 │                           const zInfo = getZoneColorInfo(mz.zone);
+    1345 │                           const isActive = editingSubZoneIdx === idx;
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\planning\programming\components\session-detail-tabs\session-detail-siku-tab.tsx:2173:34 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    2171 │                         return (
+    2172 │                           <div
+  > 2173 │                             key={idx}
+         │                                  ^^^
+    2174 │                             onClick={(e) => {
+    2175 │                               e.stopPropagation();
+  
+  i This is the source of the key value.
+  
+    2165 │                             pct: `${Math.round(100 / block.zonesList!.length)}%`,
+    2166 │                           }))
+  > 2167 │                       ).map((mz, idx) => {
+         │                                  ^^^
+    2168 │                         const zInfo = getZoneColorInfo(mz.zone);
+    2169 │                         const isOnyxText = mz.zone === 'Z1' || mz.zone === 'Z2' || mz.zone === 'Z3';
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\planning\sessions\components\session-editor-view.tsx:125:22 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    123 │             {plan.zones.map((z, idx) => (
+    124 │               <div
+  > 125 │                 key={idx}
+        │                      ^^^
+    126 │                 className="flex justify-between items-center rounded-md border border-[color:var(--color-border-faint)] p-2 px-3 text-xs"
+    127 │               >
+  
+  i This is the source of the key value.
+  
+    121 │           </h4>
+    122 │           <div className="flex flex-col gap-1">
+  > 123 │             {plan.zones.map((z, idx) => (
+        │                                 ^^^
+    124 │               <div
+    125 │                 key={idx}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\siku\components\siku-chat-interface.tsx:47:18 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    45 │         return (
+    46 │           <div
+  > 47 │             key={i}
+       │                  ^
+    48 │             className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mb-2 [&>ol]:list-decimal [&>ol]:ml-4 [&>ol]:mb-2 [&_strong]:font-bold [&_a]:text-blue-500 [&_a]:underline [&_h1]:font-bold [&_h1]:text-lg [&_h1]:mb-2 [&_h2]:font-bold [&_h2]:text-base [&_h2]:mb-2 [&_h3]:font-bold [&_h3]:text-sm [&_h3]:mb-1 [&_code]:bg-[color:var(--color-surface)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_pre]:bg-[color:var(--color-surface)] [&_pre]:p-2 [&_pre]:rounded-md [&_pre]:overflow-x-auto"
+    49 │           >
+  
+  i This is the source of the key value.
+  
+    41 │   }
+    42 │   if (Array.isArray(content)) {
+  > 43 │     return content.map((c, i) => {
+       │                            ^
+    44 │       if (c.type === 'text')
+    45 │         return (
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\siku\components\siku-chat-interface.tsx:55:21 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    53 │       if (c.type === 'tool_use')
+    54 │         return (
+  > 55 │           <div key={i} className="italic text-xs opacity-50 mt-1">
+       │                     ^
+    56 │             [Ejecutando: {c.name}...]
+    57 │           </div>
+  
+  i This is the source of the key value.
+  
+    41 │   }
+    42 │   if (Array.isArray(content)) {
+  > 43 │     return content.map((c, i) => {
+       │                            ^
+    44 │       if (c.type === 'text')
+    45 │         return (
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\siku\components\siku-chat-interface.tsx:176:7 lint/suspicious/noConsole  FIXABLE  ━━━━━━━━━━
+
+  ! Don't use console.
+  
+    174 │   useEffect(() => {
+    175 │     const handleOffline = () => {
+  > 176 │       console.log('App is offline. Auto-enabling Local WebGPU mode.');
+        │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    177 │       if (isWebGPUSupported !== false) {
+    178 │         setIsLocalMode(true);
+  
+  i The use of console is often reserved for debugging.
+  
+  i Unsafe fix: Remove console.
+  
+    174 174 │     useEffect(() => {
+    175 175 │       const handleOffline = () => {
+    176     │ - ······console.log('App·is·offline.·Auto-enabling·Local·WebGPU·mode.');
+    177 176 │         if (isWebGPUSupported !== false) {
+    178 177 │           setIsLocalMode(true);
+  
+
+.\features\siku\components\siku-chat-interface.tsx:203:13 lint/suspicious/noConsole  FIXABLE  ━━━━━━━━━━
+
+  ! Don't use console.
+  
+    202 │           if (isLlamaCached || isQwenCached) {
+  > 203 │             console.log(
+        │             ^^^^^^^^^^^^
+  > 204 │               '📦 Modelo ya instalado en caché detectado. Auto-activando WebGPU sin evaluar hardware.',
+  > 205 │             );
+        │             ^^
+    206 │             setIsLocalMode(true);
+    207 │             return; // Nos saltamos el resto de comprobaciones
+  
+  i The use of console is often reserved for debugging.
+  
+  i Unsafe fix: Remove console.
+  
+    201 201 │   
+    202 202 │             if (isLlamaCached || isQwenCached) {
+    203     │ - ············console.log(
+    204     │ - ··············'📦·Modelo·ya·instalado·en·caché·detectado.·Auto-activando·WebGPU·sin·evaluar·hardware.',
+    205     │ - ············);
+    206 203 │               setIsLocalMode(true);
+    207 204 │               return; // Nos saltamos el resto de comprobaciones
+  
+
+.\features\siku\components\siku-chat-interface.tsx:227:17 lint/suspicious/noConsole  FIXABLE  ━━━━━━━━━━
+
+  ! Don't use console.
+  
+    225 │               if (maxBufferSize <= 256 * 1024 * 1024) {
+    226 │                 isPowerfulEnough = false;
+  > 227 │                 console.log('📱 Móvil estándar sin caché. Evitando descarga automática de WebLLM.');
+        │                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    228 │               }
+    229 │             }
+  
+  i The use of console is often reserved for debugging.
+  
+  i Unsafe fix: Remove console.
+  
+    225 225 │                 if (maxBufferSize <= 256 * 1024 * 1024) {
+    226 226 │                   isPowerfulEnough = false;
+    227     │ - ················console.log('📱·Móvil·estándar·sin·caché.·Evitando·descarga·automática·de·WebLLM.');
+    228 227 │                 }
+    229 228 │               }
+  
+
+.\features\siku\components\siku-chat-interface.tsx:232:15 lint/suspicious/noConsole  FIXABLE  ━━━━━━━━━━
+
+  ! Don't use console.
+  
+    231 │             if (isPowerfulEnough) {
+  > 232 │               console.log(
+        │               ^^^^^^^^^^^^
+  > 233 │                 '🚀 Hardware potente detectado. Priorizando descarga WebLLM (Siku Local).',
+  > 234 │               );
+        │               ^^
+    235 │               setIsLocalMode(true);
+    236 │             }
+  
+  i The use of console is often reserved for debugging.
+  
+  i Unsafe fix: Remove console.
+  
+    230 230 │   
+    231 231 │               if (isPowerfulEnough) {
+    232     │ - ··············console.log(
+    233     │ - ················'🚀·Hardware·potente·detectado.·Priorizando·descarga·WebLLM·(Siku·Local).',
+    234     │ - ··············);
+    235 232 │                 setIsLocalMode(true);
+    236 233 │               }
+  
+
+.\features\siku\components\siku-chat-interface.tsx:423:50 lint/suspicious/noArrayIndexKey ━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    421 │           displayMessages
+    422 │             .filter((m) => m.role !== 'tool')
+  > 423 │             .map((m, i) => <ChatMessageItem key={i} message={m} />)
+        │                                                  ^
+    424 │         )}
+    425 │ 
+  
+  i This is the source of the key value.
+  
+    421 │           displayMessages
+    422 │             .filter((m) => m.role !== 'tool')
+  > 423 │             .map((m, i) => <ChatMessageItem key={i} message={m} />)
+        │                      ^
+    424 │         )}
+    425 │ 
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\features\user-profile\api\mocks\handlers.ts:144:5 suppressions/unused ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Suppression comment has no effect. Remove the suppression or make sure you are suppressing the correct rule.
+  
+    143 │     const body = await request.json().catch(() => ({}));
+  > 144 │     // biome-ignore lint/suspicious/noExplicitAny: type erasure for legacy api fallback
+        │     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    145 │     const rows = (body as any).rows || (body as any).zones;
+    146 │ 
+  
+
+.\fix-ts.mjs:1:16 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A Node.js builtin module should be imported with the node: protocol.
+  
+  > 1 │ import fs from 'fs';
+      │                ^^^^
+    2 │ import path from 'path';
+    3 │ 
+  
+  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.
+  
+  i Unsafe fix: Add the node: protocol.
+  
+     1    │ - import·fs·from·'fs';
+        1 │ + import·fs·from·'node:fs';
+     2  2 │   import path from 'path';
+     3  3 │   
+  
+
+.\fix-ts.mjs:2:18 lint/style/useNodejsImportProtocol  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × A Node.js builtin module should be imported with the node: protocol.
+  
+    1 │ import fs from 'fs';
+  > 2 │ import path from 'path';
+      │                  ^^^^^^
+    3 │ 
+    4 │ const files = [
+  
+  i Using the node: protocol is more explicit and signals that the imported module belongs to Node.js.
+  
+  i Unsafe fix: Add the node: protocol.
+  
+     1  1 │   import fs from 'fs';
+     2    │ - import·path·from·'path';
+        2 │ + import·path·from·'node:path';
+     3  3 │   
+     4  4 │   const files = [
+  
+
+.\fix-ts.mjs:16:27 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Template literals are preferred over string concatenation.
+  
+    14 │     const content = fs.readFileSync(p, 'utf8');
+    15 │     if (!content.includes('import { z } from')) {
+  > 16 │       fs.writeFileSync(p, `import { z } from 'zod';\n` + content);
+       │                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    17 │     }
+    18 │   }
+  
+  i Unsafe fix: Use a template literal.
+  
+    14 14 │       const content = fs.readFileSync(p, 'utf8');
+    15 15 │       if (!content.includes('import { z } from')) {
+    16    │ - ······fs.writeFileSync(p,·`import·{·z·}·from·'zod';\n`·+·content);
+       16 │ + ······fs.writeFileSync(p,·`import·{·z·}·from·'zod';\n${content}`);
+    17 17 │       }
+    18 18 │     }
+  
+
+.\lib\data\planning-store.ts:565:23 suppressions/unused ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Suppression comment has no effect. Remove the suppression or make sure you are suppressing the correct rule.
+  
+    563 │                       if (micro.id !== microId) return micro;
+    564 │                       // Cap inferior: 2 días por microciclo
+  > 565 │                       // biome-ignore lint/suspicious/noExplicitAny: Temporary fix for TS error
+        │                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    566 │                       if (micro.days.length <= 2) return micro as any;
+    567 │                       const filtered = micro.days.filter((d) => d.id !== dayId);
+  
+
+.\shared\ui\primitives\otp-input.tsx:108:18 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    106 │         return (
+    107 │           <input
+  > 108 │             key={i}
+        │                  ^
+    109 │             ref={(el) => {
+    110 │               inputsRef.current[i] = el;
+  
+  i This is the source of the key value.
+  
+    102 │   return (
+    103 │     <div className="flex gap-3" role="group" aria-describedby={ariaDescribedBy}>
+  > 104 │       {Array.from({ length }).map((_, i) => {
+        │                                       ^
+    105 │         const filled = Boolean(chars[i]?.trim());
+    106 │         return (
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\shared\ui\primitives\auto-skeleton.tsx:61:34 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    59 │         <div className="grid grid-cols-7 gap-3">
+    60 │           {Array.from({ length: 7 }).map((_, c) => (
+  > 61 │             <Skeleton key={`ch-${c}`} className="h-4 w-full rounded" />
+       │                                  ^
+    62 │           ))}
+    63 │         </div>
+  
+  i This is the source of the key value.
+  
+    58 │         </div>
+    59 │         <div className="grid grid-cols-7 gap-3">
+  > 60 │           {Array.from({ length: 7 }).map((_, c) => (
+       │                                              ^
+    61 │             <Skeleton key={`ch-${c}`} className="h-4 w-full rounded" />
+    62 │           ))}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\shared\ui\primitives\auto-skeleton.tsx:67:26 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    65 │           {Array.from({ length: 14 }).map((_, i) => (
+    66 │             <div
+  > 67 │               key={`cc-${i}`}
+       │                          ^
+    68 │               className="space-y-2 p-3 rounded-xl border border-[color:var(--color-border-soft)]/60 bg-[var(--color-surface-card)]"
+    69 │             >
+  
+  i This is the source of the key value.
+  
+    63 │         </div>
+    64 │         <div className="grid grid-cols-7 gap-3 pt-2">
+  > 65 │           {Array.from({ length: 14 }).map((_, i) => (
+       │                                               ^
+    66 │             <div
+    67 │               key={`cc-${i}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\shared\ui\primitives\auto-skeleton.tsx:131:33 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    129 │         <div className="flex gap-4 pb-3 border-b border-[color:var(--color-border-soft)]">
+    130 │           {Array.from({ length: cols }).map((_, c) => (
+  > 131 │             <Skeleton key={`h-${c}`} className="h-4 flex-1" />
+        │                                 ^
+    132 │           ))}
+    133 │         </div>
+  
+  i This is the source of the key value.
+  
+    128 │       >
+    129 │         <div className="flex gap-4 pb-3 border-b border-[color:var(--color-border-soft)]">
+  > 130 │           {Array.from({ length: cols }).map((_, c) => (
+        │                                                 ^
+    131 │             <Skeleton key={`h-${c}`} className="h-4 flex-1" />
+    132 │           ))}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\shared\ui\primitives\auto-skeleton.tsx:136:23 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    134 │         {Array.from({ length: rows }).map((_, r) => (
+    135 │           <div
+  > 136 │             key={`r-${r}`}
+        │                       ^
+    137 │             className="flex gap-4 py-2 border-b border-[color:var(--color-border-soft)]/50 last:border-b-0"
+    138 │           >
+  
+  i This is the source of the key value.
+  
+    132 │           ))}
+    133 │         </div>
+  > 134 │         {Array.from({ length: rows }).map((_, r) => (
+        │                                               ^
+    135 │           <div
+    136 │             key={`r-${r}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\shared\ui\primitives\auto-skeleton.tsx:140:40 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    138 │           >
+    139 │             {Array.from({ length: cols }).map((_, c) => (
+  > 140 │               <Skeleton key={`c-${r}-${c}`} className="h-3.5 flex-1" />
+        │                                        ^
+    141 │             ))}
+    142 │           </div>
+  
+  i This is the source of the key value.
+  
+    137 │             className="flex gap-4 py-2 border-b border-[color:var(--color-border-soft)]/50 last:border-b-0"
+    138 │           >
+  > 139 │             {Array.from({ length: cols }).map((_, c) => (
+        │                                                   ^
+    140 │               <Skeleton key={`c-${r}-${c}`} className="h-3.5 flex-1" />
+    141 │             ))}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\shared\ui\primitives\auto-skeleton.tsx:153:26 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    151 │         {Array.from({ length: items }).map((_, i) => (
+    152 │           <div
+  > 153 │             key={`item-${i}`}
+        │                          ^
+    154 │             className="flex items-center gap-3.5 p-3.5 rounded-[var(--radius-md)] border border-[color:var(--color-border-soft)] bg-[var(--color-surface-card)]"
+    155 │           >
+  
+  i This is the source of the key value.
+  
+    149 │     return (
+    150 │       <div role="status" aria-label="Cargando lista..." className={cn('space-y-3', className)}>
+  > 151 │         {Array.from({ length: items }).map((_, i) => (
+        │                                                ^
+    152 │           <div
+    153 │             key={`item-${i}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\shared\ui\primitives\auto-skeleton.tsx:171:30 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    169 │       <div role="status" aria-label="Cargando formulario..." className={cn('space-y-4', className)}>
+    170 │         {Array.from({ length: items }).map((_, i) => (
+  > 171 │           <div key={`field-${i}`} className="space-y-2">
+        │                              ^
+    172 │             <Skeleton className="h-3.5 w-28" />
+    173 │             <Skeleton className="h-10 w-full rounded-[var(--radius-md)]" />
+  
+  i This is the source of the key value.
+  
+    168 │     return (
+    169 │       <div role="status" aria-label="Cargando formulario..." className={cn('space-y-4', className)}>
+  > 170 │         {Array.from({ length: items }).map((_, i) => (
+        │                                                ^
+    171 │           <div key={`field-${i}`} className="space-y-2">
+    172 │             <Skeleton className="h-3.5 w-28" />
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+.\shared\ui\primitives\auto-skeleton.tsx:185:24 lint/suspicious/noArrayIndexKey ━━━━━━━━━━━━━━━━━━━━
+
+  ! Avoid using the index of an array as key property in an element.
+  
+    183 │       {Array.from({ length: lines }).map((_, i) => (
+    184 │         <Skeleton
+  > 185 │           key={`line-${i}`}
+        │                        ^
+    186 │           className={cn('h-4', i === lines - 1 && lines > 1 ? 'w-3/4' : 'w-full')}
+    187 │         />
+  
+  i This is the source of the key value.
+  
+    181 │   return (
+    182 │     <div role="status" aria-label="Cargando datos..." className={cn('space-y-2', className)}>
+  > 183 │       {Array.from({ length: lines }).map((_, i) => (
+        │                                              ^
+    184 │         <Skeleton
+    185 │           key={`line-${i}`}
+  
+  i The order of the items may change, and this also affects performances and component state.
+  
+  i Check the React documentation. 
+  
+
+Checked 1694 files in 1012ms. No fixes applied.
+Found 3 errors.
+Found 37 warnings.
+check ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+

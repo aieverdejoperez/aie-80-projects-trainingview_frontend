@@ -592,7 +592,7 @@ export function SessionDetailSesionesTab({
 
                       return (
                         <div
-                          key={idx}
+                          key={String(idx)}
                           className="grid grid-cols-[56px_1.4fr_repeat(7,1fr)_44px] items-center text-xs font-bold text-[color:var(--color-text-strong)] gap-2 py-2.5 transition hover:bg-[color:var(--color-surface)] rounded-xl px-1 text-center"
                         >
                           <span className="text-left font-extrabold tabular-nums text-[color:var(--color-text-strong)]">

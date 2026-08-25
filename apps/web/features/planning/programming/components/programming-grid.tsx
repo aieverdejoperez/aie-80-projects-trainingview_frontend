@@ -8,6 +8,7 @@ import type { ProgrammingDayCell, ProgrammingViewProps } from './programming-vie
 
 import { DayCell } from './programming-day-cell';
 import { SessionChip } from './programming-session-chip';
+import { WeekTimeGridBody } from './programming-week-grid';
 
 const WEEKDAY_NAMES = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 
@@ -164,7 +165,7 @@ function WeekDayColumn({
           isDragOver
             ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] ring-2 ring-[color:var(--color-primary)]/50 scale-[1.01] shadow-md'
             : isSelected
-              ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-sm ring-1 ring-[color:var(--color-text-strong)]'
+              ? 'border-[color:var(--color-label)] bg-[color:var(--color-surface)] shadow-sm ring-1 ring-[color:var(--color-label)]'
               : cell.isToday
                 ? 'border-[color:var(--color-primary)] bg-[color:var(--color-surface)] shadow-2xs'
                 : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] hover:border-[color:var(--color-label)]',
@@ -285,150 +286,6 @@ function WeekDayColumn({
   );
 }
 
-function DayTimeline({
-  cell,
-  dayDetail,
-  onSelectDay,
-  onCreate,
-  onCreateFromTemplate,
-  onOpenSession,
-  onMoveEvent,
-  onSelectActivity,
-  selectedActivityId,
-  onDeleteEvent,
-  onDuplicateEvent,
-}: {
-  cell: ProgrammingDayCell;
-  dayDetail: ProgrammingViewProps['dayDetail'];
-  onSelectDay: (dateISO: string) => void;
-  onCreate: (dateISO?: string) => void;
-  onCreateFromTemplate?: (templateId: string, dateISO: string) => void;
-  onOpenSession: (sessionId: string) => void;
-  onMoveEvent?: (eventId: string, targetDateISO: string) => void;
-  onSelectActivity?: (activityId: string | null) => void;
-  selectedActivityId?: string | null;
-  onDeleteEvent?: (eventId: string) => void;
-  onDuplicateEvent?: (eventId: string) => void;
-}) {
-  const HOUR_HEIGHT = 60; // px per hour
-  const hours = Array.from({ length: 24 });
-  const [isDragOver, setIsDragOver] = useState(false);
-
-  return (
-    <div className="flex flex-col w-full h-full border border-[color:var(--color-border)] rounded-[12px] bg-[color:var(--color-surface)] overflow-y-auto">
-      <div
-        className={cn(
-          'relative min-w-[600px] flex-1',
-          isDragOver &&
-            'bg-[color:var(--color-primary-soft)] ring-2 ring-[color:var(--color-primary)]/50',
-        )}
-        style={{ height: `${24 * HOUR_HEIGHT}px` }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (e.dataTransfer.types.includes('application/json')) {
-            e.dataTransfer.dropEffect = 'copy';
-          } else {
-            e.dataTransfer.dropEffect = 'move';
-          }
-        }}
-        onDragEnter={() => setIsDragOver(true)}
-        onDragLeave={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-            setIsDragOver(false);
-          }
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          setIsDragOver(false);
-
-          try {
-            const jsonStr = e.dataTransfer.getData('application/json');
-            if (jsonStr) {
-              const data = JSON.parse(jsonStr);
-              if (data.type === 'library-item' && data.item) {
-                onCreateFromTemplate?.(data.item.id, cell.dateISO);
-                return;
-              }
-            }
-          } catch {}
-
-          const eventId = e.dataTransfer.getData('text/plain');
-          if (eventId) {
-            onMoveEvent?.(eventId, cell.dateISO);
-          }
-        }}
-        onClick={() => {
-          onSelectDay(cell.dateISO);
-          onSelectActivity?.(null);
-        }}
-      >
-        {/* Lóneas de horas y etiquetas */}
-        {hours.map((_, i) => (
-          <div
-            key={`hour-${i}`}
-            className="absolute w-full border-b border-[color:var(--color-border-soft)] flex items-start"
-            style={{ top: `${i * HOUR_HEIGHT}px`, height: `${HOUR_HEIGHT}px` }}
-          >
-            <div className="w-[60px] text-right pr-4 text-xs font-semibold text-[color:var(--color-text-muted)] -mt-2">
-              {i.toString().padStart(2, '0')}:00
-            </div>
-            <div
-              className="flex-1 h-full cursor-pointer hover:bg-[color:var(--color-surface-muted)]/50 transition-colors"
-              onClick={(e) => {
-                e.stopPropagation();
-                // Opcionalmente se podría usar la Y para inicializar una hora
-                onCreate(cell.dateISO);
-              }}
-            />
-          </div>
-        ))}
-
-        {/* Eventos / Chips */}
-        {cell.chips.map((chip, idx) => {
-          const startDate = new Date(chip.startAtUtc);
-          const localHour = startDate.getHours();
-          const localMin = startDate.getMinutes();
-          // Top position calculated by hour and minutes
-          const topPx = localHour * HOUR_HEIGHT + (localMin / 60) * HOUR_HEIGHT;
-          // Height calculated by duration, min 30px so it's clickable
-          const duration = chip.durationMin || 60;
-          const heightPx = Math.max((duration / 60) * HOUR_HEIGHT, 30);
-
-          return (
-            <div
-              key={chip.eventId || idx}
-              className="absolute left-[70px] right-[20px] p-0.5"
-              style={{
-                top: `${topPx}px`,
-                height: `${heightPx}px`,
-              }}
-            >
-              <div className="h-full shadow-sm hover:shadow-md transition-shadow [&>div]:h-full [&>div>div]:h-full">
-                <SessionChip
-                  chip={chip}
-                  isSelected={cell.isSelected}
-                  isActivitySelected={
-                    selectedActivityId != null &&
-                    (selectedActivityId === chip.activityId || selectedActivityId === chip.eventId)
-                  }
-                  dayDetail={dayDetail}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectDay(cell.dateISO);
-                    onSelectActivity?.(chip.activityId ?? chip.eventId);
-                  }}
-                  onOpenSession={onOpenSession}
-                  onSelectActivity={onSelectActivity}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 const WEEKDAY_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
 function DaySelector({
@@ -452,8 +309,8 @@ function DaySelector({
             className={cn(
               'flex flex-col items-center justify-center p-2 rounded-full gap-2 transition-all min-w-[64px]',
               isSelected
-                ? 'bg-[color:var(--color-border-strong)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-text-muted)]'
-                : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border-soft)]',
+                ? 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-label)] shadow-sm'
+                : 'bg-transparent text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] border-[1.5px] border-transparent',
             )}
           >
             <span className="text-xs font-semibold">{WEEKDAY_SHORT[index]}</span>
@@ -493,6 +350,7 @@ export function MonthGrid({
   onNextPeriod,
   onDeleteEvent,
   onDuplicateEvent,
+  onResizeEvent,
 }: {
   grid: ProgrammingViewProps['monthGrid'];
   dayDetail: ProgrammingViewProps['dayDetail'];
@@ -510,6 +368,7 @@ export function MonthGrid({
   onNextPeriod?: () => void;
   onDeleteEvent?: (eventId: string) => void;
   onDuplicateEvent?: (eventId: string) => void;
+  onResizeEvent?: (eventId: string, startAtUtc: string, durationMin: number) => void;
 }) {
   const isWeek = activeView === 'week';
 
@@ -534,19 +393,18 @@ export function MonthGrid({
           selectedDate={currentDay.dateISO}
           onSelectDay={onSelectDay}
         />
-        <DayTimeline
-          cell={currentDay}
-          dayDetail={dayDetail}
-          onSelectDay={onSelectDay}
-          onCreate={onCreate}
-          onCreateFromTemplate={onCreateFromTemplate}
-          onOpenSession={onOpenSession}
-          onMoveEvent={onMoveEvent}
-          onSelectActivity={onSelectActivity}
-          selectedActivityId={selectedActivityId}
-          onDeleteEvent={onDeleteEvent}
-          onDuplicateEvent={onDuplicateEvent}
-        />
+        <div className="flex-1 overflow-y-auto min-h-0 bg-[color:var(--color-surface)] border border-[color:var(--color-border-soft)] rounded-xl">
+          <WeekTimeGridBody
+            week={[currentDay]}
+            hourHeight={60}
+            onSelectDay={onSelectDay}
+            onCreateFromTemplate={onCreateFromTemplate}
+            onOpenSession={onOpenSession}
+            onMoveEvent={onMoveEvent}
+            onResizeEvent={onResizeEvent}
+            selectedActivityId={selectedActivityId}
+          />
+        </div>
       </div>
     );
   }

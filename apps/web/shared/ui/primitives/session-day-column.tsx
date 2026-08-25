@@ -64,9 +64,7 @@ export function SessionDayColumn({
       {...rest}
       className={cn(
         BOX[density],
-        selected
-          ? 'border-[color:var(--color-surface-inverse)]'
-          : 'border-[color:var(--color-card-border)]',
+        selected ? 'border-[color:var(--color-label)]' : 'border-[color:var(--color-card-border)]',
         muted ? 'opacity-40 grayscale-[0.2]' : 'opacity-100',
         dropActive &&
           'bg-[color:var(--color-surface-muted)]/80 border-[color:var(--color-surface-inverse)] border-dashed',
