@@ -1,6 +1,8 @@
 // figma-frame: /auth/sign-up
 'use client';
 
+import { AthleteBackdrop } from '@/components/auth/athlete-backdrop';
+
 // import type { RegisterProps } from './register-view-props';
 import { ROUTES } from '@/lib/routes/gen';
 // WIZARD POR FASES — Paso 1 "Crea tu cuenta" (R002.C006). Fiel a Figma 16023:17904.
@@ -24,7 +26,6 @@ import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { differenceInYears } from 'date-fns';
 import { Eye, EyeOff, Zap } from 'lucide-react';
-import Image from 'next/image';
 import { useId, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
@@ -157,13 +158,8 @@ export function RegisterView(props: RegisterViewProps) {
       className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba. */}
-      <Image
-        src="/auth-hero-performance.jpg"
-        alt=""
-        aria-hidden
-        width={480}
-        height={460}
-        priority
+      <AthleteBackdrop
+        variant="mobile"
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[460px] w-full select-none object-cover object-top opacity-10 grayscale lg:hidden"
       />
 
@@ -172,11 +168,8 @@ export function RegisterView(props: RegisterViewProps) {
         className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-mobile-y)] pb-[var(--space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <Image
-          src="/auth-hero-performance.jpg"
-          alt=""
-          fill
-          priority
+        <AthleteBackdrop
+          variant="desktop"
           sizes="50vw"
           className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />

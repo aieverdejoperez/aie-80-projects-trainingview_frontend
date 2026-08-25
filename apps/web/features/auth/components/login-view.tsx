@@ -1,4 +1,6 @@
 'use client';
+
+import { AthleteBackdrop } from '@/components/auth/athlete-backdrop';
 // figma-frame: /auth/login
 
 import { ROUTES } from '@/lib/routes/gen';
@@ -32,7 +34,6 @@ import { AUTH_DICTIONARIES } from '@/lib/i18n/dictionaries/auth';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
 import { Eye, EyeOff, Lock, Zap } from 'lucide-react';
-import Image from 'next/image';
 import { useState } from 'react';
 
 import {
@@ -91,13 +92,8 @@ export function LoginView(props: LoginViewProps) {
     >
       {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba (Figma 9405),
           sobre superficie blanca continua. En desktop la foto vive en el hero. */}
-      <Image
-        src="/auth-hero-performance.jpg"
-        alt=""
-        aria-hidden
-        width={480}
-        height={460}
-        priority
+      <AthleteBackdrop
+        variant="mobile"
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[460px] w-full select-none object-cover object-top opacity-10 grayscale lg:hidden"
       />
 
@@ -107,11 +103,8 @@ export function LoginView(props: LoginViewProps) {
         data-component-id="CMP-AUTH-v2-Hero"
       >
         {/* Foto del hero — solo DESKTOP (en móvil usa el backdrop superior) */}
-        <Image
-          src="/auth-hero-performance.jpg"
-          alt=""
-          fill
-          priority
+        <AthleteBackdrop
+          variant="desktop"
           sizes="50vw"
           className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />
