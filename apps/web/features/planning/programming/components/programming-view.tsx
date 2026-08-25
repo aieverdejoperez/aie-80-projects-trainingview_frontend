@@ -383,7 +383,15 @@ export function ProgrammingView(props: ProgrammingViewProps) {
                         {
                           contextElement: selectedSessionDetail ? (
                             <div className="pointer-events-none mb-1">
-                              <SessionRow session={selectedSessionDetail} onOpen={() => {}} />
+                              {/* `pointer-events-none` en el contenedor: esta fila es la vista previa que
+                                  acompaña al menú, no se puede pulsar. El handler es obligatorio
+                                  por el tipo de la prop y nunca llega a ejecutarse. */}
+                              <SessionRow
+                                session={selectedSessionDetail}
+                                onOpen={() => {
+                                  /* inalcanzable: la vista previa no recibe eventos */
+                                }}
+                              />
                             </div>
                           ) : undefined,
                         },

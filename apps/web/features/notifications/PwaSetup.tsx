@@ -6,9 +6,16 @@ export function PwaSetup() {
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
+        // Los dos manejadores estaban vacíos. Si el registro fallaba —fichero no servido,
+        // ámbito equivocado, navegador con el almacenamiento bloqueado— la app se quedaba
+        // sin PWA y sin notificaciones, y no había NADA en ningún sitio que lo dijera.
         navigator.serviceWorker.register('/sw.js').then(
-          (registration) => {},
-          (err) => {},
+          (registration) => {
+            console.info('[pwa] service worker registrado en', registration.scope);
+          },
+          (err) => {
+            console.error('[pwa] no se ha podido registrar el service worker', err);
+          },
         );
       });
 

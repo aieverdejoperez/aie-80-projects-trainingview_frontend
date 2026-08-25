@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { noop } from '@/tests/shared/noop';
 import { type PersistMigration, safeMigrate } from './safe-persist';
 
 const KEY = 'tv:test-store:v1';
@@ -87,7 +88,7 @@ describe('safeMigrate', () => {
   });
 
   it('una migración que lanza → defaults ({}), sin propagar la excepción', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const spy = vi.spyOn(console, 'error').mockImplementation(noop);
     const boom: PersistMigration = () => {
       throw new Error('boom');
     };

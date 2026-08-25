@@ -126,7 +126,12 @@ export function TwoFactorPanel() {
     setSetupError(null);
     try {
       await refreshEnrollment();
-    } catch {}
+    } catch (error) {
+      // Este catch estaba VACÍO, y era el peor de los tres de este fichero: si el alta del
+      // segundo factor fallaba, el botón «Configurar» no hacía absolutamente nada — ni QR,
+      // ni error, ni spinner. Desde fuera es indistinguible de un botón roto.
+      setSetupError(getSetupErrorMessage(await normalizeApiError(error)));
+    }
   }
 
   async function handleVerify() {
@@ -146,7 +151,11 @@ export function TwoFactorPanel() {
         try {
           await refreshEnrollment({ keepMessage: nextMessage });
           return;
-        } catch {}
+        } catch {
+          // Deliberado, y aquí sí: el alta caducó, se ha intentado renovar y la renovación
+          // también ha fallado. No se pisa el error con otro; se deja caer al
+          // `setSetupError(nextMessage)` de abajo, que es el motivo real que vio el usuario.
+        }
       }
       setSetupError(nextMessage);
     }
@@ -156,6 +165,7 @@ export function TwoFactorPanel() {
     const r = await regenerate.mutateAsync();
     setCodes(r.recovery_codes);
     setConfirmed(false);
+    setSetupError(null);
     setStage('codes');
   }
 
@@ -175,7 +185,13 @@ export function TwoFactorPanel() {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       },
-      () => {},
+      () => {
+        // El navegador puede denegar el permiso de portapapeles (o no tenerlo en un
+        // contexto sin HTTPS). Antes eso dejaba el botón mudo y el usuario se quedaba
+        // creyendo que tenía los códigos copiados. Ahora se le dice que los copie a mano:
+        // son códigos de recuperación, perderlos es quedarse fuera de la cuenta.
+        setSetupError('No se ha podido copiar. Cópialos a mano o descárgalos.');
+      },
     );
   }
 
@@ -260,6 +276,14 @@ export function TwoFactorPanel() {
               </Text>
             </div>
           </div>
+
+          {/* El alta del segundo factor puede fallar (red caída, sesión expirada, backend).
+              Sin este aviso el botón de abajo se quedaba mudo: ver `handleConfigure`. */}
+          {setupError && (
+            <Text as="p" role="alert" size="xs" weight="medium" tone="danger">
+              {setupError}
+            </Text>
+          )}
 
           <div className="flex items-center justify-end">
             <Button
@@ -390,6 +414,15 @@ export function TwoFactorPanel() {
               </span>
             ))}
           </div>
+
+          {/* Mismo motivo: si el portapapeles se deniega, el usuario tiene que enterarse.
+              Son códigos de recuperación — creer que los tienes copiados y no tenerlos es
+              quedarse fuera de la cuenta. */}
+          {setupError && (
+            <Text as="p" role="alert" size="xs" weight="medium" tone="danger">
+              {setupError}
+            </Text>
+          )}
 
           <div className="flex flex-wrap gap-2">
             <Button

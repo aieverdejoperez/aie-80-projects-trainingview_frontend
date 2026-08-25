@@ -6,8 +6,21 @@ import { useMemo, useState } from 'react';
 import type { SessionTelemetryRangeArgs } from '../session-detail-ui-mock';
 import type { SessionDetailDto } from '../session-detail-ui-types';
 // import { useSessionTelemetryRange } from '../../api/use-session-telemetry-range';
+// AVISO: esto NO es un hook, es un tapón. La pestaña «Gráfica» no calcula nada.
+//
+// El hook de verdad existe en `../../api/use-session-telemetry-range.ts` (la línea de
+// arriba, comentada), pero pega contra `POST /api/v1/sessions/{id}/telemetry/range-analysis`
+// y ESE ENDPOINT NO EXISTE en el backend — comprobado con un barrido de todos los `Map*`
+// de `backend/src/Apps/AppApi/Endpoints`, que solo tiene POST/GET/PATCH de
+// `training-sessions` y ningún `telemetry/range-analysis`.
+//
+// Se deja el tapón, no se activa el hook real: cambiarlo ahora solo convertiría un
+// silencio en un 404 silencioso. Cuando el backend publique el endpoint, se borra este
+// bloque y se descomenta el import.
 const useSessionTelemetryRange = () => ({
-  mutate: (_args?: SessionTelemetryRangeArgs) => {},
+  mutate: (_args?: SessionTelemetryRangeArgs) => {
+    /* sin backend al que llamar */
+  },
   isPending: false,
 });
 

@@ -286,7 +286,6 @@ export interface ProgrammingViewProps {
   /** Cambia el tab de vista (Programación | Semana | Mes). */
   onChangeTab: (tab: ProgrammingViewTab) => void;
   /** Abre/togglea el filtro de deporte (estado local hasta que haya backend). */
-  onToggleSportFilter: () => void;
   /** Selecciona un día de la grid (alimenta el sidebar). */
   onSelectDay: (dateISO: string) => void;
   /** Abre el detalle de una sesión del sidebar. */

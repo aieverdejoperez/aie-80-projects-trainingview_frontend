@@ -267,7 +267,12 @@ export function usePlanningPersistence(): PlanningPersistence {
     const timer = setInterval(() => {
       const { isDirty: dirty } = usePlanningCreatorStore.getState();
       if (dirty && !updatePlan.isPending) {
-        savePlan({ isAutoSave: true }).catch(() => {});
+        savePlan({ isAutoSave: true }).catch(() => {
+          // El error no se pierde: `savePlan` llama a `fail(error)` antes de relanzarlo, y
+          // eso es lo que alimenta el `lastError` que devuelve este hook y que la pantalla
+          // pinta. Este `.catch` está solo para que el rechazo tenga dueño y no salte como
+          // «unhandled rejection» en la consola del usuario.
+        });
       }
     }, 60000);
     return () => clearInterval(timer);
@@ -279,7 +284,12 @@ export function usePlanningPersistence(): PlanningPersistence {
       const { active: current, isDirty: dirty } = usePlanningCreatorStore.getState();
       // El closure captura un planId antiguo: no guardar el árbol de otro plan sobre él
       if (dirty && current.id === planId) {
-        savePlan({ isAutoSave: true }).catch(() => {});
+        savePlan({ isAutoSave: true }).catch(() => {
+          // El error no se pierde: `savePlan` llama a `fail(error)` antes de relanzarlo, y
+          // eso es lo que alimenta el `lastError` que devuelve este hook y que la pantalla
+          // pinta. Este `.catch` está solo para que el rechazo tenga dueño y no salte como
+          // «unhandled rejection» en la consola del usuario.
+        });
       }
     };
   }, [planId]);

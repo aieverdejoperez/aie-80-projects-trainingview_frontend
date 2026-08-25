@@ -9,6 +9,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { noop } from '@/tests/shared/noop';
 import { clearAdapters, enqueue, flush, registerAdapter } from './batch';
 import type { EventAdapter, EventPayload } from './types';
 
@@ -185,7 +186,7 @@ describe('batch queue + flush', () => {
         throw new Error('boom');
       };
       // Silenciamos el console.error del path no-production para no contaminar el output.
-      const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const errSpy = vi.spyOn(console, 'error').mockImplementation(noop);
 
       registerAdapter(failing);
       registerAdapter(survivor);

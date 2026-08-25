@@ -135,7 +135,11 @@ export function collectDeviceTelemetry(): DeviceTelemetryData {
     try {
       localStorage.setItem(STORAGE_KEYS.INSTALLED_AT, installedAt);
       localStorage.setItem(STORAGE_KEYS.INSTALLATION_SOURCE, installationSource);
-    } catch {}
+    } catch {
+      // En ventana privada, con las cookies de terceros bloqueadas o con la cuota llena,
+      // `setItem` lanza. Es telemetría de instalación: perderla no le cambia nada a quien
+      // está usando la app, y avisarle de esto sería ruido puro.
+    }
   }
 
   const pushEndpoint =
@@ -226,5 +230,8 @@ export function registerPushEndpoint(endpoint: string) {
   try {
     localStorage.setItem(STORAGE_KEYS.PUSH_ENDPOINT, endpoint);
     syncDeviceTelemetry(true);
-  } catch {}
+  } catch {
+    // Mismo motivo que arriba: almacenamiento no disponible. La suscripción push sigue
+    // viva en el navegador; lo único que se pierde es poder identificarla desde aquí.
+  }
 }
