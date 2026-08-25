@@ -307,11 +307,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html className={`${montserrat.variable} ${hankenGrotesk.variable}`} lang={locale}>
       <head>
-        <script
-          type="application/ld+json"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: Needed for schema.org
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaOrg) }}
-        />
+        <script type="application/ld+json">{JSON.stringify(schemaOrg)}</script>
       </head>
       <body>
         <NuqsAdapter>
