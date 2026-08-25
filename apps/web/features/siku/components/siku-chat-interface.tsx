@@ -11,8 +11,7 @@ import type {
   SikuSurface,
 } from '@tv/siku-contracts';
 import { Send, StopCircle } from 'lucide-react';
-import type React from 'react';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useLocalSikuStream } from '../api/queries/use-local-siku-stream';
@@ -62,6 +61,69 @@ const renderContent = (content: SikuMessage['content']) => {
   }
   return null;
 };
+
+const ChatMessageItem = memo(
+  ({ message }: { message: SikuMessage }) => (
+    <div className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+      <div
+        className={`rounded-2xl px-3 md:px-4 py-2 md:py-2.5 max-w-[90%] md:max-w-[85%] text-[13px] md:text-sm relative group ${
+          message.role === 'user'
+            ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] rounded-tr-sm'
+            : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] rounded-tl-sm shadow-sm'
+        }`}
+      >
+        {renderContent(message.content)}
+        {message.role === 'assistant' && (
+          <div className="absolute -bottom-6 left-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+            <button
+              title="Buena respuesta"
+              type="button"
+              onClick={() => {
+                if (typeof navigator !== 'undefined' && navigator.onLine) {
+                  const serviceUrl =
+                    process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+                  fetch(`${serviceUrl}/api/siku/feedback`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      turnId: message.id || 'unknown',
+                      feedbackValue: 1,
+                    }),
+                  }).catch(console.error);
+                }
+              }}
+              className="text-[color:var(--color-text-faint)] hover:text-green-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
+            >
+              <Icon name="check" size={13} />
+            </button>
+            <button
+              title="Mala respuesta o alucinación"
+              type="button"
+              onClick={() => {
+                if (typeof navigator !== 'undefined' && navigator.onLine) {
+                  const serviceUrl =
+                    process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+                  fetch(`${serviceUrl}/api/siku/feedback`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      turnId: message.id || 'unknown',
+                      feedbackValue: -1,
+                    }),
+                  }).catch(console.error);
+                }
+              }}
+              className="text-[color:var(--color-text-faint)] hover:text-red-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
+            >
+              <Icon name="x" size={13} />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  ),
+  (prev, next) => prev.message === next.message
+);
 
 export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   const router = useLocalizedRouter();
@@ -359,66 +421,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
           displayMessages
             .filter((m) => m.role !== 'tool')
             .map((m, i) => (
-              <div
-                key={i}
-                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`rounded-2xl px-3 md:px-4 py-2 md:py-2.5 max-w-[90%] md:max-w-[85%] text-[13px] md:text-sm relative group ${
-                    m.role === 'user'
-                      ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)] rounded-tr-sm'
-                      : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] border border-[color:var(--color-border-soft)] rounded-tl-sm shadow-sm'
-                  }`}
-                >
-                  {renderContent(m.content)}
-                  {m.role === 'assistant' && (
-                    <div className="absolute -bottom-6 left-0 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                      <button
-                        title="Buena respuesta"
-                        onClick={() => {
-                          if (typeof navigator !== 'undefined' && navigator.onLine) {
-                            const serviceUrl =
-                              process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
-                            fetch(`${serviceUrl}/api/siku/feedback`, {
-                              method: 'POST',
-                              headers: { 'Content-Type': 'application/json' },
-                              body: JSON.stringify({
-                                turnId: m.id || 'unknown',
-                                feedbackValue: 1,
-                              }),
-                            }).catch(console.error);
-                          } else {
-                          }
-                        }}
-                        className="text-[color:var(--color-text-faint)] hover:text-green-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
-                      >
-                        <Icon name="check" size={13} />
-                      </button>
-                      <button
-                        title="Mala respuesta o alucinación"
-                        onClick={() => {
-                          if (typeof navigator !== 'undefined' && navigator.onLine) {
-                            const serviceUrl =
-                              process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
-                            fetch(`${serviceUrl}/api/siku/feedback`, {
-                              method: 'POST',
-                              headers: { 'Content-Type': 'application/json' },
-                              body: JSON.stringify({
-                                turnId: m.id || 'unknown',
-                                feedbackValue: -1,
-                              }),
-                            }).catch(console.error);
-                          } else {
-                          }
-                        }}
-                        className="text-[color:var(--color-text-faint)] hover:text-red-500 bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] rounded px-1.5 py-0.5 text-[10px]"
-                      >
-                        <Icon name="x" size={13} />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <ChatMessageItem key={i} message={m} />
             ))
         )}
 
