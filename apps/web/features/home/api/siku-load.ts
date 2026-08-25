@@ -15,7 +15,6 @@
 // features/siku/api/*: se duplica deliberadamente en este bounded context.
 
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import { type AthleteLoad, AthleteLoadIngestSchema } from '@tv/siku-contracts';
 import type { HomeStat, HomeTrainingLoad } from './contracts/dashboard.contract';
 
@@ -118,4 +117,3 @@ export function deriveAthleteLoad(trainingLoad: HomeTrainingLoad, stats?: HomeSt
     last_session: null,
   };
 }
-

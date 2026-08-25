@@ -547,14 +547,23 @@ function ProgrammingBoard({
   }, [effectiveOpenedSessionId, deduplicatedEvents]);
 
   const activeCalendarSports = useMemo(() => {
-    const sports = new Set<string>();
+    const sportsMap = new Map<
+      string,
+      { sportId: string; label: string; colorHex: string | null }
+    >();
     for (const ev of filteredEvents) {
       const presentation = presentationOf(ev, resolveSportPresentation);
-      if (presentation.sportId) {
-        sports.add(presentation.sportId);
+      if (presentation.sportId && presentation.sportLabel) {
+        if (!sportsMap.has(presentation.sportId)) {
+          sportsMap.set(presentation.sportId, {
+            sportId: presentation.sportId,
+            label: presentation.sportLabel,
+            colorHex: presentation.sportColor,
+          });
+        }
       }
     }
-    return Array.from(sports);
+    return Array.from(sportsMap.values());
   }, [filteredEvents, resolveSportPresentation]);
 
   const deleteActivityMutation = useDeleteActivityMutation();

@@ -247,10 +247,11 @@ async function main() {
 
   for (const [file, items] of byFile) {
     for (const v of items) {
-      const tag = v.severity === 'ERROR' ? `${RED}ERROR${RESET}` : `${YELLOW}WARN ${RESET}`;
+      console.log(v.severity, v.file, v.line, v.message, v.match);
     }
   }
 
+  console.log('STATS: ', stats);
   if (stats.errors > 0) {
     process.exit(1);
   }

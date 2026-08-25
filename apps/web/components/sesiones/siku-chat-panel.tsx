@@ -5,7 +5,8 @@
 // Sugerencias rápidas (chips) cuando el chat está vacío.
 
 import { sendSikuFeedback } from '@/features/siku/api/feedback';
-import { useSikuStream } from '@/features/siku/api/queries';
+import { useLocalSikuStream } from '@/features/siku/api/queries/use-local-siku-stream';
+import { useSikuStream } from '@/features/siku/api/queries/use-siku-stream';
 import { SikuConfirmModal } from '@/features/siku/components/siku-confirm-modal';
 import { executeFrontendTool } from '@/features/siku/tool-bridge';
 import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
@@ -246,11 +247,65 @@ export function SikuChatPanel({
     ],
   );
 
-  const sikuStream = useSikuStream({
+  const [isLocalMode, setIsLocalMode] = useState(false);
+  const [localGpuFailed, setLocalGpuFailed] = useState(false);
+  const [isWebGPUSupported, setIsWebGPUSupported] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    async function checkGPU() {
+      if (typeof navigator !== 'undefined' && (navigator as any).gpu) {
+        try {
+          const adapter = await (navigator as any).gpu.requestAdapter();
+          setIsWebGPUSupported(!!adapter);
+        } catch {
+          setIsWebGPUSupported(false);
+          setIsLocalMode(false);
+        }
+      } else {
+        setIsWebGPUSupported(false);
+        setIsLocalMode(false);
+      }
+    }
+    void checkGPU();
+  }, []);
+
+  useEffect(() => {
+    const handleOffline = () => {
+      if (isWebGPUSupported !== false) setIsLocalMode(true);
+    };
+    window.addEventListener('offline', handleOffline);
+    if (typeof navigator !== 'undefined' && !navigator.onLine) handleOffline();
+    return () => window.removeEventListener('offline', handleOffline);
+  }, [isWebGPUSupported]);
+
+  const cloudStream = useSikuStream({
     surface: 'sesiones',
     buildContext,
     onFrontendTool,
   });
+
+  const localStream = useLocalSikuStream({
+    surface: 'sesiones',
+    buildContext,
+    enabled: isLocalMode,
+    onFrontendTool,
+  });
+
+  useEffect(() => {
+    if (localStream.error && isLocalMode && !localGpuFailed) {
+      setLocalGpuFailed(true);
+      setIsLocalMode(false);
+    }
+  }, [localStream.error, isLocalMode, localGpuFailed]);
+
+  useEffect(() => {
+    if (cloudStream.error && !isLocalMode) {
+      setIsLocalMode(true);
+    }
+  }, [cloudStream.error, isLocalMode]);
+
+  const sikuStream = isLocalMode ? localStream : cloudStream;
+
   getTurnIdRef.current = sikuStream.getLastTurnId;
 
   // [F1 §2.1 'accepted_with_edits'] Al guardar la sesión (save() → dirty pasa a false)
@@ -428,6 +483,23 @@ export function SikuChatPanel({
               <X className="h-3.5 w-3.5" />
             </button>
           )}
+        </div>
+      )}
+
+      {isLocalMode && localStream.isModelLoading && (
+        <div className="bg-blue-500/10 p-2 border-b border-blue-500/20 flex-shrink-0">
+          <div className="text-xs text-blue-500 text-center animate-pulse">
+            {localStream.modelLoadingProgress || 'Cargando modelo local en WebGPU...'}
+          </div>
+        </div>
+      )}
+
+      {isLocalMode && !localStream.isModelLoading && (
+        <div className="flex justify-center my-2 flex-shrink-0">
+          <div className="bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)] text-[color:var(--color-text-faint)] text-[10px] px-3 py-1.5 rounded-lg text-center max-w-[90%] shadow-sm leading-tight">
+            Siku está operando en Modo Sin Conexión (WebGPU). Las respuestas pueden presentar una
+            menor precisión.
+          </div>
         </div>
       )}
 

@@ -1,4 +1,3 @@
-import { env } from '@/lib/env';
 import { emptyAthleteMemoryFacts } from '@tv/siku-contracts';
 import { http, HttpResponse, bypass } from 'msw';
 
@@ -22,4 +21,3 @@ export const sikuMemoryHandlers = [
       .catch(() => new HttpResponse(null, { status: 200 }));
   }),
 ];
-
