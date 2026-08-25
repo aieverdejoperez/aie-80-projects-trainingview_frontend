@@ -1,20 +1,11 @@
 'use client';
-
-// programming-container.tsx — wiring estable de la pantalla programming (Figma 16893-16509).
-//
-// Concentra TODA la lógica de datos del programmingio SIN store local. Hay UN solo endpoint:
-//   - GET /activities/calendar → eventos del usuario en un rango UTC (useProgrammingViewQuery)
-// El detalle del día y el resumen se DERIVAN de ese array en cliente (`lib/programming-derive`):
-// ni el nodo Day ni el nodo Summary ni el multi-programmingio existen en el backend.
-// El tab de vista, el filtro de deporte y el día seleccionado son estado LOCAL.
-
-import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
 import { SikuGlobalPanel } from '@/components/sesiones/siku-global-panel';
 import { apiClient } from '@/lib/api/client';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import { useTrack } from '@/shared/analytics';
 import {
   normalizeSportCode,
@@ -497,17 +488,38 @@ function ProgrammingBoard({
     [activityVisibilityMutation, selectedActivityId],
   );
 
+  // Redirect old ?new=1 links to the assistant
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      const params = new URLSearchParams(searchParams);
+      params.delete('new');
+
+      const assistantPath = ROUTES.app.season.bySeason.sessions.create.assistant();
+      const targetPath = selectedSeason?.slug
+        ? assistantPath.replace('[seasonSlug]', selectedSeason.slug)
+        : assistantPath;
+
+      const queryStr = params.toString();
+      router.replace(`${targetPath}${queryStr ? `?${queryStr}` : ''}`);
+    }
+  }, [searchParams, router, selectedSeason?.slug]);
+
   const onCreate = useCallback(
     (dateISO?: string) => {
-      // Se PARTE de los parámetros actuales, no de un objeto vacío. Arrancando de cero
-      // se perdía el `?athlete=`: pulsar "+" para añadir una actividad deseleccionaba
-      // al atleta y la sesión acababa creándose en el programmingio del entrenador.
+      // Se PARTE de los parámetros actuales, no de un objeto vacío.
       const params = new URLSearchParams(search);
-      params.set('new', '1');
       if (dateISO) params.set('date', dateISO);
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+
+      const assistantPath = ROUTES.app.season.bySeason.sessions.create.assistant();
+      // Reemplazamos el token si tenemos selectedSeason, si no tiramos de la URL original
+      const targetPath = selectedSeason?.slug
+        ? assistantPath.replace('[seasonSlug]', selectedSeason.slug)
+        : assistantPath; // Fallback
+
+      const queryStr = params.toString();
+      router.push(`${targetPath}${queryStr ? `?${queryStr}` : ''}`);
     },
-    [router, pathname, search],
+    [router, search, selectedSeason?.slug],
   );
 
   const onChangeTab = useCallback(
@@ -792,37 +804,25 @@ function ProgrammingBoard({
         onCreateSession={(item) => {
           if (!item) return;
           const params = new URLSearchParams(search);
-          params.set('new', '1');
           params.set('templateId', item.id);
-          router.push(`${pathname}?${params.toString()}`, { scroll: false });
+
+          const assistantPath = ROUTES.app.season.bySeason.sessions.create.assistant();
+          const targetPath = selectedSeason?.slug
+            ? assistantPath.replace('[seasonSlug]', selectedSeason.slug)
+            : assistantPath;
+
+          const queryStr = params.toString();
+          router.push(`${targetPath}${queryStr ? `?${queryStr}` : ''}`);
         }}
       />
     ),
   };
-
-  const showNewSessionModal = searchParams.get('new') === '1';
-  const newSessionDate = searchParams.get('date') || todayISO;
-
-  const handleCloseNewSession = useCallback(() => {
-    const params = new URLSearchParams(search);
-    params.delete('new');
-    params.delete('date');
-    params.delete('templateId');
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [router, pathname, search]);
 
   const renderedView = <ProgrammingView {...viewProps} />;
 
   return (
     <>
       {renderedView}
-      {showNewSessionModal && (
-        <NewSessionModal
-          open={showNewSessionModal}
-          initialDate={newSessionDate}
-          onClose={handleCloseNewSession}
-        />
-      )}
       {openedSessionId && activeView !== 'month' && activeView !== 'week' && (
         <SessionDetailModal
           open={!!openedSessionId}
