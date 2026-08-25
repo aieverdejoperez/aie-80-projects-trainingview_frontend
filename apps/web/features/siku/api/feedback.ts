@@ -7,7 +7,6 @@
 // No pasa por apiClient (ky): es cross-origin al siku-service, igual que el stream.
 
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import { type FeedbackEvent, FeedbackEventSchema } from '@tv/siku-contracts';
 
 // Mismo fallback que use-siku-stream.ts / stream.handlers.ts (puerto dev del servicio).
@@ -46,4 +45,3 @@ export function sendSikuFeedback(draft: SikuFeedbackDraft): void {
     console.warn('[siku] feedback no enviado (ignorado):', err);
   });
 }
-

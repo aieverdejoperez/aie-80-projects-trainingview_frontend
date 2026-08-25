@@ -113,6 +113,7 @@ export function PricingSection() {
           type="button"
           role="switch"
           aria-checked={annual}
+          aria-label="Facturación anual"
           onClick={() => setAnnual((v) => !v)}
           className={`relative inline-flex h-6 w-11 items-center rounded-full border-2 transition-colors ${
             annual

@@ -18,7 +18,6 @@
 import { sendSikuFeedback } from '@/features/siku/api/feedback';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import type {
   SSEEvent,
   SikuContentBlock,
@@ -480,4 +479,3 @@ export function useSikuStream({
     getLastTurnId,
   };
 }
-

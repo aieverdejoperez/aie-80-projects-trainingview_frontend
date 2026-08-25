@@ -11,7 +11,6 @@
 // behavior, not observable from the client either way; what the client (and this mock)
 // cares about is the `tool_frontend` moment where the user has to confirm.
 
-import { env } from '@/lib/env';
 import { type SSEWriter, createSseResponse } from '@tv/siku-contracts';
 import { http, bypass } from 'msw';
 import streamGenerateFixture from './fixtures/stream-generate.json';
@@ -576,4 +575,3 @@ export const sikuStreamHandlers = [
     );
   }),
 ];
-

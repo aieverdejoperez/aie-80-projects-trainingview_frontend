@@ -135,7 +135,7 @@ export const FEATURED_POST: BlogPost = conMinutos({
   title: 'Por qué construimos SIKU desde cero en lugar de usar ChatGPT',
   excerpt:
     'Un modelo de propósito general entiende el lenguaje del entrenamiento, pero no razona sobre la carga. Esta es la diferencia, y por qué nos obligó a construir otra cosa.',
-  author: 'Marti Verdejo',
+  author: 'Laurent Olariu',
   date: '18 abril 2026',
   featured: true,
   sections: [
@@ -230,7 +230,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: '5 formas de pedirle a SIKU una sesión de triatlón que sirva',
     excerpt:
       'La diferencia entre una propuesta que aceptas tal cual y una que reescribes entera casi nunca está en el modelo: está en lo que le has contado.',
-    author: 'Marti Verdejo',
+    author: 'Laurent Olariu',
     date: '12 abril 2026',
     sections: [
       {

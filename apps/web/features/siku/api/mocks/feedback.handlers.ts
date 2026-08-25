@@ -7,7 +7,6 @@
 // schema and answers 202 (fire-and-forget contract) or 400. Persistence is server-side
 // only — nothing to mock beyond the acknowledgment.
 
-import { env } from '@/lib/env';
 import { http, HttpResponse, bypass } from 'msw';
 
 // Mismo fallback que use-siku-stream.ts / feedback.ts.
@@ -18,4 +17,3 @@ export const sikuFeedbackHandlers = [
     return fetch(bypass(request)).catch(() => new HttpResponse(null, { status: 202 }));
   }),
 ];
-

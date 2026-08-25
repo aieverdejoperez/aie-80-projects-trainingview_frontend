@@ -11,7 +11,6 @@
 //   ?__mock=missing-key  → 503 (beta sin ANTHROPIC_API_KEY — degradación tipada)
 //   ?__mock=rate-limit   → 429 con Retry-After (límite 20/día, §11)
 
-import { env } from '@/lib/env';
 import { SikuDailyResponseSchema } from '@tv/siku-contracts';
 import { http, HttpResponse, bypass } from 'msw';
 import dailyRecommendationFx from './fixtures/daily-recommendation.json';
@@ -53,4 +52,3 @@ export const sikuDailyHandlers = [
       .catch(() => HttpResponse.json(SikuDailyResponseSchema.parse(dailyRecommendationFx)));
   }),
 ];
-
