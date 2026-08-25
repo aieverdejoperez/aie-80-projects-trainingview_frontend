@@ -9,12 +9,64 @@ export async function GET() {
   const script = `// BUILD_VERSION: ${version}
 ${isMswEnabled ? "importScripts('/mockServiceWorker.js');" : ''}
 
+const CACHE_NAME = "tv-pwa-cache-${version}";
+
 self.addEventListener("install", () => {
 	self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-	event.waitUntil(clients.claim());
+	event.waitUntil(
+		caches.keys().then((cacheNames) => {
+			return Promise.all(
+				cacheNames.map((cache) => {
+					if (cache !== CACHE_NAME && cache.startsWith("tv-pwa-cache-")) {
+						return caches.delete(cache);
+					}
+				})
+			);
+		}).then(() => clients.claim())
+	);
+});
+
+self.addEventListener("fetch", (event) => {
+	const requestUrl = new URL(event.request.url);
+
+	// Excluir MSW y API
+	if (requestUrl.pathname.startsWith('/api/') || requestUrl.pathname.includes('mockServiceWorker')) {
+		return;
+	}
+
+	// Stale-While-Revalidate para estáticos y assets
+	if (requestUrl.pathname.startsWith('/_next/static/') || requestUrl.pathname.includes('/icon-')) {
+		event.respondWith(
+			caches.match(event.request).then((cachedResponse) => {
+				const fetchPromise = fetch(event.request).then((networkResponse) => {
+					caches.open(CACHE_NAME).then((cache) => {
+						cache.put(event.request, networkResponse.clone());
+					});
+					return networkResponse;
+				}).catch(() => {});
+				
+				return cachedResponse || fetchPromise;
+			})
+		);
+		return;
+	}
+
+	// Network-First para navegación (HTML)
+	if (event.request.mode === 'navigate' || requestUrl.pathname === '/') {
+		event.respondWith(
+			fetch(event.request).then((networkResponse) => {
+				return caches.open(CACHE_NAME).then((cache) => {
+					cache.put(event.request, networkResponse.clone());
+					return networkResponse;
+				});
+			}).catch(() => {
+				return caches.match(event.request);
+			})
+		);
+	}
 });
 
 self.addEventListener("push", (event) => {

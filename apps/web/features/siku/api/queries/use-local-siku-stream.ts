@@ -39,7 +39,6 @@ function resetInactivityTimer() {
         if (globalEngine) {
           globalEngine.unload().catch(console.error);
           globalEngine = null;
-          console.log('Siku WebGPU model unloaded due to inactivity');
         }
         if (inactivityTimer) {
           clearInterval(inactivityTimer);
@@ -60,7 +59,6 @@ async function cleanupOldModels() {
       if (key.startsWith('webllm/model/')) {
         const isAllowed = ALLOWED_MODELS.some((m) => key.includes(m));
         if (!isAllowed) {
-          console.log('Borrando modelo WebLLM obsoleto de la caché:', key);
           await caches.delete(key);
         }
       }
@@ -92,10 +90,37 @@ export function useLocalSikuStream({
   const isStreamingRef = useRef(false);
 
   // Sync messages
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Load from localStorage on mount/conversation change (prioritizes local state)
   useEffect(() => {
-    setMessages(initialMessages);
+    if (!activeConversationId || typeof window === 'undefined') {
+      setMessages(initialMessages);
+      return;
+    }
+    const key = `siku_local_msg_${activeConversationId}`;
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        // If there's local history, we use it
+        setMessages(JSON.parse(stored));
+      } else {
+        setMessages(initialMessages);
+      }
+    } catch (e) {
+      console.error('Failed to parse local chat history', e);
+      setMessages(initialMessages);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeConversationId]);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+    if (activeConversationId && typeof window !== 'undefined') {
+      const key = `siku_local_msg_${activeConversationId}`;
+      if (messages.length > 0) {
+        localStorage.setItem(key, JSON.stringify(messages));
+      }
+    }
+  }, [messages, activeConversationId]);
 
   // Init Engine
   useEffect(() => {
@@ -123,7 +148,9 @@ export function useLocalSikuStream({
       try {
         const { CreateMLCEngine } = await import('@mlc-ai/web-llm');
 
-        const isWebGPUSupported = !!(navigator as unknown as { gpu?: unknown }).gpu;
+        const isWebGPUSupported =
+          typeof navigator !== 'undefined' && (navigator as any).gpu !== undefined;
+
         if (!isWebGPUSupported) {
           setError(
             'Tu navegador no soporta WebGPU o está deshabilitado. Si usas Brave, asegúrate de desactivar los escudos (Shields) o bajar la protección de huella digital (fingerprinting).',
@@ -270,6 +297,8 @@ export function useLocalSikuStream({
         let assistantText = '';
         let inputTokens = 0;
         let outputTokens = 0;
+        let lastUpdateTime = Date.now();
+
         for await (const chunk of chunks) {
           const delta = chunk.choices[0]?.delta.content || '';
           if (chunk.usage) {
@@ -278,7 +307,13 @@ export function useLocalSikuStream({
           }
           if (delta) {
             assistantText += delta;
-            setStreamingText((prev) => prev + delta);
+            
+            // Throttle UI updates to ~50ms (20fps) to avoid React Virtual DOM blocking
+            const now = Date.now();
+            if (now - lastUpdateTime > 50) {
+              setStreamingText(assistantText);
+              lastUpdateTime = now;
+            }
           }
         }
 
