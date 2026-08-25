@@ -1,3 +1,16 @@
+// MSW handler de GET /api/siku/daily (S2 — SIKU_SPEC.md §4.2). apps/siku-service es
+// OTRO ORIGEN: el handler debe registrar la MISMA URL absoluta que fetchea daily.ts
+// (nunca asumir same-origin) — mismo patrón que stream/feedback/memory.handlers.ts.
+//
+// El mock se auto-valida contra el MISMO schema que parsea el cliente
+// (SikuDailyResponseSchema) para que un drift de contrato reviente en dev, no en beta.
+//
+// Escenarios de error/variantes (query param __mock, solo para dev/tests manuales —
+// el contrato real llama sin params):
+//   ?__mock=rest-day     → ctaApply null (día de descanso, §4.2)
+//   ?__mock=missing-key  → 503 (beta sin ANTHROPIC_API_KEY — degradación tipada)
+//   ?__mock=rate-limit   → 429 con Retry-After (límite 20/día, §11)
+
 import { SikuDailyResponseSchema } from '@tv/siku-contracts';
 import { http, HttpResponse, bypass } from 'msw';
 import dailyRecommendationFx from './fixtures/daily-recommendation.json';

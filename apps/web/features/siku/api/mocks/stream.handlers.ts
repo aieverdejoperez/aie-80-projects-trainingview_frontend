@@ -1,3 +1,16 @@
+// MSW handler for POST /api/siku/stream (SIKU_SPEC.md §15). [v1.2] apps/siku-service
+// is now a separate origin from apps/web — must match the SAME absolute URL
+// use-siku-stream.ts actually fetches, or MSW won't intercept and the request falls
+// through to the real network (memory: MSW handlers must mirror the exact URL the
+// caller uses, never assume same-origin).
+//
+// Deterministic sequence for UI/E2E testing: text_delta chunks → text_done → metadata →
+// tool_call + tool_frontend for `session.apply_blocks` with a fixture SessionBlock[].
+// Skips modeling the internal server-tool round-trip (session.generate/validate) that
+// the real route runs before deciding to call the frontend tool — that's server-only
+// behavior, not observable from the client either way; what the client (and this mock)
+// cares about is the `tool_frontend` moment where the user has to confirm.
+
 import { type SSEWriter, createSseResponse } from '@tv/siku-contracts';
 import { http, bypass } from 'msw';
 import streamGenerateFixture from './fixtures/stream-generate.json';

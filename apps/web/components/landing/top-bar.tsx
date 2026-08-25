@@ -25,6 +25,30 @@ import { useEffect, useId, useRef, useState } from 'react';
 //   · Se cierra solo al cambiar de ruta — si no, navegas y el panel se queda encima.
 //   · El scroll del cuerpo se bloquea mientras está abierto, para que el dedo no arrastre
 //     la página por detrás del panel.
+//
+// EL HEADER SE VUELVE `fixed` MIENTRAS EL MENÚ ESTÁ ABIERTO, Y NO ES UN CAPRICHO.
+//
+// Bloquear el scroll con `overflow: hidden` en el cuerpo cambia el contenedor de scroll, y
+// entonces el `position: sticky` del header PIERDE SU ANCLA y vuelve a su sitio en el
+// flujo. Medido: con `scrollY = 600` y el menú cerrado el header está en `top = 0`; al
+// abrirlo saltaba a `top = -600`, o sea se iba de la pantalla y el panel se quedaba
+// flotando solo.
+//
+// La salida es hacerlo `fixed` mientras está abierto, con un separador de su misma altura
+// que ocupa el hueco que deja al salir del flujo, para que el contenido no se desplace.
+// Es CSS puro y determinista.
+//
+// Se descartó bloquear el scroll con listeners de `wheel` y `touchmove`: no cubren el
+// teclado (AvPág, Espacio), ni el arrastre de la barra, ni el scroll programático, y en
+// iOS un `touchmove` no pasivo se pelea con el rebote elástico. Combatir una regla de CSS
+// con lógica imperativa es comprarse una regresión que solo sale en un iPhone.
+
+/**
+ * Alto del header. Lo usan tres sitios que TIENEN que coincidir: el `min-h` de la propia
+ * barra, el separador que ocupa su hueco cuando pasa a `fixed`, y el `top` del panel.
+ * Escrito una vez para que no puedan divergir.
+ */
+const ALTO_BARRA = 63;
 
 const HOME_HREF = ROUTES.landing.home();
 
@@ -107,7 +131,9 @@ export function TopBar() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 flex min-h-[63px] items-center justify-between border-b px-5 py-4 sm:px-6 sm:py-5 md:px-12 lg:px-12 ${
+        className={`top-0 z-40 flex min-h-[63px] items-center justify-between border-b px-5 py-4 sm:px-6 sm:py-5 md:px-12 lg:px-12 ${
+          abierto ? 'fixed inset-x-0' : 'sticky'
+        } ${
           isMonitoring
             ? 'border-white/10 bg-[#171717]'
             : 'border-[var(--color-border)] bg-[var(--color-surface)]'
@@ -185,12 +211,17 @@ export function TopBar() {
         </div>
       </header>
 
+      {/* El header sale del flujo al pasar a `fixed`: este separador ocupa su hueco para
+          que el contenido de debajo no dé un salto de 63 px. */}
+      {abierto && <div aria-hidden="true" style={{ height: ALTO_BARRA }} className="lg:hidden" />}
+
       {/* Velo puramente visual: separa el panel del contenido. No captura toques —de
           eso se encarga el listener de documento, que no depende de la capa. */}
       {abierto && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 top-[63px] z-30 bg-[var(--color-text-strong)]/25 lg:hidden"
+          style={{ top: ALTO_BARRA }}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-[var(--color-text-strong)]/25 lg:hidden"
         />
       )}
 
@@ -200,7 +231,8 @@ export function TopBar() {
         aria-label="Principal"
         hidden={!abierto}
         data-component-id="CMP-LND-TopBarMobileMenu"
-        className={`fixed inset-x-0 top-[63px] z-40 flex flex-col gap-1 border-b px-4 pb-5 pt-3 shadow-[var(--shadow-lg)] lg:hidden ${
+        style={{ top: ALTO_BARRA }}
+        className={`fixed inset-x-0 z-40 flex flex-col gap-1 border-b px-4 pb-5 pt-3 shadow-[var(--shadow-lg)] lg:hidden ${
           isMonitoring
             ? 'border-white/10 bg-[#171717]'
             : 'border-[var(--color-border)] bg-[var(--color-surface)]'

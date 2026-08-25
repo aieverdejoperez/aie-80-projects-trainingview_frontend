@@ -40,11 +40,11 @@ const renderContent = (content: SikuMessage['content']) => {
     );
   }
   if (Array.isArray(content)) {
-    // biome-ignore lint/suspicious/noArrayIndexKey: no id
     return content.map((c, i) => {
       if (c.type === 'text')
         return (
           <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: los bloques del stream vienen sin id propio
             key={i}
             className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ul]:mb-2 [&>ol]:list-decimal [&>ol]:ml-4 [&>ol]:mb-2 [&_strong]:font-bold [&_a]:text-blue-500 [&_a]:underline [&_h1]:font-bold [&_h1]:text-lg [&_h1]:mb-2 [&_h2]:font-bold [&_h2]:text-base [&_h2]:mb-2 [&_h3]:font-bold [&_h3]:text-sm [&_h3]:mb-1 [&_code]:bg-[color:var(--color-surface)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded-md [&_pre]:bg-[color:var(--color-surface)] [&_pre]:p-2 [&_pre]:rounded-md [&_pre]:overflow-x-auto"
           >
@@ -172,6 +172,7 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
   // Efecto para escuchar desconexiones de red
   useEffect(() => {
     const handleOffline = () => {
+      console.log('App is offline. Auto-enabling Local WebGPU mode.');
       if (isWebGPUSupported !== false) {
         setIsLocalMode(true);
       }
@@ -198,6 +199,9 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
           const isQwenCached = await hasModelInCache('Qwen2.5-0.5B-Instruct-q4f16_1-MLC');
 
           if (isLlamaCached || isQwenCached) {
+            console.log(
+              '📦 Modelo ya instalado en caché detectado. Auto-activando WebGPU sin evaluar hardware.',
+            );
             setIsLocalMode(true);
             return; // Nos saltamos el resto de comprobaciones
           }
@@ -219,10 +223,14 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
               const maxBufferSize = adapter.limits.maxBufferSize || 0;
               if (maxBufferSize <= 256 * 1024 * 1024) {
                 isPowerfulEnough = false;
+                console.log('📱 Móvil estándar sin caché. Evitando descarga automática de WebLLM.');
               }
             }
 
             if (isPowerfulEnough) {
+              console.log(
+                '🚀 Hardware potente detectado. Priorizando descarga WebLLM (Siku Local).',
+              );
               setIsLocalMode(true);
             }
           }
