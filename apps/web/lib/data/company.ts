@@ -117,7 +117,7 @@ export interface Job {
   title: string;
   area: 'engineering' | 'design' | 'marketing' | 'sales' | 'operations';
   areaLabel: string;
-  location: 'remote' | 'hybrid-valencia';
+  location: 'remote' | 'hybrid-palma';
   locationLabel: string;
   type: string;
   meta: string;
@@ -159,7 +159,7 @@ export const JOBS: Job[] = [
     ],
     benefits: [
       '€55-75k + equity RSU 4 años / 1 año cliff',
-      'Remoto UTC±3h o híbrido Valencia',
+      'Remoto UTC±3h o híbrido Palma de Mallorca',
       '€1.500 setup home-office + €500/año formación',
       '30 días vacaciones',
       'Plan de carrera y revisiones semestrales',
@@ -246,8 +246,8 @@ export const JOBS: Job[] = [
     title: 'Sport Scientist (Content)',
     area: 'operations',
     areaLabel: 'Operations',
-    location: 'hybrid-valencia',
-    locationLabel: 'Híbrido Valencia',
+    location: 'hybrid-palma',
+    locationLabel: 'Híbrido Palma de Mallorca',
     type: 'Full-time',
     meta: 'Periodización · 8 deportes · investigación · 4+ años',
     salary: '€40-55k + equity',
@@ -264,7 +264,12 @@ export const JOBS: Job[] = [
       'Conocimiento 8 deportes',
       'Inglés científico',
     ],
-    benefits: ['€40-55k + equity', 'Híbrido Valencia', 'Setup + formación', '30 días vacaciones'],
+    benefits: [
+      '€40-55k + equity',
+      'Híbrido Palma de Mallorca',
+      'Setup + formación',
+      '30 días vacaciones',
+    ],
   },
   {
     slug: 'customer-success-manager',
@@ -316,8 +321,8 @@ export const JOBS: Job[] = [
     title: 'Sales B2B Lead',
     area: 'sales',
     areaLabel: 'Sales',
-    location: 'hybrid-valencia',
-    locationLabel: 'Híbrido Valencia',
+    location: 'hybrid-palma',
+    locationLabel: 'Híbrido Palma de Mallorca',
     type: 'Full-time',
     meta: 'SaaS deportivo · clubs/federaciones · 5+ años',
     salary: '€55-70k OTE + equity',
@@ -336,7 +341,7 @@ export const JOBS: Job[] = [
     ],
     benefits: [
       '€55-70k OTE + equity',
-      'Híbrido Valencia',
+      'Híbrido Palma de Mallorca',
       'Setup + formación',
       '30 días vacaciones',
     ],
@@ -351,7 +356,7 @@ export const JOB_AREAS = [
   { id: 'sales', label: 'Sales' },
   { id: 'operations', label: 'Operations' },
   { id: 'remote', label: 'Remoto' },
-  { id: 'hybrid-valencia', label: 'On-site Valencia' },
+  { id: 'hybrid-palma', label: 'On-site Palma de Mallorca' },
 ] as const;
 
 export type PressAssetIcon = 'logo' | 'screenshots' | 'factsheet' | 'bios' | 'brand';
@@ -391,7 +396,7 @@ export const PRESS_ASSETS: PressAsset[] = [
 ];
 
 export const PRESS_BOILERPLATE =
-  'TrainingView es una plataforma SaaS global de entrenamiento deportivo desarrollada por VERDEJO PEREZ AIE. Integra en un único ecosistema digital la planificación con IA generativa (SIKU AI), el registro multi-fuente, el análisis de rendimiento, el marketplace profesional (Train-Link) y la red social deportiva. Soporta 8 deportes desde el lanzamiento y conecta a deportistas, entrenadores, clubes, profesionales de salud, centros deportivos, organizadores de eventos y marcas en una plataforma única. Fundada en 2025, con sede en Valencia (España), TrainingView atiende mercados B2C y B2B en español, inglés y catalán.';
+  'TrainingView es una plataforma SaaS global de entrenamiento deportivo desarrollada por VERDEJO PEREZ AIE. Integra en un único ecosistema digital la planificación con IA generativa (SIKU AI), el registro multi-fuente, el análisis de rendimiento, el marketplace profesional (Train-Link) y la red social deportiva. Soporta 8 deportes desde el lanzamiento y conecta a deportistas, entrenadores, clubes, profesionales de salud, centros deportivos, organizadores de eventos y marcas en una plataforma única. Fundada en 2025, con sede en Palma de Mallorca (España), TrainingView atiende mercados B2C y B2B en español, inglés y catalán.';
 
 export interface CaseStudy {
   slug: string;
@@ -480,7 +485,7 @@ export const HERO_STATS = [
 
 export const QUICK_FACTS = [
   { title: 'Fundada', value: '2025', sub: 'Verdejo Perez AIE' },
-  { title: 'HQ', value: 'Valencia, ES', sub: 'Equipo distribuido' },
+  { title: 'HQ', value: 'Palma de Mallorca, ES', sub: 'Equipo distribuido' },
   { title: 'Sector', value: 'Sport-Tech', sub: 'SaaS B2B/B2C' },
   { title: 'Estado', value: 'Beta abierta', sub: 'Lanzamiento 2026' },
 ];

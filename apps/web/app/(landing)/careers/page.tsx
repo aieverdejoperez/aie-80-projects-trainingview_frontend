@@ -31,7 +31,7 @@ export default function CarrerasPage() {
   const filtered = useMemo(() => {
     if (active === 'all') return JOBS;
     if (active === 'remote') return JOBS.filter((j) => j.location === 'remote');
-    if (active === 'hybrid-valencia') return JOBS.filter((j) => j.location === 'hybrid-valencia');
+    if (active === 'hybrid-palma') return JOBS.filter((j) => j.location === 'hybrid-palma');
     return JOBS.filter((j) => j.area === active);
   }, [active]);
 
@@ -48,8 +48,8 @@ export default function CarrerasPage() {
           Construye con nosotros la plataforma deportiva del futuro.
         </h1>
         <p className="max-w-[80ch] text-center text-[15px] leading-normal text-[var(--color-text)] sm:text-md">
-          Buscamos talento sport-tech remoto y on-site (Valencia). Equity, autonomía radical y una
-          misión que importa.
+          Buscamos talento sport-tech remoto y on-site (Palma de Mallorca). Equity, autonomía
+          radical y una misión que importa.
         </p>
       </section>
 
