@@ -13,6 +13,12 @@ export const SITEMAP_ENTRIES = [
     "changeFreq": "monthly"
   },
   {
+    "key": "landing.trainingpeaksAlternative",
+    "path": "/trainingpeaks-alternative",
+    "priority": 0.8,
+    "changeFreq": "monthly"
+  },
+  {
     "key": "landing.features",
     "path": "/features",
     "priority": 0.9,

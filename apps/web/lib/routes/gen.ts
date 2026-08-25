@@ -114,6 +114,7 @@ export const PATHS = {
   "app.trainLink.reviews": "/train-link/reviews",
   "landing.home": "/",
   "landing.pricing": "/pricing",
+  "landing.trainingpeaksAlternative": "/trainingpeaks-alternative",
   "landing.features": "/features",
   "landing.faq": "/faq",
   "landing.company": "/company",
@@ -296,6 +297,7 @@ export const ROUTES = {
   landing: {
     home: (locale?: Locale) => withLocale("/", locale),
     pricing: (locale?: Locale) => withLocale("/pricing", locale),
+    trainingpeaksAlternative: (locale?: Locale) => withLocale("/trainingpeaks-alternative", locale),
     features: (locale?: Locale) => withLocale("/features", locale),
     faq: (locale?: Locale) => withLocale("/faq", locale),
     company: (locale?: Locale) => withLocale("/company", locale),

@@ -116,6 +116,7 @@
     "app.trainLink.reviews": "/train-link/reviews",
     "landing.home": "/",
     "landing.pricing": "/pricing",
+    "landing.trainingpeaksAlternative": "/trainingpeaks-alternative",
     "landing.features": "/features",
     "landing.faq": "/faq",
     "landing.company": "/company",
@@ -929,6 +930,11 @@
     {
       "key": "landing.pricing",
       "path": "/pricing",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.trainingpeaksAlternative",
+      "path": "/trainingpeaks-alternative",
       "kind": "marketing"
     },
     {

@@ -945,6 +945,12 @@ export const routesConfig = {
           analytics: 'landing.pricing.view',
           meta: { sitemap: true, sitemapPriority: 0.9 },
         },
+        trainingpeaksAlternative: {
+          path: 'trainingpeaks-alternative',
+          kind: 'marketing',
+          analytics: 'landing.trainingpeaks-alternative.view',
+          meta: { sitemap: true, sitemapPriority: 0.8 },
+        },
         features: {
           path: 'features',
           kind: 'marketing',
