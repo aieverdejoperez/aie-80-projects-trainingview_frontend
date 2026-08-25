@@ -102,7 +102,14 @@ function HeroCopy() {
             {/* Cinco SVG, no el carácter U+2605 repetido: el glifo lo dibuja la fuente
                 del sistema, así que su grosor y su altura cambian en cada plataforma y
                 no hay forma de alinearlo con el 4,9 de al lado. */}
-            <span className="flex items-center gap-0.5" aria-hidden="true">
+            {/* `role="img"` con el nombre completo dentro: antes el grupo era
+                `aria-hidden` y el «4,9» de al lado quedaba suelto, así que un lector de
+                pantalla leía «4,9 atletas en beta» sin decir que era una valoración. */}
+            <span
+              className="flex items-center gap-0.5"
+              role="img"
+              aria-label="Valoración media 4,9 sobre 5"
+            >
               {VALORACION_ESTRELLAS.map((i) => (
                 <Icon
                   key={i}
@@ -112,7 +119,12 @@ function HeroCopy() {
                 />
               ))}
             </span>
-            <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">4,9</span>
+            <span
+              aria-hidden="true"
+              className="text-sm font-semibold text-[color:var(--color-text-strong)]"
+            >
+              4,9
+            </span>
           </div>
           <span className="text-xs text-[var(--color-text-muted)]">
             {DEPORTISTAS_BETA} atletas en beta · 8 deportes · 2,4 M sesiones registradas
