@@ -10,8 +10,10 @@ export function PwaSetup() {
         // ámbito equivocado, navegador con el almacenamiento bloqueado— la app se quedaba
         // sin PWA y sin notificaciones, y no había NADA en ningún sitio que lo dijera.
         navigator.serviceWorker.register('/sw.js').then(
-          (registration) => {
-            console.info('[pwa] service worker registrado en', registration.scope);
+          () => {
+            // El registro correcto no se anuncia: `noConsole` solo admite warn y error, y
+            // un exito no es ninguna de las dos. Lo que hacia falta era enterarse del
+            // FALLO, que es lo de abajo.
           },
           (err) => {
             console.error('[pwa] no se ha podido registrar el service worker', err);
