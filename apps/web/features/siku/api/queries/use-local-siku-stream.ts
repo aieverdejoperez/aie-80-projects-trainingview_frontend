@@ -25,6 +25,51 @@ export interface UseLocalSikuStreamOptions extends UseSikuStreamOptions {
 let globalEngine: MLCEngineInterface | null = null;
 let isInitializingGlobal = false;
 
+// Gestión de inactividad (TTL) para liberar VRAM tras 5 minutos sin uso
+let lastActivityTimestamp = Date.now();
+let inactivityTimer: ReturnType<typeof setInterval> | null = null;
+const INACTIVITY_LIMIT_MS = 5 * 60 * 1000;
+
+function resetInactivityTimer() {
+  lastActivityTimestamp = Date.now();
+  if (typeof window === 'undefined') return;
+  if (!inactivityTimer) {
+    inactivityTimer = setInterval(() => {
+      if (Date.now() - lastActivityTimestamp > INACTIVITY_LIMIT_MS) {
+        if (globalEngine) {
+          globalEngine.unload().catch(console.error);
+          globalEngine = null;
+          console.log('Siku WebGPU model unloaded due to inactivity');
+        }
+        if (inactivityTimer) {
+          clearInterval(inactivityTimer);
+          inactivityTimer = null;
+        }
+      }
+    }, 60000);
+  }
+}
+
+const ALLOWED_MODELS = ['Llama-3.2-1B-Instruct-q4f16_1-MLC', 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC'];
+
+async function cleanupOldModels() {
+  if (typeof caches === 'undefined') return;
+  try {
+    const keys = await caches.keys();
+    for (const key of keys) {
+      if (key.startsWith('webllm/model/')) {
+        const isAllowed = ALLOWED_MODELS.some((m) => key.includes(m));
+        if (!isAllowed) {
+          console.log('Borrando modelo WebLLM obsoleto de la caché:', key);
+          await caches.delete(key);
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Error limpiando cachés antiguas de WebLLM:', err);
+  }
+}
+
 export function useLocalSikuStream({
   surface,
   activeConversationId,
@@ -58,6 +103,8 @@ export function useLocalSikuStream({
 
     const initEngine = async () => {
       if (!enabled) return;
+      resetInactivityTimer();
+
       if (globalEngine) {
         setIsModelLoading(false);
         return;
@@ -69,6 +116,9 @@ export function useLocalSikuStream({
 
       setIsModelLoading(true);
       isInitializingGlobal = true;
+
+      // GC en background
+      void cleanupOldModels();
 
       try {
         const { CreateMLCEngine } = await import('@mlc-ai/web-llm');
@@ -158,6 +208,8 @@ export function useLocalSikuStream({
 
   const runTurn = useCallback(
     async (history: SikuMessage[]): Promise<void> => {
+      resetInactivityTimer();
+
       if (!globalEngine) {
         setError('El modelo aún no está cargado.');
         return;

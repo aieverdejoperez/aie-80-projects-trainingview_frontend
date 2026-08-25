@@ -127,7 +127,11 @@ export async function ensureWorkerReady(): Promise<void> {
   // Primer arranque: sí hace falta `start()` (registra el SW e instala los handlers).
   if (!startPromise) {
     startPromise = getWorker()
-      .start({ onUnhandledRequest: 'bypass', quiet: true })
+      .start({
+        serviceWorker: { url: '/sw.js' },
+        onUnhandledRequest: 'bypass',
+        quiet: true,
+      })
       .then((value) => {
         lastHandshakeAt = Date.now();
         return value;

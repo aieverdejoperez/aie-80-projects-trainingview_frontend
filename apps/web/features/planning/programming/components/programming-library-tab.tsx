@@ -29,7 +29,7 @@ export function ProgrammingLibraryTab({
   const sportsQuery = useSportsQuery();
   const disciplinesQuery = useSportDisciplinesQuery();
 
-  const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('lib-swimming');
+  const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('');
 
   const resolvePresentation = useSportPresentationResolver();
 
@@ -73,9 +73,16 @@ export function ProgrammingLibraryTab({
     return filtered;
   }, [sessions, activeCalendarSports, resolvePresentation, sportsQuery.data]);
 
+  const effectiveSelectedId = useMemo(() => {
+    if (activeLibrarySportsList.some((s) => s.id === selectedLibrarySportId)) {
+      return selectedLibrarySportId;
+    }
+    return activeLibrarySportsList[0]?.id ?? '';
+  }, [selectedLibrarySportId, activeLibrarySportsList]);
+
   const libraryItems: WeeklyPlannerLibraryItemVM[] = useMemo(() => {
     const selectedSportCode =
-      activeLibrarySportsList.find((s) => s.id === selectedLibrarySportId)?.sportId ?? 'swimming';
+      activeLibrarySportsList.find((s) => s.id === effectiveSelectedId)?.sportId ?? 'swimming';
 
     // Filtramos las sesiones por el deporte seleccionado y las mapeamos al VM
     return sessions
@@ -107,13 +114,13 @@ export function ProgrammingLibraryTab({
           colorHex: presentation.sportColor,
         };
       });
-  }, [sessions, selectedLibrarySportId, activeLibrarySportsList, resolvePresentation]);
+  }, [sessions, effectiveSelectedId, activeLibrarySportsList, resolvePresentation]);
 
   return (
     <div className="h-full flex flex-col min-h-0 [&>aside]:w-full [&>aside]:h-full [&>aside]:border-0 [&>aside]:shadow-none [&>aside]:rounded-none [&>aside]:p-2 [&>aside>div:first-child]:hidden">
       <LibraryPanel
         libraryItems={libraryItems}
-        selectedSportId={selectedLibrarySportId}
+        selectedSportId={effectiveSelectedId}
         onSelectSport={setSelectedLibrarySportId}
         sportsList={activeLibrarySportsList}
         onCreateSession={onCreateSession}

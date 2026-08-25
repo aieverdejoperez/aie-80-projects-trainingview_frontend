@@ -429,6 +429,53 @@ function DayTimeline({
   );
 }
 
+const WEEKDAY_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+function DaySelector({
+  week,
+  selectedDate,
+  onSelectDay,
+}: {
+  week: { days: ProgrammingDayCell[] };
+  selectedDate: string;
+  onSelectDay: (dateISO: string) => void;
+}) {
+  return (
+    <div className="flex items-center justify-center gap-2 mb-4">
+      {week.days.map((cell, index) => {
+        const isSelected = cell.dateISO === selectedDate;
+        return (
+          <button
+            key={cell.dateISO}
+            type="button"
+            onClick={() => onSelectDay(cell.dateISO)}
+            className={cn(
+              'flex flex-col items-center justify-center p-2 rounded-full gap-2 transition-all min-w-[64px]',
+              isSelected
+                ? 'bg-[color:var(--color-border-strong)] text-[color:var(--color-text-strong)] border-[1.5px] border-[color:var(--color-text-muted)]'
+                : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-border-soft)]',
+            )}
+          >
+            <span className="text-xs font-semibold">{WEEKDAY_SHORT[index]}</span>
+            <div
+              className={cn(
+                'flex items-center justify-center w-10 h-10 rounded-full',
+                isSelected
+                  ? 'bg-[color:var(--color-surface)] shadow-sm text-[color:var(--color-text-strong)]'
+                  : 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)]',
+              )}
+            >
+              <span className="text-sm font-bold font-[family-name:var(--font-display)]">
+                {cell.dayNumber}
+              </span>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function MonthGrid({
   grid,
   dayDetail,
@@ -478,10 +525,15 @@ export function MonthGrid({
       currentWeek?.days.find((d) => d.isToday) ||
       currentWeek?.days[0];
 
-    if (!currentDay) return null;
+    if (!currentDay || !currentWeek) return null;
 
     return (
-      <div className="flex flex-col w-full h-[800px]">
+      <div className="flex flex-col w-full h-[800px] gap-2">
+        <DaySelector
+          week={currentWeek}
+          selectedDate={currentDay.dateISO}
+          onSelectDay={onSelectDay}
+        />
         <DayTimeline
           cell={currentDay}
           dayDetail={dayDetail}

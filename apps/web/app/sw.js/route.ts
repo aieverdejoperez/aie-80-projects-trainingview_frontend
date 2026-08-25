@@ -4,8 +4,11 @@ export const dynamic = 'force-static';
 
 export async function GET() {
   const version = process.env.RAILWAY_GIT_COMMIT_SHA || Date.now().toString();
+  const isMswEnabled = process.env.NEXT_PUBLIC_MOCK_API === 'true';
 
   const script = `// BUILD_VERSION: ${version}
+${isMswEnabled ? "importScripts('/mockServiceWorker.js');" : ''}
+
 self.addEventListener("install", () => {
 	self.skipWaiting();
 });

@@ -549,11 +549,9 @@ function ProgrammingBoard({
   const activeCalendarSports = useMemo(() => {
     const sports = new Set<string>();
     for (const ev of filteredEvents) {
-      if (ev.sportDisciplineId) {
-        const presentation = presentationOf(ev, resolveSportPresentation);
-        if (presentation.sportId) {
-          sports.add(presentation.sportId);
-        }
+      const presentation = presentationOf(ev, resolveSportPresentation);
+      if (presentation.sportId) {
+        sports.add(presentation.sportId);
       }
     }
     return Array.from(sports);
