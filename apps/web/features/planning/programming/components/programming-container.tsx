@@ -106,7 +106,7 @@ function isoDate(d: Date): string {
  */
 export function ProgrammingContainer({
   activeView = 'month',
-}: { activeView?: 'programming' | 'week' | 'month' }) {
+}: { activeView?: 'programming' | 'week' | 'month' | 'day' }) {
   const subject = useSubject();
   const seasons = useSubjectSeasons(subject);
   const seasonsHydrated = useSeasonsHydrated();
@@ -128,7 +128,9 @@ export function ProgrammingContainer({
   return <ProgrammingBoard activeView={activeView} />;
 }
 
-function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' | 'month' }) {
+function ProgrammingBoard({
+  activeView,
+}: { activeView: 'programming' | 'week' | 'month' | 'day' }) {
   const router = useLocalizedRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -184,7 +186,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
   // Fecha seleccionada/efectiva: en vista semanal por defecto es HOY (o inicio de temporada si hoy es anterior)
   const effectiveSelectedDate = useMemo(() => {
     if (selectedDate) return selectedDate;
-    if (activeView === 'week') {
+    if (activeView === 'week' || activeView === 'day') {
       if (selectedSeason?.start_date && todayISO < selectedSeason.start_date) {
         return selectedSeason.start_date;
       }
@@ -195,7 +197,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
 
   // Mes ancla de la grid = el mes del día seleccionado/efectivo o la fecha ancla actual.
   const anchor = useMemo(() => {
-    if (activeView === 'week' && effectiveSelectedDate) {
+    if ((activeView === 'week' || activeView === 'day') && effectiveSelectedDate) {
       const [y, m] = effectiveSelectedDate.split('-').map(Number);
       return new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, 1));
     }
@@ -324,7 +326,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
   );
 
   const periodLabel = useMemo(() => {
-    if (activeView === 'week') {
+    if (activeView === 'week' || activeView === 'day') {
       const weekRow =
         monthGrid.weeks.find((w) => w.days.some((d) => d.isSelected)) ||
         monthGrid.weeks.find((w) => w.days.some((d) => d.isToday)) ||
@@ -340,6 +342,11 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
 
   // Etiqueta de rango de fechas de la cabecera
   const dateRangeLabel = useMemo(() => {
+    if (activeView === 'day') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      return `${weekdayLongFmt.format(baseDate)} ${longDateFmt.format(baseDate)}`;
+    }
     if (activeView === 'week') {
       const weekRow =
         monthGrid.weeks.find((w) => w.days.some((d) => d.isSelected)) ||
@@ -360,7 +367,7 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
     lastDay.setUTCMonth(lastDay.getUTCMonth() + 1);
     lastDay.setUTCDate(0);
     return `${rangeFmt.format(firstDay)} – ${rangeFmt.format(lastDay)} ${lastDay.getUTCFullYear()}`;
-  }, [monthGrid, anchor, activeView]);
+  }, [monthGrid, anchor, activeView, effectiveSelectedDate, todayISO]);
 
   // Detalle del día (sidebar) DERIVADO de los eventos del rango. Solo se carga si selectedDate no es null.
   const dayDetail: ProgrammingDayDetailVM | null = useMemo(() => {
@@ -417,6 +424,15 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
       return;
     }
+    if (activeView === 'day') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      baseDate.setUTCDate(baseDate.getUTCDate() - 1);
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
+      return;
+    }
     setAnchorDate((prev) => {
       const d = new Date(prev);
       d.setUTCMonth(d.getUTCMonth() - 1);
@@ -430,6 +446,15 @@ function ProgrammingBoard({ activeView }: { activeView: 'programming' | 'week' |
       const referenceISO = effectiveSelectedDate || todayISO;
       const baseDate = new Date(`${referenceISO}T00:00:00Z`);
       baseDate.setUTCDate(baseDate.getUTCDate() + 7);
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
+      return;
+    }
+    if (activeView === 'day') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      baseDate.setUTCDate(baseDate.getUTCDate() + 1);
       const nextISO = isoDate(baseDate);
       setSelectedDate(nextISO);
       setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));

@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { CONTACT_REASONS, type ContactReason } from '@/lib/data/contact';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 
 // CMP-R001.C005-LND-ContactForm — réplica fiel del Figma 8454:22 form 640×920.
 // Anti-spam: honeypot invisible + rate-limit cliente (deferido server) + email RFC 5322.
@@ -46,6 +46,14 @@ export function ContactForm() {
   const [errors, setErrors] = useState<FieldError>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const intent = params.get('intent');
+    if (intent && CONTACT_REASONS.some((r) => r.id === intent)) {
+      setState((s) => ({ ...s, reason: intent as ContactReason }));
+    }
+  }, []);
+
   function validate(): FieldError {
     const e: FieldError = {};
     if (state.firstName.trim().length < 2) e.firstName = 'Mínimo 2 caracteres.';
@@ -63,17 +71,26 @@ export function ContactForm() {
     setErrors(v);
     if (Object.keys(v).length > 0) return;
     setStatus('submitting');
-    try {
-      // Mock: simulate latency + success per CLAUDE.md §7 mock conventions
-      await new Promise((r) => setTimeout(r, 600));
-      if (state.email.startsWith('blocked@')) {
-        setStatus('error');
-        return;
-      }
-      setStatus('success');
-    } catch {
-      setStatus('error');
-    }
+
+    let targetEmail = 'soporte@trainingview.es';
+    if (state.reason === 'sales' || state.reason === 'demo') targetEmail = 'ventas@trainingview.es';
+    if (state.reason === 'partners') targetEmail = 'partners@trainingview.es';
+    if (state.reason === 'press') targetEmail = 'prensa@trainingview.es';
+    if (state.reason === 'privacy') targetEmail = 'dpo@trainingview.es';
+    if (state.reason === 'security') targetEmail = 'security@trainingview.es';
+
+    const subject = encodeURIComponent(
+      `Contacto [${state.reason}] - ${state.firstName} ${state.lastName}`,
+    );
+    const body = encodeURIComponent(
+      `Nombre: ${state.firstName} ${state.lastName}\n` +
+        `Email: ${state.email}\n` +
+        (state.company ? `Empresa: ${state.company}\n` : '') +
+        `\nMensaje:\n${state.message}`,
+    );
+
+    window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+    setStatus('success');
   }
 
   if (status === 'success') {

@@ -21,6 +21,10 @@ export interface UseLocalSikuStreamOptions extends UseSikuStreamOptions {
   enabled?: boolean;
 }
 
+// Singleton global para evitar recargar el modelo desde 0 cada vez que se abre la pestaña
+let globalEngine: MLCEngineInterface | null = null;
+let isInitializingGlobal = false;
+
 export function useLocalSikuStream({
   surface,
   activeConversationId,
@@ -36,7 +40,6 @@ export function useLocalSikuStream({
   // WebLLM State
   const [isModelLoading, setIsModelLoading] = useState(false);
   const [modelLoadingProgress, setModelLoadingProgress] = useState('');
-  const engineRef = useRef<MLCEngineInterface | null>(null);
 
   const messagesRef = useRef<SikuMessage[]>([]);
   messagesRef.current = messages;
@@ -51,11 +54,21 @@ export function useLocalSikuStream({
 
   // Init Engine
   useEffect(() => {
-    const active = true;
+    let active = true;
+
     const initEngine = async () => {
-      if (!enabled || engineRef.current || isModelLoading) return;
+      if (!enabled) return;
+      if (globalEngine) {
+        setIsModelLoading(false);
+        return;
+      }
+      if (isInitializingGlobal) {
+        setIsModelLoading(true);
+        return;
+      }
+
       setIsModelLoading(true);
-      setError(null);
+      isInitializingGlobal = true;
 
       try {
         const { CreateMLCEngine } = await import('@mlc-ai/web-llm');
@@ -66,6 +79,7 @@ export function useLocalSikuStream({
             'Tu navegador no soporta WebGPU o está deshabilitado. Si usas Brave, asegúrate de desactivar los escudos (Shields) o bajar la protección de huella digital (fingerprinting).',
           );
           setIsModelLoading(false);
+          isInitializingGlobal = false;
           return;
         }
 
@@ -83,14 +97,28 @@ export function useLocalSikuStream({
           modelId = 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
           contextWindow = 1024;
           prefillChunk = 512; // Evita picos de RAM al iniciar
-        } else {
         }
 
         const engine = await CreateMLCEngine(
           modelId,
           {
             initProgressCallback: (progress) => {
-              if (active) setModelLoadingProgress(progress.text);
+              if (active) {
+                let text = progress.text;
+                if (text.includes('Loading model from cache')) {
+                  text = text.replace(
+                    /Loading model from cache/g,
+                    'Cargando modelo desde caché local',
+                  );
+                }
+                if (text.includes('Fetching param')) {
+                  text = text.replace(/Fetching param/g, 'Descargando modelo de internet');
+                }
+                if (text.includes('Finish loading')) {
+                  text = 'Modelo cargado en memoria.';
+                }
+                setModelLoadingProgress(text);
+              }
             },
           },
           {
@@ -102,11 +130,10 @@ export function useLocalSikuStream({
         );
 
         if (active) {
-          engineRef.current = engine;
+          globalEngine = engine;
           setIsModelLoading(false);
         } else {
-          // Si el componente se desmontó por completo antes de terminar
-          engine.unload().catch(console.error);
+          globalEngine = engine;
         }
       } catch (err) {
         if (active) {
@@ -117,30 +144,21 @@ export function useLocalSikuStream({
           );
           setIsModelLoading(false);
         }
+      } finally {
+        isInitializingGlobal = false;
       }
     };
 
     void initEngine();
 
     return () => {
-      // NOTA: NO hacemos engine.unload() aquí.
-      // Queremos que el motor sobreviva en VRAM si el usuario alterna temporalmente a Modo En Línea.
+      active = false;
     };
   }, [enabled]);
 
-  // Limpieza global al desmontar el componente por completo
-  useEffect(() => {
-    return () => {
-      if (engineRef.current) {
-        engineRef.current.unload().catch(console.error);
-        engineRef.current = null;
-      }
-    };
-  }, []);
-
   const runTurn = useCallback(
     async (history: SikuMessage[]): Promise<void> => {
-      if (!engineRef.current) {
+      if (!globalEngine) {
         setError('El modelo aún no está cargado.');
         return;
       }
@@ -190,7 +208,7 @@ export function useLocalSikuStream({
           }
         }
 
-        const chunks = await engineRef.current.chat.completions.create({
+        const chunks = await globalEngine.chat.completions.create({
           messages: openaiMessages,
           stream: true,
           // SDD Protocol: Bajar temperatura a 0.2 para evitar alucinaciones en modelos cuantizados
@@ -272,8 +290,8 @@ export function useLocalSikuStream({
   const getLastTurnId = useCallback(() => null, []);
 
   const stop = useCallback(() => {
-    if (engineRef.current) {
-      engineRef.current.interruptGenerate();
+    if (globalEngine) {
+      globalEngine.interruptGenerate();
     }
 
     setStreamingText((currentStreamingText) => {

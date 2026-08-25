@@ -21,7 +21,7 @@ import type { ActivityVisibilityResponse } from '../api/contracts/activity-visib
 export type ProgrammingApiSync = 'loading' | 'ready' | 'error';
 
 /** Tabs de vista de la cabecera (Programación | Semana | Mes). */
-export type ProgrammingViewTab = 'schedule' | 'week' | 'month';
+export type ProgrammingViewTab = 'schedule' | 'week' | 'month' | 'day';
 
 // PICTOGRAMA DE DEPORTE — por qué aquí ya no hay una lista propia.
 //

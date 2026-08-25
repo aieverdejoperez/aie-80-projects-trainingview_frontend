@@ -205,6 +205,7 @@ export function ProgrammingHeader({
     schedule: t.tab_schedule,
     week: t.tab_week,
     month: t.tab_month,
+    day: 'Día', // t.tab_day si estuviera en el diccionario
   };
 
   const [showSuccess, setShowSuccess] = useState(false);
@@ -292,4 +293,4 @@ export function ProgrammingHeader({
 
 // ── Grid de mes ───────────────────────────────────────────────────────────────
 
-export const VIEW_TABS: ProgrammingViewTab[] = ['month', 'week'];
+export const VIEW_TABS: ProgrammingViewTab[] = ['month', 'week', 'day'];

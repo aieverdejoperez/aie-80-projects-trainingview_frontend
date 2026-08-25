@@ -49,6 +49,7 @@
     "app.season.bySeason.programming.week": "/season/[seasonSlug]/programming/week",
     "app.season.bySeason.programming.week.view": "/season/[seasonSlug]/programming/week/view",
     "app.season.bySeason.programming.month": "/season/[seasonSlug]/programming/month",
+    "app.season.bySeason.programming.day": "/season/[seasonSlug]/programming/day",
     "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
     "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
     "app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
@@ -430,6 +431,11 @@
     {
       "key": "app.season.bySeason.programming.month",
       "path": "/season/[seasonSlug]/programming/month",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.programming.day",
+      "path": "/season/[seasonSlug]/programming/day",
       "kind": "app-screen"
     },
     {

@@ -452,6 +452,11 @@ export const routesConfig = {
                       kind: 'app-screen',
                       analytics: 'app.planning.calendar.month',
                     },
+                    day: {
+                      path: 'day',
+                      kind: 'app-screen',
+                      analytics: 'app.planning.calendar.day',
+                    },
                   },
                 },
                 activities: {
