@@ -4,8 +4,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-
 import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
+
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useSportsQuery } from '@/shared/sports-catalog';
@@ -40,7 +40,7 @@ interface WeeklyPlannerContainerProps {
   sessions: ResolvedSessionSummary[];
   selectedSessionId?: string | null;
   onSelectSession?: (id: string) => void;
-  onCreateSession?: () => void;
+  onCreateSession?: (dateISO?: string) => void;
   onSaveLibrarySession?: (item: WeeklyPlannerLibraryItemVM, dateISO: string) => void;
   creating?: boolean;
   initialDate?: Date;
@@ -161,20 +161,18 @@ function WeeklyPlannerBoard({
   const [anchorMonday, setAnchorMonday] = useState<Date>(() => getWeekMonday(initialDate));
   const monday = anchorMonday;
 
+
   const [smallModalOpen, setSmallModalOpen] = useState(false);
   const [smallModalDate, setSmallModalDate] = useState<string | undefined>();
 
   const handleCreateSessionInternal = useCallback(
     (item?: WeeklyPlannerLibraryItemVM, targetDayIndex?: number, dateISO?: string) => {
       if (item) {
-        // Nace SIEMPRE con fecha real: desde el mes la trae la celda; desde la semana sale
-        // del lunes visible + el día donde se soltó. Sin fecha, la sesión no existía para
-        // la vista de mes y se quedaba pegada a la semana en la que se creó.
         const dateForNew = dateISO ?? toISODate(addDays(monday, targetDayIndex ?? 0));
         const newSess: WeeklyPlannerSessionItemVM = {
           id: `preset-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
           title: item.title,
-          detail: item.detail,
+          detail: item.detail || '',
           sportId: item.sportId ?? 'swimming',
           date: dateForNew,
           dayIndex: isoToDayIndex(dateForNew),
@@ -185,25 +183,17 @@ function WeeklyPlannerBoard({
         setCreatedSessions((prev) => [...prev, newSess]);
         // Disparamos la persistencia real en background
         onSaveLibrarySession?.(item, dateForNew);
-        // OJO — `docs/BACKEND_GAPS.md` § G4: la mini ventana crea con `POST /activities`
-        // (dominio calendario) mientras el planificador lista `GET /training-sessions`, así
-        // que lo creado aquí NO aparece en la semana hasta que se resuelva ese cruce.
       } else if (dateISO) {
-        // Alta desde la vista de MES: la fecha viene dada por la celda.
         setSmallModalDate(dateISO);
         setSmallModalOpen(true);
       } else if (targetDayIndex !== undefined) {
         setSmallModalDate(toISODate(addDays(monday, targetDayIndex)));
         setSmallModalOpen(true);
       } else {
-        // BOTÓN "NUEVA SESIÓN" (cabecera) → asistente de creación: primero se elige el
-        // DEPORTE (Figma 17824-10135) y a partir de ahí SIKU y el editor se adaptan a esa
-        // disciplina. No abre la mini ventana: esa es para añadir algo a un día concreto,
-        // que es la ruta de la zona "Añadir actividad" de cada columna.
         onCreateSession?.();
       }
     },
-    [monday, onCreateSession],
+    [monday, onCreateSession, onSaveLibrarySession],
   );
 
   // ── Mover una sesión ─────────────────────────────────────────────────────────

@@ -28,5 +28,6 @@ export function useProgrammingViewQuery(params: ProgrammingViewRequest, enabled 
     queryFn: () => getProgrammingView(params),
     enabled: enabled && params.fromUtc.length > 0 && params.toUtc.length > 0,
     staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }

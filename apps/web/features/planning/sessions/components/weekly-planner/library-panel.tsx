@@ -155,10 +155,9 @@ export function LibraryPanel({
               tabIndex={0}
               draggable={true}
               onDragStart={(e) => {
-                e.dataTransfer.setData(
-                  'application/json',
-                  JSON.stringify({ type: 'library-item', item }),
-                );
+                const payload = JSON.stringify({ type: 'library-item', item });
+                e.dataTransfer.setData('application/json', payload);
+                e.dataTransfer.setData('text/plain', payload);
                 e.dataTransfer.effectAllowed = 'copy';
               }}
               onClick={() => onCreateSession?.(item)}

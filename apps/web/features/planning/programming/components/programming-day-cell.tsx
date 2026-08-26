@@ -133,10 +133,16 @@ export function DayCell({
         }}
         onDragOver={(e) => {
           e.preventDefault();
-          if (e.dataTransfer.types.includes('application/json')) {
-            e.dataTransfer.dropEffect = 'copy';
-          } else {
-            e.dataTransfer.dropEffect = 'move';
+          const types = Array.from(e.dataTransfer.types);
+          if (types.includes('application/json') || types.includes('text/plain')) {
+            // We allow both, but since library item sets both and has 'copy', we must not force 'move' if it's a library item.
+            // Since we can't inspect the data in dragOver, we just set the effect based on the presence of JSON type or fallback.
+            // Wait, SessionChip sets ONLY text/plain. So if it ONLY has text/plain, it's a move.
+            if (types.includes('application/json')) {
+              e.dataTransfer.dropEffect = 'copy';
+            } else {
+              e.dataTransfer.dropEffect = 'move';
+            }
           }
         }}
         onDragEnter={() => setIsDragOver(true)}
@@ -149,12 +155,14 @@ export function DayCell({
           e.preventDefault();
           setIsDragOver(false);
 
+          let processed = false;
           try {
             const jsonStr = e.dataTransfer.getData('application/json');
             if (jsonStr) {
               const data = JSON.parse(jsonStr);
               if (data.type === 'library-item' && data.item) {
                 onCreateFromTemplate?.(data.item.id, cell.dateISO);
+                processed = true;
                 return;
               }
             }
@@ -162,9 +170,20 @@ export function DayCell({
             // ignore
           }
 
-          const eventId = e.dataTransfer.getData('text/plain');
-          if (eventId) {
-            onMoveEvent?.(eventId, cell.dateISO);
+          if (processed) return;
+
+          const textData = e.dataTransfer.getData('text/plain');
+          if (textData) {
+            try {
+              const data = JSON.parse(textData);
+              if (data.type === 'library-item' && data.item) {
+                onCreateFromTemplate?.(data.item.id, cell.dateISO);
+                return;
+              }
+            } catch {
+              // Not JSON, treat as eventId
+              onMoveEvent?.(textData, cell.dateISO);
+            }
           }
         }}
         header={

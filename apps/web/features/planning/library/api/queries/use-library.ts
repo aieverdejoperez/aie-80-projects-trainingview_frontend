@@ -20,6 +20,7 @@ export function useLibraryQuery(params?: LibraryParams) {
     queryKey: ['planning', 'library', params ?? {}],
     queryFn: () => getLibrary(params),
     staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -28,5 +29,6 @@ export function useLibrarySessionsQuery() {
     queryKey: ['planning', 'library', 'sessions'],
     queryFn: () => getLibrarySessions(),
     staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }
