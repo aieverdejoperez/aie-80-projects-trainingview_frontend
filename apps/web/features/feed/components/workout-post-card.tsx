@@ -131,7 +131,7 @@ export function WorkoutPostCard({ item, liking, onLike, onComment }: WorkoutPost
               />
             }
             onClick={() => onLike(item)}
-            className={`flex-1 transition-all duration-[color:var(--motion-duration-fast)] ease-[color:var(--motion-ease)] ${item.likedByMe ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary)]' : ''}`}
+            className={`flex-1 transition-all duration-[color:var(--motion-duration-fast)] ease-[color:var(--motion-ease)] ${item.likedByMe ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)]' : ''}`}
           >
             <span className="font-bold">{item.likeCount}</span>
             <span className="ml-1 text-[color:var(--color-text-muted)] font-normal">

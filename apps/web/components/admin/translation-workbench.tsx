@@ -306,7 +306,7 @@ export function TranslationWorkbench({
                                 className={cn(
                                   'justify-start px-2 py-1.5 text-left font-normal text-[11.5px]',
                                   isMissing &&
-                                    'border border-dashed border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] text-[color:var(--color-primary-deep)]',
+                                    'border border-dashed border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] text-[color:var(--color-olive)]',
                                 )}
                                 onClick={() =>
                                   setEditing({

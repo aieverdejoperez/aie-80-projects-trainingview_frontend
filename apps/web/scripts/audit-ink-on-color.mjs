@@ -38,7 +38,21 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SCAN_DIRS = ['features', 'components', 'shared/ui', 'app'];
+
+/**
+ * LAS DOS APPS, no solo esta.
+ *
+ * `SCAN_DIRS` era relativo a `apps/web` y el guard no habia mirado JAMAS
+ * `apps/back-office`. Medido el 26/08/2026: 50 pastillas de verde sobre verde alli, con
+ * el guard en verde. Un guard que no mira media plataforma no protege media plataforma.
+ */
+const RAICES = [
+  { raiz: APP_ROOT, dirs: ['features', 'components', 'shared/ui', 'app'] },
+  {
+    raiz: resolve(APP_ROOT, '..', 'back-office'),
+    dirs: ['features', 'components', 'app'],
+  },
+];
 
 /**
  * Fondos SATURADOS: el lima de la marca y las zonas de intensidad.
@@ -51,7 +65,35 @@ const SCAN_DIRS = ['features', 'components', 'shared/ui', 'app'];
  * Las zonas no se reinyectan nunca —el color ES la intensidad— así que encima de ellas
  * la tinta del tema está mal siempre.
  */
-const COLOR_BG = String.raw`bg-\[color:var\(--color-(?:primary|accent|zone-[1-5])\)\](?![/\d])`;
+/**
+ * `color-mix(...)` TAMBIEN ES UN FONDO DE MARCA, y era el agujero grande.
+ *
+ * El back-office pinta casi todas sus pastillas asi:
+ *
+ *     bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)]
+ *     text-[color:var(--color-accent)]
+ *
+ * Eso es verde sobre verde de manual, y ningun patron del guard lo veia porque todos
+ * exigian un `var(--color-x)` pelado detras de `bg-[`. Se acepta tambien la forma mezclada.
+ * El guion bajo es la sintaxis de Tailwind para el espacio dentro de un valor arbitrario,
+ * asi que hay que admitir los dos.
+ */
+const COLOR_BG = String.raw`bg-\[(?:color:)?var\(--color-(?:primary|accent|zone-[1-5])\)\](?![/\d])`;
+
+/**
+ * FONDO TEÑIDO: un `color-mix` con el lima dentro, o los tonos `-soft`, o el macizo con
+ * opacidad. NO es lo mismo que el macizo y por eso va en su propia constante.
+ *
+ * La diferencia importa y meterlos juntos fue un error mío: sobre un tinte al 12 % la
+ * tinta DEL TEMA está BIEN —el tinte deja pasar la superficie de debajo, así que la tinta
+ * y el fondo se mueven juntos al cambiar de tema— mientras que sobre el macizo está mal,
+ * porque el lima no se mueve y la tinta sí. Al juntarlos, el guard denunciaba 40 pastillas
+ * correctas del back-office, y un guard que grita en falso acaba desactivado.
+ *
+ * Lo que SÍ está mal siempre sobre un tinte es la tinta DEL MISMO COLOR: lima sobre lima
+ * al 12 % da 1,14:1 en cualquier tema. Por eso este patrón lo usa solo esa regla.
+ */
+const TINT_BG = String.raw`bg-\[(?:color:)?(?:color-mix\([^\]]*var\(--color-(?:primary|accent|zone-[1-5])[a-z-]*\)[^\]]*\)|var\(--color-(?:primary|accent)[a-z-]*-soft\)|var\(--color-(?:primary|accent|zone-[1-5])\)\]/\d+)`;
 
 /**
  * Fondos SEMÁNTICOS claros: `--color-danger-soft` y sus tres hermanos. Van aparte porque
@@ -75,7 +117,16 @@ const SEMANTIC_BG = String.raw`bg-\[(?:color:)?var\(--color-(?:danger|warn|succe
  */
 const THEME_INK = String.raw`(?:text-\[color:var\(--color-text[a-z-]*\)\]|text-white(?![\w-]))`;
 /** Tinta de MARCA: es el mismo color del que sale el fondo. */
-const BRAND_INK = String.raw`text-\[color:var\(--color-(?:primary|accent|zone-[1-5])[a-z-]*\)\]`;
+// EL PREFIJO `color:` ES OPCIONAL, Y ESO ES LO QUE FALLABA.
+//
+// Tailwind admite `text-[color:var(--x)]` y `text-[var(--x)]` por igual. Estos patrones
+// exigian el primero, asi que el segundo pasaba por delante del guard sin que saltara
+// nada. Medido el 26/08/2026: cuatro textos de lima sobre fondo claro a 1,12:1 —la
+// pastilla y la cabecera de tabla de /trainingpeaks-alternative, el titulo de «La Solucion
+// TrainingView» y la pastilla del shell de acceso, que sale en las cuatro pantallas de
+// login y registro— y el guard salia VERDE. Un guard que no ve la mitad de la sintaxis es
+// peor que no tenerlo: da permiso.
+const BRAND_INK = String.raw`text-\[(?:color:)?var\(--color-(?:primary|accent|zone-[1-5])[a-z-]*\)\]`;
 
 /**
  * Las cuatro combinaciones prohibidas, en normal y en `hover:`. Se buscan dentro de una
@@ -83,7 +134,7 @@ const BRAND_INK = String.raw`text-\[color:var\(--color-(?:primary|accent|zone-[1
  * después de la tinta.
  */
 /** Tinta invariante: la única que vale encima de un fondo saturado. */
-const OK_INK = String.raw`text-\[color:var\(--color-on-(?:primary|zone)\)\]`;
+const OK_INK = String.raw`text-\[(?:color:)?var\(--color-on-(?:primary|zone)\)\]`;
 
 /**
  * El estado NORMAL y el estado HOVER se miran por separado, y esto no es un detalle:
@@ -143,7 +194,10 @@ const RULES = [
     fix: 'El color va en el FONDO; la tinta, negra (`--color-on-primary` / `--color-on-zone`).',
     test: (classes) => {
       const base = stripHover(classes);
-      return new RegExp(COLOR_BG).test(base) && new RegExp(BRAND_INK).test(base);
+      return (
+        (new RegExp(COLOR_BG).test(base) || new RegExp(TINT_BG).test(base)) &&
+        new RegExp(BRAND_INK).test(base)
+      );
     },
   },
   {
@@ -157,11 +211,24 @@ const RULES = [
   {
     id: 'hover-que-se-tiñe-sin-declarar-su-tinta',
     fix: 'Añade `hover:text-[color:var(--color-on-primary)]`: al teñirse el fondo, la tinta de reposo se queda y desaparece.',
+    /**
+     * LA TINTA DE REPOSO TAMBIÉN CUENTA, y no contarla producía falsos positivos.
+     *
+     * La regla exige la tinta buena para el estado hover. Pero si la tinta de REPOSO ya es
+     * la negra invariante —porque el botón ya tenía fondo lima en reposo y el hover sólo
+     * lo repite o lo oscurece—, entonces al pasar por encima se hereda esa negra y el
+     * texto se lee perfectamente. Denunciarlo obligaba a escribir un `hover:text-...`
+     * redundante en nueve CTA de acceso y de onboarding, y un guard que pide ruido acaba
+     * desactivado, que es la única manera de que deje de proteger del todo.
+     *
+     * Se sigue denunciando el caso real: fondo que se tiñe de marca al pasar por encima
+     * mientras la tinta de reposo es una del tema, que se invierte y desaparece.
+     */
     test: (classes) => {
       const hover = onlyHover(classes);
-      return (
-        new RegExp(`hover:${COLOR_BG}`).test(hover) && !new RegExp(`hover:${OK_INK}`).test(hover)
-      );
+      if (!new RegExp(`hover:${COLOR_BG}`).test(hover)) return false;
+      if (new RegExp(`hover:${OK_INK}`).test(hover)) return false;
+      return !new RegExp(OK_INK).test(stripHover(classes));
     },
   },
 ];
@@ -183,40 +250,44 @@ function walk(dir, out = []) {
 }
 
 const findings = [];
-for (const scanDir of SCAN_DIRS) {
-  for (const file of walk(join(APP_ROOT, scanDir))) {
-    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      // Los comentarios explican la regla y citan los tokens: no son código.
-      if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
-      // Cada cadena entrecomillada se mira POR SEPARADO. Una línea con un ternario
-      // —`activo ? 'bg-primary text-on-primary' : 'text-text-muted'`— tiene dos juegos de
-      // clases que nunca conviven, y leerlos juntos denuncia una pareja que no existe.
-      // Sólo comillas simples y dobles: dentro de una plantilla (backtick) las ramas del
-      // ternario van a su vez entrecomilladas, así que salen bien por aquí. Coger el
-      // backtick entero devolvería las dos ramas pegadas, que es el falso positivo.
-      const segments = line.match(/(['"])(?:(?!\1)[^\\]|\\.)*\1/g) ?? [line];
-      // Un `style={{ … }}` ocupa varias líneas, así que esa regla mira una VENTANA: la
-      // línea y las ocho siguientes. Las de clases siguen mirando cadena a cadena, que es
-      // lo que evita emparejar las dos ramas de un ternario.
-      //
-      // SE QUITAN LOS COMENTARIOS de la ventana, y no es cosmético: al probar la regla en
-      // rojo NO se puso roja, porque el comentario que explicaba el arreglo —tres líneas,
-      // 240 caracteres— se metía entre el fondo y la tinta y rompía la distancia. Un
-      // fichero bien documentado se saltaba el guard, que es el peor sesgo posible.
-      const ventana = lines
-        .slice(i, i + 9)
-        .map((l) => l.replace(/\/\/.*$/, ''))
-        .join('\n');
-      for (const rule of RULES) {
-        if (rule.multilinea ? rule.test(ventana) : segments.some((s) => rule.test(s))) {
-          findings.push({
-            file: relative(APP_ROOT, file).split('\\').join('/'),
-            line: i + 1,
-            rule,
-          });
-          break;
+for (const { raiz, dirs } of RAICES) {
+  for (const scanDir of dirs) {
+    for (const file of walk(join(raiz, scanDir))) {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        // Los comentarios explican la regla y citan los tokens: no son código.
+        if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
+        // Cada cadena entrecomillada se mira POR SEPARADO. Una línea con un ternario
+        // —`activo ? 'bg-primary text-on-primary' : 'text-text-muted'`— tiene dos juegos de
+        // clases que nunca conviven, y leerlos juntos denuncia una pareja que no existe.
+        // Sólo comillas simples y dobles: dentro de una plantilla (backtick) las ramas del
+        // ternario van a su vez entrecomilladas, así que salen bien por aquí. Coger el
+        // backtick entero devolvería las dos ramas pegadas, que es el falso positivo.
+        const segments = line.match(/(['"])(?:(?!\1)[^\\]|\\.)*\1/g) ?? [line];
+        // Un `style={{ … }}` ocupa varias líneas, así que esa regla mira una VENTANA: la
+        // línea y las ocho siguientes. Las de clases siguen mirando cadena a cadena, que es
+        // lo que evita emparejar las dos ramas de un ternario.
+        //
+        // SE QUITAN LOS COMENTARIOS de la ventana, y no es cosmético: al probar la regla en
+        // rojo NO se puso roja, porque el comentario que explicaba el arreglo —tres líneas,
+        // 240 caracteres— se metía entre el fondo y la tinta y rompía la distancia. Un
+        // fichero bien documentado se saltaba el guard, que es el peor sesgo posible.
+        const ventana = lines
+          .slice(i, i + 9)
+          .map((l) => l.replace(/\/\/.*$/, ''))
+          .join('\n');
+        for (const rule of RULES) {
+          if (rule.multilinea ? rule.test(ventana) : segments.some((s) => rule.test(s))) {
+            findings.push({
+              file: relative(resolve(APP_ROOT, '..', '..'), file)
+                .split('\\')
+                .join('/'),
+              line: i + 1,
+              rule,
+            });
+            break;
+          }
         }
       }
     }

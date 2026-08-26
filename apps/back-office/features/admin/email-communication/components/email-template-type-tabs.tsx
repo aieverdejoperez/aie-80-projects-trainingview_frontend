@@ -41,7 +41,7 @@ export function EmailTemplateTypeTabs({
             onClick={() => onSelectType(item.notificationType)}
             className={`group flex items-center gap-2.5 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all ${
               isActive
-                ? 'bg-[color:var(--color-primary)] text-white shadow-xs'
+                ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-xs'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]'
             }`}
           >

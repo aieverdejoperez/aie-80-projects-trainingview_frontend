@@ -435,7 +435,7 @@ export default function AdminUsersPage() {
               onClick={() => setCreatePanelOpen((current) => !current)}
               aria-expanded={createPanelOpen}
               aria-controls="admin-create-panel"
-              className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
             >
               <Icon
                 name="chevron"
@@ -517,7 +517,7 @@ export default function AdminUsersPage() {
                 {createError && (
                   <div
                     role="alert"
-                    className="rounded-md border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]"
+                    className="rounded-md border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-olive)]"
                   >
                     {createError}
                   </div>
@@ -541,7 +541,7 @@ export default function AdminUsersPage() {
                       !createRoleCode.trim()
                     }
                     className={cn(
-                      'inline-flex items-center gap-2 rounded-xl bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]',
+                      'inline-flex items-center gap-2 rounded-xl bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)]',
                       (creating ||
                         !createEmail.trim() ||
                         !createUsername.trim() ||
@@ -568,7 +568,7 @@ export default function AdminUsersPage() {
             <button
               type="button"
               onClick={() => void loadUsers(skip, appliedQuery)}
-              className="ml-2 underline hover:text-[color:var(--color-primary)]"
+              className="ml-2 underline hover:text-[color:var(--color-olive)]"
             >
               Reintentar
             </button>
@@ -581,7 +581,7 @@ export default function AdminUsersPage() {
             className={cn(
               'rounded-md border px-3 py-2 text-[12.5px]',
               broadcastError
-                ? 'border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[color:var(--color-primary-deep)]'
+                ? 'border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[color:var(--color-olive)]'
                 : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text)]',
             )}
           >

@@ -65,7 +65,7 @@ export function CreateDistributorDrawer() {
                 type="button"
                 onClick={handleReset}
                 aria-label="Cerrar"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-olive)]"
               >
                 <Icon name="x" size={14} strokeWidth={2.25} />
               </button>

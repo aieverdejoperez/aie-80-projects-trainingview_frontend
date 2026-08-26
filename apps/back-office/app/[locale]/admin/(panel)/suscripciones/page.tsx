@@ -145,7 +145,7 @@ export default function AdminBillingPage() {
 
   if (error || !data) {
     return (
-      <div className="flex h-32 flex-col items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-primary-deep)]">
+      <div className="flex h-32 flex-col items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-olive)]">
         <p>Error al cargar datos de suscripciones</p>
         <button
           type="button"
@@ -220,7 +220,7 @@ export default function AdminBillingPage() {
                         <code className="font-mono text-[11.5px] font-semibold text-[color:var(--color-text-strong)]">
                           {r.id}
                         </code>
-                        <span className="font-[family-name:var(--font-display)] text-[15px] font-bold tracking-[-0.015em] text-[color:var(--color-primary-deep)] tabular-nums">
+                        <span className="font-[family-name:var(--font-display)] text-[15px] font-bold tracking-[-0.015em] text-[color:var(--color-olive)] tabular-nums">
                           €{r.amountEur.toFixed(2)}
                         </span>
                         {r.requiresMakerChecker && (
@@ -292,7 +292,7 @@ export default function AdminBillingPage() {
                 <button
                   type="button"
                   onClick={() => setGrantModalOpen(true)}
-                  className="flex items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 py-1 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-primary-deep)] text-white shadow-sm"
+                  className="flex items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 py-1 text-[11.5px] font-semibold transition-colors hover:bg-[color:var(--color-primary-deep)] text-[color:var(--color-on-primary)] shadow-sm"
                   data-component-id="CMP-R025.C13-GrantBtn"
                 >
                   <Icon name="plus" size={14} />

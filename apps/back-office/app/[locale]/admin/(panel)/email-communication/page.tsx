@@ -65,7 +65,7 @@ export default function AdminEmailCommunicationPage() {
         <button
           type="button"
           onClick={() => void reload()}
-          className="rounded-lg bg-[color:var(--color-primary)] px-4 py-2 text-xs font-semibold text-white transition-all hover:opacity-90 active:scale-95"
+          className="rounded-lg bg-[color:var(--color-primary)] px-4 py-2 text-xs font-semibold text-[color:var(--color-on-primary)] transition-all hover:opacity-90 active:scale-95"
         >
           Reintentar
         </button>

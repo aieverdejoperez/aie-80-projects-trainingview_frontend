@@ -43,7 +43,7 @@ export default function KycDistributorDetailPage() {
           <div>
             <Link
               href={ADMIN_ROUTES.verification.kyb()}
-              className="flex items-center gap-1 text-sm font-medium text-[color:var(--color-primary)] hover:underline"
+              className="flex items-center gap-1 text-sm font-medium text-[color:var(--color-olive)] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" /> Volver a Distribuidores
             </Link>

@@ -663,7 +663,7 @@ export function AdminUserDrawer({
                 <button
                   type="button"
                   aria-label="Cerrar drawer"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-olive)]"
                 >
                   <Icon name="x" size={14} strokeWidth={2.25} />
                 </button>
@@ -682,7 +682,7 @@ export function AdminUserDrawer({
                   className={cn(
                     'relative px-3 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors',
                     tab === t.id
-                      ? 'text-[color:var(--color-primary)]'
+                      ? 'text-[color:var(--color-olive)]'
                       : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
                   )}
                   aria-current={tab === t.id ? 'page' : undefined}
@@ -889,7 +889,7 @@ function ProfileTab({
       {anonymizeError && (
         <div
           role="alert"
-          className="rounded-md border border-[color:var(--color-primary-deep)]/25 bg-[color:color-mix(in_srgb,var(--color-primary-deep)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]"
+          className="rounded-md border border-[color:var(--color-primary-deep)]/25 bg-[color:color-mix(in_srgb,var(--color-primary-deep)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-olive)]"
         >
           {anonymizeError}
         </div>
@@ -905,7 +905,7 @@ function ProfileTab({
               className="h-12 w-12 rounded-full object-cover shadow-sm"
             />
           ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 font-mono text-[13px] font-semibold uppercase text-[color:var(--color-primary)] shadow-sm">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 font-mono text-[13px] font-semibold uppercase text-[color:var(--color-olive)] shadow-sm">
               {getUserInitials(fullName)}
             </div>
           )}
@@ -930,7 +930,7 @@ function ProfileTab({
             <button
               type="button"
               onClick={onForcePasswordReset}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
             >
               <Icon name="shield" size={12} strokeWidth={2.5} />
               Reset Pass
@@ -940,7 +940,7 @@ function ProfileTab({
             <button
               type="button"
               onClick={onForce2FAReset}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
             >
               <Icon name="shield" size={12} strokeWidth={2.5} />
               Reset 2FA
@@ -1142,7 +1142,7 @@ function RolesTab({
               El selector de asignación se mantiene sobre el historial de altas y bajas.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {activeAssignments.length} activos
           </span>
         </div>
@@ -1180,7 +1180,7 @@ function RolesTab({
                   type="button"
                   onClick={onAssignRole}
                   disabled={!selectedRoleCode || roleMutationBusy || availableRoles.length === 0}
-                  className="inline-flex h-9 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Asignar
                 </button>
@@ -1252,7 +1252,7 @@ function RolesTab({
                           className={cn(
                             'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
                             assignment.isActive
-                              ? 'bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]'
+                              ? 'bg-[color:var(--color-primary)]/10 text-[color:var(--color-olive)]'
                               : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]',
                           )}
                         >
@@ -1314,7 +1314,7 @@ function RolesTab({
               Permisos derivados de los roles activos y los roles que los habilitan.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {permissions.length}
           </span>
         </div>
@@ -1350,7 +1350,7 @@ function RolesTab({
                       </code>
                     </Td>
                     <Td>
-                      <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
+                      <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                         {permission.module}
                       </span>
                     </Td>
@@ -1686,7 +1686,7 @@ function PushTab({
               Hardware, navegadores e historial de instalación capturados por telemetría.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {devices.length} {devices.length === 1 ? 'dispositivo' : 'dispositivos'}
           </span>
         </div>
@@ -1810,7 +1810,7 @@ function PushTab({
               Dispositivos activos vinculados para recibir notificaciones web push.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {subscriptions.length} {subscriptions.length === 1 ? 'dispositivo' : 'dispositivos'}
           </span>
         </div>
@@ -1857,7 +1857,7 @@ function PushTab({
               Registro de usuarios que han aceptado o denegado el prompt nativo.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {permissionState.data?.length ?? 0}{' '}
             {(permissionState.data?.length ?? 0) === 1 ? 'respuesta' : 'respuestas'}
           </span>
@@ -2004,7 +2004,7 @@ function PushTab({
                   🔕 Silenciosa
                 </span>
               ) : (
-                <span className="rounded bg-[color:var(--color-accent)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[color:var(--color-accent)]">
+                <span className="rounded bg-[color:var(--color-accent)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[color:var(--color-olive)]">
                   {vibrationPreset === 'urgent' && '🚨 Vibración: Urgente'}
                   {vibrationPreset === 'standard' && '🔔 Vibración: Estándar'}
                   {vibrationPreset === 'gentle' && '💬 Vibración: Suave'}
@@ -2064,7 +2064,7 @@ function PushTab({
                     'El texto del mensaje aparecerá aquí en la pantalla de bloqueo del móvil...'}
                 </p>
                 {url && (
-                  <span className="text-[10px] font-mono text-[color:var(--color-primary)] truncate mt-0.5">
+                  <span className="text-[10px] font-mono text-[color:var(--color-olive)] truncate mt-0.5">
                     Destino: {url}
                   </span>
                 )}
@@ -2191,7 +2191,7 @@ function PushTab({
           <button
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex items-center gap-1.5 text-[11px] font-semibold text-[color:var(--color-primary)] hover:underline self-start mt-1"
+            className="flex items-center gap-1.5 text-[11px] font-semibold text-[color:var(--color-olive)] hover:underline self-start mt-1"
           >
             <Icon name="chevron" size={12} className={cn(showAdvanced && 'rotate-90')} />
             {showAdvanced
@@ -2322,7 +2322,7 @@ function PushTab({
           <button
             type="submit"
             disabled={sending || !title.trim() || !message.trim()}
-            className="self-end mt-2 flex items-center gap-2 rounded-md bg-[color:var(--color-primary)] px-5 py-2 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 shadow-sm"
+            className="self-end mt-2 flex items-center gap-2 rounded-md bg-[color:var(--color-primary)] px-5 py-2 text-[12.5px] font-semibold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-50 shadow-sm"
           >
             {sending ? 'Enviando Notificación...' : 'Enviar Notificación Push 🚀'}
           </button>
@@ -2403,7 +2403,7 @@ function SportRow({
           {sport.sportCode}
         </span>
         {sport.isPrimary && (
-          <span className="rounded-sm bg-[color:var(--color-primary)]/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
+          <span className="rounded-sm bg-[color:var(--color-primary)]/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             Principal
           </span>
         )}
@@ -2637,7 +2637,7 @@ function RolePreviewCard({
         </div>
         <div className="flex items-center gap-1">
           {roleInfo?.isBackofficeRole && (
-            <span className="rounded bg-[color:var(--color-primary)]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+            <span className="rounded bg-[color:var(--color-primary)]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
               Backoffice
             </span>
           )}
@@ -2672,7 +2672,7 @@ function RolePreviewCard({
                 className="inline-flex items-center gap-1 rounded border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[10px] text-[color:var(--color-text)]"
                 title={`${p.module}: ${p.description}`}
               >
-                <span className="font-bold text-[color:var(--color-primary-deep)]">•</span>
+                <span className="font-bold text-[color:var(--color-olive)]">•</span>
                 <span className="font-semibold">{p.permissionCode}</span>
                 <span className="text-[color:var(--color-text-faint)]">({p.module})</span>
               </span>
@@ -2715,7 +2715,7 @@ function SubscriptionsTab({
           <button
             type="button"
             onClick={onGrantSubscription}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
           >
             <Icon name="plus" size={12} strokeWidth={2.5} />
             Añadir suscripción manualmente
@@ -2732,7 +2732,7 @@ function SubscriptionsTab({
           <button
             type="button"
             onClick={onGrantSubscription}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
           >
             <Icon name="plus" size={12} strokeWidth={2.5} />
             Añadir suscripción manualmente

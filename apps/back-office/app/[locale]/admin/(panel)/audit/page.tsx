@@ -213,8 +213,8 @@ export default function AdminAuditPage() {
           className={cn(
             'whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
             !categoryFilter
-              ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white shadow-sm'
-              : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]',
+              ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-sm'
+              : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]',
           )}
         >
           Todos los logs
@@ -227,8 +227,8 @@ export default function AdminAuditPage() {
             className={cn(
               'whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors',
               categoryFilter === c
-                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-white shadow-sm'
-                : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]',
+                ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-sm'
+                : 'border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]',
             )}
           >
             {c}
@@ -262,7 +262,7 @@ export default function AdminAuditPage() {
           type="button"
           onClick={exportCsv}
           disabled={exportDisabled}
-          className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:opacity-50"
+          className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)] disabled:opacity-50"
           data-component-id="CMP-R025.C05-ExportCsv"
         >
           <Icon name="download" size={11} strokeWidth={2.25} />
@@ -272,7 +272,7 @@ export default function AdminAuditPage() {
           type="button"
           onClick={exportJson}
           disabled={exportDisabled}
-          className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:opacity-50"
+          className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)] disabled:opacity-50"
           data-component-id="CMP-R025.C05-ExportJson"
         >
           <Icon name="download" size={11} strokeWidth={2.25} />
@@ -297,7 +297,7 @@ export default function AdminAuditPage() {
               setCategoryFilter('');
               setEventTypeFilter('');
             }}
-            className="flex h-8 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            className="flex h-8 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
           >
             Limpiar filtros
           </button>
@@ -558,7 +558,7 @@ function ActorCell({
       <button
         type="button"
         onClick={() => onClick(effectiveActorId)}
-        className="text-left hover:text-[color:var(--color-primary)] underline decoration-dotted underline-offset-4 transition-colors"
+        className="text-left hover:text-[color:var(--color-olive)] underline decoration-dotted underline-offset-4 transition-colors"
       >
         {content}
       </button>

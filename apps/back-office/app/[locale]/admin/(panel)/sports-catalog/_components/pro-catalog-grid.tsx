@@ -470,7 +470,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                               | undefined,
                           });
                         }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >
                         <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir actividad
                       </button>
@@ -483,7 +483,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openCreate('exercise', { sportId: row.entity?.id });
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir ejercicio
                         </button>
@@ -495,7 +495,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                               sportId: row.entity?.id,
                             });
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir modalidad
                         </button>
@@ -509,7 +509,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openIntensityZones(row.entity as Discipline, 'discipline');
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="activity" size={12} strokeWidth={2.5} /> Asignar zona
                         </button>
@@ -519,7 +519,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openEdit('discipline', row.entity!, 'assign_metrics');
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="activity" size={12} strokeWidth={2.5} /> Asignar métricas
                         </button>
@@ -529,7 +529,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openEdit('discipline', row.entity!, 'assign_exercises');
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="list" size={12} strokeWidth={2.5} /> Asignar ejercicios
                         </button>
@@ -543,7 +543,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openIntensityZones(row.entity as Exercise, 'exercise');
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="activity" size={12} strokeWidth={2.5} /> Asignar zona
                         </button>
@@ -555,7 +555,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                               exerciseId: row.entity?.id,
                             });
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir variante
                         </button>
@@ -569,7 +569,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openEdit('exerciseVariant', row.entity!, 'assign_factors');
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="sliders" size={12} strokeWidth={2.5} /> Asignar factor
                         </button>
@@ -579,7 +579,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openEdit('exerciseVariant', row.entity!, 'assign_disciplines');
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="layers" size={12} strokeWidth={2.5} /> Asignar modalidad
                         </button>
@@ -598,7 +598,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                               'assign_factors',
                             );
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="sliders" size={12} strokeWidth={2.5} /> Asignar factor
                         </button>
@@ -616,7 +616,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                               'assign_disciplines',
                             );
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                         >
                           <Icon name="layers" size={12} strokeWidth={2.5} /> Asignar modalidad
                         </button>
@@ -628,7 +628,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                           e.stopPropagation();
                           openCreate('metric');
                         }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >
                         <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir métrica
                       </button>
@@ -640,7 +640,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                           e.stopPropagation();
                           openCreate('category');
                         }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >
                         <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir categoría
                       </button>
@@ -652,7 +652,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                           e.stopPropagation();
                           openCreate('factor', { categoryId: row.entity?.id });
                         }}
-                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
+                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[color:var(--color-primary)] px-2.5 text-[11px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-[var(--shadow-cta)]"
                       >
                         <Icon name="plus" size={12} strokeWidth={2.5} /> Añadir factor
                       </button>
@@ -678,7 +678,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openEdit(row.entityType!, row.entity!);
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
                         >
                           {t.actions.edit}
                         </button>
@@ -688,7 +688,7 @@ export function ProCatalogGrid({ t }: { t: SportsCatalogDict }) {
                             e.stopPropagation();
                             openTranslations(row.entityType!, row.entity!);
                           }}
-                          className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                          className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
                         >
                           {t.actions.translations}
                         </button>

@@ -1715,7 +1715,7 @@ function ChallengeCard({
       <span className="text-2xs text-[color:var(--color-text-muted)]">{period}</span>
       <button
         type="button"
-        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
+        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
       >
         Suscribirme
       </button>

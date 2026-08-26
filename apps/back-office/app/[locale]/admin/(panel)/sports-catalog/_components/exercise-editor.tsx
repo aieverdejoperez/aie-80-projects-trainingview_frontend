@@ -233,7 +233,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
                       >
                         <span
                           aria-hidden
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[color:var(--color-primary)]"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[color:var(--color-olive)]"
                           style={{
                             background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)',
                           }}
@@ -281,7 +281,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
                 <div className="flex items-start gap-3">
                   <span
                     aria-hidden
-                    className="flex h-11 w-11 items-center justify-center rounded-lg text-[color:var(--color-primary)]"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg text-[color:var(--color-olive)]"
                     style={{
                       background: 'color-mix(in srgb, var(--color-primary) 10%, transparent)',
                     }}
@@ -302,7 +302,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
                     <button
                       type="button"
                       onClick={() => handleEdit(selected)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] px-2.5 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] px-2.5 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
                       data-component-id="CMP-SportsCatalog-Edit"
                     >
                       <Icon name="cog" size={11} strokeWidth={2.3} />
@@ -356,7 +356,7 @@ export function ExerciseEditor({ t }: { t: SportsCatalogDict }) {
                   <button
                     type="button"
                     onClick={() => setAddVariantOpen((prev) => !prev)}
-                    className="inline-flex h-6 items-center gap-1 rounded bg-[color:var(--color-surface-muted)] px-2 text-[10.5px] font-semibold text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-primary)] hover:text-[#1a1c1d]"
+                    className="inline-flex h-6 items-center gap-1 rounded bg-[color:var(--color-surface-muted)] px-2 text-[10.5px] font-semibold text-[color:var(--color-on-primary)] hover:bg-[color:var(--color-primary)] hover:text-[#1a1c1d]"
                   >
                     <Icon name="plus" size={10} strokeWidth={2.5} />
                     Añadir variante
@@ -560,7 +560,7 @@ function ExerciseFormDialog({
             type="button"
             onClick={onClose}
             aria-label={e.form.cancel}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-olive)]"
           >
             <Icon name="x" size={13} strokeWidth={2.5} />
           </button>
@@ -613,7 +613,7 @@ function ExerciseFormDialog({
                       key={factor.id}
                       type="button"
                       onClick={() => toggleFactor(factor)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-primary)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-primary)]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[color:var(--color-primary)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-olive)]"
                       style={{
                         background: 'color-mix(in srgb, var(--color-primary) 8%, transparent)',
                       }}

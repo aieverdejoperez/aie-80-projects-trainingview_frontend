@@ -100,7 +100,7 @@ export function AdminTopHeader({ pageTitle }: AdminTopHeaderProps) {
             onClick={handleLogout}
             title="Cerrar sesión admin"
             aria-label="Cerrar sesión admin"
-            className="ml-1 flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-primary)]"
+            className="ml-1 flex h-7 w-7 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-olive)]"
           >
             <Icon name="logout" size={14} strokeWidth={2} />
           </button>
