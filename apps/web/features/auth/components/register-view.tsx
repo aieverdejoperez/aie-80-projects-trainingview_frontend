@@ -170,7 +170,6 @@ export function RegisterView(props: RegisterViewProps) {
       >
         <AthleteBackdrop
           variant="desktop"
-          sizes="50vw"
           className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />
 
