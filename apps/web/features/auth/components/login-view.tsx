@@ -88,7 +88,7 @@ export function LoginView(props: LoginViewProps) {
   return (
     <div
       data-page-id="PAGE-R002.C001-login-default"
-      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
+      className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2"
     >
       {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba (Figma 9405),
           sobre superficie blanca continua. En desktop la foto vive en el hero. */}
@@ -99,7 +99,7 @@ export function LoginView(props: LoginViewProps) {
 
       {/* HERO — cabecera compacta en mobile (sobre el backdrop), panel izq 50% en desktop */}
       <aside
-        className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
+        className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-hero-stack)] pb-[var(--space-hero-stack)] lg:m-6 lg:justify-between lg:gap-0 lg:rounded-3xl lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
         {/* Foto del hero — solo DESKTOP (en móvil usa el backdrop superior) */}
