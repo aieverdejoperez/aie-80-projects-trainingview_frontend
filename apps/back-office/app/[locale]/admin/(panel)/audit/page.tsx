@@ -41,6 +41,7 @@ export default function AdminAuditPage() {
   // users.read), se cae al UUID corto sin romper.
   const [actorMap, setActorMap] = useState<Record<string, { name: string; email: string }>>({});
   const [drawerUserId, setDrawerUserId] = useState<string | null>(null);
+  const [ipMap, setIpMap] = useState<Record<string, { country: string }>>({});
 
   const loadEntries = useCallback(async () => {
     setLoading(true);
@@ -93,6 +94,47 @@ export default function AdminAuditPage() {
       cancelled = true;
     };
   }, []);
+
+  // Carga el país para cada IP única (para mostrar las banderas)
+  useEffect(() => {
+    let cancelled = false;
+    async function loadIps() {
+      if (entries.length === 0) return;
+      const uniqueCleanIps = Array.from(
+        new Set(
+          entries
+            .map((e) => (e.ipAddress ? formatIp(e.ipAddress) : null))
+            .filter((ip): ip is string => Boolean(ip) && ip !== '—'),
+        ),
+      );
+      if (uniqueCleanIps.length === 0) return;
+
+      const map: Record<string, { country: string }> = {};
+      const chunkSize = 100;
+      for (let i = 0; i < uniqueCleanIps.length; i += chunkSize) {
+        if (cancelled) break;
+        const chunk = uniqueCleanIps.slice(i, i + chunkSize);
+        try {
+          const res = await fetch(`https://get.geojs.io/v1/ip/country.json?ip=${chunk.join(',')}`);
+          if (res.ok) {
+            const data = (await res.json()) as Array<{ ip: string; country?: string }>;
+            for (const item of data) {
+              if (item.country) {
+                map[item.ip] = { country: item.country };
+              }
+            }
+          }
+        } catch (err) {
+          logError('audit-ip-resolve', err);
+        }
+      }
+      if (!cancelled) setIpMap(map);
+    }
+    void loadIps();
+    return () => {
+      cancelled = true;
+    };
+  }, [entries]);
 
   // Opciones de los desplegables, derivadas de los datos cargados (distintos).
   const categories = useMemo(
@@ -394,8 +436,21 @@ export default function AdminAuditPage() {
                     </span>
                   </Td>
                   <Td>
-                    <span className="font-mono text-[10.5px] text-[color:var(--color-text-muted)]">
-                      {formatIp(e.ipAddress)}
+                    <span className="font-mono text-[10.5px] text-[color:var(--color-text-muted)] flex items-center gap-1.5">
+                      {(() => {
+                        const cleanIp = formatIp(e.ipAddress);
+                        const country = ipMap[cleanIp]?.country;
+                        return (
+                          <>
+                            {country && (
+                              <span title={country} className="text-[12px] leading-none">
+                                {countryToFlag(country)}
+                              </span>
+                            )}
+                            <span>{cleanIp}</span>
+                          </>
+                        );
+                      })()}
                     </span>
                   </Td>
                 </tr>
@@ -604,6 +659,14 @@ function FilterSelect({
 function formatIp(ip: string | null): string {
   if (!ip) return '—';
   return ip.replace(/^::ffff:/i, '');
+}
+
+/** Convierte un código de país (ej. "ES", "US") en el emoji de su bandera. */
+function countryToFlag(countryCode: string | undefined): string {
+  if (!countryCode) return '';
+  return countryCode
+    .toUpperCase()
+    .replace(/./g, (char) => String.fromCodePoint(char.charCodeAt(0) + 127397));
 }
 
 /** UUID largo → forma corta legible con tooltip del id completo. */
