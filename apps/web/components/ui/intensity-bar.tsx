@@ -1,5 +1,4 @@
 import { cn } from '@/lib/utils/cn';
-import React from 'react';
 
 export interface IntensityZone {
   id?: string | number;
@@ -40,22 +39,24 @@ export function IntensityBar({
       if (totalRange === 0) return 0;
       const clamped = Math.max(minLimit, Math.min(maxLimit, val));
       return ((clamped - minLimit) / totalRange) * 100;
-    } else {
-      // Si no es proporcional, buscamos en qué zona cae y calculamos su % relativo a esa zona
-      const zoneIndex = zones.findIndex((z) => val >= z.min && val <= z.max);
-      if (zoneIndex === -1) {
-        return val < minLimit ? 0 : 100;
-      }
-      const zone = zones[zoneIndex];
-      const zoneWidth = 100 / zones.length;
-      const zoneBasePercent = zoneIndex * zoneWidth;
-      const zoneRange = zone.max - zone.min;
-      
-      if (zoneRange === 0) return zoneBasePercent;
-      
-      const percentInZone = ((val - zone.min) / zoneRange) * zoneWidth;
-      return zoneBasePercent + percentInZone;
     }
+
+    // Si no es proporcional, buscamos en qué zona cae y calculamos su % relativo a esa zona
+    const zoneIndex = zones.findIndex((z) => val >= z.min && val <= z.max);
+    if (zoneIndex === -1) {
+      return val < minLimit ? 0 : 100;
+    }
+    const zone = zones[zoneIndex];
+    if (!zone) return val < minLimit ? 0 : 100;
+
+    const zoneWidth = 100 / zones.length;
+    const zoneBasePercent = zoneIndex * zoneWidth;
+    const zoneRange = zone.max - zone.min;
+
+    if (zoneRange === 0) return zoneBasePercent;
+
+    const percentInZone = ((val - zone.min) / zoneRange) * zoneWidth;
+    return zoneBasePercent + percentInZone;
   };
 
   return (
@@ -106,16 +107,16 @@ export function IntensityBar({
       {/* Etiquetas debajo de la barra */}
       <div className="flex justify-between text-2xs text-[color:var(--color-text-muted)] px-0.5 font-medium relative h-4">
         <span>{minLimit}</span>
-        
+
         {threshold !== undefined && (
-          <div 
-            className="flex flex-col items-center absolute" 
+          <div
+            className="flex flex-col items-center absolute"
             style={{ left: `${getPercentage(threshold)}%`, transform: 'translateX(-50%)' }}
           >
             <span className="text-[color:var(--color-text)] tracking-wider">UMBRAL</span>
           </div>
         )}
-        
+
         <span>{maxLimit}</span>
       </div>
     </div>
