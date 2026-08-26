@@ -151,3 +151,61 @@ export function MockupFloatCard({
     </div>
   );
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pill y Metric — las dos piezas que le daban cuerpo a los mockups de /features.
+//
+// Vivían como funciones privadas dentro de `feature-mockups.tsx`, así que
+// `/cases` no podía usarlas y acababa dibujando sus propias barras sueltas: la
+// misma marca contando lo mismo con dos vocabularios distintos, y el de /cases
+// mucho más pobre. Subirlas aquí es lo que permite que las dos páginas hablen
+// igual sin duplicar el componente, que es como se llega a dos copias que se
+// separan con el tiempo.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface MockupPillProps {
+  children: React.ReactNode;
+  /** `live` lleva el punto delante; `plain` es solo la chapa. */
+  variant?: 'live' | 'plain';
+}
+
+/** Chapa de estado para la barra de cromo. Fondo verde pálido, tinta NEGRA. */
+export function MockupPill({ children, variant = 'live' }: MockupPillProps) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--color-primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-on-primary)] sm:px-2.5 sm:py-1">
+      {variant === 'live' ? (
+        <span
+          className="h-1.5 w-1.5 rounded-full bg-[var(--color-on-primary)]"
+          aria-hidden="true"
+        />
+      ) : null}
+      {children}
+    </span>
+  );
+}
+
+export interface MockupMetricProps {
+  etiqueta: string;
+  valor: string;
+  /** Apostilla corta al lado de la cifra: «−8 h», «×3»… */
+  nota?: string;
+}
+
+/** Tesela de métrica: rótulo pequeño arriba y la cifra en tipografía de display. */
+export function MockupMetric({ etiqueta, valor, nota }: MockupMetricProps) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)] px-2 py-2 sm:px-3 sm:py-2.5">
+      <span className="truncate text-[9px] font-medium text-[var(--color-text-muted)] sm:text-[10px]">
+        {etiqueta}
+      </span>
+      <span className="flex items-baseline gap-1 font-[family-name:var(--font-display)] text-[13px] font-semibold text-[color:var(--color-text-strong)] sm:text-sm">
+        {valor}
+        {nota ? (
+          <span className="font-[family-name:var(--font-body)] text-[10px] font-semibold text-[var(--color-olive)]">
+            {nota}
+          </span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
