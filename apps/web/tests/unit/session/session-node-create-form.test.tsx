@@ -7,6 +7,7 @@
 
 import { SessionNodeCreateForm } from '@/components/sesiones/session-node-create-form';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
+import { noop } from '@/tests/shared/noop';
 import { renderWithProviders, screen } from '@/tests/shared/render';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,12 +21,7 @@ describe('SessionNodeCreateForm · el catálogo cambia el formulario según el d
 
   it('natación: Estilo es un catálogo cerrado y el ritmo se llama "Ritmo objetivo"', () => {
     renderWithProviders(
-      <SessionNodeCreateForm
-        blockId="b1"
-        parentNodeId={null}
-        sportId="swimming"
-        onDone={() => {}}
-      />,
+      <SessionNodeCreateForm blockId="b1" parentNodeId={null} sportId="swimming" onDone={noop} />,
     );
     expect(screen.getByRole('button', { name: 'Crol' })).toBeInTheDocument();
     expect(screen.getByText('Ritmo objetivo')).toBeInTheDocument();
@@ -37,12 +33,7 @@ describe('SessionNodeCreateForm · el catálogo cambia el formulario según el d
   // Si esto no cambiara, el catálogo por deporte no estaría haciendo nada.
   it('fuerza: Ejercicio es texto libre, el ritmo se llama "Carga" y el volumen ofrece reps/segundos', () => {
     renderWithProviders(
-      <SessionNodeCreateForm
-        blockId="b1"
-        parentNodeId={null}
-        sportId="strength"
-        onDone={() => {}}
-      />,
+      <SessionNodeCreateForm blockId="b1" parentNodeId={null} sportId="strength" onDone={noop} />,
     );
     expect(screen.queryByRole('button', { name: 'Crol' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Ejercicio')).toBeInTheDocument();
@@ -53,12 +44,7 @@ describe('SessionNodeCreateForm · el catálogo cambia el formulario según el d
 
   it('movilidad: no se pinta el ritmo (no aplica) y el volumen es en minutos', () => {
     renderWithProviders(
-      <SessionNodeCreateForm
-        blockId="b1"
-        parentNodeId={null}
-        sportId="mobility"
-        onDone={() => {}}
-      />,
+      <SessionNodeCreateForm blockId="b1" parentNodeId={null} sportId="mobility" onDone={noop} />,
     );
     expect(screen.queryByText('Ritmo objetivo')).not.toBeInTheDocument();
     expect(screen.queryByText('Carga')).not.toBeInTheDocument();
@@ -110,7 +96,7 @@ describe('SessionNodeCreateForm · guardar', () => {
         blockId={blockId}
         parentNodeId={null}
         sportId="swimming"
-        onDone={() => {}}
+        onDone={noop}
       />,
     );
 

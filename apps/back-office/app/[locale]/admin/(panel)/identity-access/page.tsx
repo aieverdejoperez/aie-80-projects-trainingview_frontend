@@ -668,7 +668,7 @@ export default function AdminIdentityAccessPage() {
             className={cn(
               'inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[12px] font-semibold transition-colors',
               hasDrift
-                ? 'border-[color:var(--color-primary)] bg-[color:color-mix(in_srgb,var(--color-primary)_12%,white)] text-[color:var(--color-primary-deep)] hover:bg-[color:color-mix(in_srgb,var(--color-primary)_18%,white)]'
+                ? 'border-[color:var(--color-primary)] bg-[color:color-mix(in_srgb,var(--color-primary)_12%,white)] text-[color:var(--color-olive)] hover:bg-[color:color-mix(in_srgb,var(--color-primary)_18%,white)]'
                 : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text)] hover:border-[color:var(--color-primary)]',
               (saving || loading) && 'cursor-not-allowed opacity-60',
             )}
@@ -695,7 +695,7 @@ export default function AdminIdentityAccessPage() {
 
         {syncStatus && hasDrift && (
           <div className="mt-4 rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_10%,white)] p-3 text-[12px] text-[color:var(--color-text)]">
-            <div className="flex items-center gap-2 font-semibold text-[color:var(--color-primary-deep)]">
+            <div className="flex items-center gap-2 font-semibold text-[color:var(--color-olive)]">
               <Icon name="privacy" size={12} strokeWidth={2.5} />
               Drift detectado en el catálogo estático
             </div>
@@ -721,7 +721,7 @@ export default function AdminIdentityAccessPage() {
         )}
 
         {error && (
-          <div className="mt-4 rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] p-3 text-[12px] text-[color:var(--color-primary-deep)]">
+          <div className="mt-4 rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] p-3 text-[12px] text-[color:var(--color-olive)]">
             {error}
           </div>
         )}
@@ -929,8 +929,8 @@ function CatalogTable({
                         className={cn(
                           'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
                           roleItem.isBackofficeRole
-                            ? 'bg-[color:color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-primary-deep)]'
-                            : 'bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-[color:var(--color-accent)]',
+                            ? 'bg-[color:color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-olive)]'
+                            : 'bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-[color:var(--color-olive)]',
                         )}
                       >
                         {getRoleScopeLabel(roleItem.isBackofficeRole)}
@@ -938,7 +938,7 @@ function CatalogTable({
                     );
                   })()
                 ) : (
-                  <span className="inline-flex rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                  <span className="inline-flex rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                     {(item as PermissionCatalogTextRecord).module}
                   </span>
                 )}
@@ -952,7 +952,7 @@ function CatalogTable({
                     {'displayName' in item ? item.displayName : item.description}
                   </span>
                   {'isDefault' in item && item.isDefault && (
-                    <span className="inline-flex w-fit rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-semibold text-[color:var(--color-accent)]">
+                    <span className="inline-flex w-fit rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-semibold text-[color:var(--color-olive)]">
                       Default
                     </span>
                   )}
@@ -1107,7 +1107,7 @@ function TextEditorDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="rounded-full border border-[color:var(--color-border)] p-2 text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                className="rounded-full border border-[color:var(--color-border)] p-2 text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
               >
                 <Icon name="x" size={14} strokeWidth={2.25} />
               </button>
@@ -1183,7 +1183,7 @@ function TextEditorDialog({
                   (editor?.mode === 'translation' && !draftLocale.trim())
                 }
                 className={cn(
-                  'rounded-lg bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]',
+                  'rounded-lg bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)]',
                   (saving ||
                     !draftValue.trim() ||
                     (editor?.mode === 'translation' && !draftLocale.trim())) &&
@@ -1263,7 +1263,7 @@ function RoleUsersDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="rounded-full border border-[color:var(--color-border)] p-2 text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                className="rounded-full border border-[color:var(--color-border)] p-2 text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
               >
                 <Icon name="x" size={14} strokeWidth={2.25} />
               </button>
@@ -1281,7 +1281,7 @@ function RoleUsersDialog({
                     Miembros activos en este rol.
                   </p>
                 </div>
-                <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+                <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                   {currentUsers.length} usuarios
                 </span>
               </div>
@@ -1341,8 +1341,8 @@ function RoleUsersDialog({
                               className={cn(
                                 'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
                                 user.isActive
-                                  ? 'bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-[color:var(--color-accent)]'
-                                  : 'bg-[color:color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-primary-deep)]',
+                                  ? 'bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] text-[color:var(--color-olive)]'
+                                  : 'bg-[color:color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-olive)]',
                               )}
                             >
                               {user.isActive ? 'Activo' : 'Suspendido'}
@@ -1385,7 +1385,7 @@ function RoleUsersDialog({
                       Filtra, selecciona varios usuarios y aplica el rol en bloque.
                     </p>
                   </div>
-                  <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                  <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                     {selectedCount} seleccionados
                   </span>
                 </div>
@@ -1408,7 +1408,7 @@ function RoleUsersDialog({
                 </div>
               )}
               {candidatesError && (
-                <div className="rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]">
+                <div className="rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-olive)]">
                   {candidatesError}
                 </div>
               )}
@@ -1437,7 +1437,7 @@ function RoleUsersDialog({
                           type="checkbox"
                           checked={selectedIds.has(user.id)}
                           onChange={() => onToggleSelected(user.id)}
-                          className="mt-1 h-4 w-4 rounded border-[color:var(--color-border)] text-[color:var(--color-primary)] focus:ring-[color:var(--color-primary)]"
+                          className="mt-1 h-4 w-4 rounded border-[color:var(--color-border)] text-[color:var(--color-olive)] focus:ring-[color:var(--color-primary)]"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -1486,7 +1486,7 @@ function RoleUsersDialog({
                   onClick={() => void onAssignSelected()}
                   disabled={saving || selectedCount === 0}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]',
+                    'inline-flex items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)]',
                     (saving || selectedCount === 0) && 'cursor-not-allowed opacity-60',
                   )}
                 >
@@ -1581,7 +1581,7 @@ function RolePermissionsDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="rounded-full border border-[color:var(--color-border)] p-2 text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                className="rounded-full border border-[color:var(--color-border)] p-2 text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
               >
                 <Icon name="x" size={14} strokeWidth={2.25} />
               </button>
@@ -1599,7 +1599,7 @@ function RolePermissionsDialog({
                     Permisos activos sobre este rol.
                   </p>
                 </div>
-                <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+                <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                   {currentPermissions.filter((permission) => permission.isActive).length} permisos
                 </span>
               </div>
@@ -1646,12 +1646,12 @@ function RolePermissionsDialog({
                               </div>
                             </Td>
                             <Td>
-                              <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                              <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                                 {permission.permissionCode.split('.')[0] ?? 'general'}
                               </span>
                             </Td>
                             <Td>
-                              <span className="inline-flex rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                              <span className="inline-flex rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                                 Activo
                               </span>
                             </Td>
@@ -1715,7 +1715,7 @@ function RolePermissionsDialog({
                       Filtra permisos del catálogo y aplícalos en bloque sobre este rol.
                     </p>
                   </div>
-                  <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                  <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                     {selectedCount} seleccionados
                   </span>
                 </div>
@@ -1738,7 +1738,7 @@ function RolePermissionsDialog({
                 </div>
               )}
               {candidatesError && (
-                <div className="rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]">
+                <div className="rounded-xl border border-[color:var(--color-primary)]/25 bg-[color:color-mix(in_srgb,var(--color-primary)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-olive)]">
                   {candidatesError}
                 </div>
               )}
@@ -1767,7 +1767,7 @@ function RolePermissionsDialog({
                           type="checkbox"
                           checked={selectedCodes.has(permission.code)}
                           onChange={() => onToggleSelected(permission.code)}
-                          className="mt-1 h-4 w-4 rounded border-[color:var(--color-border)] text-[color:var(--color-primary)] focus:ring-[color:var(--color-primary)]"
+                          className="mt-1 h-4 w-4 rounded border-[color:var(--color-border)] text-[color:var(--color-olive)] focus:ring-[color:var(--color-primary)]"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -1804,7 +1804,7 @@ function RolePermissionsDialog({
                   onClick={() => void onAssignSelected()}
                   disabled={saving || selectedCount === 0}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)]',
+                    'inline-flex items-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)]',
                     (saving || selectedCount === 0) && 'cursor-not-allowed opacity-60',
                   )}
                 >
@@ -1849,7 +1849,7 @@ function TabButton({
       className={cn(
         'rounded-lg px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
         active
-          ? 'bg-[color:var(--color-primary)] text-white'
+          ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
           : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
       )}
     >
@@ -1900,7 +1900,7 @@ function DriftList({ label, items }: { label: string; items: string[] }) {
           items.map((item) => (
             <span
               key={item}
-              className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2 py-0.5 font-mono text-[10.5px] text-[color:var(--color-primary-deep)]"
+              className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2 py-0.5 font-mono text-[10.5px] text-[color:var(--color-olive)]"
             >
               {item}
             </span>

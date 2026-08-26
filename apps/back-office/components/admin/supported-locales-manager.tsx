@@ -269,7 +269,7 @@ export function SupportedLocalesManager({
                               type="button"
                               onClick={() => void handleDisable(locale)}
                               disabled={destructiveCode === locale.code}
-                              className="rounded-md border border-[color:var(--color-primary-deep)] px-2.5 py-1 font-semibold text-[11px] text-[color:var(--color-primary-deep)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
+                              className="rounded-md border border-[color:var(--color-primary-deep)] px-2.5 py-1 font-semibold text-[11px] text-[color:var(--color-olive)] transition-colors hover:bg-[color:var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               {destructiveCode === locale.code ? 'Desactivando...' : 'Desactivar'}
                             </button>
@@ -302,7 +302,7 @@ export function SupportedLocalesManager({
                 <button
                   type="button"
                   aria-label="Cerrar"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-olive)]"
                 >
                   <Icon name="x" size={14} strokeWidth={2.25} />
                 </button>
@@ -475,7 +475,7 @@ function ToggleField({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-1 h-4 w-4 rounded border-[color:var(--color-border)] text-[color:var(--color-primary)]"
+        className="mt-1 h-4 w-4 rounded border-[color:var(--color-border)] text-[color:var(--color-olive)]"
       />
       <div className="space-y-0.5">
         <div className="text-[12px] font-semibold text-[color:var(--color-text-strong)]">

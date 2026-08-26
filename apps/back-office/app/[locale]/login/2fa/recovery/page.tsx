@@ -83,7 +83,7 @@ function AdminTwoFactorRecoveryContent() {
       >
         <div>
           <BrandLockup />
-          <span className="mt-2 block font-mono text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
+          <span className="mt-2 block font-mono text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--color-olive)]">
             Backoffice
           </span>
         </div>
@@ -115,7 +115,7 @@ function AdminTwoFactorRecoveryContent() {
             {error && (
               <div
                 role="alert"
-                className="rounded-md border border-[color:var(--color-primary-deep)]/30 bg-[color:var(--color-primary-deep)]/10 px-3 py-2 text-sm text-[color:var(--color-primary-deep)]"
+                className="rounded-md border border-[color:var(--color-primary-deep)]/30 bg-[color:var(--color-primary-deep)]/10 px-3 py-2 text-sm text-[color:var(--color-olive)]"
               >
                 {error}
               </div>
@@ -139,7 +139,7 @@ function AdminTwoFactorRecoveryContent() {
             <button
               type="submit"
               disabled={loading || !challenge || code.length < 8}
-              className="rounded-md bg-[color:var(--color-primary)] px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md bg-[color:var(--color-primary)] px-4 py-3 text-sm font-semibold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? 'Verificando…' : 'Usar código de recuperación'}
             </button>

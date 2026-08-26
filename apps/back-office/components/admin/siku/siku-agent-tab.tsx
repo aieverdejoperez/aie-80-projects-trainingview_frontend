@@ -238,7 +238,7 @@ function SikuAgentForm({
       {actionError && (
         <div
           role="alert"
-          className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] p-3 text-[12px] text-[color:var(--color-primary-deep)]"
+          className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] p-3 text-[12px] text-[color:var(--color-olive)]"
         >
           {actionError}
         </div>
@@ -339,7 +339,7 @@ function SikuAgentForm({
                   <button
                     type="button"
                     onClick={addStep}
-                    className="flex items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                    className="flex items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
                   >
                     + Añadir Modelo al Waterfall
                   </button>
@@ -455,7 +455,7 @@ function SikuAgentForm({
                           disabled={!canWrite}
                           onClick={() => removeStep(idx)}
                           title="Eliminar paso"
-                          className="ml-1 rounded border border-[color:var(--color-primary-deep)] p-1 text-[11px] text-[color:var(--color-primary-deep)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_10%,transparent)]"
+                          className="ml-1 rounded border border-[color:var(--color-primary-deep)] p-1 text-[11px] text-[color:var(--color-olive)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_10%,transparent)]"
                         >
                           <Icon name="x" size={13} strokeWidth={2} />
                         </button>
@@ -490,7 +490,7 @@ function SikuAgentForm({
             <button
               type="submit"
               disabled={!canWrite || saving}
-              className="rounded-md bg-[color:var(--color-primary)] px-4 py-2 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="rounded-md bg-[color:var(--color-primary)] px-4 py-2 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {saving ? 'Guardando...' : 'Guardar Configuración Waterfall'}
             </button>

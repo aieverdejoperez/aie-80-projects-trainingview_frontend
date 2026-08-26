@@ -93,7 +93,7 @@ export function SportsCatalogCsvActions({
   }
 
   const buttonBase =
-    'inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-50';
+    'inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)] disabled:cursor-not-allowed disabled:opacity-50';
 
   return (
     <div className={compact ? 'flex flex-col gap-2' : 'flex flex-col gap-2'}>

@@ -132,7 +132,11 @@ const RECONNECT_MAX_MS = 30000;
  */
 export function subscribeToMessagingStream(handlers: MessagingStreamHandlers): () => void {
   if (typeof window === 'undefined' || typeof EventSource === 'undefined') {
-    return () => {};
+    // En el servidor no hay stream que abrir, así que la función de baja no tiene nada que
+    // cerrar. Se devuelve una vacía para que quien llama pueda invocarla sin comprobar nada.
+    return () => {
+      /* no hay suscripción que cancelar */
+    };
   }
 
   let source: EventSource | null = null;

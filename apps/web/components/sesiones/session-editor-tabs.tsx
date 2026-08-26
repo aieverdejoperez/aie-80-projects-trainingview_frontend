@@ -6,8 +6,24 @@
 // Kebab overflow menu al final con acciones del editor (restablecer, duplicar, exportar, eliminar).
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
+import {
+  type SessionBlock as ContractSessionBlock,
+  type V6ExerciseNode as ContractV6ExerciseNode,
+  sessionErrorMessage,
+} from '@/features/planning/sessions/api/contracts/sessions.contract';
+import {
+  useCreateSessionMutation,
+  useDeleteSessionMutation,
+} from '@/features/planning/sessions/api/queries/use-sessions';
 import { useSessionEditorStore } from '@/lib/data/session-editor-store';
-import type { EditorTab, EditorTabDef } from '@/lib/data/session-editor-types';
+import type {
+  EditorTab,
+  EditorTabDef,
+  SessionBlock,
+  V6ExerciseNode,
+} from '@/lib/data/session-editor-types';
+import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import {
   Activity,
@@ -23,6 +39,8 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 /**
  * Id del único `role="tabpanel"` del editor. Lo comparten todas las pastillas vía
@@ -186,8 +204,105 @@ export function SessionEditorTabs() {
   );
 }
 
+/**
+ * Mismo caso un nivel más abajo: el nodo del editor declara `material` y `children` como
+ * `ReadonlyArray`, y el del contrato como arrays mutables. TypeScript no deja pasar uno
+ * por el otro, y con razón: quien recibe un array mutable puede escribir en él. Se copian
+ * los dos, y `children` en profundidad porque el árbol anida hasta cinco niveles.
+ */
+function aNodoDeContrato(n: V6ExerciseNode): ContractV6ExerciseNode {
+  return {
+    id: n.id,
+    level: n.level,
+    kind: n.kind,
+    ...(n.multiplier !== undefined ? { multiplier: n.multiplier } : {}),
+    ...(n.volume !== undefined ? { volume: n.volume } : {}),
+    ...(n.style !== undefined ? { style: n.style } : {}),
+    ...(n.exerciseType !== undefined ? { exerciseType: n.exerciseType } : {}),
+    ...(n.zone !== undefined ? { zone: n.zone } : {}),
+    ...(n.material ? { material: [...n.material] } : {}),
+    ...(n.rest ? { rest: { mode: n.rest.mode, value: n.rest.value } } : {}),
+    ...(n.pace !== undefined ? { pace: n.pace } : {}),
+    ...(n.prefix !== undefined ? { prefix: n.prefix } : {}),
+    ...(n.text !== undefined ? { text: n.text } : {}),
+    ...(n.children ? { children: n.children.map(aNodoDeContrato) } : {}),
+  };
+}
+
+/**
+ * Traduce un bloque del EDITOR al bloque del CONTRATO. No son el mismo tipo.
+ *
+ * El del editor usa `duration_min` / `distance_m` y arrastra tres campos marcados como
+ * DEPRECATED (`detail`, `steps`, `groups`) del renderer viejo. El del contrato usa
+ * `durationMin` / `distanceM`, es `.strict()` y no admite esos tres.
+ *
+ * QUÉ SE PIERDE AL DUPLICAR, dicho aquí para que no sorprenda: un bloque que todavía
+ * viva en la representación vieja (`detail`/`steps`/`groups` y sin `nodes`) llega a la
+ * copia sin ese texto. Los bloques actuales van en `nodes` y se copian enteros. No se
+ * inventa una conversión entre las dos representaciones: eso es trabajo de la migración
+ * que retire los campos deprecados, no de un botón de duplicar.
+ */
+function aBloqueDeContrato(b: SessionBlock): ContractSessionBlock {
+  return {
+    id: b.id,
+    kind: b.kind,
+    label: b.label,
+    expanded: b.expanded,
+    selected: b.selected,
+    ...(b.nodes ? { nodes: b.nodes.map(aNodoDeContrato) } : {}),
+    ...(b.duration_min !== undefined ? { durationMin: b.duration_min } : {}),
+    ...(b.distance_m !== undefined ? { distanceM: b.distance_m } : {}),
+    ...(b.intensity !== undefined ? { intensity: String(b.intensity) } : {}),
+  };
+}
+
+/**
+ * Menú de acciones del editor (el kebab de la derecha).
+ *
+ * TRES DE LAS CUATRO ACCIONES NO HACÍAN NADA. `Duplicar`, `Exportar` y `Eliminar`
+ * llevaban `onSelect: () => {}`: se pulsaban, el menú se cerraba y no pasaba
+ * absolutamente nada — indistinguible de un botón roto, y sin ningún aviso.
+ *
+ * Lo que se ha hecho con cada una, y por qué son distintas:
+ *
+ *  · `Duplicar` → cableada a `useCreateSessionMutation`. La copia nace el mismo día y
+ *    hora, en la misma temporada y para el mismo atleta, con los bloques actuales. No se
+ *    navega a ella a propósito: quien duplica suele querer seguir en la que tiene
+ *    abierta, y saltar se llevaría por delante los cambios sin guardar.
+ *  · `Eliminar` → cableada a `useDeleteSessionMutation`, con confirmación en dos pasos
+ *    dentro del propio menú. Borrar es irreversible y no puede ir a un solo clic.
+ *  · `Exportar (.tcx / .fit)` → DESACTIVADA, y dicho en el propio menú. No existe endpoint
+ *    de exportación en el backend (barrido de `backend/src/Apps/AppApi/Endpoints`: hay
+ *    POST/GET/PATCH/DELETE de `training-sessions` y nada de exportar). Un botón apagado
+ *    que dice por qué es honesto; uno encendido que no hace nada, no.
+ */
 function SessionActionsMenu() {
   const reset = useSessionEditorStore((s) => s.resetBlocks);
+  const draft = useSessionEditorStore((s) => s.draft);
+  const router = useRouter();
+  const params = useParams<{ seasonSlug?: string }>();
+
+  // `idle` → nada en curso · `confirm-delete` → esperando el segundo clic.
+  const [fase, setFase] = useState<'idle' | 'confirm-delete'>('idle');
+  const [aviso, setAviso] = useState<{ tono: 'ok' | 'error'; texto: string } | null>(null);
+
+  const duplicar = useCreateSessionMutation({
+    onSuccess: () => setAviso({ tono: 'ok', texto: 'Sesión duplicada en el mismo día.' }),
+    onError: (error) => setAviso({ tono: 'error', texto: sessionErrorMessage(error) }),
+  });
+
+  const eliminar = useDeleteSessionMutation({
+    onSuccess: () => {
+      // Ya no hay sesión que editar: se vuelve al calendario de la temporada.
+      const slug = params?.seasonSlug;
+      if (slug) router.replace(withSeasonSlug(ROUTES.app.season.bySeason.programming(), slug));
+    },
+    onError: (error) => {
+      setFase('idle');
+      setAviso({ tono: 'error', texto: sessionErrorMessage(error) });
+    },
+  });
+
   const items: Array<{
     id: string;
     label: string;
@@ -195,6 +310,7 @@ function SessionActionsMenu() {
     onSelect: () => void;
     danger?: boolean;
     hint?: string;
+    disabled?: boolean;
   }> = [
     {
       id: 'reset',
@@ -205,22 +321,53 @@ function SessionActionsMenu() {
     },
     {
       id: 'duplicate',
-      label: 'Duplicar sesión',
+      label: duplicar.isPending ? 'Duplicando...' : 'Duplicar sesión',
       icon: Copy,
-      onSelect: () => {},
+      disabled: duplicar.isPending,
+      hint: 'Crea una copia el mismo día',
+      onSelect: () => {
+        setAviso(null);
+        duplicar.mutate({
+          date: draft.date,
+          time: draft.time,
+          seasonId: draft.seasonId,
+          athleteId: draft.athleteId,
+          sportId: draft.sportId,
+          title: draft.title ? draft.title + ' (copia)' : 'Sesión (copia)',
+          blocks: draft.blocks.map(aBloqueDeContrato),
+        });
+      },
     },
     {
       id: 'export',
       label: 'Exportar (.tcx / .fit)',
       icon: Download,
-      onSelect: () => {},
+      disabled: true,
+      hint: 'Todavía no disponible',
+      onSelect: () => {
+        /* desactivada: no hay endpoint de exportación */
+      },
     },
     {
       id: 'delete',
-      label: 'Eliminar sesión',
+      label:
+        fase === 'confirm-delete'
+          ? 'Confirmar: eliminar sesión'
+          : eliminar.isPending
+            ? 'Eliminando...'
+            : 'Eliminar sesión',
       icon: Trash2,
-      onSelect: () => {},
       danger: true,
+      disabled: eliminar.isPending,
+      hint: fase === 'confirm-delete' ? 'Esto no se puede deshacer' : undefined,
+      onSelect: () => {
+        setAviso(null);
+        if (fase !== 'confirm-delete') {
+          setFase('confirm-delete');
+          return;
+        }
+        eliminar.mutate(draft.id);
+      },
     },
   ];
 
@@ -238,13 +385,16 @@ function SessionActionsMenu() {
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={6} className="w-[240px] p-1">
         <ul role="menu" className="flex flex-col">
-          {items.map(({ id, label, icon: Icon, onSelect, danger, hint }) => (
+          {items.map(({ id, label, icon: Icon, onSelect, danger, hint, disabled }) => (
             <li key={id}>
               <button
                 type="button"
                 role="menuitem"
                 onClick={onSelect}
+                disabled={disabled}
+                aria-disabled={disabled || undefined}
                 className={cn(
+                  disabled && 'cursor-not-allowed opacity-50',
                   'group/menuitem flex w-full items-start gap-2.5 rounded-md px-2 py-1.5 text-left outline-none transition-colors duration-150 ease-out',
                   danger
                     ? 'text-[color:var(--color-text)] hover:bg-[color:var(--color-danger)]/10 hover:text-[color:var(--color-danger)] focus-visible:bg-[color:var(--color-danger)]/10 focus-visible:text-[color:var(--color-danger)]'
@@ -272,6 +422,21 @@ function SessionActionsMenu() {
             </li>
           ))}
         </ul>
+
+        {/* El resultado se dice AQUÍ mismo. Antes no se decía en ningún sitio. */}
+        {aviso && (
+          <p
+            role={aviso.tono === 'error' ? 'alert' : 'status'}
+            className={cn(
+              'mt-1 border-t border-[color:var(--color-border)] px-2 pb-1 pt-1.5 text-2xs',
+              aviso.tono === 'error'
+                ? 'text-[color:var(--color-danger)]'
+                : 'text-[color:var(--color-text-muted)]',
+            )}
+          >
+            {aviso.texto}
+          </p>
+        )}
       </PopoverContent>
     </Popover>
   );

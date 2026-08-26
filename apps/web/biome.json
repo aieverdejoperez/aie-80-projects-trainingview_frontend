@@ -47,6 +47,7 @@
         "noNonNullAssertion": "off"
       },
       "suspicious": {
+        "noEmptyBlockStatements": "error",
         "noConsole": {
           "level": "warn",
           "options": {
@@ -118,6 +119,16 @@
           },
           "correctness": {
             "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "include": ["scripts/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noEmptyBlockStatements": "warn"
           }
         }
       }

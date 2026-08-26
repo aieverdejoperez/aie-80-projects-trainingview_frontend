@@ -237,7 +237,7 @@ function AdminRecoveryVerifyContent() {
             />
           </span>
           <p className="text-center font-[family-name:var(--brand-v2-font-family-display)] text-[length:var(--brand-v2-text-display-hero-size-mobile)] font-[number:var(--brand-v2-text-display-hero-weight)] uppercase italic leading-none tracking-[var(--brand-v2-text-display-hero-letter-spacing-mobile)] lg:text-[length:var(--brand-v2-text-display-hero-size)] lg:tracking-[var(--brand-v2-text-display-hero-letter-spacing)]">
-            <span className="block text-[color:var(--color-primary-deep)]">NUEVA</span>
+            <span className="block text-[color:var(--color-olive)]">NUEVA</span>
             <span className="block text-[color:var(--brand-v2-color-text-primary)]">
               CONTRASEÑA.
             </span>

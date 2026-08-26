@@ -50,6 +50,13 @@ const testState = vi.hoisted(() => ({
   versions: {} as Record<string, unknown>,
 }));
 
+// `noop` no puede venir de un import: `vi.mock`/`vi.hoisted` se ejecutan ANTES de los
+// imports del fichero, y usarlo ahí revienta con «Cannot access before initialization».
+// Se declara dentro de un `vi.hoisted`, que sí viaja arriba con ellos.
+const noop = vi.hoisted(() => () => {
+  /* el test no ejercita este callback */
+});
+
 const planningState = vi.hoisted(() => {
   const state = {
     active: {
@@ -62,13 +69,13 @@ const planningState = vi.hoisted(() => {
     past: [] as unknown[],
     future: [] as unknown[],
     isDirty: false,
-    renamePlanning: () => {},
-    setSport: () => {},
-    setRange: () => {},
-    undo: () => {},
-    redo: () => {},
-    hydratePlanning: () => {},
-    setActivePlanning: () => {},
+    renamePlanning: noop,
+    setSport: noop,
+    setRange: noop,
+    undo: noop,
+    redo: noop,
+    hydratePlanning: noop,
+    setActivePlanning: noop,
   };
   return state;
 });
@@ -114,8 +121,8 @@ vi.mock('../use-planning-persistence', () => ({
   usePlanningPersistence: () => ({
     status: 'idle',
     error: null,
-    savePlan: () => {},
-    createMacrocycle: () => {},
+    savePlan: noop,
+    createMacrocycle: noop,
   }),
 }));
 
@@ -126,7 +133,7 @@ vi.mock('./season-roadmap', () => ({ SeasonRoadmap: () => null }));
 vi.mock('./volume-time-sheet', () => ({ VolumeTimeSheet: () => null }));
 vi.mock('./reorderable-panel', () => ({
   ReorderablePanel: () => null,
-  usePanelOrder: () => ({ order: [], move: () => {} }),
+  usePanelOrder: () => ({ order: [], move: noop }),
 }));
 
 import { SeasonsCreatorView } from './seasons-creator';

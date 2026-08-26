@@ -156,7 +156,7 @@ export function AuthSplitShell({
           <div className="relative tv-hero-entrance">
             <BrandLockup className="mb-4" />
             {eyebrow && (
-              <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-primary-soft)] px-3 py-1 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-primary-deep)]">
+              <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-primary-soft)] px-3 py-1 font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-olive)]">
                 {eyebrow}
               </span>
             )}

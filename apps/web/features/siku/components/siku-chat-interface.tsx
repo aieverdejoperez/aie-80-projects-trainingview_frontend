@@ -263,9 +263,18 @@ export function SikuChatInterface({ context, mode }: SikuChatInterfaceProps) {
     onConversationIdReceived: setActiveConversationId,
     buildContext,
     onFrontendTool: async (event) => {
+      // Esta es la superficie de chat GENERAL: no hay un editor de sesión abierto
+      // detrás, así que no hay nodo que seleccionar ni bloques donde escribir. No es un
+      // hueco: la superficie que SÍ los cablea es `components/sesiones/siku-chat-panel.tsx`,
+      // que pasa el `applyGeneratedBlocks` del store del editor. Y `requestApplyConfirmation`
+      // devuelve `false` justo por esto — sin sitio donde aplicar, no se pide confirmar.
       return executeFrontendTool(event, {
-        setSelectedNode: () => {},
-        applyGeneratedBlocks: () => {},
+        setSelectedNode: () => {
+          /* sin editor abierto no hay nodo que seleccionar */
+        },
+        applyGeneratedBlocks: () => {
+          /* sin editor abierto no hay dónde escribirlos */
+        },
         requestApplyConfirmation: async () => false,
         navigate: (path) => router.push(path),
         openInfoModal: async () => {

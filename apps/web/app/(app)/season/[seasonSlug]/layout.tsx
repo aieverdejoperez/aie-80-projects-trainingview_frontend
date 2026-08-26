@@ -114,8 +114,18 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
     setActiveSeason,
   ]);
 
-  if (hasNoSeasons) return <SeasonEmptyState />;
-
+  // ─────────────────────────────────────────────────────────────────────────
+  // TODOS los hooks van AQUÍ, antes de cualquier `return`.
+  //
+  // Esto reventaba la app entera bajo `/season/*` —plan, programación, calendario,
+  // sesiones, performance, privacidad: veinte pantallas— con «Rendered fewer hooks than
+  // expected». La causa: `if (hasNoSeasons) return <SeasonEmptyState />` estaba ENCIMA de
+  // estos dos hooks. `hasNoSeasons` depende de `hydrated`, que pasa de false a true en
+  // cuanto llega la lista de temporadas, así que el segundo render ejecutaba dos hooks
+  // menos que el primero y React abortaba el árbol.
+  //
+  // Llamar siempre a los dos no cuesta nada: `useCheckSeasonSuffixQuery(null)` no
+  // consulta, y la mutación solo se dispara si alguien pulsa el botón.
   const isSeasonNotFound =
     hydrated && available.length > 0 && !resolveSeasonIdFromSlug(params.seasonSlug, available);
 
@@ -124,6 +134,9 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
     isSeasonNotFound ? slugSuffix : null,
   );
   const requestAccess = useRequestSeasonAccessMutation();
+
+  // A partir de aquí ya no queda ningún hook: se puede volver cuando haga falta.
+  if (hasNoSeasons) return <SeasonEmptyState />;
 
   if (isSeasonNotFound) {
     if (checkLoading) {
@@ -160,7 +173,11 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
               disabled={requestAccess.isPending}
               onClick={() => {
                 requestAccess.mutate(checkData.seasonId!, {
-                  onSuccess: () => {},
+                  // Sin trabajo al acertar: el propio `isPending` del botón ya cuenta lo que
+                  // pasa, y el fallo sí se trata en `onError`.
+                  onSuccess: () => {
+                    /* nada que hacer */
+                  },
                   onError: (err) => console.error('Error al enviar la invitación.', err),
                 });
               }}

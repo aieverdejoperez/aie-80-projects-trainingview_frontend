@@ -104,7 +104,7 @@ export function AdminMagicLinkPage() {
         <div className="flex flex-col gap-[var(--brand-v2-space-hero-stack)]">
           <div className="flex flex-col gap-0.5">
             <BrandLockup />
-            <span className="font-mono text-[length:var(--text-2xs)] font-bold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
+            <span className="font-mono text-[length:var(--text-2xs)] font-bold uppercase tracking-[0.18em] text-[color:var(--color-olive)]">
               Backoffice
             </span>
           </div>

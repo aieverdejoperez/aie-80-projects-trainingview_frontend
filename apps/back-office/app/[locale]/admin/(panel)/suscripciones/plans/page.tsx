@@ -147,7 +147,7 @@ export default function AdminSubscriptionPlansPage() {
 
   if (error || !plans) {
     return (
-      <div className="flex h-32 flex-col items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-primary-deep)]">
+      <div className="flex h-32 flex-col items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-olive)]">
         <p>Error al cargar el catálogo de planes</p>
         <button
           type="button"
@@ -227,7 +227,7 @@ export default function AdminSubscriptionPlansPage() {
             <button
               type="button"
               onClick={() => setCreateModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-sm"
+              className="flex items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] shadow-sm"
               data-component-id="CMP-Plans-NewPlanBtn"
             >
               <Icon name="plus" size={14} />
@@ -323,7 +323,7 @@ export default function AdminSubscriptionPlansPage() {
                         className={cn(
                           'inline-flex rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em]',
                           plan.isActive
-                            ? 'bg-[color:var(--color-accent)] text-white'
+                            ? 'bg-[color:var(--color-accent)] text-[color:var(--color-on-primary)]'
                             : 'bg-[color:var(--color-text-muted)] text-white',
                         )}
                       >
@@ -562,7 +562,7 @@ function EditPlanModal({
             type="button"
             onClick={() => void handleSubmit()}
             disabled={submitting || !form.name.trim()}
-            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:opacity-40"
+            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:opacity-40"
           >
             {submitting ? 'Guardando…' : 'Guardar cambios'}
           </button>
@@ -763,7 +763,7 @@ function CreatePlanModal({
             type="button"
             onClick={() => void handleSubmit()}
             disabled={submitting || !form.name.trim()}
-            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:opacity-40"
+            className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:opacity-40"
           >
             {submitting ? 'Creando…' : 'Crear plan'}
           </button>

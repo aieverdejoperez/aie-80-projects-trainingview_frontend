@@ -88,7 +88,17 @@ export function usePushNotifications() {
             registerPushEndpoint(subscriptionJson.endpoint);
           }
         }
-      } catch (err) {}
+      } catch (err) {
+        // Esto corre al montar, para reparar una suscripción push que se quedó a medias.
+        // El catch estaba vacío: si el navegador denegaba el permiso o el backend
+        // rechazaba el endpoint, el usuario se quedaba con las notificaciones apagadas y
+        // la interfaz diciendo que estaban puestas.
+        //
+        // No se le interrumpe con un aviso —él no ha pedido nada, esto es una reparación
+        // de fondo— pero SÍ queda en la consola, que es donde se busca cuando alguien
+        // reporta «no me llegan las notificaciones».
+        console.error('[push] no se ha podido reparar la suscripción', err);
+      }
     }
 
     checkAndHealSubscription();

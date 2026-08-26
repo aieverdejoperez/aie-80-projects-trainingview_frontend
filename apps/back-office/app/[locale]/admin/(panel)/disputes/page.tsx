@@ -255,7 +255,7 @@ function ActionsBar({ onResolve, onEscalate }: ActionsBarProps) {
       <button
         type="button"
         onClick={onEscalate}
-        className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-primary-deep)] bg-[color:var(--color-surface)] px-2.5 text-[11.5px] font-semibold text-[color:var(--color-primary-deep)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)]"
+        className="flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-primary-deep)] bg-[color:var(--color-surface)] px-2.5 text-[11.5px] font-semibold text-[color:var(--color-olive)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)]"
         data-component-id="CMP-R025.C04-Action-Escalate"
       >
         <Icon name="bell" size={12} strokeWidth={2.25} />

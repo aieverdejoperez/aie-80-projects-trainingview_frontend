@@ -98,13 +98,13 @@ function AgingBadge({ days }: { days: number }) {
   }
   if (days <= 30) {
     return (
-      <span className="font-mono text-[10px] font-semibold text-[color:var(--color-primary)]">
+      <span className="font-mono text-[10px] font-semibold text-[color:var(--color-olive)]">
         {days}d ⚠
       </span>
     );
   }
   return (
-    <span className="font-mono text-[10px] font-bold text-[color:var(--color-primary-deep)]">
+    <span className="font-mono text-[10px] font-bold text-[color:var(--color-olive)]">
       {days}d ✕
     </span>
   );

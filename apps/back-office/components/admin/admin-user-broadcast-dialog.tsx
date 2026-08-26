@@ -127,7 +127,7 @@ export function AdminUserBroadcastDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
                 aria-label="Cerrar diálogo"
               >
                 <Icon name="x" size={13} strokeWidth={2.25} />
@@ -220,7 +220,7 @@ export function AdminUserBroadcastDialog({
               <div className="flex justify-between gap-3 text-[11.5px] text-[color:var(--color-text-muted)]">
                 <span>{bodyText.length} caracteres</span>
                 {touched && !formValid && (
-                  <span className="text-[color:var(--color-primary-deep)]">
+                  <span className="text-[color:var(--color-olive)]">
                     Completa subject y body para preparar el broadcast.
                   </span>
                 )}
@@ -241,7 +241,7 @@ export function AdminUserBroadcastDialog({
               type="button"
               onClick={handlePrepare}
               className={cn(
-                'flex h-9 items-center gap-2 rounded-md bg-[color:var(--color-primary)] px-3 text-[12.5px] font-semibold text-white shadow-[var(--shadow-cta)] transition-colors hover:bg-[color:var(--color-primary-deep)]',
+                'flex h-9 items-center gap-2 rounded-md bg-[color:var(--color-primary)] px-3 text-[12.5px] font-semibold text-[color:var(--color-on-primary)] shadow-[var(--shadow-cta)] transition-colors hover:bg-[color:var(--color-primary-deep)]',
                 (submitting || !formValid) && 'opacity-80',
               )}
               data-component-id="CMP-TV836-BroadcastDialog-Prepare"
@@ -316,7 +316,7 @@ function FormatButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-7 w-7 items-center justify-center rounded-sm text-[12px] font-bold text-[color:var(--color-text)] transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-primary)]"
+      className="flex h-7 w-7 items-center justify-center rounded-sm text-[12px] font-bold text-[color:var(--color-text)] transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-olive)]"
     >
       {icon ? <Icon name={icon} size={13} strokeWidth={2.25} /> : children}
     </button>

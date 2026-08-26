@@ -16,9 +16,6 @@ export default function TrainingPeaksAlternativePage() {
       {/* Hero Section */}
       <section className="flex justify-center bg-[var(--color-bg)] px-5 pb-6 pt-12 sm:px-8 md:px-12 lg:px-20 lg:pb-8 lg:pt-16">
         <div className="flex w-full max-w-[1024px] flex-col items-center text-center gap-6">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-3 py-1 rounded-full">
-            TrainingView vs TrainingPeaks
-          </span>
           <h1 className="max-w-[18ch] font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-tight text-[color:var(--color-text-strong)] sm:text-4xl lg:text-5xl">
             El entrenamiento ha evolucionado. Tu plataforma también debería hacerlo.
           </h1>
@@ -75,7 +72,8 @@ export default function TrainingPeaksAlternativePage() {
                 </li>
               </ul>
               <div className="mt-6 p-5 bg-[var(--color-bg)] rounded-xl border border-[var(--color-primary)]/20">
-                <h3 className="font-bold text-[var(--color-primary)] mb-2">
+                {/* En gris, no en verde: el lima sobre este fondo claro daba 1,12:1. */}
+                <h3 className="mb-2 font-bold text-[color:var(--color-text-strong)]">
                   La Solución TrainingView
                 </h3>
                 <p>
@@ -110,7 +108,7 @@ export default function TrainingPeaksAlternativePage() {
                   <th className="py-4 px-4 font-semibold text-[var(--color-text-strong)] w-1/3">
                     Característica
                   </th>
-                  <th className="py-4 px-4 font-semibold text-[var(--color-primary)] w-1/3 bg-[var(--color-primary)]/5 rounded-t-xl text-center">
+                  <th className="py-4 px-4 font-semibold text-[color:var(--color-olive)] w-1/3 bg-[var(--color-primary)]/5 rounded-t-xl text-center">
                     TrainingView
                   </th>
                   <th className="py-4 px-4 font-semibold text-[var(--color-text-muted)] w-1/3 text-center">

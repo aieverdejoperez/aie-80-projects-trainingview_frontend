@@ -275,7 +275,10 @@ export function useHydrateSeasons(userId: string | null = null) {
           payload: { userId },
         }),
         keepalive: true,
-      }).catch(() => {});
+      }).catch(() => {
+        // Igual que en `programming-container`: es el envío del parte de un fallo que ya
+        // está tratado. Si el parte no llega, no se puede hacer nada más con ello.
+      });
       return;
     }
     if (!query.data) return;

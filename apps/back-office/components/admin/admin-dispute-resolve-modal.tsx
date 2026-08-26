@@ -128,10 +128,10 @@ export function AdminDisputeResolveModal({
                   name="privacy"
                   size={13}
                   strokeWidth={2.25}
-                  className="mt-0.5 shrink-0 text-[color:var(--color-primary-deep)]"
+                  className="mt-0.5 shrink-0 text-[color:var(--color-olive)]"
                 />
                 <div className="flex-1">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-primary-deep)]">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-olive)]">
                     Maker-checker requerido
                   </div>
                   <p className="mt-0.5 text-[11.5px] leading-relaxed text-[color:var(--color-text)]">

@@ -188,6 +188,160 @@ function ProgrammingBoard({
     return `${rangeFmt.format(firstDay)} – ${rangeFmt.format(lastDay)} ${lastDay.getUTCFullYear()}`;
   }, [monthGrid, queries.anchor, activeView, queries.effectiveSelectedDate, state.todayISO]);
 
+  // Detalle del día (sidebar) DERIVADO de los eventos del rango. Solo se carga si selectedDate no es null.
+  const dayDetail: ProgrammingDayDetailVM | null = useMemo(() => {
+    if (!selectedDate) return null;
+    const dayDate = new Date(`${selectedDate}T00:00:00Z`);
+    if (Number.isNaN(dayDate.getTime())) return null;
+    return buildDayDetail(
+      selectedDate,
+      eventsByDay,
+      {
+        weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
+        longDateLabel: longDateFmt.format(dayDate),
+      },
+      // Mismo catálogo que la rejilla: el sidebar no puede pintar un color distinto del
+      // chip para la misma sesión. Sin modalidad resuelta va neutro, nunca un glifo o un
+      // color aproximados.
+      (event) => {
+        const presentation = presentationOf(event, resolveSportPresentation);
+        return {
+          sport: presentation.sport,
+          sportColor: presentation.sportColor,
+        };
+      },
+    );
+  }, [selectedDate, eventsByDay, resolveSportPresentation]);
+
+  const apiEventCount = viewQuery.data?.length ?? 0;
+
+  // Filtro de deporte: DESACTIVADO hasta que exista el catálogo de disciplinas.
+  const sportFilterLabel = 'Deporte';
+
+  useEffect(() => {
+    const newSession = searchParams.get('newSession');
+    const prefill = searchParams.get('prefill');
+    if (!newSession || !prefill) return;
+    // Se limpian SOLO los dos parámetros consumidos. Antes se navegaba a `pathname`
+    // pelado, lo que borraba de paso el `?athlete=` y deseleccionaba al atleta que el
+    // entrenador acababa de elegir.
+    const params = new URLSearchParams(search);
+    params.delete('newSession');
+    params.delete('prefill');
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [search, router, pathname, searchParams]);
+
+  // ── Handlers ──────────────────────────────────────────────────────────────────
+  const onPrevPeriod = useCallback(() => {
+    if (activeView === 'week') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      baseDate.setUTCDate(baseDate.getUTCDate() - 7);
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
+      return;
+    }
+    if (activeView === 'day') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      baseDate.setUTCDate(baseDate.getUTCDate() - 1);
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
+      return;
+    }
+    setAnchorDate((prev) => {
+      const d = new Date(prev);
+      d.setUTCMonth(d.getUTCMonth() - 1);
+      d.setUTCDate(1);
+      return d;
+    });
+  }, [effectiveSelectedDate, todayISO, activeView]);
+
+  const onNextPeriod = useCallback(() => {
+    if (activeView === 'week') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      baseDate.setUTCDate(baseDate.getUTCDate() + 7);
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
+      return;
+    }
+    if (activeView === 'day') {
+      const referenceISO = effectiveSelectedDate || todayISO;
+      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
+      baseDate.setUTCDate(baseDate.getUTCDate() + 1);
+      const nextISO = isoDate(baseDate);
+      setSelectedDate(nextISO);
+      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
+      return;
+    }
+    setAnchorDate((prev) => {
+      const d = new Date(prev);
+      d.setUTCMonth(d.getUTCMonth() + 1);
+      d.setUTCDate(1);
+      return d;
+    });
+  }, [effectiveSelectedDate, todayISO, activeView]);
+
+  const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
+  const onOpenSession = useCallback((sessionId: string) => {
+    setOpenedSessionId(sessionId);
+  }, []);
+  const onExpandDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
+
+  const onFilterChange = useCallback((filter: string) => {
+    setFilterType(filter);
+  }, []);
+
+  const onSelectActivity = useCallback(
+    (activityId: string | null) => {
+      setSelectedActivityId(activityId);
+      track('planning.calendar.select_activity', { activityId });
+    },
+    [track],
+  );
+
+  const onChangeActivityVisibility = useCallback(
+    (value: boolean | null) => {
+      if (selectedActivityId) activityVisibilityMutation.mutate(value);
+    },
+    [activityVisibilityMutation, selectedActivityId],
+  );
+
+  const onCreate = useCallback(
+    (dateISO?: string) => {
+      // Se PARTE de los parámetros actuales, no de un objeto vacío. Arrancando de cero
+      // se perdía el `?athlete=`: pulsar "+" para añadir una actividad deseleccionaba
+      // al atleta y la sesión acababa creándose en el calendario del entrenador.
+      const params = new URLSearchParams(search);
+      params.set('new', '1');
+      if (dateISO) params.set('date', dateISO);
+      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    },
+    [router, pathname, search],
+  );
+
+  const onChangeTab = useCallback(
+    (tab: ProgrammingViewTab) => {
+      const params = new URLSearchParams(search);
+      const targetSubPath = tab === 'week' ? 'week/view' : tab === 'schedule' ? 'programming' : tab;
+      const basePath = pathname.replace(/\/programming(\/.*)?$/, '');
+      const queryStr = params.toString();
+      const targetUrl = `${basePath}/programming/${targetSubPath}${queryStr ? `?${queryStr}` : ''}`;
+      router.push(targetUrl, { scroll: false });
+    },
+    [pathname, router, search],
+  );
+
+  const onCloseDayDetail = useCallback(() => {
+    setSelectedDate(null);
+  }, []);
+>>>>>>> origin/beta
+
   const effectiveOpenedSessionId = useMemo(() => {
     if (!state.openedSessionId) return null;
     const matchingEvent = queries.deduplicatedEvents.find(

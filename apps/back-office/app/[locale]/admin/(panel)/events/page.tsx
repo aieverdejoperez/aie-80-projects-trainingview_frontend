@@ -210,7 +210,7 @@ export default function AdminEventsPage() {
                 {/* Risk hints */}
                 {selected.riskLevel === 'high' && (
                   <div
-                    className="flex items-start gap-2 rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)] p-3 text-[11.5px] text-[color:var(--color-primary-deep)]"
+                    className="flex items-start gap-2 rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)] p-3 text-[11.5px] text-[color:var(--color-olive)]"
                     role="alert"
                     data-component-id="CMP-R025.C18-RiskAlert"
                   >
@@ -225,7 +225,7 @@ export default function AdminEventsPage() {
                 )}
                 {selected.organizerKycStatus !== 'verified' && (
                   <div
-                    className="flex items-start gap-2 rounded-md border border-[color:var(--color-primary)] bg-[color-mix(in_srgb,var(--color-primary)_6%,transparent)] p-3 text-[11.5px] text-[color:var(--color-primary-deep)]"
+                    className="flex items-start gap-2 rounded-md border border-[color:var(--color-primary)] bg-[color-mix(in_srgb,var(--color-primary)_6%,transparent)] p-3 text-[11.5px] text-[color:var(--color-olive)]"
                     role="alert"
                     data-component-id="CMP-R025.C18-KycAlert"
                   >
@@ -281,7 +281,7 @@ export default function AdminEventsPage() {
                     <button
                       type="button"
                       onClick={() => setDecision('reject')}
-                      className="flex-1 rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-primary-deep)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)]"
+                      className="flex-1 rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-olive)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)]"
                       data-component-id="CMP-R025.C18-RejectBtn"
                     >
                       ✗ Rechazar

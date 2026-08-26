@@ -113,7 +113,7 @@ export function AdminUserFilterBar({
           type="button"
           onClick={onSubmit}
           disabled={loading}
-          className="inline-flex h-9 items-center justify-center rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary)] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-9 items-center justify-center rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary)] px-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           data-component-id="CMP-R025.C02-FilterBar-Submit"
         >
           Buscar
@@ -146,7 +146,7 @@ export function AdminUserFilterBar({
             onClick={() => {
               onLocalFiltersChange(EMPTY_FILTERS);
             }}
-            className="ml-1 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)] underline-offset-2 hover:text-[color:var(--color-primary)] hover:underline"
+            className="ml-1 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-text-muted)] underline-offset-2 hover:text-[color:var(--color-olive)] hover:underline"
           >
             Limpiar texto
           </button>

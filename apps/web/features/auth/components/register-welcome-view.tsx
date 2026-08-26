@@ -172,8 +172,8 @@ export function RegisterWelcomeView(props: RegisterWelcomeViewProps) {
                   className={cn(
                     'mb-7 flex size-16 items-center justify-center rounded-[var(--radius-pill)] transition',
                     active
-                      ? 'bg-[var(--color-primary)] text-[var(--color-text-strong)]'
-                      : 'bg-[var(--color-surface-muted)] text-[var(--color-text-muted)] group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-text-strong)]',
+                      ? 'bg-[var(--color-primary)] text-[color:var(--color-on-primary)]'
+                      : 'bg-[var(--color-surface-muted)] text-[color:var(--color-on-primary)] group-group-hover:text-[color:var(--color-on-primary)]',
                   )}
                 >
                   <Icon className="h-7 w-7" aria-hidden="true" />
