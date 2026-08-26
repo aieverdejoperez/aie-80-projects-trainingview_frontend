@@ -36,35 +36,17 @@ import { useDict } from '@/lib/i18n/provider';
 import { Eye, EyeOff, Lock, Zap } from 'lucide-react';
 import { useState } from 'react';
 
-import {
-  AccentLine,
-  BrandLockup,
-  Button,
-  Checkbox,
-  Input,
-  Label,
-  Pill,
-  SocialButton,
-  Text,
-} from '@/shared/ui';
+import { AccentLine, BrandLockup, Button, Checkbox, Input, Label, Pill, Text } from '@/shared/ui';
 
 import {
   buttonPrimaryClassName,
   inputClassName,
   inputErrorClassName,
   labelUppercaseClassName,
-  socialButtonClassName,
 } from './auth-styles';
-import type { LoginViewProps, SsoProvider } from './login-view-props';
+import type { LoginViewProps } from './login-view-props';
 
 export type { LoginViewProps, SsoProvider } from './login-view-props';
-
-const SSO_PROVIDERS = [
-  'google',
-  'apple',
-  'microsoft',
-  'facebook',
-] as const satisfies readonly SsoProvider[];
 
 export function LoginView(props: LoginViewProps) {
   const {
@@ -79,7 +61,6 @@ export function LoginView(props: LoginViewProps) {
     onPasswordChange,
     onRememberChange,
     onSubmit,
-    onSsoClick,
   } = props;
 
   const [showPassword, setShowPassword] = useState(false);
@@ -305,17 +286,14 @@ export function LoginView(props: LoginViewProps) {
               Entrar ahora{loading ? '…' : ''}
             </Button>
 
-            {/* Enlace mágico — solo móvil (Figma 9405): alternativa sin contraseña */}
+            {/* Enlace mágico: alternativa sin contraseña */}
             <Link
               href={ROUTES.auth.login.magicLink()}
-              className="self-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)] underline-offset-4 hover:underline lg:hidden"
+              className="self-center font-[family-name:var(--font-body)] text-[length:var(--text-body-hint-size)] font-[number:var(--text-button-label-weight)] text-[var(--color-text-strong)] underline-offset-4 hover:underline"
             >
               Entrar con enlace mágico
             </Link>
           </form>
-
-          {/* DIVIDER + SSO ROW */}
-          <SsoBlock onSsoClick={onSsoClick} />
 
           {/* LINK REGISTRO */}
           <p className="text-center font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-muted)]">
@@ -351,47 +329,6 @@ export function LoginView(props: LoginViewProps) {
           </div>
         </div>
       </section>
-    </div>
-  );
-}
-
-function SsoBlock({ onSsoClick }: { onSsoClick: (provider: SsoProvider) => void }) {
-  const t = useDict(AUTH_DICTIONARIES).login_view;
-  return (
-    <div className="flex flex-col gap-[var(--space-title-gap)] lg:gap-[var(--space-form-stack)]">
-      {/* Divider con caption centrada */}
-      <div
-        className="flex items-center gap-[var(--space-divider-gap)]"
-        role="separator"
-        aria-label={t.divider_aria}
-      >
-        <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
-        <Text
-          as="span"
-          className="font-[family-name:var(--font-display)] text-[length:var(--text-caption-wide-size)] font-[number:var(--text-caption-wide-weight)] uppercase leading-[var(--text-caption-wide-line-height)] tracking-[var(--text-caption-wide-letter-spacing)] text-[var(--color-text-faint)]"
-        >
-          o continúa con
-        </Text>
-        <span aria-hidden="true" className="h-px flex-1 bg-[var(--color-border-soft)]" />
-      </div>
-
-      {/* OAuth row 48px circular */}
-      <div
-        className="flex items-center justify-center gap-[var(--space-oauth-row)]"
-        data-component-id="CMP-AUTH-v2-OAuthRow"
-      >
-        {SSO_PROVIDERS.map((provider) => (
-          <SocialButton
-            key={provider}
-            provider={provider}
-            aria-label={`Continuar con ${provider}`}
-            onClick={() => onSsoClick(provider)}
-            className={socialButtonClassName}
-          >
-            {provider}
-          </SocialButton>
-        ))}
-      </div>
     </div>
   );
 }

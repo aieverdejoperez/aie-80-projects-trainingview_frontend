@@ -17,5 +17,6 @@ export interface LoginViewProps {
   onPasswordChange: (value: string) => void;
   onRememberChange: (value: boolean) => void;
   onSubmit: () => void;
-  onSsoClick: (provider: SsoProvider) => void;
+  /** @deprecated Se han eliminado las opciones de SSO (Google, Facebook, etc). */
+  onSsoClick?: (provider: SsoProvider) => void;
 }
