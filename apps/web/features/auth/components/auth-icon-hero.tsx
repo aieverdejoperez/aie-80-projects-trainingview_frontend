@@ -45,7 +45,7 @@ export function AuthIconHero({
 }: AuthIconHeroProps) {
   return (
     <aside
-      className="relative hidden flex-col justify-between overflow-hidden bg-[var(--color-surface-inset)] p-12 lg:flex"
+      className="relative hidden flex-col justify-between overflow-hidden bg-[var(--color-surface-inset)] p-12 lg:m-6 lg:flex lg:rounded-3xl"
       data-component-id="CMP-AUTH-v2-IconHero"
     >
       {/* Logo TrainingView arriba-izquierda (presente SIEMPRE en auth). */}
