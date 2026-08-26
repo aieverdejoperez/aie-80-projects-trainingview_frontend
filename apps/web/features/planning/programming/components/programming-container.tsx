@@ -1,42 +1,53 @@
 'use client';
 
-// programming-container.tsx — wiring estable de la pantalla programming (Figma 16893-16509).
-import { useEffect, useMemo, useState, useCallback } from 'react';
-import { usePathname } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { getISOWeek } from 'date-fns';
+import { usePathname } from 'next/navigation';
+// programming-container.tsx — wiring estable de la pantalla programming (Figma 16893-16509).
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { useSubject } from '@/lib/coaching/use-subject';
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
+import { useSubject } from '@/lib/coaching/use-subject';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useTrack } from '@/shared/analytics';
 
-import { useCreateActivityMutation, useDeleteActivityMutation } from '../../activities/api/queries/use-activities';
+import {
+  useCreateActivityMutation,
+  useDeleteActivityMutation,
+} from '../../activities/api/queries/use-activities';
 import { useSetActivityVisibilityMutation } from '../api/queries/activity-visibility.queries';
 
-import { useSeasonsHydrated, useSubjectSeasons } from '../../seasons/season-store';
-import { SeasonsContainer } from '../../seasons/components/seasons-container';
 import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { SikuChatPanel } from '@/components/sesiones/siku-chat-panel';
 import { SikuGlobalPanel } from '@/components/sesiones/siku-global-panel';
+import { SeasonsContainer } from '../../seasons/components/seasons-container';
+import { useSeasonsHydrated, useSubjectSeasons } from '../../seasons/season-store';
 
-import { useProgrammingBoardState } from '../hooks/use-programming-board-state';
-import { useProgrammingBoardQueries } from '../hooks/use-programming-board-queries';
 import { useProgrammingBoardActions } from '../hooks/use-programming-board-actions';
-import { applyOptimisticMove, useProgrammingSync } from '../hooks/use-programming-sync';
+import { useProgrammingBoardQueries } from '../hooks/use-programming-board-queries';
+import { useProgrammingBoardState } from '../hooks/use-programming-board-state';
 import { useProgrammingGrid } from '../hooks/use-programming-grid';
+import { applyOptimisticMove, useProgrammingSync } from '../hooks/use-programming-sync';
 
+import { presentationOf } from '../lib/programming-derive';
 import { ProgrammingLibraryTab } from './programming-library-tab';
 import { ProgrammingView } from './programming-view';
 import { SessionDetailModal } from './session-detail-modal';
-import { presentationOf } from '../lib/programming-derive';
 
 export { applyOptimisticMove };
 
 const monthLongFmt = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: 'UTC' });
 const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' });
-const longDateFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-const rangeFmt = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+const longDateFmt = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+const rangeFmt = new Intl.DateTimeFormat('es-ES', {
+  day: '2-digit',
+  month: 'short',
+  timeZone: 'UTC',
+});
 
 export function ProgrammingContainer({
   activeView = 'month',
@@ -143,7 +154,14 @@ function ProgrammingBoard({
         queries.resolveSportPresentation,
         queries.activePlanQuery.data,
       ),
-    [queries.anchor, state.todayISO, queries.effectiveSelectedDate, queries.eventsByDay, queries.resolveSportPresentation, queries.activePlanQuery.data],
+    [
+      queries.anchor,
+      state.todayISO,
+      queries.effectiveSelectedDate,
+      queries.eventsByDay,
+      queries.resolveSportPresentation,
+      queries.activePlanQuery.data,
+    ],
   );
 
   // LABELS
@@ -188,160 +206,6 @@ function ProgrammingBoard({
     return `${rangeFmt.format(firstDay)} – ${rangeFmt.format(lastDay)} ${lastDay.getUTCFullYear()}`;
   }, [monthGrid, queries.anchor, activeView, queries.effectiveSelectedDate, state.todayISO]);
 
-  // Detalle del día (sidebar) DERIVADO de los eventos del rango. Solo se carga si selectedDate no es null.
-  const dayDetail: ProgrammingDayDetailVM | null = useMemo(() => {
-    if (!selectedDate) return null;
-    const dayDate = new Date(`${selectedDate}T00:00:00Z`);
-    if (Number.isNaN(dayDate.getTime())) return null;
-    return buildDayDetail(
-      selectedDate,
-      eventsByDay,
-      {
-        weekdayLabel: weekdayLongFmt.format(dayDate).toUpperCase(),
-        longDateLabel: longDateFmt.format(dayDate),
-      },
-      // Mismo catálogo que la rejilla: el sidebar no puede pintar un color distinto del
-      // chip para la misma sesión. Sin modalidad resuelta va neutro, nunca un glifo o un
-      // color aproximados.
-      (event) => {
-        const presentation = presentationOf(event, resolveSportPresentation);
-        return {
-          sport: presentation.sport,
-          sportColor: presentation.sportColor,
-        };
-      },
-    );
-  }, [selectedDate, eventsByDay, resolveSportPresentation]);
-
-  const apiEventCount = viewQuery.data?.length ?? 0;
-
-  // Filtro de deporte: DESACTIVADO hasta que exista el catálogo de disciplinas.
-  const sportFilterLabel = 'Deporte';
-
-  useEffect(() => {
-    const newSession = searchParams.get('newSession');
-    const prefill = searchParams.get('prefill');
-    if (!newSession || !prefill) return;
-    // Se limpian SOLO los dos parámetros consumidos. Antes se navegaba a `pathname`
-    // pelado, lo que borraba de paso el `?athlete=` y deseleccionaba al atleta que el
-    // entrenador acababa de elegir.
-    const params = new URLSearchParams(search);
-    params.delete('newSession');
-    params.delete('prefill');
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }, [search, router, pathname, searchParams]);
-
-  // ── Handlers ──────────────────────────────────────────────────────────────────
-  const onPrevPeriod = useCallback(() => {
-    if (activeView === 'week') {
-      const referenceISO = effectiveSelectedDate || todayISO;
-      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
-      baseDate.setUTCDate(baseDate.getUTCDate() - 7);
-      const nextISO = isoDate(baseDate);
-      setSelectedDate(nextISO);
-      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
-      return;
-    }
-    if (activeView === 'day') {
-      const referenceISO = effectiveSelectedDate || todayISO;
-      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
-      baseDate.setUTCDate(baseDate.getUTCDate() - 1);
-      const nextISO = isoDate(baseDate);
-      setSelectedDate(nextISO);
-      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
-      return;
-    }
-    setAnchorDate((prev) => {
-      const d = new Date(prev);
-      d.setUTCMonth(d.getUTCMonth() - 1);
-      d.setUTCDate(1);
-      return d;
-    });
-  }, [effectiveSelectedDate, todayISO, activeView]);
-
-  const onNextPeriod = useCallback(() => {
-    if (activeView === 'week') {
-      const referenceISO = effectiveSelectedDate || todayISO;
-      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
-      baseDate.setUTCDate(baseDate.getUTCDate() + 7);
-      const nextISO = isoDate(baseDate);
-      setSelectedDate(nextISO);
-      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
-      return;
-    }
-    if (activeView === 'day') {
-      const referenceISO = effectiveSelectedDate || todayISO;
-      const baseDate = new Date(`${referenceISO}T00:00:00Z`);
-      baseDate.setUTCDate(baseDate.getUTCDate() + 1);
-      const nextISO = isoDate(baseDate);
-      setSelectedDate(nextISO);
-      setAnchorDate(new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), 1)));
-      return;
-    }
-    setAnchorDate((prev) => {
-      const d = new Date(prev);
-      d.setUTCMonth(d.getUTCMonth() + 1);
-      d.setUTCDate(1);
-      return d;
-    });
-  }, [effectiveSelectedDate, todayISO, activeView]);
-
-  const onSelectDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
-  const onOpenSession = useCallback((sessionId: string) => {
-    setOpenedSessionId(sessionId);
-  }, []);
-  const onExpandDay = useCallback((dateISO: string) => setSelectedDate(dateISO), []);
-
-  const onFilterChange = useCallback((filter: string) => {
-    setFilterType(filter);
-  }, []);
-
-  const onSelectActivity = useCallback(
-    (activityId: string | null) => {
-      setSelectedActivityId(activityId);
-      track('planning.calendar.select_activity', { activityId });
-    },
-    [track],
-  );
-
-  const onChangeActivityVisibility = useCallback(
-    (value: boolean | null) => {
-      if (selectedActivityId) activityVisibilityMutation.mutate(value);
-    },
-    [activityVisibilityMutation, selectedActivityId],
-  );
-
-  const onCreate = useCallback(
-    (dateISO?: string) => {
-      // Se PARTE de los parámetros actuales, no de un objeto vacío. Arrancando de cero
-      // se perdía el `?athlete=`: pulsar "+" para añadir una actividad deseleccionaba
-      // al atleta y la sesión acababa creándose en el calendario del entrenador.
-      const params = new URLSearchParams(search);
-      params.set('new', '1');
-      if (dateISO) params.set('date', dateISO);
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
-    },
-    [router, pathname, search],
-  );
-
-  const onChangeTab = useCallback(
-    (tab: ProgrammingViewTab) => {
-      const params = new URLSearchParams(search);
-      const targetSubPath = tab === 'week' ? 'week/view' : tab === 'schedule' ? 'programming' : tab;
-      const basePath = pathname.replace(/\/programming(\/.*)?$/, '');
-      const queryStr = params.toString();
-      const targetUrl = `${basePath}/programming/${targetSubPath}${queryStr ? `?${queryStr}` : ''}`;
-      router.push(targetUrl, { scroll: false });
-    },
-    [pathname, router, search],
-  );
-
-  const onCloseDayDetail = useCallback(() => {
-    setSelectedDate(null);
-  }, []);
->>>>>>> origin/beta
-
   const effectiveOpenedSessionId = useMemo(() => {
     if (!state.openedSessionId) return null;
     const matchingEvent = queries.deduplicatedEvents.find(
@@ -352,18 +216,25 @@ function ProgrammingBoard({
 
   const openedSessionTitle = useMemo(() => {
     if (!effectiveOpenedSessionId) return undefined;
-    const matchingEvent = queries.deduplicatedEvents.find((e) => e.sessionId === effectiveOpenedSessionId);
+    const matchingEvent = queries.deduplicatedEvents.find(
+      (e) => e.sessionId === effectiveOpenedSessionId,
+    );
     return matchingEvent?.title ?? undefined;
   }, [effectiveOpenedSessionId, queries.deduplicatedEvents]);
 
   const openedSessionPlan = useMemo(() => {
     if (!effectiveOpenedSessionId) return null;
-    const matchingEvent = queries.deduplicatedEvents.find((e) => e.sessionId === effectiveOpenedSessionId);
+    const matchingEvent = queries.deduplicatedEvents.find(
+      (e) => e.sessionId === effectiveOpenedSessionId,
+    );
     return matchingEvent?.sessionPlan ?? null;
   }, [effectiveOpenedSessionId, queries.deduplicatedEvents]);
 
   const activeCalendarSports = useMemo(() => {
-    const sportsMap = new Map<string, { sportId: string; label: string; colorHex: string | null }>();
+    const sportsMap = new Map<
+      string,
+      { sportId: string; label: string; colorHex: string | null }
+    >();
     for (const ev of queries.filteredEvents) {
       const presentation = presentationOf(ev, queries.resolveSportPresentation);
       if (presentation.sportId && presentation.sportLabel) {
@@ -402,7 +273,9 @@ function ProgrammingBoard({
     onNextPeriod: actions.onNextPeriod,
     onChangeTab: actions.onChangeTab,
     onFilterChange: state.setFilterType,
-    onToggleSportFilter: () => {},
+    onToggleSportFilter: () => {
+      // TODO: pending implementation
+    },
     onSelectDay: state.setSelectedDate,
     onOpenSession: state.setOpenedSessionId,
     onExpandDay: state.setSelectedDate,
@@ -414,7 +287,8 @@ function ProgrammingBoard({
     activityVisibility: queries.activityVisibilityQuery.data,
     activityVisibilityLoading: queries.activityVisibilityQuery.isPending,
     activityVisibilityChanging: activityVisibilityMutation.isPending,
-    activityVisibilityError: queries.activityVisibilityQuery.isError || activityVisibilityMutation.isError,
+    activityVisibilityError:
+      queries.activityVisibilityQuery.isError || activityVisibilityMutation.isError,
     onSelectActivity,
     onChangeActivityVisibility: actions.onChangeActivityVisibility,
     onCloseDayDetail: () => state.setSelectedDate(null),
@@ -435,7 +309,9 @@ function ProgrammingBoard({
         mode="inline"
         context={{
           surface: activeView === 'week' ? 'plan_mutator' : 'coach_assistant',
-          ...(activeView === 'week' && queries.effectiveSelectedDate ? { activePlanningId: queries.effectiveSelectedDate } : {}),
+          ...(activeView === 'week' && queries.effectiveSelectedDate
+            ? { activePlanningId: queries.effectiveSelectedDate }
+            : {}),
         }}
       />
     ),
