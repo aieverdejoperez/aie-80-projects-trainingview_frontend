@@ -133,17 +133,7 @@ export function DayCell({
         }}
         onDragOver={(e) => {
           e.preventDefault();
-          const effect = e.dataTransfer.effectAllowed;
-          if (effect === 'copy' || effect === 'copyLink' || effect === 'copyMove') {
-            e.dataTransfer.dropEffect = 'copy';
-          } else if (effect === 'link' || effect === 'linkMove') {
-            e.dataTransfer.dropEffect = 'link';
-          } else if (effect === 'move') {
-            e.dataTransfer.dropEffect = 'move';
-          } else {
-            const types = Array.from(e.dataTransfer.types);
-            e.dataTransfer.dropEffect = types.includes('application/json') ? 'copy' : 'move';
-          }
+          e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === 'move' ? 'move' : 'copy';
         }}
         onDragEnter={() => setIsDragOver(true)}
         onDragLeave={(e) => {
@@ -154,23 +144,6 @@ export function DayCell({
         onDrop={(e) => {
           e.preventDefault();
           setIsDragOver(false);
-
-          let processed = false;
-          try {
-            const jsonStr = e.dataTransfer.getData('application/json');
-            if (jsonStr) {
-              const data = JSON.parse(jsonStr);
-              if (data.type === 'library-item' && data.item) {
-                onCreateFromTemplate?.(data.item.id, cell.dateISO);
-                processed = true;
-                return;
-              }
-            }
-          } catch (err) {
-            // ignore
-          }
-
-          if (processed) return;
 
           const textData = e.dataTransfer.getData('text/plain');
           if (textData) {

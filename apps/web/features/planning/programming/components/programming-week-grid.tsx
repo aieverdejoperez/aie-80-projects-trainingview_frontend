@@ -34,17 +34,7 @@ function WeekDayColumn({
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    const effect = e.dataTransfer.effectAllowed;
-    if (effect === 'copy' || effect === 'copyLink' || effect === 'copyMove') {
-      e.dataTransfer.dropEffect = 'copy';
-    } else if (effect === 'link' || effect === 'linkMove') {
-      e.dataTransfer.dropEffect = 'link';
-    } else if (effect === 'move') {
-      e.dataTransfer.dropEffect = 'move';
-    } else {
-      const types = Array.from(e.dataTransfer.types);
-      e.dataTransfer.dropEffect = types.includes('application/json') ? 'copy' : 'move';
-    }
+    e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === 'move' ? 'move' : 'copy';
     const rect = e.currentTarget.getBoundingClientRect();
     const offsetY = e.clientY - rect.top;
     const totalMinutes = Math.max(
@@ -85,23 +75,6 @@ function WeekDayColumn({
         e.preventDefault();
         setIsDragOver(false);
         setDragTarget(null);
-
-        let processed = false;
-        try {
-          const jsonStr = e.dataTransfer.getData('application/json');
-          if (jsonStr) {
-            const data = JSON.parse(jsonStr);
-            if (data.type === 'library-item' && data.item) {
-              onCreateFromTemplate?.(data.item.id, cell.dateISO);
-              processed = true;
-              return;
-            }
-          }
-        } catch (err) {
-          // ignore
-        }
-
-        if (processed) return;
 
         const textData = e.dataTransfer.getData('text/plain');
         if (textData) {
