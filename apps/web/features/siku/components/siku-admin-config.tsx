@@ -18,10 +18,10 @@ export function SikuAdminConfig() {
   const killSwitchMutation = useKillSwitchMutation();
 
   const [form, setForm] = useState<AgentConfigData>({
-    llm_primary: '',
-    llm_fallback_1: '',
-    llm_fallback_2: '',
-    llm_fallback_3: '',
+    llm_primary: { model: '', provider: 'nvidia' },
+    llm_fallback_1: null,
+    llm_fallback_2: null,
+    llm_fallback_3: null,
     priority: 'quality',
     max_tokens_per_agent: 2000,
   });
@@ -32,10 +32,13 @@ export function SikuAdminConfig() {
   useEffect(() => {
     if (configData?.config) {
       setForm({
-        llm_primary: configData.config.llm_primary || '',
-        llm_fallback_1: configData.config.llm_fallback_1 || '',
-        llm_fallback_2: configData.config.llm_fallback_2 || '',
-        llm_fallback_3: configData.config.llm_fallback_3 || '',
+        llm_primary: configData.config.llm_primary || {
+          model: '',
+          provider: 'nvidia',
+        },
+        llm_fallback_1: configData.config.llm_fallback_1 || null,
+        llm_fallback_2: configData.config.llm_fallback_2 || null,
+        llm_fallback_3: configData.config.llm_fallback_3 || null,
         priority: configData.config.priority || 'quality',
         max_tokens_per_agent: configData.config.max_tokens_per_agent || 2000,
       });
@@ -147,8 +150,13 @@ export function SikuAdminConfig() {
           >
             <Label>Primary LLM</Label>
             <Input
-              value={form.llm_primary}
-              onChange={(e) => setForm({ ...form, llm_primary: e.target.value })}
+              value={form.llm_primary.model}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  llm_primary: { model: e.target.value, provider: 'nvidia' },
+                })
+              }
               placeholder="ej: gpt-4o"
             />
           </Card>
@@ -162,8 +170,13 @@ export function SikuAdminConfig() {
           >
             <Label>Fallback 1</Label>
             <Input
-              value={form.llm_fallback_1 || ''}
-              onChange={(e) => setForm({ ...form, llm_fallback_1: e.target.value })}
+              value={form.llm_fallback_1?.model || ''}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  llm_fallback_1: { model: e.target.value, provider: 'nvidia' },
+                })
+              }
               placeholder="ej: claude-3-opus"
             />
           </Card>
@@ -177,8 +190,13 @@ export function SikuAdminConfig() {
           >
             <Label>Fallback 2</Label>
             <Input
-              value={form.llm_fallback_2 || ''}
-              onChange={(e) => setForm({ ...form, llm_fallback_2: e.target.value })}
+              value={form.llm_fallback_2?.model || ''}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  llm_fallback_2: { model: e.target.value, provider: 'nvidia' },
+                })
+              }
               placeholder="ej: llama-3"
             />
           </Card>
@@ -192,8 +210,13 @@ export function SikuAdminConfig() {
           >
             <Label>Fallback 3</Label>
             <Input
-              value={form.llm_fallback_3 || ''}
-              onChange={(e) => setForm({ ...form, llm_fallback_3: e.target.value })}
+              value={form.llm_fallback_3?.model || ''}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  llm_fallback_3: { model: e.target.value, provider: 'nvidia' },
+                })
+              }
               placeholder="ej: mixtral"
             />
           </Card>

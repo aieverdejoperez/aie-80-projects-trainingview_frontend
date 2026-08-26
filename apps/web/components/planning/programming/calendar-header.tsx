@@ -172,7 +172,7 @@ export function CalendarHeader({ onSikuGenerate }: CalendarHeaderProps) {
               <button
                 type="button"
                 onClick={onSikuGenerate}
-                className="group flex h-7 items-center gap-1.5 rounded-md bg-[color:var(--color-accent-soft)] px-2.5 text-xs font-semibold text-[color:var(--color-accent)] transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-accent)] hover:text-[color:var(--color-on-primary)] hover:text-[var(--color-on-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+                className="group flex h-7 items-center gap-1.5 rounded-md bg-[color:var(--color-accent-soft)] px-2.5 text-xs font-semibold text-[color:var(--color-on-primary)] transition-colors duration-150 ease-out outline-none hover:bg-[color:var(--color-accent)] hover:text-[color:var(--color-on-primary)] hover:text-[var(--color-on-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
               >
                 <Sparkles
                   size={12}

@@ -72,6 +72,8 @@ export function RegisterContainer() {
       email: '',
       password: '',
       confirm_password: '',
+      birth_date: '',
+      guardian_email: '',
     },
     onSubmit: async (values) => {
       setErrorKind(null);
@@ -83,6 +85,8 @@ export function RegisterContainer() {
           password_confirm: values.password,
           full_name: values.full_name,
           username: values.full_name,
+          birth_date: values.birth_date,
+          guardian_email: values.guardian_email ? values.guardian_email : undefined,
           accepted_terms: true,
           accepted_privacy: true,
           marketing_opt_in: false,

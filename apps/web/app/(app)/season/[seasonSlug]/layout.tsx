@@ -13,8 +13,11 @@ import { RosterRailContainer } from '@/components/roster/roster-rail-container';
 import { useAuthMeQuery } from '@/features/auth/api/queries';
 import {
   buildSeasonSlug,
+  extractSlugHash,
   replaceSeasonSlugInUrl,
   resolveSeasonIdFromSlug,
+  useCheckSeasonSuffixQuery,
+  useRequestSeasonAccessMutation,
   useSeasonStore,
   useSeasonsHydrated,
   useSubjectActiveSeason,
@@ -23,7 +26,7 @@ import {
 import { SeasonEmptyState } from '@/features/planning/seasons/components/season-empty-state';
 import { useSubject } from '@/lib/coaching/use-subject';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { Button } from '@/shared/ui';
+import { Button, Icon } from '@/shared/ui';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
@@ -111,12 +114,94 @@ export default function SeasonSlugLayout({ children }: { children: React.ReactNo
     setActiveSeason,
   ]);
 
-  if (hasNoSeasons) return <SeasonEmptyState />;
-
+  // ─────────────────────────────────────────────────────────────────────────
+  // TODOS los hooks van AQUÍ, antes de cualquier `return`.
+  //
+  // Esto reventaba la app entera bajo `/season/*` —plan, programación, calendario,
+  // sesiones, performance, privacidad: veinte pantallas— con «Rendered fewer hooks than
+  // expected». La causa: `if (hasNoSeasons) return <SeasonEmptyState />` estaba ENCIMA de
+  // estos dos hooks. `hasNoSeasons` depende de `hydrated`, que pasa de false a true en
+  // cuanto llega la lista de temporadas, así que el segundo render ejecutaba dos hooks
+  // menos que el primero y React abortaba el árbol.
+  //
+  // Llamar siempre a los dos no cuesta nada: `useCheckSeasonSuffixQuery(null)` no
+  // consulta, y la mutación solo se dispara si alguien pulsa el botón.
   const isSeasonNotFound =
     hydrated && available.length > 0 && !resolveSeasonIdFromSlug(params.seasonSlug, available);
 
+  const slugSuffix = params.seasonSlug ? extractSlugHash(params.seasonSlug) : null;
+  const { data: checkData, isLoading: checkLoading } = useCheckSeasonSuffixQuery(
+    isSeasonNotFound ? slugSuffix : null,
+  );
+  const requestAccess = useRequestSeasonAccessMutation();
+
+  // A partir de aquí ya no queda ningún hook: se puede volver cuando haga falta.
+  if (hasNoSeasons) return <SeasonEmptyState />;
+
   if (isSeasonNotFound) {
+    if (checkLoading) {
+      return (
+        <div className="flex min-h-[400px] flex-col items-center justify-center p-6">
+          <Icon
+            name="spinner"
+            className="animate-spin text-[color:var(--color-text-muted)]"
+            size={32}
+          />
+        </div>
+      );
+    }
+
+    if (checkData?.exists) {
+      return (
+        <div
+          className="flex min-h-[400px] flex-col items-center justify-center gap-4 text-center p-6"
+          role="alert"
+        >
+          <span className="flex size-16 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]">
+            <Icon name="lock" size={32} />
+          </span>
+          <h1 className="text-xl font-bold text-[color:var(--color-text-strong)]">
+            Esta temporada es de otro usuario
+          </h1>
+          <p className="text-sm text-[color:var(--color-text-muted)] max-w-md">
+            No tienes acceso a esta temporada. Pulsa el botón invitar para solicitar acceso a ella.
+          </p>
+          <div className="flex flex-col gap-2 mt-4">
+            <Button
+              variant="primary"
+              eventId="planning.season.create"
+              disabled={requestAccess.isPending}
+              onClick={() => {
+                requestAccess.mutate(checkData.seasonId!, {
+                  // Sin trabajo al acertar: el propio `isPending` del botón ya cuenta lo que
+                  // pasa, y el fallo sí se trata en `onError`.
+                  onSuccess: () => {
+                    /* nada que hacer */
+                  },
+                  onError: (err) => console.error('Error al enviar la invitación.', err),
+                });
+              }}
+            >
+              {requestAccess.isPending ? 'Enviando...' : 'Invitar'}
+            </Button>
+            <Button
+              variant="secondary"
+              eventId="planning.season.not_found_fallback"
+              onClick={() => {
+                const fallback = available.find((p) => p.id === activeSeason.id) ?? available[0];
+                if (fallback && pathname) {
+                  const href = replaceSeasonSlugInUrl(pathname, buildSeasonSlug(fallback), search);
+                  router.replace(href);
+                }
+              }}
+            >
+              Ir a mi temporada activa
+            </Button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div
         className="flex min-h-[400px] flex-col items-center justify-center gap-4 text-center p-6"

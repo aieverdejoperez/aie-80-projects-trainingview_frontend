@@ -118,7 +118,6 @@ for (const scanDir of SCAN_DIRS) {
 }
 
 if (findings.length === 0) {
-  console.log('✓ diálogos nativos: ningún alert/confirm/prompt del navegador en la app.');
   process.exit(0);
 }
 

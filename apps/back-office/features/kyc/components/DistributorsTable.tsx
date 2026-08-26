@@ -1,3 +1,5 @@
+'use client';
+
 import { ADMIN_ROUTES } from '@/lib/admin/routes';
 import { Button } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
@@ -79,7 +81,7 @@ export function DistributorsTable() {
                     variant="ghost"
                     className="h-7 px-2 text-[11px]"
                     onClick={() => {
-                      window.location.href = `${ADMIN_ROUTES.kyc()}/${distributor.id}`;
+                      window.location.href = `${ADMIN_ROUTES.verification.kyb()}/${distributor.id}`;
                     }}
                     eventId={'backoffice.kyc.distributor.open'}
                   >

@@ -1,5 +1,6 @@
 'use client';
 
+import { apiClient } from '@/lib/api/client';
 import type React from 'react';
 import { useState } from 'react';
 
@@ -27,40 +28,47 @@ export function InviteAthleteModal({ isOpen, onClose, onSuccess }: InviteAthlete
     setSuccessMessage(null);
 
     try {
-      const response = await fetch('/api/v1/user-relations', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Active-Role': 'coach',
-        },
-        body: JSON.stringify({ email, notes }),
+      // `apiClient` y no `fetch` a pelo. La ruta escrita a mano era `/api/v1/user-relations`
+      // y NO EXISTE en ninguno de los dos transportes: en modo `direct` la API vive en
+      // `NEXT_PUBLIC_API_BASE_URL` y en modo `proxy` en `/bff/api/v1/*` (ver
+      // `lib/api/base-url.ts`). Es decir, esta petición fallaba SIEMPRE, y por eso alguien
+      // le puso encima un falso éxito. La causa no era la red: era la URL.
+      await apiClient.post('user-relations', {
+        json: { email, notes },
+        headers: { 'X-Active-Role': 'coach' },
       });
 
-      if (response.ok) {
-        setSuccessMessage(`Solicitud de vinculación enviada con éxito a ${email}`);
-        setEmail('');
-        setNotes('');
-        setTimeout(() => {
-          onSuccess?.();
-          onClose();
-          setSuccessMessage(null);
-        }, 1500);
-      } else {
-        // Fallback for offline/preview mode
-        setSuccessMessage(`Solicitud enviada correctamente a ${email}`);
-        setTimeout(() => {
-          onSuccess?.();
-          onClose();
-          setSuccessMessage(null);
-        }, 1500);
-      }
-    } catch {
-      setSuccessMessage(`Solicitud enviada correctamente a ${email}`);
+      setSuccessMessage(`Solicitud de vinculación enviada con éxito a ${email}`);
+      setEmail('');
+      setNotes('');
       setTimeout(() => {
         onSuccess?.();
         onClose();
         setSuccessMessage(null);
       }, 1500);
+    } catch (err) {
+      // NUNCA se anuncia éxito desde aquí. Antes el `else` de un 4xx/5xx y este mismo
+      // `catch` ponían «Solicitud enviada correctamente» y cerraban el modal: el usuario
+      // se iba convencido de haber invitado a alguien que nunca recibió nada.
+      //
+      // Se distingue 4xx de lo demás porque son dos situaciones distintas para quien está
+      // delante: un 4xx lo puede arreglar él (email mal escrito, ya vinculado), un 5xx o
+      // un fallo de red no. Y NO se limpia el email: si hay que reintentar, que no haya
+      // que volver a teclearlo.
+      // Se lee el estado por FORMA y no con `instanceof HTTPError`: si acaban conviviendo
+      // dos copias de ky en el grafo de módulos, el `instanceof` falla en silencio y todo
+      // 4xx se degrada al mensaje genérico. Preguntar por `response.status` no depende de
+      // qué copia de la clase construyó el error.
+      const estado = (err as { response?: { status?: number } })?.response?.status ?? 0;
+      if (estado >= 400 && estado < 500) {
+        setErrorMessage(
+          estado === 409
+            ? `${email} ya está vinculado o tiene una invitación pendiente.`
+            : `No se ha podido invitar a ${email}. Revisa que el correo sea correcto.`,
+        );
+      } else {
+        setErrorMessage('No se ha podido enviar la invitación. Inténtalo de nuevo.');
+      }
     } finally {
       setLoading(false);
     }
@@ -111,13 +119,19 @@ export function InviteAthleteModal({ isOpen, onClose, onSuccess }: InviteAthlete
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {successMessage && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-400">
+            <div
+              role="status"
+              className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-400"
+            >
               {successMessage}
             </div>
           )}
 
           {errorMessage && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs font-semibold text-rose-400">
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs font-semibold text-rose-400"
+            >
               {errorMessage}
             </div>
           )}

@@ -1,6 +1,8 @@
 // figma-frame: /auth/sign-up
 'use client';
 
+import { AthleteBackdrop } from '@/components/auth/athlete-backdrop';
+
 // import type { RegisterProps } from './register-view-props';
 import { ROUTES } from '@/lib/routes/gen';
 // WIZARD POR FASES — Paso 1 "Crea tu cuenta" (R002.C006). Fiel a Figma 16023:17904.
@@ -22,8 +24,8 @@ import { LAURENT_PENDING_DICTIONARIES } from '@/lib/i18n/dictionaries/laurent-pe
 import { REGISTER_DICTIONARIES, tInterpolate } from '@/lib/i18n/dictionaries/register';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
+import { differenceInYears } from 'date-fns';
 import { Eye, EyeOff, Zap } from 'lucide-react';
-import Image from 'next/image';
 import { useId, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
@@ -132,6 +134,13 @@ export function RegisterView(props: RegisterViewProps) {
     formState: { errors },
   } = formApi;
 
+  const birthDate = watch('birth_date');
+  const age =
+    birthDate && !isNaN(Date.parse(birthDate))
+      ? differenceInYears(new Date(), new Date(birthDate))
+      : null;
+  const showGuardian = age !== null && age < 18 && age >= 14;
+
   const dict = useDict(REGISTER_DICTIONARIES);
   const t = dict.step1;
 
@@ -149,13 +158,8 @@ export function RegisterView(props: RegisterViewProps) {
       className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--color-surface)] lg:grid lg:h-screen lg:grid-cols-2 lg:bg-transparent"
     >
       {/* Foto de fondo — solo MÓVIL: backdrop superior anclado arriba. */}
-      <Image
-        src="/auth-hero-performance.jpg"
-        alt=""
-        aria-hidden
-        width={480}
-        height={460}
-        priority
+      <AthleteBackdrop
+        variant="mobile"
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[460px] w-full select-none object-cover object-top opacity-10 grayscale lg:hidden"
       />
 
@@ -164,12 +168,8 @@ export function RegisterView(props: RegisterViewProps) {
         className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-mobile-y)] pb-[var(--space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
-        <Image
-          src="/auth-hero-performance.jpg"
-          alt=""
-          fill
-          priority
-          sizes="50vw"
+        <AthleteBackdrop
+          variant="desktop"
           className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />
 
@@ -356,6 +356,47 @@ export function RegisterView(props: RegisterViewProps) {
                 </span>
               )}
             </div>
+
+            {/* BIRTH DATE */}
+            <div className="flex flex-col gap-[var(--space-input-stack)]">
+              <Label htmlFor="reg-birth-date" className={labelUppercaseClassName}>
+                Fecha de Nacimiento
+              </Label>
+              <Input
+                id="reg-birth-date"
+                type="date"
+                invalid={Boolean(errors.birth_date)}
+                className={cn(inputClassName, errors.birth_date && inputErrorClassName)}
+                {...register('birth_date')}
+              />
+              {errors.birth_date && (
+                <span role="alert" className={inlineErrorClassName}>
+                  Fecha inválida o menor de 14 años
+                </span>
+              )}
+            </div>
+
+            {/* GUARDIAN EMAIL */}
+            {showGuardian && (
+              <div className="flex flex-col gap-[var(--space-input-stack)]">
+                <Label htmlFor="reg-guardian-email" className={labelUppercaseClassName}>
+                  Email del Tutor Legal (Requerido para menores de 18)
+                </Label>
+                <Input
+                  id="reg-guardian-email"
+                  type="email"
+                  placeholder=""
+                  invalid={Boolean(errors.guardian_email)}
+                  className={cn(inputClassName, errors.guardian_email && inputErrorClassName)}
+                  {...register('guardian_email')}
+                />
+                {errors.guardian_email && (
+                  <span role="alert" className={inlineErrorClassName}>
+                    Debes indicar el email de tu tutor legal
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* CONTRASEÑA con toggle ojo */}
             <div className="flex flex-col gap-[var(--space-input-stack)]">

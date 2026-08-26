@@ -89,7 +89,6 @@ function processFile(file) {
     replacements += count;
     filesChanged += 1;
     if (dry) {
-      console.log(`  ${file}: ${count} ${dry ? '(dry)' : ''}`);
     } else {
       writeFileSync(file, out);
     }
@@ -97,11 +96,7 @@ function processFile(file) {
 }
 
 for (const p of paths) walk(p);
-
-console.log(`\n${dry ? '[DRY] ' : ''}${replacements} reemplazos en ${filesChanged} archivos.`);
 if (unmapped.size > 0) {
-  console.log('Valores SIN mapear (revisar):');
   for (const [v, n] of [...unmapped.entries()].sort((a, b) => b[1] - a[1])) {
-    console.log(`  text-[${v}px] ×${n}`);
   }
 }

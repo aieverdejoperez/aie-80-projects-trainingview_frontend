@@ -13,7 +13,7 @@
 // Se mockean los barrels de features (no los contratos): este test cubre la capa
 // de composición, los contratos y handlers tienen los suyos propios.
 
-import { NewSessionModal } from '@/components/planning/calendar/new-session-modal';
+import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -156,13 +156,21 @@ vi.mock('@/features/planning/sessions', () => ({
   useSessionsQuery: () => sessionsState,
 }));
 
+// El modal cambió de hooks: `useActiveSeason`/`useOwnedSeasons` dejaron paso a los que
+// llevan el SUJETO (`useSubjectActiveSeason` / `useSubjectSeasons`), porque un entrenador
+// mirando a un atleta crea sesiones en la temporada de ESE atleta, no en la suya.
+//
+// Este mock no se actualizó, pero nadie se enteró: el fichero llevaba tiempo sin cargar
+// siquiera —importaba `@/components/planning/calendar/new-session-modal`, una carpeta que
+// ya no existe—, así que sus 24 casos no se ejecutaban. Vitest lo contaba como un fichero
+// en rojo, no como 24 pruebas caídas, y eso lo hace fácil de pasar por alto.
+const TEMPORADA = { id: 'season-real-1', name: 'Temporada 2026', sport: 'running' };
+
 vi.mock('@/features/planning/seasons', () => ({
-  useActiveSeason: () => ({
-    id: 'season-real-1',
-    name: 'Temporada 2026',
-    sport: 'running',
-  }),
-  useOwnedSeasons: () => [{ id: 'season-real-1', name: 'Temporada 2026', sport: 'running' }],
+  useActiveSeason: () => TEMPORADA,
+  useOwnedSeasons: () => [TEMPORADA],
+  useSubjectActiveSeason: () => TEMPORADA,
+  useSubjectSeasons: () => [TEMPORADA],
 }));
 
 vi.mock('@/features/planning/library', () => ({
@@ -239,7 +247,7 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
     const onClose = renderModal();
     pickSportAndModality('Running', 'Carrera');
     const addButton = screen.getByRole('button', {
-      name: 'Añadir Serie 6×400 a CV',
+      name: 'Añadir Serie 6×400',
     });
 
     // Doble click en el mismo tick: el bug reproducido en beta disparaba DOS POST.
@@ -274,7 +282,7 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
   it('conserva distancia, zona y notas en el snapshot ad hoc del formulario', async () => {
     renderModal();
     pickSportAndModality('Running', 'Carrera');
-    fireEvent.click(screen.getByRole('button', { name: /CREAR/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Crear sesión/ }));
 
     fireEvent.change(screen.getByPlaceholderText(/Ej\./), {
       target: { value: 'Rodaje controlado' },
@@ -306,7 +314,7 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
     const onClose = renderModal();
     pickSportAndModality('Running', 'Carrera');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Añadir Serie 6×400 a CV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Añadir Serie 6×400' }));
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('La sesión asociada ya no existe o no es tuya.');
@@ -320,12 +328,12 @@ describe('NewSessionModal · flujo real (CA-ALTA-008)', () => {
     expect(screen.getByRole('alert').textContent).toContain(
       'El catálogo de deportes no está disponible',
     );
-    const crear = screen.getByRole('button', { name: /CREAR/ });
+    const crear = screen.getByRole('button', { name: /Crear sesión/ });
     expect((crear as HTMLButtonElement).disabled).toBe(true);
     // Sin disciplina del catálogo no hay deporte por el que filtrar, así que tampoco
     // se ofrece la biblioteca: antes se colaban las sesiones de running porque el
     // deporte seleccionado caía a 'running' por defecto.
-    expect(screen.queryByRole('button', { name: 'Añadir Serie 6×400 a CV' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Añadir Serie 6×400' })).toBeNull();
     expect(createSessionMock).not.toHaveBeenCalled();
     expect(createActivityMock).not.toHaveBeenCalled();
   });
@@ -344,9 +352,9 @@ describe('NewSessionModal · cascada deporte → modalidad', () => {
       ),
     ).toBe('false');
     // Sin modalidad no hay sportDisciplineId: no se puede crear nada.
-    expect((screen.getByRole('button', { name: /CREAR/ }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(
+      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it('al elegir un deporte se listan SOLO sus modalidades', () => {
@@ -363,9 +371,9 @@ describe('NewSessionModal · cascada deporte → modalidad', () => {
     expect(screen.getByRole('button', { name: 'Carrera' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
-    expect((screen.getByRole('button', { name: /CREAR/ }) as HTMLButtonElement).disabled).toBe(
-      false,
-    );
+    expect(
+      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+    ).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: 'Natación' }));
 
@@ -375,9 +383,9 @@ describe('NewSessionModal · cascada deporte → modalidad', () => {
     expect(
       screen.getByRole('button', { name: 'Natación en piscina' }).getAttribute('aria-pressed'),
     ).toBe('false');
-    expect((screen.getByRole('button', { name: /CREAR/ }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(
+      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it('re-clicar el deporte ya elegido NO tira la modalidad', () => {
@@ -407,9 +415,9 @@ describe('NewSessionModal · cascada deporte → modalidad', () => {
     expect(screen.getByRole('alert').textContent).toContain(
       'El catálogo de deportes no está disponible',
     );
-    expect((screen.getByRole('button', { name: /CREAR/ }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(
+      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 });
 
@@ -448,9 +456,9 @@ describe('NewSessionModal · sesión existente de un deporte oculto', () => {
     const modalidad = screen.getByRole('button', { name: 'Kayak de mar' });
     expect(modalidad.getAttribute('aria-pressed')).toBe('true');
     // Y con la selección intacta se puede seguir: CREAR no está bloqueado.
-    expect((screen.getByRole('button', { name: /CREAR/ }) as HTMLButtonElement).disabled).toBe(
-      false,
-    );
+    expect(
+      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+    ).toBe(false);
   });
 
   it('cambiar de deporte durante la edición limpia la modalidad heredada', () => {
@@ -670,7 +678,7 @@ describe('NewSessionModal · disciplina desconocida', () => {
     renderModal();
 
     pickSportAndModality('Acuatlón', 'Acuatlón sprint');
-    fireEvent.click(screen.getByRole('button', { name: /CREAR/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Crear sesión/ }));
     fireEvent.change(screen.getByPlaceholderText(/Ej\./), {
       target: { value: 'Acuatlón sprint' },
     });

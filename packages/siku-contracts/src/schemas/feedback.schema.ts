@@ -28,7 +28,7 @@ export const FeedbackEventSchema = z
 		rating: z.union([z.literal(1), z.literal(-1)]).optional(),
 		client_ts: z.string().datetime(),
 	})
-	.superRefine((event, ctx) => {
+	.superRefine((event: any, ctx: any) => {
 		if (event.kind === "rating" && event.rating === undefined) {
 			ctx.addIssue({
 				code: z.ZodIssueCode.custom,

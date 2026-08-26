@@ -19,8 +19,9 @@ export interface LegalDoc {
 }
 
 const RESPONSIBLE = 'VERDEJO PEREZ AIE';
-const CIF = '[CIF TBD]';
-const DOMICILIO = '[Domicilio fiscal Valencia, España TBD]';
+const CIF = 'V23900095';
+const DUNS = '473094500';
+const DOMICILIO = 'Avenida Argentina, 36, 1º, 07011 Palma de Mallorca (Illes Balears)';
 const DPO = 'dpo@trainingview.es';
 const SECURITY = 'security@trainingview.es';
 
@@ -180,7 +181,7 @@ export const LEGAL_DOCS: Record<LegalDoc['slug'], LegalDoc> = {
       {
         id: 'ley-aplicable',
         title: '8. Ley aplicable y jurisdicción',
-        body: 'Estos Términos se rigen por la legislación española. Las controversias se someten a los Juzgados y Tribunales de Valencia (España), con renuncia expresa a cualquier otro fuero.',
+        body: 'Estos Términos se rigen por la legislación española. Las controversias se someten a los Juzgados y Tribunales de Palma de Mallorca (España), con renuncia expresa a cualquier otro fuero.',
       },
     ],
   },
@@ -263,10 +264,11 @@ export const LEGAL_DOCS: Record<LegalDoc['slug'], LegalDoc> = {
         bullets: [
           `Razón social: ${RESPONSIBLE}`,
           `CIF: ${CIF}`,
+          `DUNS: ${DUNS}`,
           `Domicilio fiscal: ${DOMICILIO}`,
           'Teléfono: [TBD]',
           'Email: hola@trainingview.es',
-          'Inscrita en el Registro Mercantil de Valencia [Tomo TBD, Folio TBD, Hoja TBD]',
+          'Inscrita en el Registro Mercantil de Palma de Mallorca [Tomo TBD, Folio TBD, Hoja TBD]',
         ],
       },
       {

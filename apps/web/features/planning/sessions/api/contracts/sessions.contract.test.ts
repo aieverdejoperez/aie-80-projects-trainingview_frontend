@@ -98,13 +98,13 @@ describe('contrato sessions · listado (GET training-sessions)', () => {
 
 describe('contrato sessions · estado canónico', () => {
   it('acepta los cinco estados del glosario', () => {
-    for (const status of ['draft', 'assigned', 'scheduled', 'finished', 'skipped']) {
+    for (const status of ['planned', 'assigned', 'scheduled', 'finished', 'skipped']) {
       expect(() => SessionStatusSchema.parse(status)).not.toThrow();
     }
   });
 
-  it('rechaza `planned`: no existe en el dominio, lo introdujo la maqueta', () => {
-    expect(() => SessionStatusSchema.parse('planned')).toThrow();
+  it('rechaza `draft`: ya no existe en el dominio', () => {
+    expect(() => SessionStatusSchema.parse('draft')).toThrow();
   });
 
   it('ninguna sesión del fixture declara un estado fuera del glosario', () => {
@@ -136,7 +136,7 @@ describe('contrato sessions · alta (POST training-sessions)', () => {
     expect(() => CreateSessionRequestSchema.parse({ ...validBody, time: '18h30' })).toThrow();
   });
 
-  it('rechaza `status` en el alta: toda sesión nace en draft', () => {
+  it('rechaza `status` en el alta: toda sesión nace en planned', () => {
     expect(() => CreateSessionRequestSchema.parse({ ...validBody, status: 'scheduled' })).toThrow();
   });
 });

@@ -437,7 +437,7 @@ function CashCard({ data, t }: { data: BusinessDashboard; t: DashDict }) {
             Se cae el oliva de lo cobrado —era tinta de módulo sobre una cifra que no es una
             alerta— y se queda el rojo de lo vencido, que sí lo es. */}
         <KpiStrip
-          className="shrink-0"
+          className="shrink-0 max-w-full"
           ariaLabel={`${t.cash_title} ${monthName(data.month)}`}
           items={[
             {

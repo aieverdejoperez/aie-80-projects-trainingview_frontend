@@ -1,6 +1,7 @@
 'use client';
 
 import { useNavLayoutStore } from '@/lib/nav/layout-store';
+import { initDeviceTracker, markInstallationEvent } from '@/lib/telemetry/device-tracker';
 import { Button } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import { useQueryClient } from '@tanstack/react-query';
@@ -34,6 +35,8 @@ export function PwaInstallPrompt() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    initDeviceTracker();
+
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
@@ -44,8 +47,9 @@ export function PwaInstallPrompt() {
   }, []);
 
   useEffect(() => {
-    if (!profile || isLoading || !deferredPrompt) return;
+    if (isLoading || !profile || !deferredPrompt) return;
 
+    // Check prompt constraints
     const count = profile.pwa_install_prompt_count || 0;
     const lastPromptDate = profile.last_pwa_install_prompt_at
       ? new Date(profile.last_pwa_install_prompt_at)
@@ -84,6 +88,7 @@ export function PwaInstallPrompt() {
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === 'accepted') {
+      markInstallationEvent('pwa_prompt');
       setDeferredPrompt(null);
     }
   };
@@ -108,11 +113,11 @@ export function PwaInstallPrompt() {
         'fixed left-4 right-4 md:bottom-6 md:left-6 md:right-auto md:w-[380px] z-[95] animate-in fade-in slide-in-from-bottom-5 duration-200',
         hasFloatingActions
           ? hasSubNav
-            ? 'bottom-[calc(208px+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(156px+env(safe-area-inset-bottom))]'
+            ? 'bottom-[calc(192px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(138px+env(safe-area-inset-bottom))]'
           : hasSubNav
-            ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+            ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
       )}
     >
       <div className="relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4">

@@ -185,6 +185,7 @@ export const HomeScheduleSessionSchema = z
     title: z.string().min(1),
     timeLabel: z.string(),
     color: z.string(),
+    sport: z.string().optional(),
   })
   .strict();
 export type HomeScheduleSession = z.infer<typeof HomeScheduleSessionSchema>;

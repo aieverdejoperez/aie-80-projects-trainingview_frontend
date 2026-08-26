@@ -1,5 +1,4 @@
 'use client';
-
 import { useCoachRosterQuery, useCoachTemplatesQuery } from '@/features/coach';
 import { ContextSwitcher } from '@/features/identity';
 import Link from 'next/link';
@@ -15,24 +14,17 @@ export default function AthleteCalendarPage({ params }: AthleteCalendarPageProps
   const resolvedParams = use(params);
   const athleteId = resolvedParams.athleteId;
 
-  const { data: roster } = useCoachRosterQuery();
+  const { data: roster, isLoading: rosterCargando, isError: rosterFallo } = useCoachRosterQuery();
   const { data: templatesData } = useCoachTemplatesQuery();
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [prescribeSuccess, setPrescribeSuccess] = useState<string | null>(null);
 
-  const athlete = roster?.athletes.find((a) => a.athleteId === athleteId) ?? {
-    id: athleteId,
-    athleteId: athleteId,
-    displayName: 'Carlos Mendoza',
-    email: 'carlos.mendoza@example.com',
-    primarySport: 'Ciclismo de Ruta',
-    activePlanName: 'Preparación Quebrantahuesos 2026',
-    complianceStatus: 'green' as const,
-    complianceRatePercentage: 94,
-    lastSessionDate: '2026-08-02',
-    contractStatus: 'active' as const,
-  };
+  // Aquí había un atleta INVENTADO de respaldo: «Carlos Mendoza», «Preparación
+  // Quebrantahuesos 2026», 94 % de cumplimiento. Cuando el roster fallaba o el id no
+  // estaba en él, el entrenador veía esa ficha con el aspecto de un dato real, con el
+  // nombre y el correo de alguien que no existe. Ahora, si no está, se dice.
+  const athlete = roster?.athletes.find((a) => a.athleteId === athleteId) ?? null;
 
   // 14-day training calendar preview
   const days = [
@@ -150,15 +142,54 @@ export default function AthleteCalendarPage({ params }: AthleteCalendarPageProps
     },
   ];
 
+  // ESTO NO PRESCRIBÍA NADA. Enseñaba «Plantilla X prescripta para el día N», lo borraba
+  // a los 3 segundos y no llamaba a ningún sitio. No existe endpoint de prescripción: en
+  // `backend/src/Apps/AppApi/Endpoints/CoachEndpoints.cs` solo hay `GET /roster` y
+  // `GET /templates`.
+  //
+  // Se deja el gesto para no romper el flujo de la pantalla, pero lo que dice ahora es
+  // la verdad: que la asignación todavía no está conectada.
   const handlePrescribeTemplate = (dayNumber: number) => {
     if (!selectedTemplateId) return;
     const template = templatesData?.templates.find((t) => t.id === selectedTemplateId);
     setPrescribeSuccess(
-      `Plantilla "${template?.title ?? 'Sesión'}" prescripta para el día ${dayNumber} de Agosto.`,
+      `Todavía no se puede prescribir desde aquí: la asignación de "${template?.title ?? 'la plantilla'}" al día ${dayNumber} no llega al servidor. Créala desde el calendario de la temporada.`,
     );
     setSelectedDay(null);
-    setTimeout(() => setPrescribeSuccess(null), 3000);
   };
+
+  if (rosterCargando) {
+    return (
+      <div className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-6 lg:px-8">
+        <p className="mx-auto max-w-7xl text-sm text-slate-400">Cargando el atleta...</p>
+      </div>
+    );
+  }
+
+  if (rosterFallo || !athlete) {
+    return (
+      <div className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-2xl flex-col items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6">
+          <p className="text-sm font-semibold text-rose-300">
+            {rosterFallo
+              ? 'No se ha podido cargar tu lista de atletas.'
+              : 'Este atleta no está en tu lista.'}
+          </p>
+          <p className="text-xs text-slate-400">
+            {rosterFallo
+              ? 'Puede ser un problema de conexión. Vuelve a intentarlo desde la lista de atletas.'
+              : 'Puede que ya no entrenes con esta persona, o que el enlace sea antiguo.'}
+          </p>
+          <Link
+            href="/coach/athletes"
+            className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-800"
+          >
+            Volver a mis atletas
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-6 lg:px-8">
@@ -193,8 +224,11 @@ export default function AthleteCalendarPage({ params }: AthleteCalendarPageProps
         </div>
 
         {prescribeSuccess && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs font-bold text-emerald-400 shadow-lg">
-            ✓ {prescribeSuccess}
+          <div
+            role="alert"
+            className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-bold text-amber-300 shadow-lg"
+          >
+            {prescribeSuccess}
           </div>
         )}
 
@@ -234,7 +268,14 @@ export default function AthleteCalendarPage({ params }: AthleteCalendarPageProps
 
         {/* Grid de Días de Entrenamiento */}
         <div className="space-y-4">
-          <h2 className="text-lg font-bold text-slate-100">Programación Agosto 2026</h2>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-bold text-slate-100">Programación Agosto 2026</h2>
+            {/* Los catorce días de abajo están escritos en este fichero, no vienen de
+                ninguna consulta. Decirlo es lo único honesto mientras sea así. */}
+            <p className="text-xs font-medium text-amber-300">
+              Vista de ejemplo: estos días no son la programación real del atleta.
+            </p>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {days.map((day) => (
               <div

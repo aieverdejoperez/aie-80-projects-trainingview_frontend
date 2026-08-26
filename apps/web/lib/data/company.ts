@@ -8,56 +8,61 @@ export interface TeamMember {
   name: string;
   role: string;
   bio: string;
+  /**
+   * Retrato en `public/team/<slug>.png`. Los siete son los mismos que publica
+   * aieverdejoperez.com, descargados de ahí y reescalados a 600x800.
+   */
+  photo: string;
 }
 
+/**
+ * El equipo. Cinco personas con nombre, cargo y retrato.
+ *
+ * Antes había ocho fichas y cinco no eran personas: «Marketing Lead», «AI Science Lead»,
+ * «Ops Lead», «Growth Lead» y «Data Lead», con las iniciales sacadas del propio título
+ * del puesto (MD, AS, OP, GR, DT). Un visitante contaba ocho personas donde había tres.
+ *
+ * Los retratos son los de aieverdejoperez.com, normalizados: recortados a cuadrado
+ * centrado en la cara —la ficha los pinta en círculo, y un 600x800 recortado por el
+ * centro enseña el pecho, no la cara— y con el fondo unificado a blanco, porque dos
+ * venían en gris y puestos en fila se notaba. Medido en las cinco: cara al 0,50 de ancho
+ * y coronilla al 0,16 de alto.
+ */
 export const TEAM: TeamMember[] = [
   {
     initials: 'MV',
-    name: 'Marti Verdejo',
-    role: 'Founder & CEO',
+    name: 'Martí V.',
+    role: 'CEO · Fundador',
     bio: 'Sport scientist · Tech entrepreneur. 12 años en el sector deportivo profesional.',
+    photo: '/team/marti.png',
+  },
+  {
+    initials: 'MC',
+    name: 'Marcus Cooper',
+    role: 'Project Ambassador',
+    bio: 'Representación del proyecto ante clubes, federaciones y deportistas.',
+    photo: '/team/marcus.png',
+  },
+  {
+    initials: 'PR',
+    name: 'Pablo R.',
+    role: 'Marketing & Growth',
+    bio: 'Posicionamiento, partnerships con federaciones y clubes top.',
+    photo: '/team/pablo.png',
   },
   {
     initials: 'CS',
-    name: 'Carles Siles',
-    role: 'CTO',
+    name: 'Carles S.',
+    role: 'CTO · Product Owner',
     bio: '15 años en proyectos digitales y gestión de proyectos AI.',
+    photo: '/team/carles.png',
   },
   {
-    initials: 'MD',
-    name: 'Marketing Lead',
-    role: 'Marketing & Growth',
-    bio: 'Posicionamiento, partnerships con federaciones y clubes top.',
-  },
-  {
-    initials: 'DS',
-    name: 'Design Lead',
-    role: 'Design & UX',
-    bio: 'UI/UX, design system, accesibilidad WCAG AA.',
-  },
-  {
-    initials: 'AS',
-    name: 'AI Science Lead',
-    role: 'Sport Science & AI',
-    bio: 'Periodización aplicada y validación de los modelos SIKU con coaches certificados.',
-  },
-  {
-    initials: 'OP',
-    name: 'Ops Lead',
-    role: 'Operations & Success',
-    bio: 'Onboarding de clubes y federaciones. QBRs, NPS y prevención de churn.',
-  },
-  {
-    initials: 'GR',
-    name: 'Growth Lead',
-    role: 'Growth & Partnerships',
-    bio: 'SEO programático, adquisición multicanal y acuerdos con federaciones.',
-  },
-  {
-    initials: 'DT',
-    name: 'Data Lead',
-    role: 'Data & Analytics',
-    bio: 'Modelo de datos unificado, métricas de producto y reporting agregado.',
+    initials: 'LO',
+    name: 'Laurentiu O.',
+    role: 'CDO · Director Creativo',
+    bio: 'Dirección de diseño y producto. Design system, identidad de marca y accesibilidad WCAG AA.',
+    photo: '/team/laurentiu.png',
   },
 ];
 
@@ -81,7 +86,11 @@ export const PILLARS: Pillar[] = [
   {
     icon: 'multisport',
     title: 'Multi-deporte real',
-    body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin, Strava, Apple Health, Zwift.',
+    // Se retiran Apple Health y Zwift, igual que en /features: el enum real de
+    // proveedores las contempla, pero solo Garmin y Strava tienen OAuth y webhook
+    // implementados. Anunciar como "nativa" una integracion que no existe no es
+    // una imprecision de copy, es una promesa que el producto no cumple.
+    body: 'Modelo de datos unificado desde el origen. Soporta 8 deportes al lanzamiento con métricas específicas. Integraciones nativas con Garmin y Strava.',
   },
   {
     icon: 'privacy',
@@ -95,7 +104,7 @@ export interface Job {
   title: string;
   area: 'engineering' | 'design' | 'marketing' | 'sales' | 'operations';
   areaLabel: string;
-  location: 'remote' | 'hybrid-valencia';
+  location: 'remote' | 'hybrid-palma';
   locationLabel: string;
   type: string;
   meta: string;
@@ -106,220 +115,7 @@ export interface Job {
   benefits: string[];
 }
 
-export const JOBS: Job[] = [
-  {
-    slug: 'senior-backend-engineer',
-    title: 'Senior Backend Engineer',
-    area: 'engineering',
-    areaLabel: 'Engineering',
-    location: 'remote',
-    locationLabel: 'Remoto (UTC ±3h)',
-    type: 'Full-time',
-    meta: 'PostgreSQL · Node.js · Stripe Connect · 5+ años',
-    salary: '€55-75k + equity',
-    description:
-      'Buscamos un Senior Backend Engineer para liderar la evolución de nuestra capa de servicios PostgreSQL + Node.js. Trabajarás directamente con el CTO en arquitectura distribuida, integraciones con Stripe Connect (PSD2/SCA) y la pipeline de SIKU AI.',
-    responsibilities: [
-      'APIs REST + GraphQL sobre PostgreSQL ~63 tablas (híbrido + JSONB)',
-      'Train-Link Stripe Connect KYB completo (charges_enabled, webhooks)',
-      'Pipeline LLM SIKU (parser semántico + razonador periodización)',
-      'Mentor PRs y reviews del equipo',
-      'On-call 1 semana al mes con runbook claro',
-      'Event-driven (BullMQ) + WebSockets para live tracking',
-    ],
-    requirements: [
-      '5+ años Node.js + TypeScript producción',
-      'PostgreSQL profundo (índices, JSONB, GIN, vacuum)',
-      'Stripe Connect PSD2/SCA experiencia real',
-      'Event-driven + WebSockets',
-      'Inglés fluido (equipo distribuido)',
-      'Bonus: experiencia sport-tech',
-    ],
-    benefits: [
-      '€55-75k + equity RSU 4 años / 1 año cliff',
-      'Remoto UTC±3h o híbrido Valencia',
-      '€1.500 setup home-office + €500/año formación',
-      '30 días vacaciones',
-      'Plan de carrera y revisiones semestrales',
-      'Misión real con impacto en sport-tech',
-    ],
-  },
-  {
-    slug: 'siku-ai-engineer',
-    title: 'SIKU AI Engineer (LLM)',
-    area: 'engineering',
-    areaLabel: 'Engineering',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'Python · LLM fine-tuning · vector DBs · 4+ años',
-    salary: '€60-80k + equity',
-    description: 'Lidera la pipeline de SIKU AI: fine-tuning, RAG, agentes especializados.',
-    responsibilities: [
-      'Fine-tuning modelos open-source',
-      'RAG sobre corpus deportivo',
-      'Agentes razonadores periodización',
-      'Evaluación rigurosa con jueces humanos',
-    ],
-    requirements: [
-      'Python avanzado',
-      'Experiencia LLM fine-tuning',
-      'Vector DBs',
-      'ML sistemas en producción',
-    ],
-    benefits: ['€60-80k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'frontend-lead',
-    title: 'Frontend Lead (React/Next)',
-    area: 'engineering',
-    areaLabel: 'Engineering',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'Next.js 15 · TypeScript · Design Systems · 6+ años',
-    salary: '€60-80k + equity',
-    description: 'Lidera la frontend stack. Design system, performance, accessibility.',
-    responsibilities: [
-      'Lead arquitectura frontend',
-      'Design system',
-      'Performance (LCP, INP, CLS)',
-      'Accesibilidad WCAG AA',
-    ],
-    requirements: [
-      '6+ años React/Next.js',
-      'Design systems profundo',
-      'Performance',
-      'Lead técnico',
-    ],
-    benefits: ['€60-80k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'product-designer-senior',
-    title: 'Product Designer Senior',
-    area: 'design',
-    areaLabel: 'Design',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'Figma · Design Systems · WCAG · 5+ años',
-    salary: '€50-65k + equity',
-    description: 'Senior Designer con foco en producto deportivo complejo.',
-    responsibilities: [
-      'Diseño features críticos',
-      'Mantener design system',
-      'Investigación con coaches/atletas',
-      'Accesibilidad WCAG AA',
-    ],
-    requirements: [
-      '5+ años Product Design',
-      'Figma avanzado',
-      'Design systems',
-      'Investigación cualitativa',
-    ],
-    benefits: ['€50-65k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'sport-scientist-content',
-    title: 'Sport Scientist (Content)',
-    area: 'operations',
-    areaLabel: 'Operations',
-    location: 'hybrid-valencia',
-    locationLabel: 'Híbrido Valencia',
-    type: 'Full-time',
-    meta: 'Periodización · 8 deportes · investigación · 4+ años',
-    salary: '€40-55k + equity',
-    description: 'Content lead deportivo. Plantillas SIKU, validación científica, blog.',
-    responsibilities: [
-      'Plantillas SIKU por deporte',
-      'Validación científica de outputs',
-      'Blog y artículos técnicos',
-      'Investigación con federaciones',
-    ],
-    requirements: [
-      'Doctorado o Máster Ciencias del Deporte',
-      'Periodización avanzada',
-      'Conocimiento 8 deportes',
-      'Inglés científico',
-    ],
-    benefits: ['€40-55k + equity', 'Híbrido Valencia', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'customer-success-manager',
-    title: 'Customer Success Manager',
-    area: 'operations',
-    areaLabel: 'Operations',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'SaaS B2B · clubs/federaciones · ES/EN · 3+ años',
-    salary: '€35-50k + equity',
-    description: 'CSM B2B para clubs, federaciones y centros.',
-    responsibilities: [
-      'Onboarding clubs y federaciones',
-      'QBRs trimestrales',
-      'NPS y churn prevention',
-      'Feedback loop con producto',
-    ],
-    requirements: [
-      '3+ años CSM SaaS B2B',
-      'ES/EN fluido',
-      'Stakeholder management',
-      'Bonus: sport-tech',
-    ],
-    benefits: ['€35-50k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'growth-marketing-manager',
-    title: 'Growth Marketing Manager',
-    area: 'marketing',
-    areaLabel: 'Marketing',
-    location: 'remote',
-    locationLabel: 'Remoto',
-    type: 'Full-time',
-    meta: 'SEO · paid acquisition · CRO · sport-tech · 4+ años',
-    salary: '€45-60k + equity',
-    description: 'Growth lead. SEO programático, paid, CRO, partnerships.',
-    responsibilities: [
-      'SEO programático y de contenido',
-      'Paid acquisition (Meta, Google, TikTok)',
-      'CRO y experimentos',
-      'Partnerships con federaciones',
-    ],
-    requirements: ['4+ años Growth SaaS', 'SEO técnico', 'Paid multicanal', 'Bonus: sport-tech'],
-    benefits: ['€45-60k + equity', 'Remoto', 'Setup + formación', '30 días vacaciones'],
-  },
-  {
-    slug: 'sales-b2b-lead',
-    title: 'Sales B2B Lead',
-    area: 'sales',
-    areaLabel: 'Sales',
-    location: 'hybrid-valencia',
-    locationLabel: 'Híbrido Valencia',
-    type: 'Full-time',
-    meta: 'SaaS deportivo · clubs/federaciones · 5+ años',
-    salary: '€55-70k OTE + equity',
-    description: 'Sales lead B2B para clubs, federaciones y centros.',
-    responsibilities: [
-      'Pipeline B2B clubs/federaciones',
-      'Demos personalizadas',
-      'Negociación contratos',
-      'Partner ecosystem',
-    ],
-    requirements: [
-      '5+ años SaaS B2B',
-      'Sport industry network',
-      'Negociación enterprise',
-      'ES/EN fluido',
-    ],
-    benefits: [
-      '€55-70k OTE + equity',
-      'Híbrido Valencia',
-      'Setup + formación',
-      '30 días vacaciones',
-    ],
-  },
-];
+export const JOBS: Job[] = [];
 
 export const JOB_AREAS = [
   { id: 'all', label: 'Todas las áreas' },
@@ -329,7 +125,7 @@ export const JOB_AREAS = [
   { id: 'sales', label: 'Sales' },
   { id: 'operations', label: 'Operations' },
   { id: 'remote', label: 'Remoto' },
-  { id: 'hybrid-valencia', label: 'On-site Valencia' },
+  { id: 'hybrid-palma', label: 'On-site Palma de Mallorca' },
 ] as const;
 
 export type PressAssetIcon = 'logo' | 'screenshots' | 'factsheet' | 'bios' | 'brand';
@@ -369,7 +165,7 @@ export const PRESS_ASSETS: PressAsset[] = [
 ];
 
 export const PRESS_BOILERPLATE =
-  'TrainingView es una plataforma SaaS global de entrenamiento deportivo desarrollada por VERDEJO PEREZ AIE. Integra en un único ecosistema digital la planificación con IA generativa (SIKU AI), el registro multi-fuente, el análisis de rendimiento, el marketplace profesional (Train-Link) y la red social deportiva. Soporta 8 deportes desde el lanzamiento y conecta a deportistas, entrenadores, clubes, profesionales de salud, centros deportivos, organizadores de eventos y marcas en una plataforma única. Fundada en 2025, con sede en Valencia (España), TrainingView atiende mercados B2C y B2B en español, inglés y catalán.';
+  'TrainingView es una plataforma SaaS global de entrenamiento deportivo desarrollada por VERDEJO PEREZ AIE. Integra en un único ecosistema digital la planificación con IA generativa (SIKU AI), el registro multi-fuente, el análisis de rendimiento, el marketplace profesional (Train-Link) y la red social deportiva. Soporta 8 deportes desde el lanzamiento y conecta a deportistas, entrenadores, clubes, profesionales de salud, centros deportivos, organizadores de eventos y marcas en una plataforma única. Fundada en 2025, con sede en Palma de Mallorca (España), TrainingView atiende mercados B2C y B2B en español, inglés y catalán.';
 
 export interface CaseStudy {
   slug: string;
@@ -410,7 +206,7 @@ export const CASES: CaseStudy[] = [
       'Tenía mi negocio paralizado por el tiempo administrativo. Train-Link y SIKU me devolvieron las tardes para programar de verdad.',
     bullets: [
       'SIKU draft inicial · revisión coach',
-      'Stripe Connect cobros automáticos',
+      'Contrato con hash inmutable por acuerdo',
       'Pipeline KYC verificado',
       'Panel performance unificado',
     ],
@@ -418,7 +214,9 @@ export const CASES: CaseStudy[] = [
   {
     slug: 'federacion-piraguismo',
     initials: 'FP',
-    name: 'Federación Española de Pirag.',
+    // Nombre completo: la abreviatura 'Pirag.' venia de que la tarjeta tenia 420 px
+    // fijos y no cabia. Ya no los tiene.
+    name: 'Federación Española de Piragüismo',
     sport: 'Piragüismo · 6 clubes federados',
     metric: '0',
     metricLabel: 'Formularios manuales',
@@ -433,8 +231,22 @@ export const CASES: CaseStudy[] = [
   },
 ];
 
+/**
+ * La cifra de deportistas vive AQUÍ y en ningún otro sitio.
+ *
+ * El sitio se contradecía consigo mismo: /pricing y el hero de la home decían
+ * «+12.000 atletas activos» y /cases decía «+2.400 deportistas activos beta». Dos
+ * números para lo mismo, en páginas que se enlazan entre sí.
+ *
+ * Se conserva el CONSERVADOR y con su matiz: la empresa está en beta abierta con
+ * lanzamiento en 2026 (ver QUICK_FACTS), así que «+12.000 atletas activos» sin más no se
+ * sostiene y «+2.400 en beta» sí. Ante dos cifras incompatibles, la que se publica es la
+ * que se puede defender.
+ */
+export const DEPORTISTAS_BETA = '+2.400';
+
 export const HERO_STATS = [
-  { value: '+2.400', label: 'deportistas activos beta' },
+  { value: DEPORTISTAS_BETA, label: 'deportistas activos beta' },
   { value: '+180', label: 'entrenadores certificados' },
   { value: '+27', label: 'clubes y centros' },
   { value: '67%', label: 'tiempo gestión ahorrado' },
@@ -442,7 +254,7 @@ export const HERO_STATS = [
 
 export const QUICK_FACTS = [
   { title: 'Fundada', value: '2025', sub: 'Verdejo Perez AIE' },
-  { title: 'HQ', value: 'Valencia, ES', sub: 'Equipo distribuido' },
+  { title: 'HQ', value: 'Palma de Mallorca, ES', sub: 'Equipo distribuido' },
   { title: 'Sector', value: 'Sport-Tech', sub: 'SaaS B2B/B2C' },
   { title: 'Estado', value: 'Beta abierta', sub: 'Lanzamiento 2026' },
 ];

@@ -79,7 +79,7 @@ export function SikuConfirmModal(props: SikuConfirmModalProps) {
                         key === 'removed' &&
                           'bg-[color:var(--color-danger)]/10 text-[color:var(--color-danger)]',
                         key === 'modified' &&
-                          'bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]',
+                          'bg-[color:var(--color-primary)]/10 text-[color:var(--color-olive)]',
                       )}
                     >
                       {count} {label.toLowerCase()}

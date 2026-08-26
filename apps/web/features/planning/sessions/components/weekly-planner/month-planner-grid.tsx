@@ -130,7 +130,7 @@ export function MonthPlannerGrid({
               'group relative flex flex-col gap-1.5 rounded-[12px] border p-2 text-left transition-all duration-200 cursor-pointer min-h-[72px]',
               cell.isToday
                 ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)]/60 shadow-2xs'
-                : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)] hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface)]',
+                : 'border-[color:var(--color-border)] bg-[color:var(--color-surface-inset)]',
               // Los días de relleno (mes anterior/siguiente) se atenúan: siguen siendo
               // fechas válidas para soltar, pero no pertenecen al mes que se está viendo.
               !cell.inMonth && 'opacity-45',

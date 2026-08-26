@@ -234,13 +234,7 @@ async function main() {
   const DIM = '\x1b[2m';
   const BOLD = '\x1b[1m';
 
-  console.log(`\n${BOLD}TrainingView · Theme Token Compliance${RESET}`);
-  console.log(`${DIM}Scanned ${stats.filesScanned} files in [${SCAN_DIRS.join(', ')}]${RESET}\n`);
-
   if (violations.length === 0) {
-    console.log(
-      `${GREEN}✓ Sin violaciones. Todos los componentes consumen tokens del tema.${RESET}\n`,
-    );
     process.exit(0);
   }
 
@@ -252,31 +246,15 @@ async function main() {
   }
 
   for (const [file, items] of byFile) {
-    console.log(`${BOLD}${file}${RESET}`);
     for (const v of items) {
-      const tag = v.severity === 'ERROR' ? `${RED}ERROR${RESET}` : `${YELLOW}WARN ${RESET}`;
-      console.log(`  ${DIM}${v.line}:${v.col}${RESET}  ${tag}  ${BOLD}${v.rule}${RESET}`);
-      console.log(`    ${DIM}match:${RESET} ${v.match}`);
-      console.log(`    ${DIM}line :${RESET} ${v.snippet}`);
-      console.log(`    ${DIM}fix  :${RESET} ${v.message}`);
+      console.log(v.severity, v.file, v.line, v.message, v.match);
     }
-    console.log('');
   }
 
-  console.log(
-    `${BOLD}Resumen:${RESET} ${RED}${stats.errors} ERROR${RESET} · ${YELLOW}${stats.warnings} WARNING${RESET}\n`,
-  );
-
+  console.log('STATS: ', stats);
   if (stats.errors > 0) {
-    console.log(
-      `${RED}✗${RESET} Bloqueante. Corrige los ERRORs antes de commitear.\n` +
-        `${DIM}Detalle: docs/THEME_TOKEN_COMPLIANCE.md${RESET}\n`,
-    );
     process.exit(1);
   }
-  console.log(
-    `${YELLOW}!${RESET} Solo warnings. Revisa si aplicar tokens mejora la consistencia.\n`,
-  );
   process.exit(0);
 }
 

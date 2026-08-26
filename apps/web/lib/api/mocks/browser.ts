@@ -7,8 +7,8 @@ import { accountHandlers } from '@/features/account/api/mocks';
 import { athletesHandlers } from '@/features/athletes/mocks';
 import { authHandlers } from '@/features/auth/api/mocks';
 import { businessHandlers } from '@/features/business/mocks';
+import { coachHandlers } from '@/features/coach/api/mocks/coach.handlers';
 import { feedHandlers } from '@/features/feed/mocks';
-import { homeHandlers } from '@/features/home/mocks';
 import { invitationsHandlers } from '@/features/invitations/api/mocks';
 import { marketplaceHandlers } from '@/features/marketplace/mocks';
 import { messagingHandlers } from '@/features/messaging/mocks';
@@ -28,11 +28,11 @@ import { type SetupWorker, setupWorker } from 'msw/browser';
 
 const ALL_APP_HANDLERS = [
   ...authHandlers,
-  ...homeHandlers,
   ...onboardingHandlers,
   ...accountHandlers,
   // Catálogo deportivo: módulo COMPARTIDO (shared/sports-catalog), no de planning.
   // Va antes que las features para que cualquiera que lea deportes lo tenga servido.
+  ...coachHandlers,
   ...sportsCatalogHandlers,
   ...planningHandlers,
   ...relationshipsHandlers,
@@ -129,7 +129,11 @@ export async function ensureWorkerReady(): Promise<void> {
   // Primer arranque: sí hace falta `start()` (registra el SW e instala los handlers).
   if (!startPromise) {
     startPromise = getWorker()
-      .start({ onUnhandledRequest: 'bypass', quiet: true })
+      .start({
+        serviceWorker: { url: '/sw.js' },
+        onUnhandledRequest: 'bypass',
+        quiet: true,
+      })
       .then((value) => {
         lastHandshakeAt = Date.now();
         return value;

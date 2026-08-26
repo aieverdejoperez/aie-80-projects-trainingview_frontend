@@ -7,11 +7,10 @@
 // No pasa por apiClient (ky): es cross-origin al siku-service, igual que el stream.
 
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import { type FeedbackEvent, FeedbackEventSchema } from '@tv/siku-contracts';
 
 // Mismo fallback que use-siku-stream.ts / stream.handlers.ts (puerto dev del servicio).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 export type SikuFeedbackDraft = Omit<FeedbackEvent, 'client_ts'>;
 

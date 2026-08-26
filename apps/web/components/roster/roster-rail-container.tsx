@@ -26,6 +26,7 @@ import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { ROSTER_RAIL_DICTIONARIES } from '@/lib/i18n/dictionaries/roster-rail';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { useDict } from '@/lib/i18n/provider';
+import { buildEntitySlug } from '@/lib/slug/entity-slug';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { RosterRail } from './roster-rail';
@@ -108,8 +109,16 @@ function RosterRailData() {
       membersLoading={groupDetailQuery.isPending && expandedGroupId !== null}
       t={t}
       onTabChange={setTab}
-      onSelectAthlete={(id) => go({ kind: 'athlete', id })}
-      onSelectGroup={(id) => go({ kind: 'group', id })}
+      onSelectAthlete={(id) => {
+        const found = athletes.find((a) => a.id === id);
+        const slug = found ? buildEntitySlug({ id: found.id, name: found.name }) : id;
+        go({ kind: 'athlete', id: slug });
+      }}
+      onSelectGroup={(id) => {
+        const found = groups.find((g) => g.id === id);
+        const slug = found ? buildEntitySlug({ id: found.id, name: found.name }) : id;
+        go({ kind: 'group', id: slug });
+      }}
       onToggleGroup={(id) => {
         // Abrir un grupo despliega el carril: los miembros se pintan sólo con el
         // panel ancho, así que sin esto pulsar un grupo recogido no haría nada visible.

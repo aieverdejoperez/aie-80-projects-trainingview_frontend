@@ -9,7 +9,7 @@
 
 import { clearAuthSession } from '@/lib/auth/session';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { CheckCircle2, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -34,17 +34,15 @@ export function LogoutToast() {
   if (!visible || !fromLogout) return null;
 
   return (
-    <div
+    <output
       role="status"
       aria-live="polite"
       className="fixed top-[88px] left-1/2 z-50 flex w-[min(420px,calc(100vw-32px))] -translate-x-1/2 items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-success)] bg-[color-mix(in_oklch,var(--color-success)_12%,var(--color-surface))] px-4 py-3 shadow-[var(--shadow-md)]"
       data-component-id="CMP-R001.C001-LANDING-LogoutToast"
     >
-      <CheckCircle2
-        size={20}
-        className="mt-0.5 shrink-0 text-[var(--color-success)]"
-        aria-hidden="true"
-      />
+      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-success)] text-[color:var(--color-surface)]">
+        <Check size={12} strokeWidth={3} />
+      </div>
       <div className="flex-1">
         <p className="text-sm font-semibold text-[var(--color-success)]">
           Sesión cerrada correctamente
@@ -61,6 +59,6 @@ export function LogoutToast() {
       >
         <X size={14} />
       </button>
-    </div>
+    </output>
   );
 }

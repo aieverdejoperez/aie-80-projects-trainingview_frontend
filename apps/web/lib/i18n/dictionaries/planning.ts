@@ -706,8 +706,11 @@ export type PlanningDict = {
       // Árbol macro → meso → micro (editor de periodización colapsable).
       structure_title: string;
       col_macrocycles: string;
+      col_macrocycles_athlete: string;
       col_mesocycles: string;
+      col_mesocycles_athlete: string;
       col_microcycles: string;
+      col_microcycles_athlete: string;
       /** "Sem {start}–{end}" — rango de semanas de un bloque. */
       week_range: string;
       micro_tss: string;
@@ -1438,8 +1441,11 @@ const es: PlanningDict = {
       micro_week_next: 'Semana siguiente',
       structure_title: 'Editor de periodización',
       col_macrocycles: 'Macrociclos',
+      col_macrocycles_athlete: 'Plan principal',
       col_mesocycles: 'Mesociclos',
+      col_mesocycles_athlete: 'Fase de entrenamiento',
       col_microcycles: 'Microciclos',
+      col_microcycles_athlete: 'Tu semana',
       week_range: '{start} sem · {startDate} – {endDate}',
       micro_tss: '{tss} TSS',
       micro_sessions: '{count} sesiones',

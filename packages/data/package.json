@@ -15,5 +15,8 @@
 	},
 	"dependencies": {
 		"@tv/types": "*"
+	},
+	"devDependencies": {
+		"@types/react": "^19.0.0"
 	}
 }

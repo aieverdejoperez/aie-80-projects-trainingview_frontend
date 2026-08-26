@@ -70,9 +70,6 @@ const violations = changed
   .filter((f) => !ALLOW.some((re) => re.test(f)));
 
 if (violations.length === 0) {
-  console.log(
-    `✓ view-scope: ${changed.length} fichero(s) cambiado(s), todos dentro de la capa de views.`,
-  );
   process.exit(0);
 }
 

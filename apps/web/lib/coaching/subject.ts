@@ -19,6 +19,8 @@
 // `features/athletes/api/contracts/athlete-week.contract.ts` (`'athlete' | 'group'`):
 // no se inventa un segundo lenguaje para decir lo mismo.
 
+import { isEntityMatchSlug } from '@/lib/slug/entity-slug';
+
 /** A quién pertenece lo que se está viendo. */
 export type SubjectKind = 'self' | 'athlete' | 'group';
 
@@ -79,7 +81,7 @@ export function subjectHref(pathname: string, current: URLSearchParams, subject:
 export function isSameSubject(a: Subject, b: Subject): boolean {
   if (a.kind !== b.kind) return false;
   if (a.kind === 'self' || b.kind === 'self') return true;
-  return a.id === (b as { id: string }).id;
+  return isEntityMatchSlug((a as { id: string }).id, (b as { id: string }).id);
 }
 
 /**

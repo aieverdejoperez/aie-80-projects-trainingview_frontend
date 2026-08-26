@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 export default function CoachAthletesPage() {
-  const { data: roster, isLoading, refetch } = useCoachRosterQuery();
+  const { data: roster, isLoading, isError, refetch } = useCoachRosterQuery();
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
 
   return (
@@ -46,13 +46,36 @@ export default function CoachAthletesPage() {
           </div>
         </div>
 
-        {isLoading ? (
+        {isLoading && (
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-12 text-center text-slate-400">
             Cargando roster de atletas...
           </div>
-        ) : (
-          <RosterTable athletes={roster?.athletes ?? []} />
         )}
+
+        {/* El error se DICE. Antes la query se tragaba el fallo y devolvía un roster mock,
+            así que aquí se pintaba una lista de atletas inventados como si fuera la real. */}
+        {!isLoading && isError && (
+          <div
+            role="alert"
+            className="flex flex-col items-center gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-12 text-center"
+          >
+            <p className="text-sm font-semibold text-rose-300">
+              No se ha podido cargar tu lista de atletas.
+            </p>
+            <p className="text-xs text-slate-400">
+              Puede ser un problema de conexión. Vuelve a intentarlo.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="rounded-xl border border-slate-700 px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-800"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {!isLoading && !isError && <RosterTable athletes={roster?.athletes ?? []} />}
 
         <InviteAthleteModal
           isOpen={isInviteModalOpen}

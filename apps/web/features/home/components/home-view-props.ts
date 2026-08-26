@@ -32,6 +32,8 @@ export interface HomeViewProps {
   loading: boolean;
   /** Si ha ocurrido un error al cargar el dashboard. */
   isError?: boolean;
+  /** Indica si el usuario lo ve como deportista (para los "primeros pasos") */
+  isAthlete?: boolean;
   /** Reintenta la petición. */
   onRetry?: () => void;
   /**

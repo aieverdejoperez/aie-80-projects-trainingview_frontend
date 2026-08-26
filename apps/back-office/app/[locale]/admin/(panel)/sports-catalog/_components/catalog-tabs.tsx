@@ -51,7 +51,7 @@ export function CatalogTabs() {
             className={cn(
               'rounded-md px-3 py-1.5 text-[11.5px] font-semibold transition-colors',
               active
-                ? 'bg-[color:var(--color-primary)] text-black'
+                ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
                 : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
               tab.id === 'pro' && 'ml-auto',
             )}

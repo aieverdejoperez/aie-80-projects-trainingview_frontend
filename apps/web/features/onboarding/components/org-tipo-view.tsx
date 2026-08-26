@@ -168,7 +168,7 @@ export function OrgTipoView(props: OrgTipoViewProps) {
           onClick={onContinue}
           loading={submitting}
           eventId="onboarding.business.continue"
-          className="h-auto rounded-[var(--radius-pill)] bg-[var(--color-primary)] px-[var(--space-button-px)] py-[var(--space-input-py)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-[number:var(--text-button-label-weight)] uppercase tracking-wide text-[var(--color-text-strong)] shadow-none hover:bg-[var(--color-primary)] hover:opacity-95"
+          className="h-auto rounded-[var(--radius-pill)] bg-[var(--color-primary)] px-[var(--space-button-px)] py-[var(--space-input-py)] font-[family-name:var(--font-body)] text-[length:var(--text-checkbox-label-size)] font-[number:var(--text-button-label-weight)] uppercase tracking-wide text-[color:var(--color-on-primary)] shadow-none hover:bg-[var(--color-primary)] hover:opacity-95"
           iconRight={
             <ArrowRight
               className="h-[var(--size-icon-sm)] w-[var(--size-icon-sm)]"

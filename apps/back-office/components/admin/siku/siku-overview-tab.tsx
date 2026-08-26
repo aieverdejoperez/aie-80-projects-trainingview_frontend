@@ -65,7 +65,7 @@ export function SikuOverviewTab() {
           className="rounded-xl border-2 border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] px-4 py-3"
           data-component-id="CMP-R025.C09-SIKU-KillBanner"
         >
-          <strong className="font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-primary-deep)]">
+          <strong className="font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-olive)]">
             ⚠ Kill switch activo
           </strong>
           <p className="mt-1 text-[12.5px] text-[color:var(--color-text)]">
@@ -272,14 +272,14 @@ function KillSwitchControl({
           onClick={() => setModalOpen(true)}
           disabled={!canOperate}
           title={canOperate ? undefined : 'Requiere permiso siku.kill_switch'}
-          className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-primary-deep)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] disabled:opacity-40"
+          className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-olive)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] disabled:opacity-40"
           data-component-id="CMP-R025.C09-SIKU-KillSwitchBtn"
         >
           {active ? 'Reanudar servicio' : 'Activar kill switch'}
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-[11.5px] text-[color:var(--color-primary-deep)]">
+        <p role="alert" className="mt-2 text-[11.5px] text-[color:var(--color-olive)]">
           No se pudo cambiar el kill switch: {error}
         </p>
       )}

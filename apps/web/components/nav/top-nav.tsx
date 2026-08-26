@@ -15,9 +15,13 @@ import {
   useCreateSeasonMutation,
   useDeleteSeasonMutation,
   useHydrateSeasons,
+  useSeasonListQuery,
   useSeasonStore,
+  useSeasonVisibilityQuery,
+  useSetSeasonVisibilityMutation,
   useSubjectActiveSeason,
   useSubjectSeasons,
+  useUpdateSeasonMutation,
   withSeasonSlug,
 } from '@/features/planning/seasons';
 import { type Subject, subjectHref } from '@/lib/coaching/subject';
@@ -44,6 +48,8 @@ import { cn } from '@/lib/utils/cn';
 import { BrandLockup } from '@/shared/ui';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { RenameSeasonModal } from './rename-season-modal';
 
 // CMP-R007-NAV-TopNav — barra de navegación superior + sub-nav contextual.
 // Rediseño Figma R007 (node 11407:811). Sustituye al Sidebar izquierdo:
@@ -248,7 +254,7 @@ export function TopNav({
       <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-col md:hidden shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
         {showSubNav && active?.sub && (
           <nav
-            className="flex h-12 items-center justify-center gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex h-14 items-center justify-center gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Sub-navegación móvil"
           >
             <div className="flex items-center justify-center gap-1 min-w-fit mx-auto">
@@ -261,7 +267,7 @@ export function TopNav({
           </nav>
         )}
         <nav
-          className="flex h-[calc(72px+env(safe-area-inset-bottom))] items-center justify-around gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex h-[calc(60px+env(safe-area-inset-bottom))] items-center justify-around gap-1 overflow-x-auto border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 pb-[env(safe-area-inset-bottom)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Navegación principal móvil"
           data-component-id="CMP-R007-NAV-MobileBottom"
         >
@@ -396,7 +402,7 @@ function PrimaryItem({
       className={cn(
         // `shrink-0` por lo mismo que en la sub-navegación móvil: en un carril que se
         // desliza, encogerse parte el rótulo en vez de desplazar la barra.
-        'group flex shrink-0 flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-3 py-1.5 transition',
+        'group flex shrink-0 flex-col items-center gap-1 rounded-[var(--radius-lg)] border px-2.5 py-1 md:px-3 md:py-1.5 transition',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
         active
           ? 'border-[color:var(--color-primary)] bg-[color:var(--color-accent-soft)]'
@@ -549,88 +555,17 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
           </button>
         </PopoverTrigger>
         <PopoverContent align="start" sideOffset={6} className="w-64 p-1.5">
-          <nav aria-label="Opciones de temporada" className="flex flex-col gap-0.5">
-            <Link
-              href={ROUTES.app.season.seasons()}
-              onClick={() => setOpen(false)}
-              aria-current={
-                isRouteActive(pathname, ROUTES.app.season.seasons()) ? 'page' : undefined
-              }
-              className={cn(
-                'rounded-md px-2.5 py-2 text-sm transition-colors',
-                isRouteActive(pathname, ROUTES.app.season.seasons())
-                  ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                  : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
-              )}
-            >
-              {(planningText as unknown as Record<string, string>).my_seasons ?? 'Mis temporadas'}
-            </Link>
-            <Link
-              href={ROUTES.app.training.explore()}
-              onClick={() => setOpen(false)}
-              aria-current={isTrainingExploreRoute(pathname) ? 'page' : undefined}
-              className={cn(
-                'rounded-md px-2.5 py-2 text-sm transition-colors',
-                isTrainingExploreRoute(pathname)
-                  ? 'bg-[color:var(--color-accent-soft)] font-semibold text-[color:var(--color-text-strong)]'
-                  : 'text-[color:var(--color-text)] hover:bg-[color:var(--color-surface-muted)]',
-              )}
-            >
-              {(planningText as unknown as Record<string, string>).explore ?? 'Explorar'}
-            </Link>
-          </nav>
-          <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
           <ul aria-label="Temporadas disponibles" className="flex flex-col gap-0.5">
-            {seasons.map((p) => {
-              const isActive = p.id === activeId;
-              return (
-                <li key={p.id} aria-selected={isActive}>
-                  <div className="group/row flex items-center justify-between rounded-[var(--radius-md)] px-1 hover:bg-[color:var(--color-surface-muted)]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        setActiveSeason(p.id);
-                        const subpath = extractSeasonSubpath(pathname ?? '') ?? 'plan';
-                        const base = withSeasonSlug(
-                          ROUTES.app.season.bySeason(),
-                          buildSeasonSlug(p),
-                        );
-                        router.push(subjectHref(`${base}/${subpath}`, searchParams, subject));
-                      }}
-                      className={cn(
-                        'flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-sm font-medium transition rounded-[var(--radius-md)]',
-                        isActive
-                          ? 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
-                          : 'text-[color:var(--color-text)]',
-                      )}
-                    >
-                      <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                      {isActive && (
-                        <Icon
-                          name="check"
-                          size={14}
-                          className="text-[color:var(--color-primary)] shrink-0"
-                        />
-                      )}
-                    </button>
-                    {!isActive && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setDeleteModalSeasonId(p.id);
-                        }}
-                        aria-label={`Eliminar temporada ${p.name}`}
-                        className="opacity-0 group-hover/row:opacity-100 p-1.5 rounded-md hover:bg-red-50 text-slate-400 hover:text-red-600 transition focus:opacity-100"
-                      >
-                        <Icon name="trash" size={13} />
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
+            {seasons.map((p) => (
+              <SeasonRow
+                key={p.id}
+                season={p}
+                isActive={p.id === activeId}
+                subject={subject}
+                setOpen={setOpen}
+                setDeleteModalSeasonId={setDeleteModalSeasonId}
+              />
+            ))}
           </ul>
           <div className="my-1.5 h-px bg-[color:var(--color-border-soft)]" />
           <button
@@ -654,7 +589,10 @@ function SeasonSelector({ userId, subject }: { userId: string | null; subject: S
         submitError={createMutation.error}
         initialAthleteId={subject.kind === 'athlete' ? subject.id : null}
         initialGroupId={subject.kind === 'group' ? subject.id : null}
-        athletes={athletesQuery.data?.athletes?.map((a) => ({ id: a.id, name: a.name }))}
+        athletes={athletesQuery.data?.athletes?.map((a) => ({
+          id: a.id,
+          name: a.name,
+        }))}
         groups={groupsQuery.data?.groups?.map((g) => ({
           id: g.id,
           name: g.name,
@@ -786,5 +724,143 @@ function RoleSwitcher({ role, onChange }: { role: NavRole; onChange: (r: NavRole
         </div>
       )}
     </div>
+  );
+}
+
+function SeasonRow({
+  season,
+  isActive,
+  subject,
+  setOpen,
+  setDeleteModalSeasonId,
+}: {
+  season: { id: string; name: string };
+  isActive: boolean;
+  subject: Subject;
+  setOpen: (open: boolean) => void;
+  setDeleteModalSeasonId: (id: string) => void;
+}) {
+  const router = useLocalizedRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
+  const updateMutation = useUpdateSeasonMutation();
+  const { data: seasonList } = useSeasonListQuery(null);
+  const fullSeason = seasonList?.seasons.find((s) => s.id === season.id);
+  const { data: visibility, isLoading: visLoading } = useSeasonVisibilityQuery(season.id);
+  const visibilityMutation = useSetSeasonVisibilityMutation({ seasonId: season.id });
+
+  const handleSelect = () => {
+    setOpen(false);
+    setActiveSeason(season.id);
+    const subpath = extractSeasonSubpath(pathname ?? '') ?? 'plan';
+    const base = withSeasonSlug(ROUTES.app.season.bySeason(), buildSeasonSlug(season as any));
+    router.push(subjectHref(`${base}/${subpath}`, searchParams, subject));
+  };
+
+  const [renameOpen, setRenameOpen] = useState(false);
+  const handleEdit = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setRenameOpen(true);
+  };
+
+  const handleConfirmRename = (newName: string) => {
+    if (fullSeason) {
+      updateMutation.mutate(
+        { id: season.id, body: { ...fullSeason, name: newName } },
+        {
+          onSuccess: () => setRenameOpen(false),
+        },
+      );
+    } else {
+      toast.error('No se puede renombrar ahora, cargando datos...');
+    }
+  };
+
+  const handleToggleVisibility = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (visibility) {
+      visibilityMutation.mutate(!visibility.isPublic);
+    }
+  };
+
+  return (
+    <li aria-selected={isActive}>
+      <RenameSeasonModal
+        open={renameOpen}
+        onOpenChange={setRenameOpen}
+        defaultName={season.name}
+        saving={updateMutation.isPending}
+        onConfirm={handleConfirmRename}
+      />
+      <div className="group/row flex items-center justify-between rounded-[var(--radius-md)] px-1 hover:bg-[color:var(--color-surface-muted)]">
+        <button
+          type="button"
+          onClick={handleSelect}
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-left text-sm font-medium transition rounded-[var(--radius-md)]',
+            isActive
+              ? 'bg-[color:var(--color-accent-soft)] text-[color:var(--color-text-strong)]'
+              : 'text-[color:var(--color-text)]',
+          )}
+        >
+          <span className="min-w-0 flex-1 truncate">{season.name}</span>
+          {visLoading ? (
+            <Icon
+              name="loader"
+              size={14}
+              className="text-[color:var(--color-text-muted)] animate-spin shrink-0"
+            />
+          ) : visibility ? (
+            <Icon
+              name={visibility.isPublic ? 'unlock' : 'lock'}
+              size={12}
+              className="text-[color:var(--color-text-muted)] shrink-0"
+              aria-label={visibility.isPublic ? 'Pública' : 'Privada'}
+            />
+          ) : null}
+          {isActive && (
+            <Icon
+              name="check"
+              size={14}
+              className="text-[color:var(--color-text-strong)] shrink-0"
+            />
+          )}
+        </button>
+        <div className="flex items-center opacity-0 group-hover/row:opacity-100 transition focus-within:opacity-100">
+          <button
+            type="button"
+            onClick={handleToggleVisibility}
+            aria-label={visibility?.isPublic ? 'Hacer privada' : 'Hacer pública'}
+            title={visibility?.isPublic ? 'Cambiar a privada' : 'Cambiar a pública'}
+            disabled={visibilityMutation.isPending || visLoading}
+            className="p-1.5 rounded-md hover:bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition disabled:opacity-50"
+          >
+            <Icon name={visibility?.isPublic ? 'eye' : 'eye-off'} size={13} />
+          </button>
+          <button
+            type="button"
+            onClick={handleEdit}
+            aria-label={`Editar temporada ${season.name}`}
+            className="p-1.5 rounded-md hover:bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] transition"
+          >
+            <Icon name="pencil" size={13} />
+          </button>
+          {!isActive && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDeleteModalSeasonId(season.id);
+              }}
+              aria-label={`Eliminar temporada ${season.name}`}
+              className="p-1.5 rounded-md hover:bg-red-50 text-slate-400 hover:text-red-600 transition focus:opacity-100"
+            >
+              <Icon name="trash" size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+    </li>
   );
 }

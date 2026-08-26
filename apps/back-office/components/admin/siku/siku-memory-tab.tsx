@@ -71,7 +71,7 @@ export function SikuMemoryTab() {
       </div>
 
       {actionError && (
-        <div role="alert" className="text-[12px] text-[color:var(--color-primary-deep)]">
+        <div role="alert" className="text-[12px] text-[color:var(--color-olive)]">
           {actionError}
         </div>
       )}
@@ -133,7 +133,7 @@ export function SikuMemoryTab() {
                       <button
                         type="button"
                         onClick={() => setDeleting(a)}
-                        className="rounded-md border border-[color:var(--color-border)] px-2 py-1 text-[10.5px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary-deep)] hover:text-[color:var(--color-primary-deep)]"
+                        className="rounded-md border border-[color:var(--color-border)] px-2 py-1 text-[10.5px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary-deep)] hover:text-[color:var(--color-olive)]"
                         data-component-id="CMP-R025.C09-SIKU-DeleteMemoryBtn"
                       >
                         Borrar (RGPD)

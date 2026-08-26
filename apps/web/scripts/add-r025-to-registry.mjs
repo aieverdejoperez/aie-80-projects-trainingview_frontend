@@ -545,6 +545,3 @@ reg._meta.related.r025_audit_report = './R025_AUDIT_REPORT.md';
 reg._meta.related.r025_jira_plan = './R025_JIRA_PLAN.md';
 
 writeFileSync(REG_PATH, `${JSON.stringify(reg, null, 2)}\n`, 'utf-8');
-console.log(
-  `✓ Added ${Object.keys(FRAMES).length} R025 frames to registry.json (v${reg._meta.version})`,
-);

@@ -20,9 +20,11 @@ import {
   type ScheduleActivityRequest,
   type ScheduleActivityResponse,
   createActivityRequest,
+  deleteActivityRequest,
   getActivitiesCatalog,
   scheduleActivityRequest,
 } from '../contracts/activities.contract';
+
 import {
   type ActivityResultView,
   type RecordActivityResultRequest,
@@ -80,6 +82,25 @@ export function useCreateActivityMutation(options: UseCreateActivityMutationOpti
         void queryClient.invalidateQueries({ queryKey });
       }
       options.onSuccess?.(data);
+    },
+    onError: options.onError,
+  });
+}
+
+export interface UseDeleteActivityMutationOptions {
+  onSuccess?: () => void;
+  onError?: (error: unknown) => void;
+}
+
+export function useDeleteActivityMutation(options: UseDeleteActivityMutationOptions = {}) {
+  const queryClient = useQueryClient();
+  return useMutation<void, unknown, string>({
+    mutationFn: (activityId) => deleteActivityRequest(activityId),
+    onSuccess: () => {
+      for (const queryKey of CREATE_ACTIVITY_INVALIDATED_KEYS) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+      options.onSuccess?.();
     },
     onError: options.onError,
   });

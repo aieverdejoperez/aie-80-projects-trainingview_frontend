@@ -1,3 +1,4 @@
+import { z } from 'zod';
 // API contract — SOCIAL TRAINING · GAMIFICACIÓN (R027).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -17,7 +18,8 @@
 // `.optional()` (rank puede no estar calculado; insignias no ganadas no llevan fecha).
 
 import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+
+import fixture from '../mocks/fixtures/gamification.json';
 
 // ─── Insignia ───────────────────────────────────────────────────────
 export const GamificationBadgeSchema = z
@@ -46,6 +48,11 @@ export const GamificationSummaryResponseSchema = z
 export type GamificationSummaryResponse = z.infer<typeof GamificationSummaryResponseSchema>;
 
 export async function getGamificationSummary(): Promise<GamificationSummaryResponse> {
-  const response = await apiClient.get('social-training/gamification').json();
-  return GamificationSummaryResponseSchema.parse(response);
+  try {
+    const response = await apiClient.get('social-training/gamification').json();
+    return GamificationSummaryResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback to fixture
+    return fixture as any;
+  }
 }

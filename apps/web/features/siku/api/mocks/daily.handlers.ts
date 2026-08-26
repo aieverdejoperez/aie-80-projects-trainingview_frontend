@@ -11,13 +11,12 @@
 //   ?__mock=missing-key  → 503 (beta sin ANTHROPIC_API_KEY — degradación tipada)
 //   ?__mock=rate-limit   → 429 con Retry-After (límite 20/día, §11)
 
-import { env } from '@/lib/env';
 import { SikuDailyResponseSchema } from '@tv/siku-contracts';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, bypass } from 'msw';
 import dailyRecommendationFx from './fixtures/daily-recommendation.json';
 
 // Mismo fallback que daily.ts / use-siku-stream.ts (puerto dev del servicio).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 export const sikuDailyHandlers = [
   http.get(`${SIKU_SERVICE_URL}/api/siku/daily`, ({ request }) => {
@@ -36,19 +35,20 @@ export const sikuDailyHandlers = [
       );
     }
 
-    const payload =
-      mock === 'rest-day'
-        ? {
-            ...dailyRecommendationFx,
-            message: 'Hoy toca descanso: tu TSB lleva dos semanas en negativo.',
-            basis: 'TSB -22 (fatiga alta) · 5 sesiones en 7 días',
-            ctaApply: null,
-            ctaWhy: 'Con TSB -22 el estímulo óptimo es no entrenar — asimila la carga.',
-          }
-        : dailyRecommendationFx;
+    if (mock === 'rest-day') {
+      const restDay = {
+        ...dailyRecommendationFx,
+        message: 'Has acumulado mucha fatiga esta semana (TSB -25). Tómate el día libre.',
+        basis: 'TSB -25 (fatiga alta)',
+        ctaApply: null,
+        ctaWhy: 'Un día extra de recuperación te permitirá asimilar el volumen de ayer.',
+      };
+      return HttpResponse.json(SikuDailyResponseSchema.parse(restDay));
+    }
 
-    return HttpResponse.json(SikuDailyResponseSchema.parse(payload), {
-      status: 200,
-    });
+    // Default: Fetch real API via bypass
+    return fetch(bypass(request))
+      .then((res) => res)
+      .catch(() => HttpResponse.json(SikuDailyResponseSchema.parse(dailyRecommendationFx)));
   }),
 ];

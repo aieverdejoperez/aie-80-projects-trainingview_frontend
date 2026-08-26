@@ -1,3 +1,4 @@
+import { CookieBanner } from '@/components/marketing/cookie-banner';
 import type { ReactNode } from 'react';
 
 // CMP-R002-AUTH-Shell — wrapper neutro. Cada página auth gestiona su propio layout
@@ -10,6 +11,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       data-component-id="CMP-R002-AUTH-Shell"
     >
       {children}
+      <CookieBanner />
     </div>
   );
 }

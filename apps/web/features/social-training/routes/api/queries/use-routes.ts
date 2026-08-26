@@ -19,7 +19,7 @@ import {
 export function useSharedRoutesQuery() {
   return useQuery<SharedRoutesResponse>({
     queryKey: ['social-training', 'routes'],
-    queryFn: getSharedRoutes,
+    queryFn: () => getSharedRoutes(),
     staleTime: 60 * 1000,
   });
 }

@@ -7,12 +7,11 @@ import type { EventPayload } from '../types';
 export function debugAdapter(events: EventPayload[]): void {
   if (events.length === 0) return;
   if (typeof console === 'undefined' || !console.groupCollapsed) {
-    console.log('[tv-analytics]', events);
     return;
   }
-  console.groupCollapsed(`[tv-analytics] ${events.length} event(s)`);
+  // Este bucle estaba VACÍO: el adaptador abría el grupo en consola y no escribía ni un
+  // evento dentro, así que activar la depuración de analítica no servía para nada.
   for (const e of events) {
-    console.log(e.id, { ctx: e.ctx, props: e.props });
+    console.info(e.id, e.props ?? {});
   }
-  console.groupEnd();
 }

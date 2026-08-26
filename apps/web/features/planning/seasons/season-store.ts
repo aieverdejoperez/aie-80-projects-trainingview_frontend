@@ -1,9 +1,12 @@
 'use client';
 
+import { useActiveRoleStore } from '@/lib/nav/active-role';
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import type { Subject } from '@/lib/coaching/subject';
+import { isEntityMatchSlug } from '@/lib/slug/entity-slug';
 import { isRealAppModule } from '@/shared/auth/real-app-modules';
 import { safeMigrate } from '@/shared/persist/safe-persist';
 
@@ -163,22 +166,44 @@ export function useOwnedSeasons(userId?: string | null): SeasonRef[] {
     : EMPTY_SEASONS;
 }
 
-import type { Subject } from '@/lib/coaching/subject';
-
 export function useSubjectSeasons(subject: Subject, userId?: string | null): SeasonRef[] {
   const seasons = useOwnedSeasons(userId);
   const ownerUserId = useSeasonStore((s) => s.ownerUserId);
   const effectiveUserId = userId ?? ownerUserId;
+  const activeRole = useActiveRoleStore((s) => s.role);
 
   return useMemo(() => {
-    if (subject.kind === 'athlete') return seasons.filter((s) => s.athlete_id === subject.id);
-    if (subject.kind === 'group') return seasons.filter((s) => s.group_id === subject.id);
-    return seasons.filter(
-      (s) =>
-        (!s.athlete_id && !s.group_id) ||
-        (Boolean(effectiveUserId) && s.athlete_id === effectiveUserId),
-    );
-  }, [seasons, subject, effectiveUserId]);
+    if (subject.kind === 'athlete') {
+      return seasons.filter((s) =>
+        Boolean(s.athlete_id && isEntityMatchSlug(s.athlete_id, subject.id)),
+      );
+    }
+    if (subject.kind === 'group') {
+      return seasons.filter((s) =>
+        Boolean(s.group_id && isEntityMatchSlug(s.group_id, subject.id)),
+      );
+    }
+
+    const isCoachMode = activeRole === 'entrenador' || activeRole === 'empresa';
+
+    return seasons.filter((s) => {
+      // Las temporadas genéricas (sin atleta ni grupo) se muestran en todos los modos
+      if (!s.athlete_id && !s.group_id) return true;
+
+      const isMyPersonalSeason = Boolean(
+        effectiveUserId && s.athlete_id && isEntityMatchSlug(s.athlete_id, effectiveUserId),
+      );
+
+      if (isCoachMode) {
+        // En modo entrenador, ve TODAS las temporadas que gestiona,
+        // MENOS su temporada personal
+        return !isMyPersonalSeason;
+      }
+
+      // En modo deportista (o null), SOLO ve su temporada personal.
+      return isMyPersonalSeason;
+    });
+  }, [seasons, subject, effectiveUserId, activeRole]);
 }
 
 export function useSeasonsHydrated(userId?: string | null): boolean {
@@ -250,7 +275,10 @@ export function useHydrateSeasons(userId: string | null = null) {
           payload: { userId },
         }),
         keepalive: true,
-      }).catch(() => {});
+      }).catch(() => {
+        // Igual que en `programming-container`: es el envío del parte de un fallo que ya
+        // está tratado. Si el parte no llega, no se puede hacer nada más con ello.
+      });
       return;
     }
     if (!query.data) return;

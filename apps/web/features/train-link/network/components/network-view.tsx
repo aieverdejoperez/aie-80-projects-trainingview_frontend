@@ -20,14 +20,6 @@ export function NetworkView({ coaches, loading, error, pendingId, onContact }: N
   return (
     <div data-page-id="PAGE-R036-network" data-figma-frame="R036" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-            {t.brand}
-          </span>
-          <span className="rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-strong)]">
-            R036
-          </span>
-        </div>
         <Text as="h2" size="2xl" weight="semibold" tone="strong">
           {t.network.title}
         </Text>

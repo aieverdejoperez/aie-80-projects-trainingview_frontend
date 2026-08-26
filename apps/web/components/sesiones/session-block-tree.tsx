@@ -27,6 +27,7 @@ import {
   type WorkLineVM,
   WorkSep,
   WorkSet,
+  resolveSportFieldConfig,
   sportHasStepEditor,
 } from '@/shared/session-format';
 import { getZoneColorInfo } from '@/shared/ui';
@@ -50,10 +51,12 @@ import { SessionNodeCreateForm } from './session-node-create-form';
 // (`session-node-create-form.tsx`). `resolveZone` viaja con `ZoneEditor` porque es
 // exclusivamente suyo aquí (el resto del árbol pinta zona con `getZoneColorInfo` directo).
 import {
+  AmountEditor,
   EditPopover,
   NumberEditor,
   PaceEditor,
   RestEditor,
+  TechniqueEditor,
   ZoneEditor,
   resolveZone,
 } from './session-node-field-editors';
@@ -281,10 +284,13 @@ const EditableChip = forwardRef<
 export function BlockHeaderRow({
   blockId,
   node,
+  sportId,
   hideRepeat = false,
 }: {
   blockId: string;
   node: V6ExerciseNode;
+  /** Deporte de la sesión: resuelve el catálogo de Estilo/Material del editor de técnica. */
+  sportId: ActivityType;
   /**
    * Con el bloque DESPLEGADO, la repetición y su descanso se pintan en el carril vertical
    * de la izquierda del cuerpo (Figma 19520-16), así que aquí sobran: dicho arriba y al
@@ -373,15 +379,30 @@ export function BlockHeaderRow({
       {(styleParts?.strokes.length || node.exerciseType || allMaterial.length > 0) && (
         <>
           <WorkSep />
-          <span className="flex min-w-0 items-center gap-1.5">
-            {styleParts?.strokes.map((stroke) => (
-              <StyleChip key={stroke} name={stroke} />
-            ))}
-            {node.exerciseType && <TypeBadge value={node.exerciseType} />}
-            {allMaterial.map((material) => (
-              <MaterialChip key={material} name={material} />
-            ))}
-          </span>
+          <EditPopover
+            width={240}
+            trigger={
+              <EditableChip>
+                <span className="flex min-w-0 items-center gap-1.5">
+                  {styleParts?.strokes.map((stroke) => (
+                    <StyleChip key={stroke} name={stroke} />
+                  ))}
+                  {node.exerciseType && <TypeBadge value={node.exerciseType} />}
+                  {allMaterial.map((material) => (
+                    <MaterialChip key={material} name={material} />
+                  ))}
+                </span>
+              </EditableChip>
+            }
+          >
+            <TechniqueEditor
+              sportId={sportId}
+              style={node.style}
+              material={node.material}
+              exerciseType={node.exerciseType}
+              onChange={(patch) => setField(patch)}
+            />
+          </EditPopover>
         </>
       )}
 
@@ -491,10 +512,13 @@ function toWorkLine(node: V6ExerciseNode): WorkLineVM {
 export function NodeWorkSet({
   blockId,
   node,
+  sportId,
   withOwnLine = true,
 }: {
   blockId: string;
   node: V6ExerciseNode;
+  /** Deporte de la sesión: resuelve el catálogo de Estilo/Material del editor de técnica. */
+  sportId: ActivityType;
   /** `false` cuando la línea del nodo ya la pinta quien llama (la cabecera del bloque). */
   withOwnLine?: boolean;
 }) {
@@ -508,16 +532,45 @@ export function NodeWorkSet({
    * abre el editor que ya existía para ese campo. La línea se lee como en la biblioteca
    * y se edita como antes; no se pierde ni una capacidad.
    *
-   * `note` todavía no tiene editor propio, así que se pinta plana: mejor eso que un botón
-   * que abre un desplegable vacío. `amount` sí lo tiene, pero SOLO en una variante (más
-   * abajo, en `renderVariantChip`): en la línea principal es multiplicador+volumen y cada
-   * mitad ya se edita por su lado desde `BlockHeaderRow`/`TreeNode`.
+   * `amount` (multiplicador+volumen, aquí SIEMPRE juntos en un solo chip — a diferencia
+   * de la cabecera del bloque, que los separa) y `note` (estilo+tipo+material, la
+   * "técnica") tienen editor COMPUESTO: partirlos en un popover por palabra sería más
+   * fricción que la propia frase que edita.
    */
   const chipDe =
     (target: V6ExerciseNode) =>
-    (field: 'amount' | 'note' | 'zone' | 'rest', contenido: ReactNode) => {
+    (field: 'amount' | 'note' | 'zone' | 'rest' | 'pace', contenido: ReactNode) => {
       const setField = (patch: Partial<V6ExerciseNode>) =>
         updateNodeField(blockId, target.id, patch);
+      if (field === 'amount' && (target.multiplier || target.volume !== undefined)) {
+        return (
+          <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
+            <AmountEditor
+              multiplier={target.multiplier}
+              volume={target.volume}
+              onChangeMultiplier={
+                target.multiplier ? (v) => setField({ multiplier: v }) : undefined
+              }
+              onChangeVolume={
+                target.volume !== undefined ? (v) => setField({ volume: v }) : undefined
+              }
+            />
+          </EditPopover>
+        );
+      }
+      if (field === 'note') {
+        return (
+          <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
+            <TechniqueEditor
+              sportId={sportId}
+              style={target.style}
+              material={target.material}
+              exerciseType={target.exerciseType}
+              onChange={(patch) => setField(patch)}
+            />
+          </EditPopover>
+        );
+      }
       if (field === 'zone' && target.zone) {
         return (
           <EditPopover width={240} trigger={<EditableChip>{contenido}</EditableChip>}>
@@ -529,6 +582,19 @@ export function NodeWorkSet({
         return (
           <EditPopover width={220} trigger={<EditableChip>{contenido}</EditableChip>}>
             <RestEditor current={target.rest} onChange={(v) => setField({ rest: v })} />
+          </EditPopover>
+        );
+      }
+      if (field === 'pace' && target.pace) {
+        const catalog = resolveSportFieldConfig(sportId);
+        return (
+          <EditPopover width={220} trigger={<EditableChip>{contenido}</EditableChip>}>
+            <PaceEditor
+              label={catalog.paceLabel || 'Ritmo objetivo'}
+              hint={catalog.paceHint || undefined}
+              current={target.pace}
+              onChange={(v) => setField({ pace: v })}
+            />
           </EditPopover>
         );
       }
@@ -620,10 +686,19 @@ export function AddStepControl({
   blockId,
   parentNodeId,
   sportId,
+  emptyBlock = false,
 }: {
   blockId: string;
   parentNodeId: string | null;
   sportId: ActivityType;
+  /**
+   * El bloque entero está vacío (recién creado desde el composer "Añadir bloque", sin
+   * una sola serie dentro): la única cosa que hay que hacer aquí es empezar a escribirlo,
+   * así que el control gana presencia — ancho completo, más aire y una frase que dice qué
+   * se puede meter. En cualquier otro sitio (dentro de una Ronda, al pie de un árbol ya
+   * poblado) sigue siendo el botón compacto de siempre entre filas ya escritas.
+   */
+  emptyBlock?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   if (!sportHasStepEditor(sportId)) return null;
@@ -636,6 +711,29 @@ export function AddStepControl({
         sportId={sportId}
         onDone={() => setOpen(false)}
       />
+    );
+  }
+
+  if (emptyBlock) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="group/add-step flex w-full flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-4 py-6 text-center outline-none transition-[border-color,background-color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] transition-colors duration-150 group-hover/add-step:bg-[color:var(--color-text-strong)] group-hover/add-step:text-[color:var(--color-surface)]">
+          <Plus
+            className="h-4 w-4 transition-transform duration-200 group-hover/add-step:rotate-90"
+            aria-hidden
+          />
+        </span>
+        <span className="text-xs font-bold text-[color:var(--color-text-strong)]">
+          Añadir el primer paso
+        </span>
+        <span className="text-2xs text-[color:var(--color-text-muted)]">
+          Una serie suelta, o un grupo que se repite (Ronda)
+        </span>
+      </button>
     );
   }
 
@@ -771,7 +869,7 @@ function TreeNode({
         />
         <div className="flex min-w-0 flex-1 items-center">
           <div className="min-w-0 flex-1 py-1">
-            <NodeWorkSet blockId={blockId} node={node} />
+            <NodeWorkSet blockId={blockId} node={node} sportId={sportId} />
           </div>
           <NodeRowMenu blockId={blockId} nodeId={node.id} />
         </div>
@@ -832,7 +930,7 @@ function TreeNode({
         </div>
         {variantes.length > 0 && (
           <div className="px-1">
-            <NodeWorkSet blockId={blockId} node={node} />
+            <NodeWorkSet blockId={blockId} node={node} sportId={sportId} />
           </div>
         )}
         {bloques.map((hijo) => (

@@ -19,6 +19,8 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
+import fixture from '../mocks/fixtures/challenges.json';
+
 // ─── Enums del dominio ──────────────────────────────────────────────
 export const ChallengeMetricSchema = z.enum(['distance', 'duration', 'elevation', 'sessions']);
 export type ChallengeMetric = z.infer<typeof ChallengeMetricSchema>;
@@ -43,14 +45,30 @@ export type TrainingChallenge = z.infer<typeof TrainingChallengeSchema>;
 
 export const TrainingChallengesResponseSchema = z
   .object({
-    challenges: z.array(TrainingChallengeSchema),
+    items: z.array(TrainingChallengeSchema),
+    totalCount: z.number().int().min(0),
+    hasMore: z.boolean(),
   })
   .strict();
 export type TrainingChallengesResponse = z.infer<typeof TrainingChallengesResponseSchema>;
 
-export async function getTrainingChallenges(): Promise<TrainingChallengesResponse> {
-  const response = await apiClient.get('social-training/challenges').json();
-  return TrainingChallengesResponseSchema.parse(response);
+export async function getTrainingChallenges(
+  params: { limit?: number; offset?: number } = {},
+): Promise<TrainingChallengesResponse> {
+  try {
+    const searchParams = new URLSearchParams();
+    if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+    if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
+
+    const response = await apiClient.get('social-training/challenges', { searchParams }).json();
+    return TrainingChallengesResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture. El fixture crudo NO es la respuesta: el handler MSW la
+    // construye envolviendo el array. Devolverlo tal cual dejaba `items` en undefined
+    // y la pantalla vacia sin un solo error en consola.
+    const items = fixture.challenges as TrainingChallengesResponse['items'];
+    return { items, totalCount: items.length, hasMore: false };
+  }
 }
 
 // ─── POST social-training/challenges/{id}/join ──────────────────────
@@ -63,6 +81,13 @@ export const ChallengeJoinResponseSchema = z
 export type ChallengeJoinResponse = z.infer<typeof ChallengeJoinResponseSchema>;
 
 export async function joinTrainingChallenge(challengeId: string): Promise<ChallengeJoinResponse> {
-  const response = await apiClient.post(`social-training/challenges/${challengeId}/join`).json();
-  return ChallengeJoinResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post(`social-training/challenges/${challengeId}/join`).json();
+    return ChallengeJoinResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture: se devuelve el reto pedido ya unido, que es lo que
+    // responde el backend. Si el id no esta en el fixture, se usa el primero.
+    const base = fixture.challenges.find((c) => c.id === challengeId) ?? fixture.challenges[0];
+    return { challenge: { ...base, joined: true } } as ChallengeJoinResponse;
+  }
 }

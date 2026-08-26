@@ -16,6 +16,7 @@ import {
   eventsOfSeason,
   groupEventsByDay,
   groupEventsBySeason,
+  presentationOf,
   toChipStatus,
 } from './programming-derive';
 
@@ -39,7 +40,7 @@ function makeEvent(overrides: Partial<ProgrammingEvent> = {}): ProgrammingEvent 
     date: '2026-07-06',
     durationMin: 60,
     title: 'Rodaje suave Z2',
-    status: 'Scheduled',
+    status: 'planned',
     ...overrides,
   };
 }
@@ -143,15 +144,15 @@ describe('toChipStatus', () => {
   it('mapea los estados conocidos del backend', () => {
     expect(toChipStatus(makeEvent({ status: 'Completed' }))).toBe('finished');
     expect(toChipStatus(makeEvent({ status: 'skipped' }))).toBe('skipped');
-    expect(toChipStatus(makeEvent({ status: 'Draft' }))).toBe('draft');
+    expect(toChipStatus(makeEvent({ status: 'planned' }))).toBe('planned');
   });
 
-  it('degrada a planned ante un estado desconocido (no puede tumbar la rejilla)', () => {
-    expect(toChipStatus(makeEvent({ status: 'EstadoQueNadieHaVistoNunca' }))).toBe('planned');
+  it('degrada a scheduled ante un estado desconocido (no puede tumbar la rejilla)', () => {
+    expect(toChipStatus(makeEvent({ status: 'EstadoQueNadieHaVistoNunca' }))).toBe('scheduled');
   });
 
-  it('un evento sin programar se pinta como borrador', () => {
-    expect(toChipStatus(makeEvent({ status: 'Whatever', scheduled: false }))).toBe('draft');
+  it('un evento sin programar se pinta como planned', () => {
+    expect(toChipStatus(makeEvent({ status: 'Whatever', scheduled: false }))).toBe('planned');
   });
 });
 
@@ -230,5 +231,23 @@ describe('buildDayDetail', () => {
       freshness: 0,
       statusLabel: 'Sin datos de forma',
     });
+  });
+
+  it('presentationOf resuelve el deporte y color estrictamente a partir del sportDisciplineId', () => {
+    const resolver = (id: string | null | undefined) => {
+      if (id === 'disc-carrera') return { sport: 'running' as const, sportColor: '#FF7A00' };
+      if (id === 'disc-natacion') return { sport: 'swimming' as const, sportColor: '#0EA5E9' };
+      if (id === 'disc-ciclismo') return { sport: 'cycling' as const, sportColor: '#8B5CF6' };
+      return { sport: 'triathlon' as const, sportColor: '#EC4899' };
+    };
+
+    const evCarrera = makeEvent({ sportDisciplineId: 'disc-carrera' });
+    const evNatacion = makeEvent({ sportDisciplineId: 'disc-natacion' });
+    const evCiclismo = makeEvent({ sportDisciplineId: 'disc-ciclismo' });
+
+    expect(presentationOf(evCarrera, resolver).sport).toBe('running');
+    expect(presentationOf(evCarrera, resolver).sportColor).toBe('#FF7A00');
+    expect(presentationOf(evNatacion, resolver).sport).toBe('swimming');
+    expect(presentationOf(evCiclismo, resolver).sport).toBe('cycling');
   });
 });

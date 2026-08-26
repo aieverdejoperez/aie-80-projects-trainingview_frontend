@@ -4,6 +4,7 @@
 // Cuando negocio actualice Figma o Q&A, alinear ambos. Por ahora frontend = Figma fiel.
 
 import type { PricingAddonGlyphName } from '@/components/pricing/pricing-addon-glyph';
+import { DEPORTISTAS_BETA } from '@/lib/data/company';
 import { ROUTES } from '@/lib/routes/gen';
 
 export type PricingSegment = 'athlete' | 'coach' | 'org' | 'health';
@@ -165,7 +166,6 @@ export const COACH_PLANS: PricingPlan[] = [
       'Train-Link Marketplace activo',
       'SIKU AI Pro · 500 generaciones/mes',
       'Editor avanzado + plantillas',
-      'Stripe Connect (KYB)',
       'Performance dashboard',
       'Facturación automatizada',
       'Comisión Train-Link 5%',
@@ -258,7 +258,6 @@ export const ORG_PLANS: PricingPlan[] = [
       'Comunicación masiva (email + push)',
       'Booking instalaciones',
       'SIKU AI compartido',
-      'Stripe Connect (KYB completo)',
       'Soporte prioritario',
       'Comisión TrainingView 4%',
     ],
@@ -421,7 +420,11 @@ export interface PricingStat {
 }
 
 export const PRICING_STATS: PricingStat[] = [
-  { value: '+12.000', label: 'Atletas activos' },
+  // Antes decía '+12.000'. /cases decía '+2.400 deportistas activos beta' para lo mismo:
+  // dos números incompatibles en páginas que se enlazan. La cifra vive ahora en un solo
+  // sitio (DEPORTISTAS_BETA, en lib/data/company.ts) y se conserva la conservadora, que
+  // es la que la fase de beta abierta sostiene.
+  { value: DEPORTISTAS_BETA, label: 'Deportistas en beta' },
   { value: '2,4M', label: 'Sesiones registradas' },
   { value: '99,9%', label: 'Uptime del servicio' },
   { value: '4,9', label: 'Valoración media', star: true },
@@ -512,7 +515,10 @@ export const SEGMENT_HERO: Record<
 export const SEGMENT_FOOTNOTE: Record<PricingSegment, string> = {
   athlete: '',
   coach:
-    'Comisión TrainingView 5% (3% en Elite) + Stripe 1,5% + 0,25€ por transacción Train-Link. IVA no incluido para B2B.',
+    // Se retira la mención a la pasarela y a su tarifa: TrainingView NO procesa hoy el
+    // pago entre atleta y profesional (ADR-003 lo descarta en MVP), así que no se puede
+    // anunciar su comisión. La comisión de TrainingView sí es real y se mantiene.
+    'Comisión TrainingView 5% (3% en Elite) sobre los acuerdos de Train-Link. IVA no incluido para B2B.',
   health:
     'KYC obligatorio: titulación oficial + ID + registro profesional. Activación 24-72h. Onboarding 1:1 incluido.',
   org: 'Comisión TrainingView 4% (3% Enterprise) sobre transacciones de cuotas y servicios. ROI calculator disponible bajo demanda.',

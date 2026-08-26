@@ -10,7 +10,7 @@
     "intensityProfileId": "swim-pace-pool",
     "materialProfileId": "swim-default",
     "title": "Natacion · Bloques Z3",
-    "status": "draft",
+    "status": "planned",
     "dirty": false,
     "blocks": [
       {
@@ -105,7 +105,7 @@
     "sportId": "running",
     "specificSportId": "track",
     "title": "Series 6x800 · Pista",
-    "status": "draft",
+    "status": "planned",
     "dirty": false,
     "blocks": [
       {
@@ -231,7 +231,7 @@
     "intensityProfileId": "swim-pace-pool",
     "materialProfileId": "swim-openwater",
     "title": "Aguas abiertas · Umbral CSS",
-    "status": "draft",
+    "status": "planned",
     "dirty": false,
     "blocks": [
       {

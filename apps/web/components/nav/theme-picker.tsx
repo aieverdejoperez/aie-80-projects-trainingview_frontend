@@ -262,12 +262,10 @@ function ThemeTile({
         </span>
         {theme.isDark && (
           <span
-            className="ml-auto flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-3xs font-bold text-white"
+            className="ml-auto h-3 w-3 shrink-0 rounded-full bg-[color:var(--color-text-strong)]"
             aria-label="Tema oscuro"
             title="Tema oscuro"
-          >
-            ●
-          </span>
+          />
         )}
       </div>
     </button>

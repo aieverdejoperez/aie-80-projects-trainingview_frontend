@@ -40,6 +40,14 @@ export const REAL_APP_MODULES: readonly string[] = RAW.split(',')
 // también casaría `GET activities/catalog` (que NO existe en backend), porque el
 // límite de segmento no distingue una subruta hermana.
 const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
+  // Messaging — backend/src/Apps/AppApi/Endpoints/Messaging/MessagingEndpoints.cs
+  messaging: [
+    'messaging/threads$',
+    'messaging/threads/:threadId/messages',
+    'messaging/threads/:threadId/read',
+    'messaging/threads/:threadId/typing',
+    'messaging/stream',
+  ],
   // IdentityAccess — backend/src/apps/webApi/Endpoints/IdentityAccess/AuthEndpoints.cs
   auth: [
     'auth/login',
@@ -230,6 +238,11 @@ const MODULE_REAL_PATHS: Record<string, readonly string[]> = {
   // Reutiliza este mismo mecanismo de filtrado porque es puramente por
   // fragmento de path — no importa que el origen no sea AppApi.
   siku: ['api/siku/stream'],
+  // Notifications — AppApi (grupo /api/v1/notifications)
+  notifications: [
+    'POST notifications/push-subscriptions$',
+    'POST notifications/push-permission-response$',
+  ],
 };
 
 /** ¿El módulo `key` (p.ej. 'auth') está configurado como real? */

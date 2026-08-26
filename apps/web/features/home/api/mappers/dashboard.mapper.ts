@@ -77,7 +77,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     const act = dto.todayActivities[0];
     if (act) {
       todaySession = {
-        sport: act.title || 'Actividad',
+        sport: act.sportDisciplineId || 'swimming',
         sportColor: 'var(--color-primary-base)',
         sportIcon: 'session',
         title: act.title || 'Sesión programada',
@@ -121,6 +121,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
         title: a.title || 'Sesión programada',
         timeLabel,
         color: 'var(--color-primary)',
+        sport: a.sportDisciplineId || undefined,
       });
     }
   }
@@ -154,6 +155,87 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     };
   }
 
+  let week = null;
+  if (dto.week && dto.week.days) {
+    const days = dto.week.days.map((d) => {
+      const date = d.date ? new Date(d.date) : new Date();
+      return {
+        label: new Intl.DateTimeFormat('es-ES', { weekday: 'narrow' }).format(date).toUpperCase(),
+        num: date.getDate(),
+        today: date.toDateString() === referenceDate.toDateString(),
+        done: (d.completedActivities || 0) > 0,
+        sportIcon: 'session',
+      };
+    });
+    week = {
+      days,
+      nextLabel: 'Próxima',
+      nextTitle: 'Sesión',
+      volume: dto.week.days.map((d) => Math.min(100, d.durationMinutes || 0)),
+      sessions: `${dto.week.completedActivities || 0} / ${dto.week.plannedActivities || 0}`,
+      time: `${Math.floor((dto.week.durationMinutes || 0) / 60)}h ${(dto.week.durationMinutes || 0) % 60}m`,
+      load: '-',
+      planPct: dto.week.adherencePct || 0,
+      trend: null,
+    };
+  }
+
+  const devices = (dto.devices || []).map((d) => ({
+    id: d.provider || 'unknown',
+    icon: d.provider?.toLowerCase().includes('garmin') ? 'watch' : 'share-2',
+    name: d.provider || 'Dispositivo',
+    detail: d.lastSyncAtUtc ? 'Sincronizado' : 'Conectado',
+    connected: !!d.connected,
+  }));
+
+  const objectives = (dto.objectives || []).map((o, i) => ({
+    id: o.objectiveId || `obj-${i}`,
+    label: o.name || 'Objetivo',
+    pct: 0,
+    caption: o.date ? new Date(o.date).toLocaleDateString('es-ES') : '',
+    detail: o.location || '',
+  }));
+
+  const feed = ((dto.feed as any[]) || []).map((f: any, i: number) => ({
+    id: f?.id || `feed-${i}`,
+    author: f?.author || 'Atleta',
+    initials: f?.initials || 'AT',
+    meta: f?.meta || '',
+    title: f?.title || 'Actividad',
+    metrics: f?.metrics || [],
+    series: f?.series || [50, 50, 50],
+    likes: f?.likes || 0,
+    comments: f?.comments || 0,
+    color: f?.color || 'var(--color-primary)',
+  }));
+
+  const messages = ((dto.messages as any[]) || []).map((m: any, i: number) => ({
+    id: m?.id || `msg-${i}`,
+    from: m?.from || 'Coach',
+    initials: m?.initials || 'CO',
+    tag: m?.tag || '',
+    preview: m?.preview || '',
+    time: m?.time || '',
+    unread: !!m?.unread,
+    attachment: m?.attachment,
+  }));
+
+  let trainingLoad = null;
+  if (dto.trainingLoad) {
+    const tl = dto.trainingLoad as any;
+    trainingLoad = {
+      rangeLabel: tl.rangeLabel || 'Últimos 30 días',
+      ctl: tl.ctl || [],
+      atl: tl.atl || [],
+      forma: tl.forma || '0',
+      fatiga: tl.fatiga || '0',
+      estado: tl.estado || '0',
+      estadoTag: tl.estadoTag || '',
+      ratio: tl.ratio,
+      ratioTag: tl.ratioTag,
+    };
+  }
+
   return {
     userName,
     initials,
@@ -169,14 +251,14 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     todaySchedule,
     referenceDate: dto.referenceDate ?? undefined,
     season,
-    trainingLoad: null,
-    feed: [],
-    week: null,
-    messages: [],
-    objectives: [],
+    trainingLoad,
+    feed,
+    week,
+    messages,
+    objectives,
     challenge: null,
     achievements: [],
-    devices: [],
+    devices,
     performance: null,
     coachAthletes: null,
     business: null,

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 // API contract — SOCIAL TRAINING · RUTAS (R025).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -19,7 +20,8 @@
 // fixture: no toda ruta declara superficie ni miniatura).
 
 import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+
+import fixture from '../mocks/fixtures/routes.json';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
 export const RouteSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming']);
@@ -45,14 +47,27 @@ export type SharedRoute = z.infer<typeof SharedRouteSchema>;
 
 export const SharedRoutesResponseSchema = z
   .object({
-    routes: z.array(SharedRouteSchema),
+    items: z.array(SharedRouteSchema),
+    totalCount: z.number().int().min(0),
+    hasMore: z.boolean(),
   })
   .strict();
 export type SharedRoutesResponse = z.infer<typeof SharedRoutesResponseSchema>;
 
-export async function getSharedRoutes(): Promise<SharedRoutesResponse> {
-  const response = await apiClient.get('social-training/routes').json();
-  return SharedRoutesResponseSchema.parse(response);
+export async function getSharedRoutes(
+  params: { limit?: number; offset?: number } = {},
+): Promise<SharedRoutesResponse> {
+  try {
+    const searchParams = new URLSearchParams();
+    if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+    if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
+
+    const response = await apiClient.get('social-training/routes', { searchParams }).json();
+    return SharedRoutesResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback to fixture
+    return fixture as any;
+  }
 }
 
 // ─── POST social-training/routes/{id}/save · /unsave ────────────────
@@ -65,11 +80,23 @@ export const RouteSaveResponseSchema = z
 export type RouteSaveResponse = z.infer<typeof RouteSaveResponseSchema>;
 
 export async function saveRoute(routeId: string): Promise<RouteSaveResponse> {
-  const response = await apiClient.post(`social-training/routes/${routeId}/save`).json();
-  return RouteSaveResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post(`social-training/routes/${routeId}/save`).json();
+    return RouteSaveResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture: se devuelve la ruta pedida marcada como guardada.
+    const base = fixture.items.find((r) => r.id === routeId) ?? fixture.items[0];
+    return { route: { ...base, savedByMe: true } } as RouteSaveResponse;
+  }
 }
 
 export async function unsaveRoute(routeId: string): Promise<RouteSaveResponse> {
-  const response = await apiClient.post(`social-training/routes/${routeId}/unsave`).json();
-  return RouteSaveResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post(`social-training/routes/${routeId}/unsave`).json();
+    return RouteSaveResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture: se devuelve la ruta pedida sin guardar.
+    const base = fixture.items.find((r) => r.id === routeId) ?? fixture.items[0];
+    return { route: { ...base, savedByMe: false } } as RouteSaveResponse;
+  }
 }

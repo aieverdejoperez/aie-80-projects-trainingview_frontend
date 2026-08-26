@@ -75,3 +75,26 @@ export async function setSeasonStatus(
   const response = await apiClient.patch(`season/${id}/status`, { json: parsed }).json();
   return SetSeasonStatusResponseSchema.parse(response);
 }
+
+// ─── POST season/:id/request-access ───────────────────────────────────
+export const RequestSeasonAccessResponseSchema = z.object({ ok: z.boolean() }).strict();
+export type RequestSeasonAccessResponse = z.infer<typeof RequestSeasonAccessResponseSchema>;
+
+export async function requestSeasonAccess(id: string): Promise<RequestSeasonAccessResponse> {
+  const response = await apiClient.post(`training/seasons/${id}/request-access`).json();
+  return RequestSeasonAccessResponseSchema.parse(response);
+}
+
+// ─── GET seasons/by-suffix/:suffix/status ─────────────────────────────
+export const CheckSeasonSuffixResponseSchema = z
+  .object({
+    exists: z.boolean(),
+    seasonId: z.string().uuid().nullable(),
+  })
+  .strict();
+export type CheckSeasonSuffixResponse = z.infer<typeof CheckSeasonSuffixResponseSchema>;
+
+export async function checkSeasonBySuffix(suffix: string): Promise<CheckSeasonSuffixResponse> {
+  const response = await apiClient.get(`training/seasons/by-suffix/${suffix}/status`).json();
+  return CheckSeasonSuffixResponseSchema.parse(response);
+}

@@ -44,7 +44,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' http://localhost:5174 http://localhost:5274 http://localhost:3300 https://api.trainingview.es https://beta-api.trainingview.es https://siku.trainingview.es https://*.trainingview.es https://api.stripe.com https://*.up.railway.app",
+      "connect-src 'self' http://localhost:5174 http://localhost:5274 http://localhost:3300 https://api.trainingview.es https://beta-api.trainingview.es https://siku.trainingview.es https://*.trainingview.es https://api.stripe.com https://*.up.railway.app https://huggingface.co https://*.huggingface.co https://raw.githubusercontent.com",
       "frame-src 'self' https://js.stripe.com",
       // En prod nadie puede embebernos. En dev, permitir al editor Anonfy (localhost:3000)
       // embeber el frontend para edición visual vía iframe.
@@ -95,6 +95,27 @@ const nextConfig = {
         // Aplica a todas las rutas
         source: '/:path*',
         headers: securityHeaders,
+      },
+    ];
+  },
+  async rewrites() {
+    // Determinar la URL interna basada en el entorno de Railway para maximizar seguridad (evitar proxy público)
+    // Siku service (Hono) expone el puerto 3005 internamente.
+    let internalSikuUrl = process.env.SIKU_INTERNAL_URL || '';
+    if (!internalSikuUrl && process.env.RAILWAY_ENVIRONMENT_NAME) {
+      const isBeta = process.env.RAILWAY_ENVIRONMENT_NAME.toLowerCase().includes('beta');
+      internalSikuUrl = isBeta
+        ? 'http://beta-siku.railway.internal:3005'
+        : 'http://siku.railway.internal:3005';
+    }
+
+    const destSiku =
+      internalSikuUrl || process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+
+    return [
+      {
+        source: '/api/siku/:path*',
+        destination: `${destSiku}/api/siku/:path*`,
       },
     ];
   },

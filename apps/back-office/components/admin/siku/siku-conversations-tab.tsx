@@ -324,7 +324,7 @@ function TurnDetailDrawer({
 
         <div className="flex flex-col gap-4 p-4">
           {error && (
-            <div role="alert" className="text-[12px] text-[color:var(--color-primary-deep)]">
+            <div role="alert" className="text-[12px] text-[color:var(--color-olive)]">
               {error}{' '}
               <button type="button" onClick={() => void load()} className="underline">
                 Reintentar

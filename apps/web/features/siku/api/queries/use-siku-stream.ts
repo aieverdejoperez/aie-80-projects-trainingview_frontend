@@ -18,7 +18,6 @@
 import { sendSikuFeedback } from '@/features/siku/api/feedback';
 import { refreshSession } from '@/lib/auth/refresh-session';
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import type {
   SSEEvent,
   SikuContentBlock,
@@ -31,7 +30,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // [v1.2, SIKU_SPEC.md §2.1] El motor vive en apps/siku-service (cross-origin) desde que
 // se extrajo de apps/web. Fallback a localhost:3300 solo en dev cuando la env var no
 // está seteada (mismo puerto que apps/siku-service/package.json `dev`).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 // Stable empty array to avoid creating a new [] on every render when
 // initialMessages is not provided — prevents infinite re-render loops
@@ -445,8 +444,30 @@ export function useSikuStream({
     [runTurn, surface],
   );
 
-  /** turnId del último evento `metadata` — estable entre renders (lee un ref). */
   const getLastTurnId = useCallback(() => lastTurnIdRef.current, []);
+
+  const stop = useCallback(() => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+
+    // Si hay texto parcial generado, guardarlo como un mensaje final
+    setStreamingText((currentStreamingText) => {
+      if (currentStreamingText) {
+        const partialMessage: SikuMessage = {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          content: currentStreamingText + ' [Detenido por el usuario]',
+        };
+        setMessages((prev) => [...prev, partialMessage]);
+      }
+      return '';
+    });
+
+    setIsStreaming(false);
+    isStreamingRef.current = false;
+  }, []);
 
   return {
     messages,
@@ -454,6 +475,7 @@ export function useSikuStream({
     isStreaming,
     error,
     sendMessage,
+    stop,
     getLastTurnId,
   };
 }

@@ -205,7 +205,7 @@ export default function AdminTicketsPage() {
                       {t.userEmail}
                     </div>
                     {t.assignedTo && (
-                      <div className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+                      <div className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                         ➤ {t.assignedTo.split('@')[0]}
                       </div>
                     )}
@@ -341,7 +341,7 @@ export default function AdminTicketsPage() {
                       <button
                         type="button"
                         onClick={() => void handleStatusChange('resolved')}
-                        className="rounded-md border border-[color:var(--color-accent)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-accent)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]"
+                        className="rounded-md border border-[color:var(--color-accent)] px-3 py-1.5 text-[11.5px] font-semibold text-[color:var(--color-olive)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]"
                         data-component-id="CMP-R025.C17-ResolveBtn"
                       >
                         ✓ Marcar resuelto

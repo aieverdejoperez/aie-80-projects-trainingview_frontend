@@ -1,10 +1,9 @@
 'use client';
 
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 export interface SikuConversation {
   id: string;

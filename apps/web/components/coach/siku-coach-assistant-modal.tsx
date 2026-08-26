@@ -35,6 +35,10 @@ export function SikuCoachAssistantModal({
       <div
         className="fixed inset-0 bg-[color:var(--color-text-strong)]/20 backdrop-blur-sm transition-opacity"
         onClick={onClose}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' || e.key === 'Enter') onClose();
+        }}
+        role="presentation"
       />
 
       {/* Modal Dialog */}
@@ -49,7 +53,7 @@ export function SikuCoachAssistantModal({
                 <h2 className="text-lg font-extrabold text-[color:var(--color-text-strong)]">
                   SIKU AI Coach Assistant
                 </h2>
-                <span className="rounded-full bg-[color:var(--color-primary-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[color:var(--color-primary)]">
+                <span className="rounded-full bg-[color:var(--color-primary-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[color:var(--color-olive)]">
                   PRO AI
                 </span>
               </div>

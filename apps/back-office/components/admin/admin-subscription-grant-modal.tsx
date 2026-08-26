@@ -211,7 +211,7 @@ export function AdminSubscriptionGrantModal({
                         setSelectedUser(null);
                         setUserQuery('');
                       }}
-                      className="text-[11px] font-semibold text-[color:var(--color-primary-deep)] hover:underline"
+                      className="text-[11px] font-semibold text-[color:var(--color-olive)] hover:underline"
                     >
                       Cambiar
                     </button>

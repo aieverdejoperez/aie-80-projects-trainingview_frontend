@@ -21,20 +21,11 @@ import { IntensityZonesPanel } from '@/components/performance/intensity-zones-pa
 import { Icon, type IconName } from '@/components/ui/icon';
 import { SportIcon } from '@/components/ui/sport-icon';
 import {
-  ADHERENCE_DATA,
-  BEST_EFFORTS_BY_SPORT,
   INTENSITY_PROFILES,
-  KPI_BAND_BY_SPORT,
   PERFORMANCE_PERIODS,
   type PerformancePeriodId,
   SPORT_PROFILE_BY_SPORT,
-  STREAK_BEST,
-  STREAK_DAYS,
   type SportCode,
-  ZONE_DISTRIBUTION_BY_SPORT,
-  buildEvolutionSeries,
-  buildPMC,
-  buildWeeklySeries,
 } from '@/lib/data/performance-mocks';
 import { cn } from '@/lib/utils/cn';
 // CHAPAS: `Pill` del sistema, no el `Badge` de `components/ui`. El `Badge` era la única
@@ -44,9 +35,18 @@ import { cn } from '@/lib/utils/cn';
 // `outline` de un objetivo de plataforma ↦ `outline/primary`, que es lo que ya distingue un
 // reto en el resto del producto.
 import { Button, KpiStrip, Pill, TabBar, tabPanelProps } from '@/shared/ui';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import type { Achievement } from '@/features/performance/api/contracts/performance.contract';
+import type {
+  Adherence,
+  PmcPoint,
+} from '@/features/performance/api/contracts/performance.contract';
+import type {
+  EvolutionPoint,
+  PerformanceSummaryResponse,
+  WeeklyBucket,
+} from '@/features/performance/api/contracts/performance.contract';
 import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
 import { useDict } from '@/lib/i18n/provider';
 import type { PerformanceViewProps } from './performance-view-props';
@@ -125,6 +125,7 @@ export function PerformanceView(props: PerformanceViewProps) {
       <div {...tabPanelProps('performance', tab)} className="flex flex-col gap-4">
         {tab === 'performance' && (
           <PerformanceTab
+            data={props.data}
             sport={sport}
             onSportChange={onSportChange}
             period={period}
@@ -134,8 +135,14 @@ export function PerformanceView(props: PerformanceViewProps) {
           />
         )}
         {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
-        {tab === 'goals' && <GoalsTab goals={props.goals || []} />}
-        {tab === 'achievements' && <AchievementsTab achievements={props.achievements || []} />}
+        {tab === 'goals' && <GoalsTab goals={props.data?.goals || []} />}
+        {tab === 'achievements' && (
+          <AchievementsTab
+            achievements={props.data?.achievements || []}
+            streakDays={props.data?.streakDays || 0}
+            streakBest={props.data?.streakBest || 0}
+          />
+        )}
       </div>
     </div>
   );
@@ -363,6 +370,7 @@ function AlertBanner({ acwr }: { acwr: number }) {
 // ─── Tab 1: Rendimiento ─────────────────────────────────────────────────────
 
 export function PerformanceTab({
+  data,
   sport,
   onSportChange,
   period,
@@ -370,6 +378,7 @@ export function PerformanceTab({
   compare,
   onCompareChange,
 }: {
+  data: PerformanceSummaryResponse;
   sport: SportCode;
   onSportChange: (s: SportCode) => void;
   period: PerformancePeriodId;
@@ -377,11 +386,11 @@ export function PerformanceTab({
   compare: boolean;
   onCompareChange: (v: boolean) => void;
 }) {
-  const weekly = useMemo(() => buildWeeklySeries(sport), [sport]);
-  const pmc = useMemo(() => buildPMC(), []);
-  const kpis = KPI_BAND_BY_SPORT[sport] ?? KPI_BAND_BY_SPORT.running!;
-  const zones = ZONE_DISTRIBUTION_BY_SPORT[sport] ?? ZONE_DISTRIBUTION_BY_SPORT.running!;
-  const efforts = BEST_EFFORTS_BY_SPORT[sport] ?? BEST_EFFORTS_BY_SPORT.running ?? [];
+  const weekly = data.weeklySeries;
+  const pmc = data.pmc;
+  const kpis = data.kpis;
+  const zones = data.zoneDistribution;
+  const efforts = data.bestEfforts;
 
   return (
     <div className="flex flex-col gap-4">
@@ -425,7 +434,7 @@ export function PerformanceTab({
           <ZoneBars zones={zones} />
         </Card>
         <Card title="Adherencia y consistencia" subtitle="Plan vs. ejecución">
-          <AdherenceWidget />
+          <AdherenceWidget adherence={data.adherence} />
         </Card>
       </div>
 
@@ -442,7 +451,7 @@ export function PerformanceTab({
             title="Evolución por distancia"
             subtitle="Mejor esfuerzo continuo en cada actividad"
           >
-            <EvolutionChartCard sport={sport} />
+            <EvolutionChartCard evolution={data.evolution} />
           </Card>
         </div>
         <Card title="Récords personales" subtitle="Verificados desde actividad · manuales">
@@ -497,9 +506,13 @@ function Card({
 //     hecho (adherencia, un PR), semántico = un estado que avisa (ACWR). Nunca de relleno.
 const PAST_INK = 0.12;
 
-function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> }) {
+function VolumeChart({
+  weekly,
+}: {
+  weekly: WeeklyBucket[];
+}) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
-  const max = Math.max(1, ...weekly.map((w) => w.distance_km));
+  const max = Math.max(1, ...weekly.map((w) => w.distanceKm));
   const W = 600;
   const H = 180;
   const padL = 8;
@@ -532,12 +545,12 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
           stroke="var(--color-border-soft)"
         />
         {weekly.map((w, i) => {
-          const h = (w.distance_km / max) * innerH;
+          const h = (w.distanceKm / max) * innerH;
           const x = padL + slot * i + (slot - barW) / 2;
           const y = padT + innerH - h;
           const esAhora = i === last;
           return (
-            <g key={w.weekStartISO}>
+            <g key={w.weekStartIso}>
               <rect
                 x={x}
                 y={y}
@@ -550,7 +563,7 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
                 fill="var(--color-text-strong)"
                 opacity={esAhora ? 1 : PAST_INK}
               >
-                <title>{`${w.weekLabel}: ${w.distance_km} km · ${w.sessions} sesiones`}</title>
+                <title>{`${w.weekLabel}: ${w.distanceKm} km · ${w.sessions} sesiones`}</title>
               </rect>
               {esAhora && (
                 <text
@@ -561,7 +574,7 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
                   fontWeight="700"
                   fill="var(--color-text-strong)"
                 >
-                  {`${w.distance_km} km`}
+                  {`${w.distanceKm} km`}
                 </text>
               )}
               {(i === 0 || i === last || i % 3 === 0) && (
@@ -586,7 +599,11 @@ function VolumeChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> 
 
 // ─── Load + ACWR ────────────────────────────────────────────────────────────
 
-function LoadACWRChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries> }) {
+function LoadACWRChart({
+  weekly,
+}: {
+  weekly: WeeklyBucket[];
+}) {
   const lastAcwr = weekly[weekly.length - 1]?.acwr ?? 1;
   const acwrColor =
     lastAcwr >= 1.5
@@ -626,7 +643,7 @@ function LoadACWRChart({ weekly }: { weekly: ReturnType<typeof buildWeeklySeries
           const y = padT + innerH - h;
           const esAhora = i === last;
           return (
-            <g key={w.weekStartISO}>
+            <g key={w.weekStartIso}>
               <rect
                 x={x}
                 y={y}
@@ -787,9 +804,12 @@ function ZoneBars({
 
 // ─── Adherence widget ───────────────────────────────────────────────────────
 
-function AdherenceWidget() {
+function AdherenceWidget({
+  adherence: a,
+}: {
+  adherence: Adherence;
+}) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
-  const a = ADHERENCE_DATA;
   return (
     <div className="grid grid-cols-2 gap-3">
       {/* Cifra + riel de 4px, la forma de Inicio — fuera los medidores de salpicadero.
@@ -857,7 +877,11 @@ function Stat({
 
 // ─── PMC Chart ──────────────────────────────────────────────────────────────
 
-function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
+function PMCChart({
+  points,
+}: {
+  points: PmcPoint[];
+}) {
   const W = 900;
   const H = 220;
   const padL = 36;
@@ -988,7 +1012,7 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
         ))}
         {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
           <text
-            key={i}
+            key={String(i)}
             x={x(i)}
             y={H - 6}
             fontSize="9"
@@ -1021,42 +1045,22 @@ function PMCChart({ points }: { points: ReturnType<typeof buildPMC> }) {
 
 // ─── Evolution chart ────────────────────────────────────────────────────────
 
-function EvolutionChartCard({ sport }: { sport: SportCode }) {
-  const efforts = BEST_EFFORTS_BY_SPORT[sport] ?? BEST_EFFORTS_BY_SPORT.running ?? [];
-  const [selected, setSelected] = useState<string>(efforts[0]?.distance ?? '5K');
-  const points = useMemo(() => buildEvolutionSeries(selected), [selected]);
-
-  if (efforts.length === 0) {
+function EvolutionChartCard({
+  evolution,
+}: {
+  evolution: EvolutionPoint[];
+}) {
+  if (evolution.length === 0) {
     return (
       <div className="flex h-[200px] items-center justify-center text-xs text-[color:var(--color-text-muted)]">
-        Sin datos de evolución para este deporte.
+        Sin datos de evolución para este periodo.
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-1.5">
-        {efforts.map((e) => {
-          const isActive = e.distance === selected;
-          return (
-            <button
-              key={e.id}
-              type="button"
-              onClick={() => setSelected(e.distance)}
-              className={cn(
-                'rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
-                isActive
-                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                  : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text)]',
-              )}
-            >
-              {e.distance}
-            </button>
-          );
-        })}
-      </div>
-      <EvolutionLineChart points={points} />
+      <EvolutionLineChart points={evolution} />
     </div>
   );
 }
@@ -1114,7 +1118,7 @@ function EvolutionLineChart({
       <path d={path} fill="none" stroke="var(--color-text-strong)" strokeWidth={2} />
       {points.map((p, i) =>
         p.isPR ? (
-          <g key={i}>
+          <g key={String(i)}>
             {/* Un récord es LO TUYO LOGRADO: la señal de la casa, lima con canto onyx.
                 En ámbar parecía una advertencia — un PR avisando de peligro. */}
             <circle
@@ -1140,7 +1144,7 @@ function EvolutionLineChart({
       )}
       {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
         <text
-          key={i}
+          key={String(i)}
           x={x(i)}
           y={H - 6}
           fontSize="9"
@@ -1152,7 +1156,7 @@ function EvolutionLineChart({
       ))}
       {[min, (min + max) / 2, max].map((v, i) => (
         <text
-          key={i}
+          key={String(i)}
           x={padL - 4}
           y={y(v) + 3}
           fontSize="9"
@@ -1618,7 +1622,6 @@ function EmptyHint({ message }: { message: string }) {
 
 // ─── Tab 3: Goals ───────────────────────────────────────────────────────────
 
-// biome-ignore lint/suspicious/noExplicitAny: Temporary fix for TS error
 export function GoalsTab({ goals }: { goals: any[] }) {
   return (
     <div className="flex flex-col gap-4">
@@ -1653,7 +1656,6 @@ export function GoalsTab({ goals }: { goals: any[] }) {
   );
 }
 
-// biome-ignore lint/suspicious/noExplicitAny: Temporary fix for TS error
 function GoalCard({ goal }: { goal: any }) {
   return (
     <li className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)] transition-shadow duration-150 hover:shadow-[var(--shadow-md)]">
@@ -1713,7 +1715,7 @@ function ChallengeCard({
       <span className="text-2xs text-[color:var(--color-text-muted)]">{period}</span>
       <button
         type="button"
-        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
+        className="mt-auto self-start rounded-md border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] px-2.5 py-1 text-2xs font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)] hover:text-[color:var(--color-text-on-primary,white)]"
       >
         Suscribirme
       </button>
@@ -1754,7 +1756,15 @@ const LEVEL_XP_LEFT = 240;
  *    porque todo gritaba igual. Ahora el disco es neutro y el tier es el aro: se distingue
  *    igual de bien y la rejilla vuelve a ser legible.
  */
-export function AchievementsTab({ achievements }: { achievements: Achievement[] }) {
+export function AchievementsTab({
+  achievements,
+  streakDays,
+  streakBest,
+}: {
+  achievements: Achievement[];
+  streakDays: number;
+  streakBest: number;
+}) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const unlocked = achievements.filter((a) => a.unlocked);
   // Las pendientes, de la que está a punto de caer a la que ni se ha empezado. Una
@@ -1781,7 +1791,7 @@ export function AchievementsTab({ achievements }: { achievements: Achievement[] 
               </span>
             </div>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]">
             <div
               className="h-full rounded-full bg-[color:var(--color-text-strong)]"
               style={{ width: `${LEVEL_PCT}%` }}
@@ -1799,10 +1809,10 @@ export function AchievementsTab({ achievements }: { achievements: Achievement[] 
 
         <div className="flex shrink-0 gap-6">
           <HeroFigure
-            value={String(STREAK_DAYS)}
+            value={String(streakDays)}
             unit={dict.streak_days_unit}
             label={dict.streak_label}
-            foot={`${dict.streak_best} · ${STREAK_BEST} ${dict.streak_days_unit}`}
+            foot={`${dict.streak_best} · ${streakBest} ${dict.streak_days_unit}`}
           />
           <HeroFigure
             value={String(unlocked.length)}

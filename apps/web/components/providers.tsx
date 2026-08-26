@@ -10,6 +10,8 @@ import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 
+import { SignalRToastProvider } from './signalr-toast-provider';
+
 // Mensajes de validación Zod en español, activados antes del primer render de
 // cualquier formulario. Global a la instancia de Zod (useTypedForm + contracts).
 installZodSpanishErrors();
@@ -139,8 +141,9 @@ export function Providers({
             window.location.reload();
             return;
           }
+        } else {
+          sessionStorage.removeItem(MSW_CLEANUP_RELOAD_KEY);
         }
-        sessionStorage.removeItem(MSW_CLEANUP_RELOAD_KEY);
         setMswReady(true);
       })().catch(() => setMswReady(true));
       return () => {
@@ -191,6 +194,7 @@ export function Providers({
           1370,1030 — 48×48 contra 49×49, solapadas casi por completo). Tapaban un control
           real del producto con un botón que sólo existe en desarrollo. */}
       <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
+      <SignalRToastProvider />
     </QueryClientProvider>
   );
 }

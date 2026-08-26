@@ -23,16 +23,10 @@ export function SikuGlobalWidget() {
   const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
   const setIsSikuActive = useNavLayoutStore((s) => s.setIsSikuActive);
 
-  const isHidden = pathname?.includes('/plan') || pathname?.includes('/sessions/editor');
-
   useEffect(() => {
-    if (isHidden) {
-      setIsSikuActive(false);
-      return;
-    }
     setIsSikuActive(true);
     return () => setIsSikuActive(false);
-  }, [isHidden, setIsSikuActive]);
+  }, [setIsSikuActive]);
 
   // Enriquecer el contexto del store con los campos obligatorios del backend
   // (userId, sport, currentRoute) que el widget global no conocía hasta ahora.
@@ -47,10 +41,6 @@ export function SikuGlobalWidget() {
     };
   }, [context, pathname]);
 
-  // Ocultar si estamos en una ruta que ya tiene su propio SIKU widget especializado
-  // (evita duplicación del botón flotante en /plan o conflictos en /sessions/editor)
-  if (isHidden) return null;
-
   return (
     <>
       {/* Floating Action Button */}
@@ -61,8 +51,8 @@ export function SikuGlobalWidget() {
           className={cn(
             'fixed right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all',
             hasSubNav
-              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+              ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
           )}
         >
           <BrandLogo aria-label="Abrir SIKU" className="h-7 w-7" />
@@ -72,70 +62,51 @@ export function SikuGlobalWidget() {
       {/* Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-[100] bg-[color:var(--color-text-strong)]/20 backdrop-blur-sm transition-opacity lg:hidden"
+          className="fixed inset-0 z-[100] bg-black/40 transition-opacity md:hidden"
           onClick={closeGlobalSiku}
         />
       )}
 
       {/* Drawer */}
       <div
-        className={`fixed inset-y-0 right-0 z-[100] w-full max-w-sm md:max-w-3xl transform bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-y-0 right-0 z-[100] w-full md:w-[800px] md:max-w-[calc(100vw-2rem)] transform bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         } flex flex-col md:flex-row border-l border-[color:var(--color-border-soft)]`}
       >
         {activeTab === 'chat' ? (
           <>
-            {/* Left Column (Conversation List) */}
+            {/* Left Column (Conversation List) - Only visible on PC (md:flex) */}
             <div
-              className={`w-full md:w-64 border-r border-[color:var(--color-border-soft)] flex-shrink-0 bg-[color:var(--color-surface-muted)] flex flex-col ${
-                !showMobileList && activeConversationId ? 'hidden md:flex' : 'flex'
-              }`}
+              className={`hidden md:flex w-64 border-r border-[color:var(--color-border-soft)] flex-shrink-0 bg-[color:var(--color-surface-muted)] flex-col`}
             >
-              <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] p-4 md:hidden">
-                <h2 className="font-extrabold text-[color:var(--color-text-strong)] text-sm">
-                  Conversaciones
-                </h2>
-                <button
-                  type="button"
-                  onClick={closeGlobalSiku}
-                  className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
-                >
-                  <X size={18} />
-                </button>
-              </div>
               <div className="flex-1 overflow-hidden">
                 <SikuConversationList onSelect={() => setShowMobileList(false)} />
               </div>
             </div>
 
             {/* Right Column (Chat) */}
-            <div
-              className={`flex-1 flex flex-col min-w-0 ${
-                showMobileList ? 'hidden md:flex' : 'flex'
-              }`}
-            >
+            <div className={`flex-1 flex flex-col min-w-0 flex`}>
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] p-4">
-                <div className="flex items-center gap-3">
-                  <button
-                    className="md:hidden p-2 -ml-2 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
-                    onClick={() => setShowMobileList(true)}
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
-                    <BrandLogo className="h-6 w-6" />
+              <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] p-3 md:p-4 bg-[color:var(--color-surface)]">
+                <div className="flex items-center gap-2.5 md:gap-3">
+                  <div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
+                    <BrandLogo className="h-5 w-5 md:h-6 md:w-6" />
                   </div>
                   <div>
-                    <h2 className="font-extrabold text-[color:var(--color-text-strong)] text-sm">
+                    <h2 className="font-extrabold text-[color:var(--color-text-strong)] text-[13px] md:text-sm">
                       SIKU Assistant
                     </h2>
-                    <p className="text-3xs font-semibold text-[color:var(--color-text-faint)] uppercase tracking-wide">
+                    <p className="text-[9px] md:text-3xs font-semibold text-[color:var(--color-text-faint)] uppercase tracking-wide flex items-center gap-1.5">
                       GLOBAL AI
+                      {typeof navigator !== 'undefined' && !navigator.onLine && (
+                        <span className="bg-red-500/10 text-red-500 px-1 py-0.5 rounded text-[9px] md:text-[10px] normal-case">
+                          Modo sin conexión
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-1 md:gap-4">
                   <button
                     type="button"
                     onClick={() => setActiveTab('dashboard')}

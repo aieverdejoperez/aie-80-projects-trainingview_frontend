@@ -266,7 +266,7 @@ export default function AdminFaqsPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="flex items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[color:var(--color-primary-deep)] transition-colors shadow-sm"
+            className="flex items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-on-primary)] hover:bg-[color:var(--color-primary-deep)] transition-colors shadow-sm"
           >
             <Icon name="plus" className="h-3.5 w-3.5" />
             Nueva Pregunta
@@ -314,7 +314,7 @@ export default function AdminFaqsPage() {
           <span className="text-[11px] font-semibold text-[color:var(--color-text-muted)] uppercase tracking-wider">
             Satisfacción
           </span>
-          <div className="text-2xl font-bold text-[color:var(--color-accent)] mt-1">
+          <div className="text-2xl font-bold text-[color:var(--color-olive)] mt-1">
             {satisfactionRate}%
           </div>
           <div className="text-[11px] text-[color:var(--color-text-muted)] mt-0.5">
@@ -408,7 +408,7 @@ export default function AdminFaqsPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                        <span className="inline-flex items-center gap-1 rounded bg-[color:var(--color-primary-light)] px-2 py-0.5 text-[10.5px] font-semibold text-[color:var(--color-primary)]">
+                        <span className="inline-flex items-center gap-1 rounded bg-[color:var(--color-primary-light)] px-2 py-0.5 text-[10.5px] font-semibold text-[color:var(--color-olive)]">
                           {categoryLabel}
                         </span>
                         <span className="rounded bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 text-[10px] uppercase font-mono text-[color:var(--color-text-muted)]">
@@ -427,12 +427,12 @@ export default function AdminFaqsPage() {
                       <button
                         type="button"
                         onClick={() => toggleExpand(faq.id)}
-                        className="text-left font-semibold text-sm text-[color:var(--color-text)] hover:text-[color:var(--color-primary)] transition-colors flex items-center gap-2 group"
+                        className="text-left font-semibold text-sm text-[color:var(--color-text)] hover:text-[color:var(--color-olive)] transition-colors flex items-center gap-2 group"
                       >
                         <span>{faq.question}</span>
                         <Icon
                           name={isExpanded ? 'chevron-up' : 'chevron-down'}
-                          className="h-3.5 w-3.5 text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-primary)] shrink-0 transition-transform"
+                          className="h-3.5 w-3.5 text-[color:var(--color-text-muted)] group-hover:text-[color:var(--color-olive)] shrink-0 transition-transform"
                         />
                       </button>
 
@@ -649,7 +649,7 @@ export default function AdminFaqsPage() {
                   id="formIsActive"
                   checked={formIsActive}
                   onChange={(e) => setFormIsActive(e.target.checked)}
-                  className="rounded border-[color:var(--color-border-soft)] text-[color:var(--color-primary)] focus:ring-[color:var(--color-primary)]"
+                  className="rounded border-[color:var(--color-border-soft)] text-[color:var(--color-olive)] focus:ring-[color:var(--color-primary)]"
                 />
                 <label
                   htmlFor="formIsActive"
@@ -670,7 +670,7 @@ export default function AdminFaqsPage() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[color:var(--color-primary-deep)] disabled:opacity-50 transition-colors shadow-sm"
+                  className="rounded-md bg-[color:var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-on-primary)] hover:bg-[color:var(--color-primary-deep)] disabled:opacity-50 transition-colors shadow-sm"
                 >
                   {isSaving ? 'Guardando...' : editingFaq ? 'Guardar Cambios' : 'Crear FAQ'}
                 </button>

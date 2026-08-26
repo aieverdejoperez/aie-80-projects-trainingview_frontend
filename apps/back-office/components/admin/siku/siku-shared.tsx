@@ -201,12 +201,16 @@ export function SikuBadge({
     <span
       className={cn(
         'inline-flex items-center rounded-sm px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em]',
+        // Tonos por su semántico propio, no por una mezcla del color de marca. El
+        // `success` anterior era lima sobre lima al 15% -> 1,13:1, invisible (medido en
+        // el DOM); `warning` y `danger` se distinguían sólo por un gris un poco más
+        // oscuro. Los pares `-soft`/`-strong` son invariantes entre temas (theme.css).
         tone === 'success' &&
-          'bg-[color-mix(in_srgb,var(--color-accent)_15%,transparent)] text-[color:var(--color-accent)]',
+          'bg-[color:var(--color-success-soft)] text-[color:var(--color-success-strong)]',
         tone === 'warning' &&
-          'bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)] text-[color:var(--color-primary)]',
+          'bg-[color:var(--color-warn-soft)] text-[color:var(--color-warn-strong)]',
         tone === 'danger' &&
-          'bg-[color-mix(in_srgb,var(--color-primary-deep)_12%,transparent)] text-[color:var(--color-primary-deep)]',
+          'bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger-strong)]',
         tone === 'neutral' &&
           'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
       )}

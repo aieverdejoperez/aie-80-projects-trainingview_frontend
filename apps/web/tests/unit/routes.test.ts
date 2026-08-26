@@ -35,7 +35,7 @@ describe('routes/gen', () => {
 
     it('slugs en inglés en todas las áreas (convención canónica, ADR routing-002)', () => {
       expect(PATHS['app.home']).toBe('/home');
-      expect(PATHS['app.season.calendar']).toBe('/season/calendar');
+      expect(PATHS['app.season.programming']).toBe('/season/programming');
       expect(PATHS['app.settings.security']).toBe('/settings/security');
       expect(PATHS['landing.home']).toBe('/');
       expect(PATHS['landing.support']).toBe('/support');
@@ -92,7 +92,7 @@ describe('routes/gen', () => {
       // El módulo app hereda requiresAuth de su moduleMeta → home, season, etc.
       // entran en PROTECTED_PATHS. (Admin se quitó del registro de la app.)
       expect(PROTECTED_PATHS).toContain('/home');
-      expect(PROTECTED_PATHS).toContain('/season/calendar');
+      expect(PROTECTED_PATHS).toContain('/season/programming');
     });
 
     it('ROUTING_META expone locales + default', () => {

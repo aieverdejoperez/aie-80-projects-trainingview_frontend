@@ -78,11 +78,6 @@ export function SettingsSectionHeader({
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
             {title}
           </h1>
-          {frameId && (
-            <span className="rounded bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-2xs font-medium text-[color:var(--color-text-muted)]">
-              {frameId}
-            </span>
-          )}
         </div>
         {description && (
           <p className="max-w-[600px] text-sm leading-normal text-[color:var(--color-text-muted)]">

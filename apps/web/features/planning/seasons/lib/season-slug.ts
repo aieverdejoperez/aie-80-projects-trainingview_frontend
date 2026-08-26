@@ -9,6 +9,10 @@
 // Ej: { id: 'plan_mc41k2_9le1x', name: 'Planning anual triatlón 2026' }
 //   → 'planning-anual-triatlon-2026-k29le1x'.slice…  (sufijo 'k29le1x'→6 chars)
 
+import { buildEntitySlug, extractSlugHash, resolveEntityIdFromSlug } from '@/lib/slug/entity-slug';
+
+export { extractSlugHash };
+
 /** Token literal del segmento dinámico en los templates de ROUTES/PATHS. */
 export const SEASON_SLUG_TOKEN = '[seasonSlug]';
 
@@ -59,17 +63,9 @@ function slugifyName(name: string): string {
   );
 }
 
-/** Sufijo estable del id: últimos N chars alfanuméricos, lowercase. */
-function idSuffix(id: string): string {
-  const alnum = id.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-  return alnum.slice(-SEASON_ID_SUFFIX_LEN) || id.toLowerCase();
-}
-
 /** Construye el slug canónico de una temporada: nombre slugificado + sufijo de id. */
 export function buildSeasonSlug(season: { id: string; name: string }): string {
-  const base = truncateSlugName(slugifyName(season.name));
-  const suffix = idSuffix(season.id);
-  return base ? `${base}-${suffix}` : suffix;
+  return buildEntitySlug(season, SEASON_ID_SUFFIX_LEN);
 }
 
 /**
@@ -82,12 +78,7 @@ export function resolveSeasonIdFromSlug(
   slug: string,
   available: ReadonlyArray<{ id: string }>,
 ): string | null {
-  const s = slug.toLowerCase();
-  const candidates = available.filter((p) => {
-    const suffix = idSuffix(p.id);
-    return s === suffix || s.endsWith(`-${suffix}`);
-  });
-  return candidates.length === 1 ? (candidates[0]?.id ?? null) : null;
+  return resolveEntityIdFromSlug(slug, available, SEASON_ID_SUFFIX_LEN);
 }
 
 /** Interpola el slug en un template de ROUTES que contiene `[seasonSlug]`. */

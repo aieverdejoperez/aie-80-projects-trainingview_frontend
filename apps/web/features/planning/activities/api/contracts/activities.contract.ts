@@ -225,3 +225,8 @@ export async function getActivitiesCatalog(): Promise<ActivitiesCatalogResponse>
   const response = await apiClient.get('activities/catalog').json();
   return ActivitiesCatalogResponseSchema.parse(response);
 }
+
+/** DELETE activities/{id} */
+export async function deleteActivityRequest(id: string): Promise<void> {
+  await apiClient.delete('activities/' + id);
+}

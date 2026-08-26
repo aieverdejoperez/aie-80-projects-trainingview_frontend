@@ -47,6 +47,7 @@
         "noNonNullAssertion": "off"
       },
       "suspicious": {
+        "noEmptyBlockStatements": "error",
         "noConsole": {
           "level": "warn",
           "options": {
@@ -94,21 +95,19 @@
       "linter": {
         "rules": {
           "a11y": {
-            "all": false,
-            "useSemanticElements": "off",
             "noLabelWithoutControl": "off",
-            "noAutofocus": "off",
-            "useFocusableInteractive": "off",
+            "noRedundantRoles": "off",
             "useKeyWithClickEvents": "off",
             "noNoninteractiveElementToInteractiveRole": "off",
-            "noInteractiveElementToNoninteractiveRole": "off",
             "noSvgWithoutTitle": "off",
-            "noRedundantRoles": "off",
-            "useValidAriaRole": "off"
+            "useSemanticElements": "off",
+            "noAutofocus": "off",
+            "useButtonType": "off",
+            "useFocusableInteractive": "off"
           },
           "suspicious": {
-            "noArrayIndexKey": "off",
-            "noConsole": "off"
+            "noExplicitAny": "off",
+            "noGlobalIsNan": "off"
           },
           "complexity": {
             "useOptionalChain": "off",
@@ -120,6 +119,16 @@
           },
           "correctness": {
             "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "include": ["scripts/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noEmptyBlockStatements": "warn"
           }
         }
       }

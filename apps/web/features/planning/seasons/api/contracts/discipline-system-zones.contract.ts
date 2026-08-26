@@ -56,7 +56,6 @@ export async function getDisciplineSystemZones(
       .get(`sports-catalog/disciplines/${encodeURIComponent(disciplineId)}/intensity-zones`)
       .json();
     return DisciplineSystemZonesSchema.parse(response);
-    // biome-ignore lint/suspicious/noExplicitAny: <explanation>
   } catch (error: any) {
     if (error.name === 'HTTPError' && error.response?.status === 404) {
       return null;

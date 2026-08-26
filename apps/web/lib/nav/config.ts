@@ -61,6 +61,13 @@ export const NAV: NavSection[] = [
         rId: 'R010',
         badge: '3',
       },
+      {
+        id: 'mi-equipo',
+        label: 'Teams',
+        icon: 'team',
+        route: ROUTES.app.myTeam(),
+        rId: 'R015',
+      },
     ],
   },
   {
@@ -94,20 +101,6 @@ export const NAV: NavSection[] = [
             icon: 'calendar',
             route: ROUTES.app.season.plan(),
             rId: 'R013',
-          },
-          {
-            id: 'mis-coaches',
-            label: 'Mis Coaches',
-            icon: 'coach',
-            route: ROUTES.app.season.myCoaches(),
-            rId: 'R014',
-          },
-          {
-            id: 'mi-equipo',
-            label: 'Mi Equipo',
-            icon: 'team',
-            route: ROUTES.app.season.myTeam(),
-            rId: 'R015',
           },
           {
             id: 'performance',

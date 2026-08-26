@@ -22,7 +22,10 @@ import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { sportColor, sportGlyphForCode } from '@/shared/sports-catalog/sport-presentation';
-import { useSportsQuery } from '@/shared/sports-catalog/use-sports-catalog';
+import {
+  useSportDisciplinesQuery,
+  useSportsQuery,
+} from '@/shared/sports-catalog/use-sports-catalog';
 import { Button, Text, KpiStrip as UiKpiStrip } from '@/shared/ui';
 import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import { type ReactNode, useState } from 'react';
@@ -53,7 +56,7 @@ export function HomeView(props: HomeViewProps) {
 
   if (isError || !dashboard) {
     return (
-      <div className="mx-auto flex min-h-[400px] w-full max-w-[1368px] flex-col items-center justify-center gap-4 py-16 text-center">
+      <div className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 py-16 text-center">
         <div className="flex size-14 items-center justify-center rounded-full bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)]">
           <Icon name="alert-triangle" size={28} />
         </div>
@@ -81,14 +84,23 @@ export function HomeView(props: HomeViewProps) {
 
   return (
     <div
-      className="mx-auto flex w-full max-w-[1368px] flex-col"
+      className="flex w-full flex-col"
       data-page-id="PAGE-R005.C001-home-dashboard"
       data-figma-frame="19681:28040"
     >
       <Hero {...props} dashboard={dashboard} />
       {dashboard.siku && <SikuBar {...props} />}
 
-      {dashboard.stats.length > 0 && <KpiStrip stats={dashboard.stats} />}
+      {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
+        <div className="mt-5">
+          <TodayScheduleCard {...props} />
+        </div>
+      )}
+
+      {dashboard.stats.length > 0 &&
+        dashboard.stats.some((s) => s.key === 'sessions_period' && !s.value.endsWith('/0')) && (
+          <KpiStrip stats={dashboard.stats} />
+        )}
 
       {/* Rejilla 898 + 24 + 446 (Figma), CON UN PELDAÑO INTERMEDIO.
           Saltaba de dos columnas a UNA en `xl` (1280 px), así que entre 1024 y 1280 —que
@@ -98,9 +110,7 @@ export function HomeView(props: HomeViewProps) {
           recupera la proporción del Figma. */}
       <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex min-w-0 flex-col gap-5">
-          {dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
-            <TodayScheduleCard {...props} />
-          )}
+          <OnboardingCard isAthlete={props.isAthlete} />
           {dashboard.todaySession && <TodaySessionCard {...props} />}
           {dashboard.trainingLoad && <TrainingLoadCard load={dashboard.trainingLoad} />}
           {dashboard.performance && <PerformanceCard performance={dashboard.performance} />}
@@ -466,7 +476,187 @@ function KpiStrip({ stats }: { stats: HomeStat[] }) {
 
 // ─── Agenda del día ───────────────────────────────────────────────────────
 
+// ─── Onboarding Checklist ──────────────────────────────────────────────────
+
+function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
+  const [expandedStep, setExpandedStep] = useState<number>(0);
+  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
+
+  const toggleStep = (index: number) => {
+    setExpandedStep((prev) => (prev === index ? -1 : index));
+  };
+
+  const steps = isAthlete
+    ? [
+        {
+          title: 'Configura tu perfil de deportista',
+          description: 'Añade una foto, tus marcas y una biografía para que te conozcan mejor.',
+          actionLabel: 'Completar perfil',
+          href: ROUTES.app.settings.profile(),
+        },
+        {
+          title: 'Conecta tus dispositivos',
+          description:
+            'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
+          actionLabel: 'Conectar aplicaciones',
+          href: ROUTES.app.settings.integrations(),
+        },
+        {
+          title: 'Encuentra a tu entrenador',
+          description:
+            'Únete a un equipo o busca un entrenador para empezar a recibir tu planificación.',
+          actionLabel: 'Buscar entrenador',
+          href: ROUTES.app.relationships(),
+        },
+        {
+          title: 'Explora SIKU, tu asistente IA',
+          description:
+            'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
+          actionLabel: 'Abrir calendario',
+          href: ROUTES.app.season.programming(),
+        },
+      ]
+    : [
+        {
+          title: 'Configura tu perfil de entrenador',
+          description:
+            'Añade una foto, tu especialidad y una biografía para que tus deportistas te conozcan mejor.',
+          actionLabel: 'Completar perfil',
+          href: ROUTES.app.settings.profile(),
+        },
+        {
+          title: 'Invita a tus primeros deportistas',
+          description:
+            'Gestiona los entrenamientos de tus deportistas invitándolos a unirse a tu equipo en TrainingView.',
+          actionLabel: 'Invitar deportistas',
+          href: ROUTES.app.athletes(),
+        },
+        {
+          title: 'Conecta tus dispositivos',
+          description:
+            'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
+          actionLabel: 'Conectar aplicaciones',
+          href: ROUTES.app.settings.integrations(),
+        },
+        {
+          title: 'Crea tu primera plantilla',
+          description:
+            'Ahorra tiempo guardando tus entrenamientos más frecuentes en la biblioteca de sesiones.',
+          actionLabel: 'Ir a biblioteca',
+          href: ROUTES.app.season.library(),
+        },
+        {
+          title: 'Explora SIKU, tu asistente IA',
+          description:
+            'Interactúa con SIKU en el calendario. Pídele que analice datos, ajuste planificaciones o sugiera entrenamientos.',
+          actionLabel: 'Abrir calendario',
+          href: ROUTES.app.season.programming(),
+        },
+      ];
+
+  return (
+    <Card className="flex flex-col gap-4">
+      <div className="flex items-center justify-between mb-2">
+        <Text as="h2" size="base" weight="bold" tone="strong" family="display">
+          Primeros pasos
+        </Text>
+        <div className="flex items-center gap-2 bg-[color:var(--color-surface-muted)] px-3 py-1 rounded-full border border-[color:var(--color-border)] shadow-sm">
+          <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)] animate-pulse" />
+          <Text as="span" size="xs" weight="medium" tone="strong">
+            {completedSteps.size}/{steps.length} completados
+          </Text>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        {steps.map((step, idx) => {
+          const isExpanded = expandedStep === idx;
+          const isCompleted = completedSteps.has(idx);
+
+          return (
+            <div
+              key={idx}
+              className={cn(
+                'flex flex-col rounded-xl transition-all duration-200 overflow-hidden border',
+                isExpanded
+                  ? 'bg-[color:var(--color-surface)] border-[color:var(--color-border)] shadow-sm'
+                  : 'bg-[color:var(--color-surface-muted)] border-transparent hover:bg-[color:var(--color-surface-inset)]',
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => toggleStep(idx)}
+                className="flex items-center gap-3 w-full p-3.5 text-left focus:outline-none"
+              >
+                <Icon
+                  name="chevron"
+                  size={14}
+                  className={cn(
+                    'shrink-0 text-[color:var(--color-label)] transition-transform duration-200',
+                    isExpanded ? 'rotate-90' : '',
+                  )}
+                />
+
+                <div
+                  className={cn(
+                    'flex shrink-0 items-center justify-center size-5 rounded-full border transition-colors',
+                    isCompleted
+                      ? 'bg-[color:var(--color-primary)] border-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
+                      : 'border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]',
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const next = new Set(completedSteps);
+                    if (next.has(idx)) next.delete(idx);
+                    else next.add(idx);
+                    setCompletedSteps(next);
+                  }}
+                >
+                  {isCompleted && <Icon name="check" size={12} />}
+                </div>
+
+                <Text
+                  as="span"
+                  size="sm"
+                  weight={isExpanded ? 'bold' : 'medium'}
+                  tone="strong"
+                  className={cn(
+                    'flex-1 transition-all',
+                    isCompleted && 'line-through text-[color:var(--color-label)]',
+                  )}
+                >
+                  {step.title}
+                </Text>
+              </button>
+
+              {isExpanded && (
+                <div className="flex flex-col gap-4 px-3.5 pb-4 pl-[48px] animate-in slide-in-from-top-2 fade-in duration-200">
+                  <Text
+                    as="p"
+                    size="sm"
+                    className="text-[color:var(--color-label)] leading-relaxed"
+                  >
+                    {step.description}
+                  </Text>
+                  <Link
+                    href={step.href}
+                    className="self-start px-4 py-2 bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] rounded-[var(--radius-lg)] text-xs font-bold transition-transform hover:scale-[1.02] active:scale-95 shadow-md shadow-[color:var(--color-primary)]/20"
+                  >
+                    {step.actionLabel}
+                  </Link>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
+
 function TodayScheduleCard({ dashboard }: HomeViewProps) {
+  const { data: sports } = useSportsQuery();
+  const { data: disciplines } = useSportDisciplinesQuery();
   const sessions = dashboard?.todaySchedule;
   if (!sessions || sessions.length === 0) return null;
 
@@ -488,37 +678,47 @@ function TodayScheduleCard({ dashboard }: HomeViewProps) {
             as="div"
             size="2xl"
             weight="bold"
-            className="leading-tight text-[color:var(--color-primary)]"
+            className="leading-tight text-[color:var(--color-text-strong)]"
           >
             {monthStr} {dayStr}
           </Text>
           <Text
             as="div"
             size="xs"
-            className="mt-4 font-medium text-[color:var(--color-primary)] opacity-80"
+            className="mt-4 font-medium text-[color:var(--color-text-strong)] opacity-80"
           >
             {weekdayStr}
           </Text>
         </div>
         {/* Lado derecho: Sesiones */}
         <div className="flex flex-1 flex-col justify-center gap-3 p-5 bg-[color:var(--color-surface)]">
-          {sessions.map((s, idx) => (
-            <div
-              key={s.id || idx}
-              className="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-surface)] px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-[color:var(--color-card-border)]"
-            >
+          {sessions.map((s, idx) => {
+            const discipline = disciplines?.find((d) => d.id === s.sport || d.code === s.sport);
+            const realSport = sports?.find(
+              (sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport,
+            );
+            const bgColor = realSport ? sportColor(realSport) : s.color || 'var(--color-primary)';
+            return (
               <div
-                className="absolute bottom-0 left-0 top-0 w-1.5"
-                style={{ backgroundColor: s.color || 'var(--color-primary)' }}
-              />
-              <Text as="div" size="sm" weight="semibold" tone="strong" className="truncate">
-                {s.title}
-              </Text>
-              <Text as="div" size="xs" className="mt-1 text-[color:var(--color-label)]">
-                {s.timeLabel}
-              </Text>
-            </div>
-          ))}
+                key={s.id || idx}
+                className="relative flex flex-col justify-center overflow-hidden rounded-[var(--radius-lg)] px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.05)] ring-1 ring-[color:var(--color-card-border)]"
+                style={{
+                  backgroundColor: `color-mix(in oklch, ${bgColor} 14%, transparent)`,
+                }}
+              >
+                <div
+                  className="absolute bottom-0 left-0 top-0 w-1.5"
+                  style={{ backgroundColor: bgColor }}
+                />
+                <Text as="div" size="sm" weight="semibold" tone="strong" className="truncate">
+                  {s.title}
+                </Text>
+                <Text as="div" size="xs" className="mt-1 text-[color:var(--color-label)]">
+                  {s.timeLabel}
+                </Text>
+              </div>
+            );
+          })}
         </div>
       </div>
     </Card>
@@ -530,12 +730,16 @@ function TodayScheduleCard({ dashboard }: HomeViewProps) {
 function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
   const t = useDict(HOME_DICTIONARIES);
   const { data: sports } = useSportsQuery();
+  const { data: disciplines } = useSportDisciplinesQuery();
   const s = dashboard?.todaySession;
   if (!s) return null;
 
-  const realSport = sports?.find((sp) => sp.code === s.sport || sp.id === s.sport);
+  const discipline = disciplines?.find((d) => d.id === s.sport || d.code === s.sport);
+  const realSport = sports?.find(
+    (sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport,
+  );
   const color = realSport ? sportColor(realSport) : s.sportColor;
-  const displayName = realSport ? realSport.name : s.sport;
+  const displayName = discipline ? discipline.name : realSport ? realSport.name : s.sport;
 
   return (
     <Card className="p-5">
@@ -637,7 +841,7 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
               const peak = v >= max;
               return (
                 <span
-                  key={i}
+                  key={String(i)}
                   className={cn(
                     'w-[11px] rounded-[var(--radius-sm)]',
                     peak
@@ -1008,7 +1212,7 @@ function Sparkbars({ values, className }: { values: number[]; className?: string
     <span className={cn('items-end justify-between gap-[3px]', className)} aria-hidden="true">
       {values.map((v, i) => (
         <span
-          key={i}
+          key={String(i)}
           className="w-[4px] rounded-full bg-[color:var(--color-border)]"
           style={{ height: `${Math.max(15, (v / max) * 100)}%` }}
         />
@@ -1105,7 +1309,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
       <Micro className="mt-4 block">{t.week_volume_label}</Micro>
       <div className="mt-2 grid h-[58px] grid-cols-7 items-end gap-1.5" aria-hidden="true">
         {week.volume.map((v, i) => (
-          <span key={i} className="flex h-full items-end justify-center">
+          <span key={String(i)} className="flex h-full items-end justify-center">
             <span
               className={cn(
                 'w-[18px] rounded-[var(--radius-sm)]',
@@ -1237,7 +1441,7 @@ function BusinessCard({ business: b }: { business: HomeBusiness }) {
         eventId="home.widget.action"
       />
 
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <Micro>{b.revenueLabel}</Micro>
           <span className="flex items-baseline gap-2">
@@ -1257,7 +1461,7 @@ function BusinessCard({ business: b }: { business: HomeBusiness }) {
         <span className="flex h-10 shrink-0 items-end gap-1" aria-hidden="true">
           {b.spark.map((v, i) => (
             <span
-              key={i}
+              key={String(i)}
               className={cn(
                 'w-2.5 rounded-[var(--radius-sm)]',
                 i === b.spark.length - 1
@@ -1353,13 +1557,6 @@ function MessagesCard({
             key={m.id}
             className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] p-3"
           >
-            <div className="flex items-center gap-2.5">
-              <Avatar initials={m.initials} size={30} />
-              <Text as="span" size="sm" weight="bold" tone="strong" truncate>
-                {m.from}
-              </Text>
-              <Pill>{m.tag}</Pill>
-            </div>
             <Text as="p" size="xs" className="text-[color:var(--color-text)]">
               {m.preview}
             </Text>
@@ -1669,7 +1866,7 @@ function HomeSkeleton() {
   const box =
     'animate-pulse rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]';
   return (
-    <div className="mx-auto flex w-full max-w-[1368px] flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <div className={cn(box, 'h-[47px]')} />
       <div className={cn(box, 'h-[55px]')} />
       {/* Mismo alto y misma forma que la banda de verdad —UN bloque, no cinco— porque un

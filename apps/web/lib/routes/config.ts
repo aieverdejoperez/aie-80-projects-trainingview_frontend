@@ -283,14 +283,37 @@ export const routesConfig = {
           kind: 'app-screen',
           slice: { feature: 'messaging', screen: 'messaging' },
           analytics: 'app.messages.view',
-          // Las pestañas de la bandeja (Todos·Equipos·Atletas·Archivados) son
-          // FILTROS de la misma página, no rutas hijas. Se navegan con `?filter=`.
-          query: { filter: 'string?' },
+          children: {
+            groups: {
+              path: 'groups',
+              kind: 'app-screen',
+              slice: { feature: 'messaging', screen: 'messaging' },
+              analytics: 'app.messages.groups.view',
+            },
+            athletes: {
+              path: 'athletes',
+              kind: 'app-screen',
+              slice: { feature: 'messaging', screen: 'messaging' },
+              analytics: 'app.messages.athletes.view',
+            },
+            archived: {
+              path: 'archived',
+              kind: 'app-screen',
+              slice: { feature: 'messaging', screen: 'messaging' },
+              analytics: 'app.messages.archived.view',
+            },
+          },
         },
         relationships: {
           path: 'relationships',
           kind: 'app-screen',
           analytics: 'app.relationships.view',
+        },
+        myTeam: {
+          path: 'my-team',
+          kind: 'app-screen',
+          slice: { feature: 'planning/my-team', screen: 'my-team' },
+          analytics: 'app.my-team.view',
         },
         // Bandeja de INVITACIONES RECIBIDAS: la pantalla de llegada que faltaba en todo el
         // producto (docs/specs/PERSONAL_Y_TEAMS_ANALISIS.md §2.1, paso 6). Se podía invitar
@@ -422,21 +445,17 @@ export const routesConfig = {
                           kind: 'app-screen',
                           analytics: 'app.planning.calendar.week.view',
                         },
-                        edit: {
-                          path: 'edit',
-                          kind: 'app-screen',
-                          slice: {
-                            feature: 'planning/sessions',
-                            screen: 'session-editor',
-                          },
-                          analytics: 'app.planning.calendar.week.edit',
-                        },
                       },
                     },
                     month: {
                       path: 'month',
                       kind: 'app-screen',
                       analytics: 'app.planning.calendar.month',
+                    },
+                    day: {
+                      path: 'day',
+                      kind: 'app-screen',
+                      analytics: 'app.planning.calendar.day',
                     },
                   },
                 },
@@ -529,21 +548,6 @@ export const routesConfig = {
                   slice: { feature: 'performance', screen: 'performance' },
                   analytics: 'app.planning.performance.view',
                 },
-                myTeam: {
-                  path: 'my-team',
-                  kind: 'app-screen',
-                  slice: { feature: 'planning/my-team', screen: 'my-team' },
-                  analytics: 'app.planning.my-team.view',
-                },
-                myCoaches: {
-                  path: 'my-coaches',
-                  kind: 'app-screen',
-                  slice: {
-                    feature: 'planning/my-coaches',
-                    screen: 'my-coaches',
-                  },
-                  analytics: 'app.planning.my-coaches.view',
-                },
               },
             },
             // ── Rutas legacy SIN slug (compatibilidad de deep-links) ──
@@ -592,16 +596,6 @@ export const routesConfig = {
               path: 'performance',
               kind: 'static',
               analytics: 'app.planning.performance.redirect',
-            },
-            myTeam: {
-              path: 'my-team',
-              kind: 'static',
-              analytics: 'app.planning.my-team.redirect',
-            },
-            myCoaches: {
-              path: 'my-coaches',
-              kind: 'static',
-              analytics: 'app.planning.my-coaches.redirect',
             },
           },
         },
@@ -950,6 +944,12 @@ export const routesConfig = {
           kind: 'marketing',
           analytics: 'landing.pricing.view',
           meta: { sitemap: true, sitemapPriority: 0.9 },
+        },
+        trainingpeaksAlternative: {
+          path: 'trainingpeaks-alternative',
+          kind: 'marketing',
+          analytics: 'landing.trainingpeaks-alternative.view',
+          meta: { sitemap: true, sitemapPriority: 0.8 },
         },
         features: {
           path: 'features',

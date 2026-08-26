@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils/cn';
-import { defaultSportColor } from '@/shared/sports-catalog';
+import { defaultSportColor, isNeutralSportColor } from '@/shared/sports-catalog';
 import { Icon, SportGlyph } from '@/shared/ui';
 import { useState } from 'react';
 import type { ProgrammingDayCell, ProgrammingDayChip } from './programming-view-props';
@@ -34,10 +34,13 @@ function WeekDayColumn({
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    if (e.dataTransfer.types.includes('application/json')) {
-      e.dataTransfer.dropEffect = 'copy';
-    } else {
-      e.dataTransfer.dropEffect = 'move';
+    const types = Array.from(e.dataTransfer.types);
+    if (types.includes('application/json') || types.includes('text/plain')) {
+      if (types.includes('application/json')) {
+        e.dataTransfer.dropEffect = 'copy';
+      } else {
+        e.dataTransfer.dropEffect = 'move';
+      }
     }
     const rect = e.currentTarget.getBoundingClientRect();
     const offsetY = e.clientY - rect.top;
@@ -80,12 +83,14 @@ function WeekDayColumn({
         setIsDragOver(false);
         setDragTarget(null);
 
+        let processed = false;
         try {
           const jsonStr = e.dataTransfer.getData('application/json');
           if (jsonStr) {
             const data = JSON.parse(jsonStr);
             if (data.type === 'library-item' && data.item) {
               onCreateFromTemplate?.(data.item.id, cell.dateISO);
+              processed = true;
               return;
             }
           }
@@ -93,19 +98,29 @@ function WeekDayColumn({
           // ignore
         }
 
-        const eventId = e.dataTransfer.getData('text/plain');
-        if (eventId) {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const offsetY = e.clientY - rect.top;
-          const totalMinutes = Math.max(
-            0,
-            Math.min(23 * 60 + 45, Math.floor((offsetY / hourHeight) * 60)),
-          );
-          const snappedMinutes = Math.round(totalMinutes / 15) * 15;
-          const hoursVal = Math.floor(snappedMinutes / 60);
-          const minsVal = snappedMinutes % 60;
-          const timeString = `${String(hoursVal).padStart(2, '0')}:${String(minsVal).padStart(2, '0')}:00Z`;
-          onMoveEvent?.(eventId, cell.dateISO, timeString);
+        if (processed) return;
+
+        const textData = e.dataTransfer.getData('text/plain');
+        if (textData) {
+          try {
+            const data = JSON.parse(textData);
+            if (data.type === 'library-item' && data.item) {
+              onCreateFromTemplate?.(data.item.id, cell.dateISO);
+              return;
+            }
+          } catch {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const offsetY = e.clientY - rect.top;
+            const totalMinutes = Math.max(
+              0,
+              Math.min(23 * 60 + 45, Math.floor((offsetY / hourHeight) * 60)),
+            );
+            const snappedMinutes = Math.round(totalMinutes / 15) * 15;
+            const hoursVal = Math.floor(snappedMinutes / 60);
+            const minsVal = snappedMinutes % 60;
+            const timeString = `${String(hoursVal).padStart(2, '0')}:${String(minsVal).padStart(2, '0')}:00Z`;
+            onMoveEvent?.(textData, cell.dateISO, timeString);
+          }
         }
       }}
     >
@@ -175,9 +190,10 @@ function VerticalSessionChip({
   isActivitySelected?: boolean;
 }) {
   const isCompleted = chip.status === 'finished';
-  const isDraft = chip.status === 'draft';
+  const isDraft = chip.status === 'planned';
   const isPlayable = chip.status === 'planned' && chip.sourceModule === 'TrainingSession';
-  const sportColor = chip.sportColor || defaultSportColor(chip.sport);
+  const hasValidColor = chip.sportColor && !isNeutralSportColor(chip.sportColor);
+  const sportColor = hasValidColor ? chip.sportColor! : defaultSportColor(chip.sport);
 
   // Si no tiene startAtUtc válido, usamos las 09:00 UTC por defecto.
   const startD = chip.startAtUtc ? new Date(chip.startAtUtc) : new Date();
@@ -304,6 +320,7 @@ function VerticalSessionChip({
 
   return (
     <button
+      type="button"
       key={chip.eventId}
       onClick={(e) => {
         e.stopPropagation();
@@ -329,8 +346,8 @@ function VerticalSessionChip({
         ...chipInlineStyle,
         ...(isActivitySelected
           ? {
-              boxShadow: 'inset 0 0 0 1.5px var(--color-text-strong, #000)',
-              backgroundColor: 'color-mix(in srgb, var(--color-surface-muted) 70%, transparent)',
+              boxShadow: `inset 0 0 0 1.5px color-mix(in srgb, ${chip.sportColor || 'var(--color-primary)'} 50%, transparent)`,
+              backgroundColor: `color-mix(in srgb, ${chip.sportColor || 'var(--color-surface-muted)'} 6%, var(--color-surface))`,
             }
           : {}),
       }}

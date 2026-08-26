@@ -107,7 +107,7 @@ const buttonPrimaryClassName = [
   'h-auto',
   'rounded-[var(--radius-pill)]',
   'bg-[var(--color-primary)]',
-  'text-[var(--color-text-strong)]',
+  'text-[var(--color-on-primary)]',
   'px-[var(--space-button-px)] py-[var(--space-button-py)]',
   'font-[family-name:var(--font-body)]',
   'font-[number:var(--text-button-label-weight)]',
@@ -115,7 +115,7 @@ const buttonPrimaryClassName = [
   'uppercase tracking-wide',
   'shadow-none',
   'inline-flex w-full items-center justify-center',
-  'hover:bg-[var(--color-primary)] hover:opacity-95',
+  'hover:opacity-95',
   'disabled:opacity-50 disabled:cursor-not-allowed',
 ].join(' ');
 

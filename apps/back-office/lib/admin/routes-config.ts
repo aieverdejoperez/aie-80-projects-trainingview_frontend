@@ -173,10 +173,15 @@ export const adminRoutesConfig = {
           path: 'email-communication',
           section: 'platform',
         },
+        push: {
+          path: 'push',
+          section: 'platform',
+        },
         notifications: {
           path: 'notifications',
           section: 'platform',
         },
+
         suscripciones: {
           path: 'suscripciones',
           section: 'finance',
@@ -185,7 +190,15 @@ export const adminRoutesConfig = {
           },
         },
         coupons: { path: 'coupons', section: 'finance' },
-        kyc: { path: 'kyc', section: 'finance' },
+        verification: {
+          path: 'verification',
+          section: 'finance',
+          children: {
+            kyb: { path: 'kyb', section: 'finance' },
+            kyc: { path: 'kyc', section: 'finance' },
+            kybc: { path: 'kybc', section: 'finance' },
+          },
+        },
         tickets: { path: 'tickets', section: 'support' },
         events: { path: 'events', section: 'platform' },
       },

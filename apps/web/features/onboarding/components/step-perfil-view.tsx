@@ -251,9 +251,10 @@ export function StepPerfilView(props: StepPerfilViewProps) {
             className="flex items-center justify-center gap-2 text-center text-xs text-[color:var(--color-text-muted)]"
             data-component-id="CMP-R004.C010-OBR-MandatoryNote"
           >
-            <span className="font-mono text-2xs uppercase tracking-widest text-[color:var(--color-primary-deep)]">
-              ●
-            </span>
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--color-primary-deep)]"
+              aria-hidden="true"
+            />
             {t.perfil.mandatory_note}
           </p>
 

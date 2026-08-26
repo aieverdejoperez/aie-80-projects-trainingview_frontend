@@ -119,6 +119,19 @@ export function PreferencesView({
               </select>
             </Field>
 
+            <Field label={t.field_simplified_vocabulary} htmlFor="pref-vocab">
+              <div className="flex items-center justify-between gap-4 mt-2">
+                <p className="text-sm text-gray-500">{t.simplified_vocabulary_desc}</p>
+                <input
+                  type="checkbox"
+                  id="pref-vocab"
+                  className="toggle"
+                  checked={preferences.use_simplified_vocabulary}
+                  onChange={(e) => onChange('use_simplified_vocabulary', e.target.checked)}
+                />
+              </div>
+            </Field>
+
             <Field label={t.field_units_distance} htmlFor="pref-units-distance">
               <select
                 id="pref-units-distance"

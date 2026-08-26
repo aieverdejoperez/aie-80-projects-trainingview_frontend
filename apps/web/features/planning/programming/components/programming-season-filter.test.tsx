@@ -37,6 +37,7 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('../../seasons/season-store', () => ({
   useOwnedSeasons: () => [SEASON_A, SEASON_B],
+  useSubjectSeasons: () => [SEASON_A, SEASON_B],
   useSeasonsHydrated: () => true,
 }));
 

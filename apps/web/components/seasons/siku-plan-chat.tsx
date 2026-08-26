@@ -71,8 +71,8 @@ function buildPlanSnapshot(): PlanStateSnapshot {
 function messageText(msg: SikuMessage): string {
   if (typeof msg.content === 'string') return msg.content;
   return msg.content
-    .filter((b): b is { type: 'text'; text: string } => b.type === 'text')
-    .map((b) => b.text)
+    .filter((b: any): b is { type: 'text'; text: string } => b.type === 'text')
+    .map((b: any) => b.text)
     .join('');
 }
 
@@ -259,8 +259,8 @@ export function SikuPlanChat() {
           className={cn(
             'fixed right-4 sm:right-6 md:bottom-6 z-[35] flex h-14 w-14 items-center justify-center rounded-full border-[1.5px] border-[color:var(--color-text-strong)] bg-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
             hasSubNav
-              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+              ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
           )}
         >
           <BrandLogo className="h-7 w-7" aria-hidden />
@@ -274,8 +274,8 @@ export function SikuPlanChat() {
           className={cn(
             'fixed right-4 sm:right-6 md:bottom-6 z-[38] flex h-[min(560px,75vh)] w-[min(400px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] shadow-[var(--shadow-lg)]',
             hasSubNav
-              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
+              ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
           )}
         >
           <header className="flex items-center justify-between gap-2 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5">

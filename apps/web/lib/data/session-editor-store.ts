@@ -5,7 +5,7 @@
 // se hace via lib/api/contracts/r012-siku.contract.ts (opcional, post-MSW).
 
 import { create } from 'zustand';
-import { INITIAL_BLOCKS, emptyDraft } from './session-editor-mocks';
+import { emptyDraft } from './session-editor-mocks';
 import type {
   BlockKind,
   ChatMessage,
@@ -44,6 +44,7 @@ interface SessionEditorState {
   setSpecificSport: (id: string) => void;
   setIntensityProfile: (id: string) => void;
   setMaterialProfile: (id: string) => void;
+  setRawText: (text: string) => void;
   /** Bloques. */
   toggleBlockExpanded: (id: string) => void;
   toggleBlockSelected: (id: string) => void;
@@ -53,6 +54,10 @@ interface SessionEditorState {
   /** Renombra un bloque. El título nace del tipo (`BLOCK_KIND_LABEL`) pero no hay por qué
    *  quedarse ahí — "Serie repetida" no dice nada de qué serie es. */
   renameBlock: (id: string, label: string) => void;
+  /** Cambia el TIPO del bloque (Calentamiento/Bloque principal/…) — antes solo se elegía
+   *  al crearlo y no había forma de corregirlo. Si el label seguía siendo el por defecto
+   *  del tipo viejo, se actualiza al del nuevo; un label ya personalizado se respeta. */
+  changeBlockKind: (id: string, kind: BlockKind) => void;
   removeBlock: (id: string) => void;
   moveBlock: (id: string, dir: -1 | 1) => void;
   duplicateBlock: (id: string) => void;
@@ -175,6 +180,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
   setSpecificSport: (specificSportId) => set((s) => withDirty(s, { specificSportId })),
   setIntensityProfile: (intensityProfileId) => set((s) => withDirty(s, { intensityProfileId })),
   setMaterialProfile: (materialProfileId) => set((s) => withDirty(s, { materialProfileId })),
+  setRawText: (rawText) => set((s) => withDirty(s, { rawText })),
 
   toggleBlockExpanded: (id) =>
     set((s) => ({
@@ -234,6 +240,21 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       }),
     ),
 
+  changeBlockKind: (id, kind) =>
+    set((s) =>
+      withDirty(s, {
+        blocks: s.draft.blocks.map((b) => {
+          if (b.id !== id) return b;
+          const labelEraElPorDefecto = b.label === BLOCK_KIND_LABEL[b.kind];
+          return {
+            ...b,
+            kind,
+            label: labelEraElPorDefecto ? BLOCK_KIND_LABEL[kind] : b.label,
+          };
+        }),
+      }),
+    ),
+
   removeBlock: (id) =>
     set((s) => withDirty(s, { blocks: s.draft.blocks.filter((b) => b.id !== id) })),
 
@@ -273,7 +294,7 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
       return withDirty(s, { blocks });
     }),
 
-  resetBlocks: () => set((s) => withDirty(s, { blocks: [...INITIAL_BLOCKS] })),
+  resetBlocks: () => set((s) => withDirty(s, { blocks: [] })),
 
   updateNodeField: (blockId, nodeId, patch) =>
     set((s) => {

@@ -33,7 +33,7 @@ export function AdminSidebarNav() {
         className="mb-3 flex min-w-0 flex-col gap-0.5 px-1 pb-3"
       >
         <BrandLockup />
-        <span className="font-mono text-[length:var(--text-2xs)] font-bold uppercase tracking-[0.18em] text-[color:var(--color-accent)]">
+        <span className="font-mono text-[length:var(--text-2xs)] font-bold uppercase tracking-[0.18em] text-black text-center w-full">
           BACKOFFICE
         </span>
       </Link>

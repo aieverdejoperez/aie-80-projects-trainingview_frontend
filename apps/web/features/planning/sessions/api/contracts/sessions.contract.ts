@@ -87,7 +87,7 @@ export type {
 // ─── Enums del dominio sesión ──────────────────────────────────────
 /** Estados canónicos del glosario (prescriptivo). `planned` no existe en el dominio. */
 export const SessionStatusSchema = z.enum([
-  'draft',
+  'planned',
   'assigned',
   'scheduled',
   'finished',
@@ -101,7 +101,7 @@ export type SessionStatus = z.infer<typeof SessionStatusSchema>;
  * actividad ejecutada: pedir cualquiera de los dos responde 409
  * invalid_status_transition.
  */
-export const SessionTransitionStatusSchema = z.enum(['draft', 'scheduled', 'skipped']);
+export const SessionTransitionStatusSchema = z.enum(['planned', 'scheduled', 'skipped']);
 export type SessionTransitionStatus = z.infer<typeof SessionTransitionStatusSchema>;
 
 export const BlockKindSchema = z.enum(['warmup', 'mainset', 'block', 'cooldown', 'rest', 'notes']);
@@ -247,7 +247,7 @@ export const TrainingSessionSchema = z
     title: z.string().optional(),
     blocks: z.array(SessionBlockSchema).default([]),
     chat: z.array(ChatMessageSchema).default([]),
-    status: SessionStatusSchema.default('draft'),
+    status: SessionStatusSchema.default('planned'),
     /** Cambios sin guardar. */
     dirty: z.boolean().default(false),
   })

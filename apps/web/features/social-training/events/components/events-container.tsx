@@ -29,7 +29,7 @@ export function EventsContainer() {
 
   return (
     <EventsView
-      events={data?.events ?? []}
+      events={data?.items ?? []}
       loading={isPending}
       error={isError}
       pendingId={pendingId}

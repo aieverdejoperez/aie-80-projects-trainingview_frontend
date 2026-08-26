@@ -21,7 +21,7 @@ import type { ActivityVisibilityResponse } from '../api/contracts/activity-visib
 export type ProgrammingApiSync = 'loading' | 'ready' | 'error';
 
 /** Tabs de vista de la cabecera (Programación | Semana | Mes). */
-export type ProgrammingViewTab = 'schedule' | 'week' | 'month';
+export type ProgrammingViewTab = 'schedule' | 'week' | 'month' | 'day';
 
 // PICTOGRAMA DE DEPORTE — por qué aquí ya no hay una lista propia.
 //
@@ -79,7 +79,7 @@ export interface ProgrammingDayChip {
   /** Duración en minutos (necesaria para la altura en la vista semanal). */
   durationMin: number;
   /** Estado de la sesión (planned | completed | skipped | draft). */
-  status?: 'planned' | 'finished' | 'skipped' | 'draft';
+  status?: 'planned' | 'scheduled' | 'finished' | 'skipped';
 }
 
 /**
@@ -201,7 +201,7 @@ export interface ProgrammingDaySessionVM {
   /** Hora de inicio "HH:mm". */
   timeLabel: string;
   /** Estado de la sesión (planned | completed | skipped | draft). */
-  status?: 'planned' | 'finished' | 'skipped' | 'draft';
+  status?: 'planned' | 'scheduled' | 'finished' | 'skipped';
   /** Si true, muestra el botón de play para iniciar/programar la sesión. */
   isPlayable?: boolean;
 }
@@ -269,9 +269,11 @@ export interface ProgrammingViewProps {
   /** Detalle del día seleccionado (null mientras carga / sin selección). */
   dayDetail: ProgrammingDayDetailVM | null;
 
-  /** Estado del fetch de los contratos (MSW en dev, backend real con flag). */
+  /** Estado de sincronización del board en cliente. */
   apiSync: ProgrammingApiSync;
-  /** True mientras el detalle del día está en vuelo. */
+  /** Indica si hay operaciones de guardado (ej. mover/arrastrar) en background. */
+  isSyncing?: boolean;
+  /** True si el detalle del día aún no tiene eventos porque está cargando el rango. */
   dayLoading: boolean;
   /** Nº total de eventos devueltos por el contrato. */
   apiEventCount: number;
@@ -284,7 +286,6 @@ export interface ProgrammingViewProps {
   /** Cambia el tab de vista (Programación | Semana | Mes). */
   onChangeTab: (tab: ProgrammingViewTab) => void;
   /** Abre/togglea el filtro de deporte (estado local hasta que haya backend). */
-  onToggleSportFilter: () => void;
   /** Selecciona un día de la grid (alimenta el sidebar). */
   onSelectDay: (dateISO: string) => void;
   /** Abre el detalle de una sesión del sidebar. */
@@ -313,6 +314,12 @@ export interface ProgrammingViewProps {
   // biome-ignore format: TypeScript import() type does not support trailing comma
   openedSessionPlan?: import('../api/contracts/programming-view.contract').ProgrammingEvent['sessionPlan'];
   onCloseSession?: () => void;
+  onDeleteEvent?: (eventId: string) => void;
+  onDuplicateEvent?: (eventId: string) => void;
+  /**
+   * Slot para incrustar el asistente de IA sin que el tablero conozca su implementación
+   */
+  aiAssistantSlot?: React.ReactNode;
   sikuSlot?: React.ReactNode;
   librarySlot?: React.ReactNode;
 }

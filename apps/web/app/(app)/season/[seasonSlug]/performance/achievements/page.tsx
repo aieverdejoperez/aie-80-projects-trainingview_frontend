@@ -21,7 +21,11 @@ export default function AchievementsPage() {
       {isLoading || !data ? (
         <AutoSkeleton variant="card" lines={3} />
       ) : (
-        <AchievementsTab achievements={data.achievements} />
+        <AchievementsTab
+          achievements={data.achievements}
+          streakDays={data.streakDays}
+          streakBest={data.streakBest}
+        />
       )}
     </div>
   );

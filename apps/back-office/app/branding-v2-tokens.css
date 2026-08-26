@@ -43,6 +43,9 @@
 
   /* Primary (accent / CTA) */
   --brand-v2-color-primary: var(--color-primary);
+  /* Texto sobre superficie primary (CTA). --color-primary es #171717 y
+     --color-text-strong es #1a1c1d: usarlos juntos deja el label invisible. */
+  --brand-v2-color-text-on-primary: var(--color-on-primary);
 
   /* Text */
   --brand-v2-color-text-primary: var(--color-text-strong);

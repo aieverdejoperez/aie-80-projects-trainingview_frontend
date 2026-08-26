@@ -73,6 +73,7 @@ import {
   setSeasonStatus,
   updateSeason,
 } from '../contracts/season-actions.contract';
+import { checkSeasonBySuffix, requestSeasonAccess } from '../contracts/season-actions.contract';
 import {
   type SeasonCreateRequest,
   type SeasonCreateResponse,
@@ -222,6 +223,25 @@ export function useUpdateSeasonMutation(options: UseSeasonActionOptions = {}) {
       void queryClient.invalidateQueries({
         queryKey: activePlanKeyPrefix(data.id),
       });
+      options.onSuccess?.();
+    },
+    onError: options.onError,
+  });
+}
+
+export function useCheckSeasonSuffixQuery(suffix: string | null) {
+  return useQuery({
+    queryKey: ['season', 'check-suffix', suffix],
+    queryFn: () => checkSeasonBySuffix(suffix!),
+    enabled: Boolean(suffix),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useRequestSeasonAccessMutation(options: UseSeasonActionOptions = {}) {
+  return useMutation({
+    mutationFn: (id: string) => requestSeasonAccess(id),
+    onSuccess: () => {
       options.onSuccess?.();
     },
     onError: options.onError,

@@ -44,4 +44,3 @@ if (existsSync(target)) {
 }
 
 copyFileSync(example, target);
-console.log('[ensure-env-local] .env.local creado desde .env.example (MSW + mock auth activos).');

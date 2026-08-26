@@ -303,11 +303,18 @@ export function NewSessionModal({
   const [selectedTipo, setSelectedTipo] = useState<string>('deporte');
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string | null>(null);
 
+  // TERCERA via por la que se colaba «running» sin que nadie lo eligiera. Aqui ponia
+  // `initialActivity?.type ?? 'running'` y, si eso no casaba, `disciplines[0]`. Asi que
+  // `selectedDiscipline` NUNCA era null: aunque el usuario no hubiera tocado el selector,
+  // el modal ya tenia una disciplina puesta y «Crear sesion» creaba con ella.
+  //
+  // Ahora el respaldo solo existe cuando el modal se abre DESDE un evento que ya tiene
+  // tipo. Sin eso vale null, que es lo honesto: todavia no se ha elegido.
   const defaultDiscipline = useMemo(() => {
-    const targetType = initialActivity?.type ?? 'running';
+    const targetType = initialActivity?.type;
+    if (!targetType) return null;
     return (
       disciplines.find((d: SportDiscipline) => disciplineActivityType(d.code) === targetType) ??
-      disciplines[0] ??
       null
     );
   }, [disciplines, initialActivity]);
@@ -330,22 +337,32 @@ export function NewSessionModal({
       setZone(null);
       setDescription('');
       setSelectedTipo('deporte');
-      const targetType = initialActivity?.type ?? 'running';
-      const initialMatch = disciplines.find(
-        (d: SportDiscipline) => disciplineActivityType(d.code) === targetType,
-      );
-      setSelectedDisciplineId(initialMatch?.id ?? disciplines[0]?.id ?? null);
+      // NO se preselecciona deporte cuando el usuario no ha pedido ninguno.
+      //
+      // Aqui habia `initialActivity?.type ?? 'running'`, asi que abrir el modal en blanco
+      // dejaba «Running / Carrera» ya elegido. Quien solo queria crear una sesion y pulsaba
+      // «Crear sesion» se llevaba una de CARRERA sin haber tocado el selector, y sin
+      // enterarse. Con `initialActivity` (se abre desde un evento existente) si tiene
+      // sentido heredar su tipo: ahi el usuario ya eligio, antes.
+      const targetType = initialActivity?.type ?? null;
+      const initialMatch = targetType
+        ? disciplines.find((d: SportDiscipline) => disciplineActivityType(d.code) === targetType)
+        : undefined;
+      setSelectedDisciplineId(initialMatch?.id ?? null);
       setSubmitError(null);
     }
   }, [open, initialDate, initialActivity, disciplines]);
 
+  // Segundo intento de resolver la disciplina: el catalogo llega despues de abrir el
+  // modal, asi que el efecto de arriba puede no haber tenido con que trabajar. Mismo
+  // criterio: solo se resuelve si `initialActivity` dice de que tipo es. Sin eso, se deja
+  // vacio y elige el usuario.
   useEffect(() => {
-    if (open && !selectedDisciplineId && disciplines.length > 0) {
-      const targetType = initialActivity?.type ?? 'running';
+    if (open && !selectedDisciplineId && disciplines.length > 0 && initialActivity?.type) {
       const match = disciplines.find(
-        (d: SportDiscipline) => disciplineActivityType(d.code) === targetType,
+        (d: SportDiscipline) => disciplineActivityType(d.code) === initialActivity.type,
       );
-      setSelectedDisciplineId(match?.id ?? disciplines[0]?.id ?? null);
+      if (match) setSelectedDisciplineId(match.id);
     }
   }, [open, selectedDisciplineId, disciplines, initialActivity]);
 
@@ -463,10 +480,16 @@ export function NewSessionModal({
       hiking: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c08',
     };
 
+    // El `?? '…4c03'` que habia aqui era el UUID de RUNNING: sin disciplina elegida se
+    // creaba una sesion de carrera en el calendario del atleta, en silencio. Ahora no se
+    // adivina: si no hay disciplina, no se crea y se dice por que.
     const effectiveDisciplineId =
-      selectedDiscipline?.id ??
-      CANONICAL_DISCIPLINE_UUIDS[selectedSport] ??
-      '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03';
+      selectedDiscipline?.id ?? CANONICAL_DISCIPLINE_UUIDS[selectedSport] ?? null;
+
+    if (!effectiveDisciplineId) {
+      setSubmitError('Elige el deporte y su modalidad antes de crear la sesión.');
+      return;
+    }
 
     submittingRef.current = true;
     setSubmitError(null);
@@ -477,7 +500,10 @@ export function NewSessionModal({
         time: START_HOUR_UTC,
         seasonId,
         ...(subject.kind === 'athlete' ? { athleteId: subject.id } : {}),
-        sportId: disciplineActivityType(selectedDiscipline?.code ?? selectedSport) ?? 'running',
+        // Sin `?? 'running'`: llegados aqui la disciplina esta elegida, asi que su tipo
+        // sale de ella. Si `disciplineActivityType` no supiera traducirla, es un hueco del
+        // catalogo que hay que ver, no algo que tapar poniendo carrera.
+        sportId: disciplineActivityType(selectedDiscipline?.code ?? selectedSport),
         title: input.title,
       });
 
@@ -623,6 +649,7 @@ export function NewSessionModal({
               onCancel={onClose}
               onCreateBlank={handleCreateBlank}
               isSaving={isSaving}
+              puedeCrear={selectedTipo === 'deporte' && Boolean(selectedDiscipline)}
             />
           ) : (
             <FormStep
@@ -665,6 +692,7 @@ function BrowseStep({
   onCancel,
   onCreateBlank,
   isSaving,
+  puedeCrear,
 }: {
   selectedTipo: string;
   setSelectedTipo: (t: string) => void;
@@ -684,6 +712,8 @@ function BrowseStep({
   onCancel: () => void;
   onCreateBlank: () => void;
   isSaving?: boolean;
+  /** Falso mientras no haya deporte y modalidad: sin eso no se puede crear nada. */
+  puedeCrear: boolean;
 }) {
   const [filterState, setFilterState] = useState<string>('mine');
   const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
@@ -827,6 +857,9 @@ function BrowseStep({
                     }
                   }}
                   disabled={isSaving}
+                  // La seleccion no puede ir solo en el color: sin esto un lector de
+                  // pantalla no distingue el deporte elegido de los otros siete.
+                  aria-pressed={isSelected}
                   className={cn(
                     'flex h-[44px] items-center gap-2.5 rounded-[12px] border-2 px-2.5 transition-colors duration-150 ease-out outline-none text-left',
                     isSelected
@@ -946,8 +979,9 @@ function BrowseStep({
         <button
           type="button"
           onClick={onCreateBlank}
-          disabled={isSaving}
-          className="flex h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#CCFF00] px-6 text-xs font-black text-[#1A1C1D] shadow-xs transition-all hover:bg-[#b8e600] disabled:opacity-50"
+          disabled={isSaving || !puedeCrear}
+          title={puedeCrear ? undefined : 'Elige antes el deporte y su modalidad'}
+          className="flex h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#CCFF00] px-6 text-xs font-black text-[#1A1C1D] shadow-xs transition-all hover:bg-[#b8e600] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus size={16} strokeWidth={3} />
           Crear sesión
@@ -1277,6 +1311,7 @@ function ModalityPicker({
                 type="button"
                 onClick={() => onSelectDiscipline(modality.id)}
                 disabled={disabled}
+                aria-pressed={isSelected}
                 className={cn(
                   'group flex h-11 items-center gap-2 overflow-hidden rounded-xl border px-3 py-1.5 transition outline-none disabled:opacity-50 disabled:cursor-not-allowed text-left',
                   isSelected

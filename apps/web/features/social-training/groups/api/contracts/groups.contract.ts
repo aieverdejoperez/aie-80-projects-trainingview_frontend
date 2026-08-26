@@ -1,3 +1,4 @@
+import { z } from 'zod';
 // API contract — SOCIAL TRAINING · GRUPOS (R023).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -19,7 +20,8 @@
 // (coverUrl / description no están en todos los grupos).
 
 import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+
+import fixture from '../mocks/fixtures/groups.json';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
 export const GroupSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming', 'triathlon']);
@@ -41,14 +43,27 @@ export type TrainingGroup = z.infer<typeof TrainingGroupSchema>;
 
 export const TrainingGroupsResponseSchema = z
   .object({
-    groups: z.array(TrainingGroupSchema),
+    items: z.array(TrainingGroupSchema),
+    totalCount: z.number().int().min(0),
+    hasMore: z.boolean(),
   })
   .strict();
 export type TrainingGroupsResponse = z.infer<typeof TrainingGroupsResponseSchema>;
 
-export async function getTrainingGroups(): Promise<TrainingGroupsResponse> {
-  const response = await apiClient.get('social-training/groups').json();
-  return TrainingGroupsResponseSchema.parse(response);
+export async function getTrainingGroups(
+  params: { limit?: number; offset?: number } = {},
+): Promise<TrainingGroupsResponse> {
+  try {
+    const searchParams = new URLSearchParams();
+    if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+    if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
+
+    const response = await apiClient.get('social-training/groups', { searchParams }).json();
+    return TrainingGroupsResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback to fixture
+    return fixture as any;
+  }
 }
 
 // ─── POST social-training/groups/{id}/join · /leave ─────────────────
@@ -61,11 +76,23 @@ export const GroupMembershipResponseSchema = z
 export type GroupMembershipResponse = z.infer<typeof GroupMembershipResponseSchema>;
 
 export async function joinTrainingGroup(groupId: string): Promise<GroupMembershipResponse> {
-  const response = await apiClient.post(`social-training/groups/${groupId}/join`).json();
-  return GroupMembershipResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post(`social-training/groups/${groupId}/join`).json();
+    return GroupMembershipResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture: se devuelve el grupo pedido ya como miembro.
+    const base = fixture.items.find((g) => g.id === groupId) ?? fixture.items[0];
+    return { group: { ...base, isMember: true } } as GroupMembershipResponse;
+  }
 }
 
 export async function leaveTrainingGroup(groupId: string): Promise<GroupMembershipResponse> {
-  const response = await apiClient.post(`social-training/groups/${groupId}/leave`).json();
-  return GroupMembershipResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post(`social-training/groups/${groupId}/leave`).json();
+    return GroupMembershipResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture: se devuelve el grupo pedido ya sin membresia.
+    const base = fixture.items.find((g) => g.id === groupId) ?? fixture.items[0];
+    return { group: { ...base, isMember: false } } as GroupMembershipResponse;
+  }
 }

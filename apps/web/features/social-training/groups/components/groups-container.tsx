@@ -35,7 +35,7 @@ export function GroupsContainer() {
 
   return (
     <GroupsView
-      groups={data?.groups ?? []}
+      groups={data?.items ?? []}
       loading={isPending}
       error={isError}
       pendingId={pendingId}

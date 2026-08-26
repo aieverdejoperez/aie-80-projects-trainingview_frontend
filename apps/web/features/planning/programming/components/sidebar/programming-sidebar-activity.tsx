@@ -1,4 +1,4 @@
-import { Button, SportGlyph, Text } from '@/shared/ui';
+import { Button, Icon, SportGlyph, Text } from '@/shared/ui';
 import type { ActivityVisibilityResponse } from '../../api/contracts/activity-visibility.contract';
 import { ActivityVisibilityControl } from '../activity-visibility-control';
 import type { ProgrammingDaySessionVM } from '../programming-view-props';
@@ -29,31 +29,46 @@ export function ProgrammingSidebarActivity({
 }: ProgrammingSidebarActivityProps) {
   return (
     <div className="flex flex-col gap-6 p-2">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <span
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
-            style={{
-              backgroundColor: selectedSessionDetail.sportColor || 'var(--color-surface-muted)',
-            }}
-          >
-            <SportGlyph
-              name={selectedSessionDetail.sport ?? undefined}
-              size={20}
-              className="text-white"
-            />
-          </span>
-          <div className="flex flex-col min-w-0">
-            <Text className="text-sm font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
-              {selectedSessionDetail.title}
-            </Text>
-            <Text tone="faint" className="text-xs font-medium truncate">
-              {selectedSessionDetail.metaLabel}
-            </Text>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
+              style={{
+                backgroundColor: selectedSessionDetail.sportColor || 'var(--color-surface-muted)',
+              }}
+            >
+              <SportGlyph
+                name={selectedSessionDetail.sport ?? undefined}
+                size={20}
+                className="text-white"
+              />
+            </span>
+            <div className="flex flex-col min-w-0">
+              <Text className="text-sm font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
+                {selectedSessionDetail.title}
+              </Text>
+              <Text tone="faint" className="text-xs font-medium truncate">
+                {selectedSessionDetail.metaLabel}
+              </Text>
+            </div>
+          </div>
+          <div className="flex items-start gap-2 shrink-0">
+            {onSelectActivity && (
+              <button
+                type="button"
+                onClick={() => onSelectActivity(null)}
+                className="flex size-7 items-center justify-center rounded-full text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors cursor-pointer"
+                title="Cerrar"
+              >
+                <Icon name="close" size={14} />
+              </button>
+            )}
           </div>
         </div>
+
         {onChangeActivityVisibility && (
-          <div className="shrink-0 mt-0.5">
+          <div className="flex justify-end pr-1">
             <ActivityVisibilityControl
               visibility={activityVisibility}
               loading={activityVisibilityLoading}

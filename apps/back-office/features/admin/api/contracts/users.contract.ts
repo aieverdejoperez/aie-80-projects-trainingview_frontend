@@ -72,20 +72,20 @@ export type AdminUserListRequest = z.infer<typeof AdminUserListRequestSchema>;
 export const AdminUserListItemSchema = z
   .object({
     id: z.string().uuid(),
-    email: z.string().email(),
+    email: z.string(),
     name: z.string(),
-    avatarUrl: z.string().url().nullable(),
+    avatarUrl: z.string().nullable(),
     roles: z.array(z.string()),
     plan: z.string(),
-    country: z.string().length(2),
+    country: z.string(),
     isActive: z.boolean(),
     hasActiveSession: z.boolean(),
     is2faEnabled: z.boolean(),
     kycStatus: AdminUserKycFilterSchema,
-    lastLoginAt: z.string().datetime().nullable(),
-    createdAt: z.string().datetime(),
+    lastLoginAt: z.string().nullable(),
+    createdAt: z.string(),
   })
-  .strict();
+  .passthrough();
 export type AdminUserListItem = z.infer<typeof AdminUserListItemSchema>;
 
 export const AdminUserListResponseSchema = z
@@ -94,7 +94,7 @@ export const AdminUserListResponseSchema = z
     nextCursor: z.string().nullable(),
     totalCount: z.number().int().nonnegative(),
   })
-  .strict();
+  .passthrough();
 export type AdminUserListResponse = z.infer<typeof AdminUserListResponseSchema>;
 
 // ─── Shape REAL del backend (UserCatalogView[]) ──────────────────
@@ -108,13 +108,13 @@ export const BackofficeUserAssignmentSchema = z
     isVerified: z.boolean(),
     isActive: z.boolean(),
   })
-  .strict();
+  .passthrough();
 export type BackofficeUserAssignment = z.infer<typeof BackofficeUserAssignmentSchema>;
 
 export const BackofficeUserCatalogItemSchema = z
   .object({
     userId: z.string().uuid(),
-    email: z.string().email(),
+    email: z.string(),
     username: z.string(),
     /** Nombre del enum AccountStatus del backend: Active | PendingEmailVerification | PendingDeletion. */
     accountStatus: z.string(),
@@ -127,9 +127,11 @@ export const BackofficeUserCatalogItemSchema = z
      *  sessions/auth o audit `login`). `.nullish()` → el real, que aún no la envía,
      *  parsea OK; el mock la rellena. */
     lastLoginAt: z.string().nullish(),
+    externalId: z.string().nullish(),
+    kycStatus: z.string().nullish(),
     assignments: z.array(BackofficeUserAssignmentSchema),
   })
-  .strict();
+  .passthrough();
 export type BackofficeUserCatalogItem = z.infer<typeof BackofficeUserCatalogItemSchema>;
 
 /** La respuesta real es un array directo (sin metadatos de paginación). */
@@ -149,6 +151,15 @@ function activeRoles(assignments: BackofficeUserAssignment[]): string[] {
     .filter((assignment) => assignment.isActive)
     .map((assignment) => assignment.roleCode)
     .filter((roleCode) => roleCode && roleCode !== 'default');
+}
+
+function mapKycStatus(status?: string | null): AdminUserListItem['kycStatus'] {
+  if (!status) return 'na';
+  const normalized = status.toLowerCase();
+  if (normalized === 'verified') return 'verified';
+  if (normalized === 'pending') return 'pending';
+  if (normalized === 'rejected') return 'rejected';
+  return 'na';
 }
 
 /** Proyecta la shape lean del backend al view-model rico de la tabla, degradando
@@ -171,7 +182,7 @@ function mapCatalogToListItem(u: BackofficeUserCatalogItem): AdminUserListItem {
     // expone, degradamos a false hasta que TV-772 añada el dato al listado.
     hasActiveSession: u.hasActiveSession ?? false,
     is2faEnabled: false, // backend no lo provee aún
-    kycStatus: 'na', // backend no lo provee aún
+    kycStatus: mapKycStatus(u.kycStatus),
     lastLoginAt: u.lastLoginAt ?? null, // FE-first; null hasta que backend la envíe
     createdAt: u.createdAt,
   };
@@ -326,6 +337,29 @@ export async function adminUserForce2FAReset(id: string): Promise<void> {
   );
 }
 
+export const AdminUserPasswordResetRequestSchema = z
+  .object({
+    newPassword: z.string().min(8),
+    reason: z.string().min(10).max(500),
+  })
+  .strict();
+
+export async function adminUserForcePasswordReset(
+  id: string,
+  payload: { newPassword: string; reason: string },
+): Promise<void> {
+  const parsed = AdminUserPasswordResetRequestSchema.parse(payload);
+  const response = await apiClient.post(`backoffice/users/${id}/password/reset`, {
+    json: parsed,
+    throwHttpErrors: false,
+  });
+  await ensureMutationSucceeded(
+    response,
+    'No se pudo cambiar la contraseña del usuario.',
+    'No tienes permisos para cambiar la contraseña de este usuario.',
+  );
+}
+
 export async function adminUserForceLogout(id: string): Promise<void> {
   const response = await apiClient.post(`backoffice/users/${id}/force-logout`, {
     throwHttpErrors: false,
@@ -395,6 +429,53 @@ export async function adminUserBroadcastEmail(
   }
 
   return AdminUserBroadcastEmailResponseSchema.parse(payload);
+}
+
+export const AdminUserBroadcastPushRequestSchema = z
+  .object({
+    title: z.string().min(1).max(140),
+    body: z.string().min(1),
+    url: z.string().optional(),
+    scope: z.enum(['all', 'selected']),
+    method: z.enum(['pwa', 'inbox', 'toast']),
+    user_ids: z.array(z.string().uuid()).optional(),
+  })
+  .strict();
+
+export const AdminUserBroadcastPushResponseSchema = z
+  .object({
+    ok: z.boolean(),
+    scope: z.enum(['all', 'selected', 'invalid']),
+    requestedCount: z.number().int().nonnegative(),
+    deliveredCount: z.number().int().nonnegative(),
+    skippedCount: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export type AdminUserBroadcastPushResponse = z.infer<typeof AdminUserBroadcastPushResponseSchema>;
+
+export async function adminUserBroadcastPush(
+  body: z.infer<typeof AdminUserBroadcastPushRequestSchema>,
+): Promise<AdminUserBroadcastPushResponse> {
+  const response = await apiClient.post('backoffice/users/bulk/broadcast-push', {
+    json: AdminUserBroadcastPushRequestSchema.parse(body),
+    throwHttpErrors: false,
+  });
+  const payload = (await response.json().catch(() => undefined)) as
+    | { errorMessage?: string }
+    | undefined;
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 403
+        ? 'No tienes permisos para enviar este broadcast de notificaciones push.'
+        : typeof payload?.errorMessage === 'string' && payload.errorMessage.trim()
+          ? payload.errorMessage
+          : 'No se pudo enviar el broadcast de notificaciones push.',
+    );
+  }
+
+  return AdminUserBroadcastPushResponseSchema.parse(payload);
 }
 
 export const AdminUserExportRgpdResponseSchema = z
@@ -479,6 +560,49 @@ export async function adminUserRevokeRole(
     'No tienes permisos para revocar roles de este usuario.',
   ).then(() => response.json());
   return UserRoleAssignmentSchema.parse(payload);
+}
+export const AdminPushBroadcastHistoryItemSchema = z
+  .object({
+    id: z.string().uuid(),
+    title: z.string(),
+    body: z.string(),
+    channel: z.string(),
+    scope: z.string(),
+    estimatedRecipients: z.number().int().nonnegative(),
+    deliveredCount: z.number().int().nonnegative(),
+    readCount: z.number().int().nonnegative(),
+    clickCount: z.number().int().nonnegative(),
+    createdAt: z.string(),
+  })
+  .passthrough();
+export type AdminPushBroadcastHistoryItem = z.infer<typeof AdminPushBroadcastHistoryItemSchema>;
+
+export const AdminPushBroadcastHistoryResponseSchema = z
+  .object({
+    items: z.array(AdminPushBroadcastHistoryItemSchema),
+    totalCount: z.number().int().nonnegative(),
+  })
+  .passthrough();
+export type AdminPushBroadcastHistoryResponse = z.infer<
+  typeof AdminPushBroadcastHistoryResponseSchema
+>;
+
+export async function fetchAdminPushBroadcastHistory(
+  skip = 0,
+  take = 50,
+): Promise<AdminPushBroadcastHistoryResponse> {
+  const response = await apiClient.get(
+    `backoffice/notifications/push/history?skip=${skip}&take=${take}`,
+    {
+      throwHttpErrors: false,
+    },
+  );
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudo cargar el historial de notificaciones.',
+    'No tienes permisos para ver el historial.',
+  );
+  return AdminPushBroadcastHistoryResponseSchema.parse(payload);
 }
 
 // ─── Bulk ────────────────────────────────────────────────────────

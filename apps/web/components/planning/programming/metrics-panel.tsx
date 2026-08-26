@@ -115,7 +115,7 @@ export function MetricsPanel() {
             <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
               Calorías quemadas
             </span>
-            <span className="flex items-center gap-1 rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 font-mono text-2xs font-semibold text-[color:var(--color-accent)]">
+            <span className="flex items-center gap-1 rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 font-mono text-2xs font-semibold text-[color:var(--color-olive)]">
               <TrendingUp size={10} strokeWidth={2.5} />
               +5.3%
             </span>
@@ -200,7 +200,7 @@ export function MetricsPanel() {
             <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">
               Progreso temporada
             </span>
-            <span className="rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 font-mono text-2xs font-semibold text-[color:var(--color-accent)]">
+            <span className="rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 font-mono text-2xs font-semibold text-[color:var(--color-olive)]">
               En ritmo
             </span>
           </header>

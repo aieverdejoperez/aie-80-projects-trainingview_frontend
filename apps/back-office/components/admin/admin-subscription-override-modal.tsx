@@ -161,7 +161,7 @@ export function AdminSubscriptionOverrideModal({
 
             <label className="flex flex-col gap-1.5">
               <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-muted)]">
-                Cupón (opcional)
+                Licencia (opcional)
               </span>
               <input
                 type="text"

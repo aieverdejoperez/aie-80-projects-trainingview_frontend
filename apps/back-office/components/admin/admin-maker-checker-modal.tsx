@@ -115,7 +115,7 @@ export function AdminMakerCheckerModal({
 
           <div className="my-4 flex flex-col gap-3">
             <div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-2">
-              <div className="mb-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-primary)]">
+              <div className="mb-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-olive)]">
                 Maker-checker · 4-eyes principle
               </div>
               <p className="text-[11.5px] text-[color:var(--color-text-muted)]">

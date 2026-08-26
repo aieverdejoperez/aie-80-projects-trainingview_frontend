@@ -574,7 +574,7 @@ function InvoiceDocument({
             592 para cuatro. Es decir, «Pagada» quedaría SIEMPRE fuera de vista, a cualquier
             tamaño de pantalla y sin barra de scroll que lo avise. La banda desliza a
             propósito cuando lo estrecho es la ventana; esto es otra cosa. */}
-        <dl className="mt-4 grid grid-cols-4 gap-2 border-y border-[color:var(--color-border-soft)] py-3">
+        <dl className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 border-y border-[color:var(--color-border-soft)] py-3">
           <DateCell label={t.issued_on} value={formatDate(detail.issuedAtUtc)} />
           <DateCell label={t.due_on} value={formatDate(detail.dueAtUtc)} />
           <DateCell
@@ -588,51 +588,53 @@ function InvoiceDocument({
         </dl>
 
         {/* Líneas */}
-        <table className="mt-4 w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-[color:var(--color-border)] font-mono text-3xs font-bold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
-              <th scope="col" className="py-2 font-bold">
-                {t.line_concept}
-              </th>
-              <th scope="col" className="py-2 text-right font-bold">
-                {t.line_qty}
-              </th>
-              <th scope="col" className="py-2 text-right font-bold">
-                {t.line_unit}
-              </th>
-              <th scope="col" className="py-2 text-right font-bold">
-                {t.line_vat}
-              </th>
-              <th scope="col" className="py-2 text-right font-bold">
-                {t.line_subtotal}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {detail.lines.map((line) => (
-              <tr key={line.id} className="border-b border-[color:var(--color-border-soft)]">
-                <td className="py-2 pr-2 text-xs text-[color:var(--color-text-strong)]">
-                  {line.description}
-                </td>
-                <td className="py-2 text-right text-xs tabular-nums text-[color:var(--color-text-muted)]">
-                  {line.quantity.toLocaleString('es-ES')}
-                </td>
-                <td className="py-2 pl-2 text-right text-xs tabular-nums text-[color:var(--color-text-muted)]">
-                  {formatMoney(line.unitPriceCents, currency)}
-                </td>
-                <td className="py-2 pl-2 text-right text-xs tabular-nums text-[color:var(--color-text-muted)]">
-                  {`${line.vatRate} %`}
-                </td>
-                <td className="py-2 pl-2 text-right text-xs font-bold tabular-nums text-[color:var(--color-text-strong)]">
-                  {formatMoney(line.subtotalCents, currency)}
-                </td>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[400px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[color:var(--color-border)] font-mono text-3xs font-bold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+                <th scope="col" className="py-2 font-bold">
+                  {t.line_concept}
+                </th>
+                <th scope="col" className="py-2 text-right font-bold">
+                  {t.line_qty}
+                </th>
+                <th scope="col" className="py-2 text-right font-bold">
+                  {t.line_unit}
+                </th>
+                <th scope="col" className="py-2 text-right font-bold">
+                  {t.line_vat}
+                </th>
+                <th scope="col" className="py-2 text-right font-bold">
+                  {t.line_subtotal}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {detail.lines.map((line) => (
+                <tr key={line.id} className="border-b border-[color:var(--color-border-soft)]">
+                  <td className="py-2 pr-2 text-xs text-[color:var(--color-text-strong)]">
+                    {line.description}
+                  </td>
+                  <td className="py-2 text-right text-xs tabular-nums text-[color:var(--color-text-muted)]">
+                    {line.quantity.toLocaleString('es-ES')}
+                  </td>
+                  <td className="py-2 pl-2 text-right text-xs tabular-nums text-[color:var(--color-text-muted)]">
+                    {formatMoney(line.unitPriceCents, currency)}
+                  </td>
+                  <td className="py-2 pl-2 text-right text-xs tabular-nums text-[color:var(--color-text-muted)]">
+                    {line.vatRate} %
+                  </td>
+                  <td className="py-2 pl-2 text-right text-xs tabular-nums text-[color:var(--color-text-strong)]">
+                    {formatMoney(line.subtotalCents, currency)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {/* Desglose. Cuadra por contrato (el schema lo verifica), y aquí se demuestra. */}
-        <dl className="ml-auto mt-4 flex w-[280px] flex-col gap-1.5">
+        <dl className="ml-auto mt-4 flex w-full sm:w-[280px] flex-col gap-1.5">
           <TotalRow label={t.totals_subtotal} value={formatMoney(totals.subtotalCents, currency)} />
           <TotalRow label={t.totals_vat} value={formatMoney(totals.vatCents, currency)} />
           {totals.withholdingRate > 0 && (

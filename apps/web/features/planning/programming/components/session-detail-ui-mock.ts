@@ -1,3 +1,29 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// AVISO: este fichero NO es solo de pruebas. Lo importan tres pestañas del modal de
+// detalle de sesión que se sirven en producción, y dos de sus funciones DEVUELVEN ÉXITO
+// SIN GUARDAR NADA:
+//
+//   · `useUpdateSessionBlocks`  → `{ success: true }` sin llamar a nadie.
+//     La pestaña SIKU la usa en `persistBlocksToBackend`. El usuario ve «guardado» y al
+//     recargar no hay nada. Además manda `sessionId: 'session-active'`, que es un texto
+//     de relleno y no el id de ninguna sesión.
+//   · `useApplyLibrarySession` → `{ success: true }` sin llamar a nadie.
+//     La pestaña «Sesiones» la usa para aplicar una sesión de la biblioteca.
+//
+// Y por qué siguen aquí en vez de estar cableadas: existen los hooks de verdad en
+// `../api/use-update-session-blocks.ts` y `../api/use-apply-library-session.ts`, pero
+// pegan contra `PUT /api/v1/sessions/{id}/blocks` y `POST /api/v1/planning/programming/
+// apply-session`, y NINGUNO DE LOS DOS EXISTE en el backend (barrido de todos los `Map*`
+// de `backend/src/Apps/AppApi/Endpoints`: lo que hay es `POST/GET/PATCH training-sessions`
+// y `GET/POST library/sessions`). Enchufarlos hoy solo cambia un éxito falso por un 404
+// mudo, que no es mejor.
+//
+// Lo que hay que hacer, y no se ha hecho aquí porque es una decisión de producto:
+// mapear el guardado de bloques al `PATCH training-sessions/{id}` que SÍ existe y que ya
+// acepta `blocks` (ver `UpdateSessionRequestSchema`), con el id real de la sesión y con
+// la forma `SessionBlockSchema` en vez de la forma de UI (`badgeText`, `zonesList`…).
+// ─────────────────────────────────────────────────────────────────────────────
+
 import type { SessionDetailDto } from './session-detail-ui-types';
 
 import { getSession } from '@/features/planning/sessions/api/contracts/sessions.contract';
@@ -110,7 +136,10 @@ export function useSessionTelemetryRange(_id?: string) {
   return {
     data: null,
     isLoading: false,
-    mutate: (_args?: SessionTelemetryRangeArgs) => {},
+    // No llama a nadie: no hay endpoint de análisis por rango en el backend.
+    mutate: (_args?: SessionTelemetryRangeArgs) => {
+      /* sin backend al que llamar */
+    },
   };
 }
 
@@ -124,7 +153,10 @@ export function useUpdateSessionBlocks() {
 export function useApplyLibrarySession() {
   return {
     mutateAsync: async (...args: unknown[]) => ({ success: true }),
-    mutate: (...args: unknown[]) => {},
+    // ATENCIÓN: devuelve `{ success: true }` SIN GUARDAR NADA. Ver el aviso de cabecera.
+    mutate: (...args: unknown[]) => {
+      /* no persiste: no hay endpoint `apply-session` en el backend */
+    },
     isPending: false,
   };
 }

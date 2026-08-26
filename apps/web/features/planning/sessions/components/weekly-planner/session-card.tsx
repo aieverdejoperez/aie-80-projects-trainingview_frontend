@@ -55,13 +55,22 @@ export function SessionCard({
         // Figma 18869:31632 — tarjeta compacta: 10px de radio, 9/8 de padding, chip de
         // deporte de 22px. Antes era 14px de radio con chip de 34px y sangría de 42px.
         'group flex w-full cursor-grab active:cursor-grabbing flex-col gap-1.5 rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-2 text-left transition-all duration-200 ease-out transform active:scale-[0.98]',
-        isSelected
-          ? 'border-[color:var(--color-text-strong)] shadow-md'
-          : 'hover:border-[color:var(--color-label)] hover:shadow-xs',
+        isSelected ? 'shadow-md' : 'hover:border-[color:var(--color-label)] hover:shadow-xs',
         // Mientras se arrastra, el original se queda como "hueco" para que se vea de dónde
         // sale la tarjeta sin competir con el fantasma que sigue al cursor.
         isDragging && 'opacity-40 border-dashed shadow-none',
       )}
+      style={{
+        borderColor: isSelected
+          ? `color-mix(in srgb, ${sportColor || 'var(--color-primary)'} 55%, var(--color-border))`
+          : undefined,
+        boxShadow: isSelected
+          ? `inset 0 0 0 1px color-mix(in srgb, ${sportColor || 'var(--color-primary)'} 45%, transparent)`
+          : undefined,
+        backgroundColor: isSelected
+          ? `color-mix(in srgb, ${sportColor || 'var(--color-surface-muted)'} 6%, var(--color-surface))`
+          : undefined,
+      }}
     >
       {/* Chip de deporte · (título + duración·TSS) · grip, en UNA fila centrada
           verticalmente. El grip estaba metido dentro de la fila del título, así que
@@ -85,7 +94,7 @@ export function SessionCard({
             </span>
             {session.isPlayable && (
               <div
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 text-[color:var(--color-olive)]"
                 title="Esta sesión está planificada y puede ser programada/reproducida"
               >
                 <Play size={10} className="ml-0.5 fill-current" />

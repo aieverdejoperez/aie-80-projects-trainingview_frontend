@@ -11,8 +11,9 @@ export type MessagingDict = {
   // ── Lista de conversaciones ──
   search_placeholder: string;
   filter_all: string;
-  filter_unread: string;
   filter_groups: string;
+  filter_athletes: string;
+  filter_archived: string;
   empty_threads: string;
   empty_search: string;
   muted_aria: string;
@@ -55,6 +56,8 @@ export type MessagingDict = {
   recording_cancel: string;
   recording_send: string;
   attachment_remove: string;
+  // ── Acciones de móvil ──
+  back_to_list: string;
 };
 
 const es: MessagingDict = {
@@ -62,8 +65,9 @@ const es: MessagingDict = {
   message_aria: 'Mensaje',
   search_placeholder: 'Buscar conversaciones',
   filter_all: 'Todos',
-  filter_unread: 'No leídos',
   filter_groups: 'Equipos',
+  filter_athletes: 'Atletas',
+  filter_archived: 'Archivados',
   empty_threads: 'Aún no tienes conversaciones.',
   empty_search: 'Ninguna conversación coincide con la búsqueda.',
   muted_aria: 'Notificaciones silenciadas',
@@ -99,6 +103,7 @@ const es: MessagingDict = {
   recording_cancel: 'Cancelar grabación',
   recording_send: 'Enviar nota de voz',
   attachment_remove: 'Quitar adjunto',
+  back_to_list: 'Volver a la lista',
 };
 
 // Fallback honesto a `es` (deuda de traducción, ver cabecera + i18n:audit).

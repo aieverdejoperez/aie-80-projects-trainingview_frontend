@@ -137,7 +137,7 @@ export function SportsCatalogIntensityMetricsModal({
               <button
                 type="button"
                 aria-label="Cerrar"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-olive)]"
               >
                 <Icon name="x" size={14} strokeWidth={2.25} />
               </button>
@@ -291,7 +291,7 @@ export function SportsCatalogIntensityMetricsModal({
                                 type="button"
                                 onClick={() => toggleMetric(metric.id)}
                                 disabled={isBusy}
-                                className="inline-flex h-7 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:opacity-60"
+                                className="inline-flex h-7 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)] disabled:opacity-60"
                               >
                                 Añadir
                               </button>

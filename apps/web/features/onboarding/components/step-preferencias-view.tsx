@@ -359,7 +359,7 @@ function RowSlot({ label, days, hour, matrix, onToggle }: RowSlotProps) {
         const active = matrix[`${day}-${hour}`];
         return (
           <button
-            key={day}
+            key={String(day)}
             type="button"
             onClick={() => onToggle(day)}
             aria-pressed={!!active}

@@ -19,7 +19,7 @@ import {
 export function useTrainingGroupsQuery() {
   return useQuery<TrainingGroupsResponse>({
     queryKey: ['social-training', 'groups'],
-    queryFn: getTrainingGroups,
+    queryFn: () => getTrainingGroups(),
     staleTime: 60 * 1000,
   });
 }

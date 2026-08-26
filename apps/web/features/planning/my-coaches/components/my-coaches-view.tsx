@@ -35,7 +35,6 @@ import {
   Card,
   CardBody,
   Icon,
-  Pill,
   SportTile,
   TabBar,
   Text,
@@ -246,28 +245,9 @@ export function MyCoachesView({
     );
 
   return (
-    <div
-      data-page-id="PAGE-R014-MyCoaches"
-      data-figma-frame="R014"
-      className="-mx-4 -my-5 flex min-h-screen flex-col gap-6 bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6"
-    >
+    <div data-page-id="PAGE-R014-MyCoaches" data-figma-frame="R014" className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2.5">
-            <Text
-              as="span"
-              family="mono"
-              size="xs"
-              weight="semibold"
-              tone="faint"
-              className="uppercase tracking-widest"
-            >
-              {t.eyebrow}
-            </Text>
-            <Pill tone="primary" variant="solid">
-              R014
-            </Pill>
-          </div>
           <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
             {t.title}
           </Text>
@@ -592,7 +572,7 @@ function AccessMatrix({
 
       {/* El titular de la pantalla, antes de la tabla: quién ve tu salud, por su nombre.
           Va arriba y no como pie porque es la razón por la que se abre esta pestaña. */}
-      <div className="flex max-w-[880px] flex-col gap-1 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-inset)] px-4 py-3">
+      <div className="flex w-full flex-col gap-1 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-inset)] px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Icon name="shield" size={14} aria-hidden />
           <Text as="p" size="sm" weight="semibold" tone="strong">
@@ -629,7 +609,7 @@ function AccessMatrix({
           la lectura persona a persona, que es exactamente lo que la matriz viene a evitar.
           Y se le pone TECHO de ancho: estirada a toda la pantalla, el nombre queda a medio
           metro de sus casillas y recorrer una fila deja de ser un vistazo. */}
-      <div className="-mx-1 max-w-[880px] overflow-x-auto px-1">
+      <div className="-mx-1 w-full overflow-x-auto px-1">
         <table className="w-full min-w-[560px] border-collapse">
           <caption className="sr-only">{t.matrix.subtitle}</caption>
           <thead>

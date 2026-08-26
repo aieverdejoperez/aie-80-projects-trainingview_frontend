@@ -92,9 +92,6 @@ function SessionPlanSidebar({
   return (
     <section className="flex h-full flex-col gap-4 overflow-y-auto rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
       <div className="flex flex-col gap-1">
-        <h3 className="text-sm font-semibold text-[color:var(--color-text-strong)]">
-          Planificación
-        </h3>
         {plan.name && (
           <p className="text-xs text-[color:var(--color-text-muted)] line-clamp-2">{plan.name}</p>
         )}

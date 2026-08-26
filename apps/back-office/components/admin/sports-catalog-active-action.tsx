@@ -112,7 +112,7 @@ export function CatalogActiveAction({
         onClick={handleClick}
         disabled={pending}
         aria-busy={pending}
-        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)] disabled:cursor-not-allowed disabled:opacity-60"
         data-component-id="CMP-SportsCatalog-ToggleActive"
       >
         {pending ? t.activeState.working : isActive ? t.actions.deactivate : t.actions.reactivate}
@@ -122,7 +122,7 @@ export function CatalogActiveAction({
       {error && !confirmOpen ? (
         <span
           role="alert"
-          className="ml-2 text-[11px] font-semibold text-[color:var(--color-primary-deep)]"
+          className="ml-2 text-[11px] font-semibold text-[color:var(--color-olive)]"
         >
           {error}
         </span>
@@ -166,7 +166,7 @@ export function CatalogActiveAction({
             {error ? (
               <p
                 role="alert"
-                className="mb-3 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-primary-deep)]"
+                className="mb-3 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-olive)]"
               >
                 {error}
               </p>

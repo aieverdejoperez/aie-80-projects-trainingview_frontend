@@ -58,6 +58,52 @@ export const TOP_NAV: TopNavSection[] = [
     roles: ALL_ROLES,
   },
   {
+    id: 'mi-equipo',
+    label: 'Teams',
+    icon: 'team',
+    route: ROUTES.app.myTeam(),
+    roles: ALL_ROLES,
+  },
+  {
+    id: 'social-training',
+    label: 'Social',
+    icon: 'globe',
+    route: ROUTES.app.socialTraining(),
+    roles: ['deportista'],
+    sub: [
+      {
+        id: 'soc-grupos',
+        label: 'Grupos',
+        route: ROUTES.app.socialTraining.groups(),
+        icon: 'group',
+      },
+      {
+        id: 'soc-retos',
+        label: 'Retos',
+        route: ROUTES.app.socialTraining.challenges(),
+        icon: 'trophy',
+      },
+      {
+        id: 'soc-rutas',
+        label: 'Rutas',
+        route: ROUTES.app.socialTraining.routes(),
+        icon: 'route',
+      },
+      {
+        id: 'soc-eventos',
+        label: 'Eventos',
+        route: ROUTES.app.socialTraining.events(),
+        icon: 'event',
+      },
+      {
+        id: 'soc-gamificacion',
+        label: 'Gamificación',
+        route: ROUTES.app.socialTraining.gamification(),
+        icon: 'game',
+      },
+    ],
+  },
+  {
     id: 'atletas',
     label: 'Atletas',
     icon: 'team',
@@ -104,7 +150,7 @@ export const TOP_NAV: TopNavSection[] = [
     label: 'Temporada',
     icon: 'calendar',
     route: ROUTES.app.season.bySeason.programming(),
-    roles: ALL_ROLES,
+    roles: ['deportista', 'empresa'],
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, grupos separados por
     // divisor — Calendario·Planificación·Sesión │ Teams·Personal │ Performance.
     //
@@ -132,25 +178,6 @@ export const TOP_NAV: TopNavSection[] = [
         label: 'Planificación',
         route: ROUTES.app.season.bySeason.plan(),
         icon: 'calendar',
-      },
-      {
-        id: 'sesion',
-        label: 'Sesiones',
-        route: ROUTES.app.season.bySeason.programming.week.edit(),
-        icon: 'session',
-      },
-      {
-        id: 'teams',
-        label: 'Teams',
-        route: ROUTES.app.season.bySeason.myTeam(),
-        icon: 'team',
-        dividerBefore: true,
-      },
-      {
-        id: 'personal',
-        label: 'Personal',
-        route: ROUTES.app.season.bySeason.myCoaches(),
-        icon: 'profile',
       },
       {
         id: 'performance',
@@ -185,8 +212,8 @@ export const TOP_NAV: TopNavSection[] = [
     icon: 'message',
     route: ROUTES.app.messages(),
     roles: ALL_ROLES,
-    // Sub-nav fiel a Figma R007: las pestañas son FILTROS de la misma bandeja,
-    // no páginas distintas. Se navegan con `?filter=` sobre `/messages`.
+    // Sub-nav fiel a Figma R007: las pestañas navegan a páginas hijas
+    // para los diferentes filtros de la bandeja.
     sub: [
       {
         id: 'msg-todos',
@@ -197,19 +224,19 @@ export const TOP_NAV: TopNavSection[] = [
       {
         id: 'msg-equipos',
         label: 'Equipos',
-        route: `${ROUTES.app.messages()}?filter=teams`,
+        route: ROUTES.app.messages.groups(),
         icon: 'team',
       },
       {
         id: 'msg-atletas',
         label: 'Atletas',
-        route: `${ROUTES.app.messages()}?filter=athletes`,
+        route: ROUTES.app.messages.athletes(),
         icon: 'profile',
       },
       {
         id: 'msg-archivados',
         label: 'Archivados',
-        route: `${ROUTES.app.messages()}?filter=archived`,
+        route: ROUTES.app.messages.archived(),
         icon: 'library',
       },
     ],

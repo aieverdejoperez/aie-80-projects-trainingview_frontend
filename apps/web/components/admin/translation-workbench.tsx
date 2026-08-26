@@ -306,7 +306,7 @@ export function TranslationWorkbench({
                                 className={cn(
                                   'justify-start px-2 py-1.5 text-left font-normal text-[11.5px]',
                                   isMissing &&
-                                    'border border-dashed border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] text-[color:var(--color-primary-deep)]',
+                                    'border border-dashed border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] text-[color:var(--color-olive)]',
                                 )}
                                 onClick={() =>
                                   setEditing({
@@ -376,9 +376,8 @@ export function TranslationWorkbench({
       )}
 
       {editing && editingEntry && (
-        <div
+        <dialog
           className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--color-text-strong)]/40 backdrop-blur-[2px] p-4"
-          role="dialog"
           aria-modal="true"
           data-component-id={`${componentPrefix}-EditModal`}
         >
@@ -440,7 +439,7 @@ export function TranslationWorkbench({
               </Button>
             </footer>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

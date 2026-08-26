@@ -1,6 +1,21 @@
-// CMP-R001.C003-LND-FeatureBlock — réplica fiel feature blocks alternados Figma 8454:14.
-// Layout: 1440×560, padding 100×80, gap 80. Texto 520×360 + visual 680×360.
-// Direction alterna text-left/visual-right vs visual-left/text-right.
+// CMP-R001.C003-LND-FeatureBlock — bloques alternados de /features.
+//
+// Dos cosas cambiaron aquí respecto a la versión anterior:
+//
+// 1. La ilustración era una caja gris de 680×284 con el texto "Captura representativa
+//    de la funcionalidad", repetida seis veces. Ahora el bloque recibe un `mockup`:
+//    una composición tokenizada del producto real (ver `mockups/feature-mockups.tsx`).
+//    El `aria-hidden` se conserva porque sigue siendo decoración —la información va en
+//    el texto de al lado— pero ya no es un rectángulo vacío.
+//
+// 2. El layout era 1440 px clavados del Figma: `w-[520px]` + `w-[680px]` + `gap-20` +
+//    `px-20` suman 1.440, así que en un móvil de 360 px se recortaban ~540 px por lado.
+//    Y como el tema aplica `overflow-x: clip`, no aparecía barra de scroll: el contenido
+//    simplemente desaparecía. Ahora es mobile-first y apila en columna hasta `lg`.
+
+import type React from 'react';
+
+import { MockupStage } from './mockups/primitives';
 
 interface FeatureBlockProps {
   id: string;
@@ -9,7 +24,8 @@ interface FeatureBlockProps {
   title: string;
   body: string;
   bullets: string[];
-  visualLabel: string;
+  /** Composición tokenizada del producto. Decorativa: el contenido va en el texto. */
+  mockup: React.ReactNode;
   bgWarm?: boolean;
 }
 
@@ -20,35 +36,40 @@ export function FeatureBlock({
   title,
   body,
   bullets,
-  visualLabel,
+  mockup,
   bgWarm = false,
 }: FeatureBlockProps) {
   const isVisualLeft = direction === 'visual-left';
   return (
     <section
-      className={`flex h-[560px] w-full items-center gap-20 px-20 py-[100px] ${bgWarm ? 'bg-[var(--color-bg)]' : 'bg-[var(--color-surface)]'}`}
+      className={`flex h-auto w-full scroll-mt-[88px] items-center px-5 py-14 sm:px-8 md:px-12 lg:h-[560px] lg:px-20 lg:py-[100px] ${
+        bgWarm ? 'bg-[var(--color-bg)]' : 'bg-[var(--color-surface)]'
+      }`}
+      id={id}
       data-component-id="CMP-R001.C003-LND-FeatureBlock"
       data-feature-id={id}
     >
       <div
-        className={`flex w-full max-w-[1280px] mx-auto items-center gap-20 ${isVisualLeft ? 'flex-row-reverse' : ''}`}
+        className={`mx-auto flex w-full max-w-[1280px] flex-col items-center gap-10 lg:flex-row lg:gap-20 ${
+          isVisualLeft ? 'lg:flex-row-reverse' : ''
+        }`}
       >
-        <div className="flex h-[360px] w-[520px] flex-col gap-7">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)]">
+        <div className="flex h-auto w-full flex-col gap-5 sm:gap-7 lg:h-[360px] lg:w-[520px]">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[color:var(--color-text-strong)] sm:text-xs">
             {eyebrow}
           </span>
-          <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight text-[color:var(--color-text-strong)]">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold leading-tight text-[color:var(--color-text-strong)] sm:text-3xl lg:text-4xl">
             {title}
           </h2>
-          <p className="text-md leading-normal text-[var(--color-text)]">{body}</p>
+          <p className="text-[15px] leading-normal text-[var(--color-text)] sm:text-md">{body}</p>
           <ul className="flex flex-col gap-2.5">
             {bullets.map((b) => (
               <li
                 key={b}
-                className="flex items-start gap-2.5 text-sm leading-normal text-[var(--color-text)]"
+                className="flex items-start gap-2 text-[13px] leading-normal text-[var(--color-text)] sm:text-sm"
               >
                 <span
-                  className="mt-1.5 h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--color-training)]"
+                  className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-text-strong)]"
                   aria-hidden="true"
                 />
                 <span>{b}</span>
@@ -57,26 +78,8 @@ export function FeatureBlock({
           </ul>
         </div>
 
-        <div
-          className="flex h-[360px] w-[680px] flex-col gap-3 rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
-          aria-hidden="true"
-        >
-          <div className="flex items-center gap-2">
-            <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-danger)]" />
-            <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-warn)]" />
-            <span className="h-[10px] w-[10px] rounded-full bg-[var(--color-success)]" />
-            <span className="ml-1 text-2xs font-medium text-[var(--color-text-faint)]">
-              {visualLabel}
-            </span>
-          </div>
-          <div
-            className="flex h-[284px] w-full items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-border-soft)]"
-            aria-label={`Vista preview ${title}`}
-          >
-            <span className="text-xs font-medium text-[var(--color-text-faint)]">
-              Captura representativa de la funcionalidad
-            </span>
-          </div>
+        <div className="flex w-full min-w-0 justify-center lg:w-[680px]" aria-hidden="true">
+          <MockupStage ellipsePos={isVisualLeft ? 'left' : 'right'}>{mockup}</MockupStage>
         </div>
       </div>
     </section>

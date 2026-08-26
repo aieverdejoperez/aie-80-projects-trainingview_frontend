@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminConfirmDestructiveModal } from '@/components/admin/admin-confirm-destructive-modal';
+import { AdminForcePasswordResetModal } from '@/components/admin/admin-force-password-reset-modal';
 import { AdminSubscriptionGrantModal } from '@/components/admin/admin-subscription-grant-modal';
 import {
   type BillingPlan,
@@ -19,11 +20,13 @@ import {
   type PushSubscriptionView,
   type UserAuditLogPageResponse,
   type UserDetailUnavailableTabResponse,
+  type UserDeviceView,
   type UserProfileTabResponse,
   type UserRoleAssignment,
   type UserRoleAssignmentsTabResponse,
   type UserSubscriptionsTabResponse,
   fetchAdminUserAuditLogPage,
+  fetchAdminUserDevices,
   fetchAdminUserNotesTab,
   fetchAdminUserProfileTab,
   fetchAdminUserPushPermissionResponses,
@@ -37,6 +40,7 @@ import {
   adminUserAssignRole,
   adminUserBulkAnonymize,
   adminUserForce2FAReset,
+  adminUserForcePasswordReset,
   adminUserRevokeRole,
 } from '@/features/admin/api/contracts/users.contract';
 import { emitAudit } from '@/lib/admin/audit-client';
@@ -49,6 +53,7 @@ import { AutoSkeleton } from '@shared/ui';
 import { Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
 import { type ReactNode, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import {
   type EffectivePermissionRow,
   aggregateEffectivePermissions,
@@ -79,6 +84,26 @@ function createLoadState<T>(): LoadState<T> {
   return { status: 'idle', data: null, error: null };
 }
 
+function parseDeviceAndBrowser(userAgent: string): string {
+  if (!userAgent) return 'Desconocido';
+  let os = 'Desconocido';
+  if (/Windows/.test(userAgent)) os = 'Windows';
+  else if (/iPhone/.test(userAgent)) os = 'iPhone';
+  else if (/iPad/.test(userAgent)) os = 'iPad';
+  else if (/Mac OS X/.test(userAgent)) os = 'Mac';
+  else if (/Android/.test(userAgent)) os = 'Android';
+  else if (/Linux/.test(userAgent)) os = 'Linux';
+
+  let browser = '';
+  if (/Edg\//.test(userAgent)) browser = 'Edge';
+  else if (/OPR\//.test(userAgent)) browser = 'Opera';
+  else if (/Chrome\//.test(userAgent) || /CriOS\//.test(userAgent)) browser = 'Chrome';
+  else if (/Firefox\//.test(userAgent) || /FxiOS\//.test(userAgent)) browser = 'Firefox';
+  else if (/Safari\//.test(userAgent)) browser = 'Safari';
+
+  return browser ? `${os} · ${browser}` : os;
+}
+
 export function AdminUserDrawer({
   userId,
   summaryUser,
@@ -105,6 +130,9 @@ export function AdminUserDrawer({
   const [pushState, setPushState] = useState<LoadState<PushSubscriptionView[]>>(() =>
     createLoadState<PushSubscriptionView[]>(),
   );
+  const [devicesState, setDevicesState] = useState<LoadState<UserDeviceView[]>>(() =>
+    createLoadState<UserDeviceView[]>(),
+  );
   const [notesState, setNotesState] = useState<LoadState<UserDetailUnavailableTabResponse>>(() =>
     createLoadState<UserDetailUnavailableTabResponse>(),
   );
@@ -120,6 +148,7 @@ export function AdminUserDrawer({
   const [roleMutationError, setRoleMutationError] = useState<string | null>(null);
   const [roleMutationBusy, setRoleMutationBusy] = useState(false);
   const [force2FAResetOpen, setForce2FAResetOpen] = useState(false);
+  const [forcePasswordResetOpen, setForcePasswordResetOpen] = useState(false);
   const [anonymizeOpen, setAnonymizeOpen] = useState(false);
   const [anonymizeBusy, setAnonymizeBusy] = useState(false);
   const [anonymizeError, setAnonymizeError] = useState<string | null>(null);
@@ -139,6 +168,7 @@ export function AdminUserDrawer({
       setSubscriptionsState(createLoadState<UserSubscriptionsTabResponse>());
       setPushState(createLoadState<PushSubscriptionView[]>());
       setPushPermissionState(createLoadState<PushPermissionResponseView[]>());
+      setDevicesState(createLoadState<UserDeviceView[]>());
       setAuditState(createLoadState<UserAuditLogPageResponse>());
       setNotesState(createLoadState<UserDetailUnavailableTabResponse>());
       setRoleCatalogState(createLoadState<RoleCatalogTextRecord[]>());
@@ -149,6 +179,7 @@ export function AdminUserDrawer({
       setRoleMutationError(null);
       setRoleMutationBusy(false);
       setForce2FAResetOpen(false);
+      setForcePasswordResetOpen(false);
       setAnonymizeOpen(false);
       setAnonymizeBusy(false);
       setAnonymizeError(null);
@@ -172,6 +203,7 @@ export function AdminUserDrawer({
       setRoleMutationError(null);
       setRoleMutationBusy(false);
       setForce2FAResetOpen(false);
+      setForcePasswordResetOpen(false);
       setAnonymizeOpen(false);
       setAnonymizeBusy(false);
       setAnonymizeError(null);
@@ -347,38 +379,41 @@ export function AdminUserDrawer({
     let cancelled = false;
     setPushState({ status: 'loading', data: null, error: null });
     setPushPermissionState({ status: 'loading', data: null, error: null });
-    void fetchAdminUserPushPermissionResponses(userId)
-      .then((data) => {
-        if (!cancelled) setPushPermissionState({ status: 'ready', data, error: null });
-      })
-      .catch((err) => {
-        if (!cancelled)
+    setDevicesState({ status: 'loading', data: null, error: null });
+
+    void Promise.all([
+      fetchAdminUserPushPermissionResponses(userId).catch((err) => {
+        logError('admin-user-push-permission', err);
+        if (!cancelled) {
           setPushPermissionState({
             status: 'error',
             data: null,
-            error: err instanceof Error ? err.message : 'Error',
+            error: err instanceof Error ? err.message : 'Error cargando permisos push',
           });
-      });
-
-    void fetchAdminUserPushSubscriptions(userId)
-      .then((data) => {
-        if (!cancelled) {
-          setPushState({ status: 'ready', data, error: null });
         }
-      })
-      .catch((err) => {
+        return null;
+      }),
+      fetchAdminUserPushSubscriptions(userId).catch((err) => {
         logError('admin-user-push-tab', err);
-        if (!cancelled) {
-          setPushState({
-            status: 'error',
-            data: null,
-            error:
-              err instanceof Error
-                ? err.message
-                : 'No se pudo cargar la pestaña Push Notifications.',
+        return [];
+      }),
+      fetchAdminUserDevices(userId).catch((err) => {
+        logError('admin-user-devices-tab', err);
+        return [];
+      }),
+    ]).then(([permissionsData, pushData, devicesData]) => {
+      if (!cancelled) {
+        if (permissionsData !== null) {
+          setPushPermissionState({
+            status: 'ready',
+            data: permissionsData,
+            error: null,
           });
         }
-      });
+        setPushState({ status: 'ready', data: pushData, error: null });
+        setDevicesState({ status: 'ready', data: devicesData, error: null });
+      }
+    });
 
     return () => {
       cancelled = true;
@@ -455,6 +490,27 @@ export function AdminUserDrawer({
     setForce2FAResetOpen(false);
     onUserChanged?.();
     setProfileReloadKey((value) => value + 1);
+  }
+
+  async function handleForcePasswordReset(newPassword: string, reason: string) {
+    if (!userId) return;
+
+    try {
+      await adminUserForcePasswordReset(userId, { newPassword, reason });
+      await emitAudit({
+        action: 'admin.users.force_password_reset',
+        entity: { type: 'user', id: userId },
+        severity: 'WARN',
+        reason: `Contraseña reseteada forzosamente a ${summaryUser?.email ?? userId}. Motivo: ${reason}`,
+      });
+      setForcePasswordResetOpen(false);
+      onUserChanged?.();
+      setProfileReloadKey((value) => value + 1);
+      toast.success('Contraseña cambiada correctamente.');
+    } catch (err) {
+      logError('admin-user-force-password-reset', err);
+      toast.error(err instanceof Error ? err.message : 'No se pudo cambiar la contraseña.');
+    }
   }
 
   async function handleAnonymize(reason: string) {
@@ -607,7 +663,7 @@ export function AdminUserDrawer({
                 <button
                   type="button"
                   aria-label="Cerrar drawer"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-olive)]"
                 >
                   <Icon name="x" size={14} strokeWidth={2.25} />
                 </button>
@@ -626,7 +682,7 @@ export function AdminUserDrawer({
                   className={cn(
                     'relative px-3 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors',
                     tab === t.id
-                      ? 'text-[color:var(--color-primary)]'
+                      ? 'text-[color:var(--color-olive)]'
                       : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)]',
                   )}
                   aria-current={tab === t.id ? 'page' : undefined}
@@ -658,6 +714,7 @@ export function AdminUserDrawer({
                   isSelfTarget={isSelfTarget}
                   anonymizeError={anonymizeError}
                   onForce2FAReset={() => setForce2FAResetOpen(true)}
+                  onForcePasswordReset={() => setForcePasswordResetOpen(true)}
                   onDeleteUser={() => setAnonymizeOpen(true)}
                   onAssignRole={handleAssignRole}
                   onRevokeRole={handleRevokeRole}
@@ -693,7 +750,12 @@ export function AdminUserDrawer({
               )}
 
               {userId && tab === 'push' && (
-                <PushTab state={pushState} permissionState={pushPermissionState} userId={userId} />
+                <PushTab
+                  state={pushState}
+                  permissionState={pushPermissionState}
+                  devicesState={devicesState}
+                  userId={userId}
+                />
               )}
 
               {userId && tab === 'audit' && (
@@ -720,6 +782,12 @@ export function AdminUserDrawer({
         confirmLabel="Resetear 2FA"
         tone="danger"
         onConfirm={handleForce2FAReset}
+      />
+      <AdminForcePasswordResetModal
+        open={forcePasswordResetOpen}
+        onOpenChange={setForcePasswordResetOpen}
+        title={`Cambiar contraseña · ${summaryUser?.email ?? userId}`}
+        onConfirm={handleForcePasswordReset}
       />
       <AdminConfirmDestructiveModal
         open={anonymizeOpen}
@@ -769,6 +837,7 @@ function ProfileTab({
   isSelfTarget,
   anonymizeError,
   onForce2FAReset,
+  onForcePasswordReset,
   onDeleteUser,
   onAssignRole,
   onRevokeRole,
@@ -787,6 +856,7 @@ function ProfileTab({
   isSelfTarget: boolean;
   anonymizeError: string | null;
   onForce2FAReset: () => void;
+  onForcePasswordReset: () => void;
   onDeleteUser: () => void;
   onAssignRole: () => void;
   onRevokeRole: (roleCode: string) => void;
@@ -819,7 +889,7 @@ function ProfileTab({
       {anonymizeError && (
         <div
           role="alert"
-          className="rounded-md border border-[color:var(--color-primary-deep)]/25 bg-[color:color-mix(in_srgb,var(--color-primary-deep)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]"
+          className="rounded-md border border-[color:var(--color-primary-deep)]/25 bg-[color:color-mix(in_srgb,var(--color-primary-deep)_8%,white)] px-3 py-2 text-[12px] text-[color:var(--color-olive)]"
         >
           {anonymizeError}
         </div>
@@ -835,7 +905,7 @@ function ProfileTab({
               className="h-12 w-12 rounded-full object-cover shadow-sm"
             />
           ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 font-mono text-[13px] font-semibold uppercase text-[color:var(--color-primary)] shadow-sm">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 font-mono text-[13px] font-semibold uppercase text-[color:var(--color-olive)] shadow-sm">
               {getUserInitials(fullName)}
             </div>
           )}
@@ -859,8 +929,18 @@ function ProfileTab({
           {canForce2FAReset && (
             <button
               type="button"
+              onClick={onForcePasswordReset}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
+            >
+              <Icon name="shield" size={12} strokeWidth={2.5} />
+              Reset Pass
+            </button>
+          )}
+          {canForce2FAReset && (
+            <button
+              type="button"
               onClick={onForce2FAReset}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
             >
               <Icon name="shield" size={12} strokeWidth={2.5} />
               Reset 2FA
@@ -1062,7 +1142,7 @@ function RolesTab({
               El selector de asignación se mantiene sobre el historial de altas y bajas.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {activeAssignments.length} activos
           </span>
         </div>
@@ -1100,7 +1180,7 @@ function RolesTab({
                   type="button"
                   onClick={onAssignRole}
                   disabled={!selectedRoleCode || roleMutationBusy || availableRoles.length === 0}
-                  className="inline-flex h-9 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-colors hover:bg-[color:var(--color-primary-deep)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Asignar
                 </button>
@@ -1172,7 +1252,7 @@ function RolesTab({
                           className={cn(
                             'inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]',
                             assignment.isActive
-                              ? 'bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]'
+                              ? 'bg-[color:var(--color-primary)]/10 text-[color:var(--color-olive)]'
                               : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]',
                           )}
                         >
@@ -1234,7 +1314,7 @@ function RolesTab({
               Permisos derivados de los roles activos y los roles que los habilitan.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {permissions.length}
           </span>
         </div>
@@ -1270,7 +1350,7 @@ function RolesTab({
                       </code>
                     </Td>
                     <Td>
-                      <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
+                      <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
                         {permission.module}
                       </span>
                     </Td>
@@ -1430,10 +1510,12 @@ function AuditTab({
 function PushTab({
   state,
   permissionState,
+  devicesState,
   userId,
 }: {
   state: LoadState<PushSubscriptionView[]>;
   permissionState: LoadState<PushPermissionResponseView[]>;
+  devicesState: LoadState<UserDeviceView[]>;
   userId: string;
 }) {
   const [title, setTitle] = useState('');
@@ -1458,8 +1540,8 @@ function PushTab({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  if (state.status === 'loading' || state.status === 'idle') {
-    return <SectionLoader label="Cargando suscripciones push..." />;
+  if (state.status === 'loading' || state.status === 'idle' || devicesState.status === 'loading') {
+    return <SectionLoader label="Cargando suscripciones push y dispositivos..." />;
   }
 
   if (state.status === 'error') {
@@ -1467,6 +1549,7 @@ function PushTab({
   }
 
   const subscriptions = state.data ?? [];
+  const devices = devicesState.data ?? [];
 
   const QUICK_EMOJIS = ['🚨', '🏆', '🚴‍♂️', '🏃‍♀️', '🏊‍♂️', '⚡', '💬', '🔔', '📅', '🎯', '🔥'];
 
@@ -1479,8 +1562,6 @@ function PushTab({
   };
 
   function applyPreset(type: 'urgent' | 'workout' | 'achievement' | 'coach' | 'siku' | 'silent') {
-    setError(null);
-    setSuccess(null);
     switch (type) {
       case 'urgent':
         setTitle('🚨 Aviso Urgente de Entrenamiento');
@@ -1583,11 +1664,10 @@ function PushTab({
 
     try {
       await sendAdminUserPushNotification(userId, command);
-      setSuccess('Notificación push enviada con éxito a los dispositivos del usuario.');
-      setError(null);
+      toast.success('Notificación push enviada con éxito a los dispositivos del usuario.');
     } catch (err) {
       logError('admin-user-send-push', err);
-      setError(err instanceof Error ? err.message : 'No se pudo enviar la notificación.');
+      toast.error(err instanceof Error ? err.message : 'No se pudo enviar la notificación.');
     } finally {
       setSending(false);
     }
@@ -1595,6 +1675,131 @@ function PushTab({
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Sección 1: Dispositivos e Instalaciones PWA */}
+      <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              Dispositivos e Instalaciones PWA
+            </div>
+            <div className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
+              Hardware, navegadores e historial de instalación capturados por telemetría.
+            </div>
+          </div>
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
+            {devices.length} {devices.length === 1 ? 'dispositivo' : 'dispositivos'}
+          </span>
+        </div>
+
+        {devices.length === 0 ? (
+          <EmptyState>Sin dispositivos registrados aún</EmptyState>
+        ) : (
+          <div className="grid grid-cols-1 gap-2.5">
+            {devices.map((device) => {
+              const wasInstalledBeforeRegistration =
+                device.installedAt && device.linkedAt
+                  ? new Date(device.installedAt).getTime() < new Date(device.linkedAt).getTime()
+                  : false;
+
+              return (
+                <div
+                  key={device.id}
+                  className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3 shadow-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">
+                        {device.platform === 'iOS' || device.deviceType === 'mobile'
+                          ? '📱'
+                          : device.deviceType === 'tablet'
+                            ? '📟'
+                            : '💻'}
+                      </span>
+                      <div className="flex flex-col">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-[13px] text-[color:var(--color-text-strong)]">
+                            {device.platform} · {device.browser}
+                          </span>
+                          {device.isStandalone ? (
+                            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              ⚡ PWA Standalone (Instalada)
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-slate-500/10 px-2 py-0.5 text-[10px] font-medium text-[color:var(--color-text-muted)]">
+                              🌐 Navegador Web
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-mono text-[10.5px] text-[color:var(--color-text-faint)]">
+                          ID: {device.deviceId}
+                        </span>
+                      </div>
+                    </div>
+
+                    {device.pushEndpoint && (
+                      <span className="rounded bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+                        🔔 Push Activo
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[color:var(--color-border-soft)] text-[11.5px] text-[color:var(--color-text-muted)]">
+                    <div>
+                      <span className="text-[color:var(--color-text-faint)] block text-[10px]">
+                        Instalación PWA:
+                      </span>
+                      <span className="font-medium text-[color:var(--color-text)]">
+                        {device.installedAt
+                          ? new Date(device.installedAt).toLocaleString('es-ES')
+                          : 'No instalada'}
+                      </span>
+                      {device.installedAt && (
+                        <span className="block text-[10px] text-[color:var(--color-text-faint)]">
+                          {wasInstalledBeforeRegistration
+                            ? '⚡ Instalada ANTES de registrarse'
+                            : `Vía ${device.installationSource || 'App'}`}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <span className="text-[color:var(--color-text-faint)] block text-[10px]">
+                        Primer acceso:
+                      </span>
+                      <span className="font-medium text-[color:var(--color-text)]">
+                        {new Date(device.firstSeenAt).toLocaleString('es-ES')}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-[color:var(--color-text-faint)] block text-[10px]">
+                        Última actividad:
+                      </span>
+                      <span className="font-medium text-[color:var(--color-text)]">
+                        {new Date(device.lastSeenAt).toLocaleString('es-ES')}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-[color:var(--color-text-faint)] block text-[10px]">
+                        Pantalla y Región:
+                      </span>
+                      <span className="font-medium text-[color:var(--color-text)]">
+                        {device.screenResolution || '—'} · {device.language || 'es'}
+                      </span>
+                      <span className="block text-[10px] text-[color:var(--color-text-faint)] truncate">
+                        {device.timeZone || '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Sección 2: Suscripciones Push */}
       <section className="flex flex-col gap-3 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -1605,7 +1810,7 @@ function PushTab({
               Dispositivos activos vinculados para recibir notificaciones web push.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {subscriptions.length} {subscriptions.length === 1 ? 'dispositivo' : 'dispositivos'}
           </span>
         </div>
@@ -1652,7 +1857,7 @@ function PushTab({
               Registro de usuarios que han aceptado o denegado el prompt nativo.
             </div>
           </div>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-accent)]">
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--color-accent)_10%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             {permissionState.data?.length ?? 0}{' '}
             {(permissionState.data?.length ?? 0) === 1 ? 'respuesta' : 'respuestas'}
           </span>
@@ -1696,12 +1901,17 @@ function PushTab({
                         {resp.deviceId}
                       </div>
                       {resp.userAgent && (
-                        <div
-                          className="mt-0.5 text-[10px] text-[color:var(--color-text-muted)] truncate max-w-[300px]"
-                          title={resp.userAgent}
-                        >
-                          {resp.userAgent}
-                        </div>
+                        <>
+                          <div className="mt-0.5 text-[11px] font-medium text-[color:var(--color-text)]">
+                            {parseDeviceAndBrowser(resp.userAgent)}
+                          </div>
+                          <div
+                            className="mt-0.5 text-[10px] text-[color:var(--color-text-muted)] truncate max-w-[300px]"
+                            title={resp.userAgent}
+                          >
+                            {resp.userAgent}
+                          </div>
+                        </>
                       )}
                     </Td>
                     <Td>
@@ -1717,425 +1927,416 @@ function PushTab({
         )}
       </section>
 
-      {subscriptions.length > 0 && (
-        <section className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
+      <section className="flex flex-col gap-4 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4 mt-4">
+        <div className="flex items-center justify-between">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+            Compositor de Notificación Push
+          </div>
+          <span className="text-[11px] text-[color:var(--color-text-muted)]">
+            Enriquecida con vibración, acciones e imágenes
+          </span>
+        </div>
+
+        {/* Plantillas / Presets rápidos */}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[11px] font-medium text-[color:var(--color-text-muted)]">
+            Plantillas Rápidas:
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => applyPreset('urgent')}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+            >
+              🚨 Alerta Urgente
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('workout')}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+            >
+              🚴‍♂️ Nueva Sesión
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('achievement')}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+            >
+              🏆 Logro / Récord
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('coach')}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+            >
+              💬 Entrenador
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('siku')}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-950/30"
+            >
+              ⚡ Siku Insight
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset('silent')}
+              className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-900"
+            >
+              🔄 Silenciosa
+            </button>
+          </div>
+        </div>
+
+        {/* Previsualización en Vivo Permanente */}
+        <div className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-sm">
           <div className="flex items-center justify-between">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-              Compositor de Notificación Push
-            </div>
-            <span className="text-[11px] text-[color:var(--color-text-muted)]">
-              Enriquecida con vibración, acciones e imágenes
-            </span>
-          </div>
-
-          {/* Plantillas / Presets rápidos */}
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-medium text-[color:var(--color-text-muted)]">
-              Plantillas Rápidas:
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => applyPreset('urgent')}
-                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
-              >
-                🚨 Alerta Urgente
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('workout')}
-                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/30"
-              >
-                🚴‍♂️ Nueva Sesión
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('achievement')}
-                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/30"
-              >
-                🏆 Logro / Récord
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('coach')}
-                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-              >
-                💬 Entrenador
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('siku')}
-                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-950/30"
-              >
-                ⚡ Siku Insight
-              </button>
-              <button
-                type="button"
-                onClick={() => applyPreset('silent')}
-                className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11px] font-medium text-[color:var(--color-text)] transition-colors hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-900"
-              >
-                🔄 Silenciosa
-              </button>
-            </div>
-          </div>
-
-          {/* Previsualización en Vivo Permanente */}
-          <div className="flex flex-col gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-3.5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                Previsualización en Dispositivo (En tiempo real)
+            <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {isSilent ? (
-                  <span className="rounded bg-slate-500/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-400">
-                    🔕 Silenciosa
-                  </span>
-                ) : (
-                  <span className="rounded bg-[color:var(--color-accent)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[color:var(--color-accent)]">
-                    {vibrationPreset === 'urgent' && '🚨 Vibración: Urgente'}
-                    {vibrationPreset === 'standard' && '🔔 Vibración: Estándar'}
-                    {vibrationPreset === 'gentle' && '💬 Vibración: Suave'}
-                    {vibrationPreset === 'celebration' && '🏆 Vibración: Festiva'}
-                    {vibrationPreset === 'none' && '🔕 Sin Vibración'}
-                  </span>
-                )}
-                {requireInteraction && (
-                  <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
-                    📌 Fijada
-                  </span>
-                )}
-                {tag && (
-                  <span className="rounded bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-mono text-purple-600 dark:text-purple-400">
-                    #{tag}
+              Previsualización en Dispositivo (En tiempo real)
+            </span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {isSilent ? (
+                <span className="rounded bg-slate-500/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-400">
+                  🔕 Silenciosa
+                </span>
+              ) : (
+                <span className="rounded bg-[color:var(--color-accent)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[color:var(--color-olive)]">
+                  {vibrationPreset === 'urgent' && '🚨 Vibración: Urgente'}
+                  {vibrationPreset === 'standard' && '🔔 Vibración: Estándar'}
+                  {vibrationPreset === 'gentle' && '💬 Vibración: Suave'}
+                  {vibrationPreset === 'celebration' && '🏆 Vibración: Festiva'}
+                  {vibrationPreset === 'none' && '🔕 Sin Vibración'}
+                </span>
+              )}
+              {requireInteraction && (
+                <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                  📌 Fijada
+                </span>
+              )}
+              {tag && (
+                <span className="rounded bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-mono text-purple-600 dark:text-purple-400">
+                  #{tag}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Tarjeta de Notificación Móvil */}
+          <div className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/50 p-3 flex flex-col gap-2.5 transition-all">
+            <div className="flex items-start gap-3">
+              <div className="relative h-9 w-9 rounded-xl bg-gradient-to-br from-black to-zinc-800 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-white/10">
+                TV
+                {badgeCount && Number.parseInt(badgeCount, 10) > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white shadow">
+                    {badgeCount}
                   </span>
                 )}
               </div>
-            </div>
-
-            {/* Tarjeta de Notificación Móvil */}
-            <div className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/50 p-3 flex flex-col gap-2.5 transition-all">
-              <div className="flex items-start gap-3">
-                <div className="relative h-9 w-9 rounded-xl bg-gradient-to-br from-black to-zinc-800 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-white/10">
-                  TV
-                  {badgeCount && Number.parseInt(badgeCount, 10) > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white shadow">
-                      {badgeCount}
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={cn(
-                        'text-[13px] font-semibold truncate',
-                        title
-                          ? 'text-[color:var(--color-text-strong)]'
-                          : 'text-[color:var(--color-text-faint)] italic',
-                      )}
-                    >
-                      {title || 'Título de la notificación...'}
-                    </span>
-                    <span className="text-[10.5px] text-[color:var(--color-text-muted)] font-mono shrink-0">
-                      Ahora
-                    </span>
-                  </div>
-                  <p
+              <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span
                     className={cn(
-                      'text-[12px] leading-snug line-clamp-2',
-                      message
-                        ? 'text-[color:var(--color-text)]'
+                      'text-[13px] font-semibold truncate',
+                      title
+                        ? 'text-[color:var(--color-text-strong)]'
                         : 'text-[color:var(--color-text-faint)] italic',
                     )}
                   >
-                    {message ||
-                      'El texto del mensaje aparecerá aquí en la pantalla de bloqueo del móvil...'}
-                  </p>
-                  {url && (
-                    <span className="text-[10px] font-mono text-[color:var(--color-primary)] truncate mt-0.5">
-                      Destino: {url}
-                    </span>
-                  )}
+                    {title || 'Título de la notificación...'}
+                  </span>
+                  <span className="text-[10.5px] text-[color:var(--color-text-muted)] font-mono shrink-0">
+                    Ahora
+                  </span>
                 </div>
+                <p
+                  className={cn(
+                    'text-[12px] leading-snug line-clamp-2',
+                    message
+                      ? 'text-[color:var(--color-text)]'
+                      : 'text-[color:var(--color-text-faint)] italic',
+                  )}
+                >
+                  {message ||
+                    'El texto del mensaje aparecerá aquí en la pantalla de bloqueo del móvil...'}
+                </p>
+                {url && (
+                  <span className="text-[10px] font-mono text-[color:var(--color-olive)] truncate mt-0.5">
+                    Destino: {url}
+                  </span>
+                )}
               </div>
-
-              {image && (
-                <div className="rounded-lg overflow-hidden border border-[color:var(--color-border-soft)] max-h-36 bg-black/5 flex items-center justify-center">
-                  <img
-                    src={image}
-                    alt="Banner Preview"
-                    className="w-full h-full object-cover max-h-36"
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                </div>
-              )}
-
-              {(action1Title || action2Title) && (
-                <div className="flex items-center gap-2 pt-2 border-t border-[color:var(--color-border-soft)]">
-                  {action1Title && (
-                    <div className="flex-1 text-center px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[11.5px] font-medium text-[color:var(--color-text-strong)] shadow-xs">
-                      {action1Title}
-                    </div>
-                  )}
-                  {action2Title && (
-                    <div className="flex-1 text-center px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[11.5px] font-medium text-[color:var(--color-text-strong)] shadow-xs">
-                      {action2Title}
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
+
+            {image && (
+              <div className="rounded-lg overflow-hidden border border-[color:var(--color-border-soft)] max-h-36 bg-black/5 flex items-center justify-center">
+                <img
+                  src={image}
+                  alt="Banner Preview"
+                  className="w-full h-full object-cover max-h-36"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                  }}
+                />
+              </div>
+            )}
+
+            {(action1Title || action2Title) && (
+              <div className="flex items-center gap-2 pt-2 border-t border-[color:var(--color-border-soft)]">
+                {action1Title && (
+                  <div className="flex-1 text-center px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[11.5px] font-medium text-[color:var(--color-text-strong)] shadow-xs">
+                    {action1Title}
+                  </div>
+                )}
+                {action2Title && (
+                  <div className="flex-1 text-center px-3 py-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[11.5px] font-medium text-[color:var(--color-text-strong)] shadow-xs">
+                    {action2Title}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <form onSubmit={handleSend} className="flex flex-col gap-3">
+          {/* Selector de Emoticono rápido */}
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] text-[color:var(--color-text-muted)] mr-1">
+              Añadir emoji:
+            </span>
+            {QUICK_EMOJIS.map((e) => (
+              <button
+                key={e}
+                type="button"
+                onClick={() => addEmoji(e)}
+                className="flex h-6 w-6 items-center justify-center rounded hover:bg-[color:var(--color-surface)] text-[13px] transition-transform active:scale-125"
+                title={`Insertar ${e}`}
+              >
+                {e}
+              </button>
+            ))}
           </div>
 
-          <form onSubmit={handleSend} className="flex flex-col gap-3">
-            {error && (
-              <div className="rounded-md border border-red-500/30 bg-red-500/10 p-2.5 text-[12px] text-red-600 dark:text-red-400">
-                {error}
-              </div>
-            )}
-            {success && (
-              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-[12px] text-emerald-600 dark:text-emerald-400">
-                {success}
-              </div>
-            )}
+          {/* Título */}
+          <div className="flex flex-col gap-1">
+            <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+              Título de la Notificación *
+            </label>
+            <input
+              type="text"
+              placeholder="Ej. 🚨 ¡Sesión modificada por tu entrenador!"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none"
+            />
+          </div>
 
-            {/* Selector de Emoticono rápido */}
-            <div className="flex items-center gap-1">
-              <span className="text-[11px] text-[color:var(--color-text-muted)] mr-1">
-                Añadir emoji:
-              </span>
-              {QUICK_EMOJIS.map((e) => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => addEmoji(e)}
-                  className="flex h-6 w-6 items-center justify-center rounded hover:bg-[color:var(--color-surface)] text-[13px] transition-transform active:scale-125"
-                  title={`Insertar ${e}`}
-                >
-                  {e}
-                </button>
-              ))}
-            </div>
+          {/* Mensaje */}
+          <div className="flex flex-col gap-1">
+            <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+              Cuerpo del Mensaje *
+            </label>
+            <textarea
+              placeholder="Escribe el texto detallado de la alerta..."
+              required
+              rows={2}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="w-full resize-none rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none"
+            />
+          </div>
 
-            {/* Título */}
+          {/* URL Destino */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
               <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                Título de la Notificación *
+                URL al Pulsar (Ruta App)
               </label>
               <input
                 type="text"
-                placeholder="Ej. 🚨 ¡Sesión modificada por tu entrenador!"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none"
+                placeholder="Ej. /training/calendar o /messages"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none"
               />
             </div>
-
-            {/* Mensaje */}
             <div className="flex flex-col gap-1">
               <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                Cuerpo del Mensaje *
+                Patrón de Vibración
               </label>
-              <textarea
-                placeholder="Escribe el texto detallado de la alerta..."
-                required
-                rows={2}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="w-full resize-none rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-[13px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none"
-              />
+              <select
+                value={vibrationPreset}
+                disabled={isSilent}
+                onChange={(e) =>
+                  setVibrationPreset(
+                    e.target.value as 'standard' | 'urgent' | 'gentle' | 'celebration' | 'none',
+                  )
+                }
+                className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none disabled:opacity-50"
+              >
+                <option value="standard">🔔 Estándar (100ms - 50ms - 100ms)</option>
+                <option value="urgent">🚨 Urgente / Alarma (300ms - 100ms - 600ms)</option>
+                <option value="gentle">💬 Suave / Doble toque (80ms - 40ms - 80ms)</option>
+                <option value="celebration">🏆 Festivo / Récord (100ms - 50ms - 200ms)</option>
+                <option value="none">🔕 Sin Vibración</option>
+              </select>
             </div>
+          </div>
 
-            {/* URL Destino */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Toggle de Opciones Avanzadas */}
+          <button
+            type="button"
+            onClick={() => setShowAdvanced(!showAdvanced)}
+            className="flex items-center gap-1.5 text-[11px] font-semibold text-[color:var(--color-olive)] hover:underline self-start mt-1"
+          >
+            <Icon name="chevron" size={12} className={cn(showAdvanced && 'rotate-90')} />
+            {showAdvanced
+              ? 'Ocultar Opciones Avanzadas'
+              : 'Mostrar Opciones Avanzadas (Imágenes, Botones, Tags)'}
+          </button>
+
+          {showAdvanced && (
+            <div className="flex flex-col gap-3 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/60 p-3 mt-1">
+              {/* Imagen Banner */}
               <div className="flex flex-col gap-1">
                 <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                  URL al Pulsar (Ruta App)
+                  Imagen / Banner Grande (URL)
                 </label>
                 <input
-                  type="text"
-                  placeholder="Ej. /training/calendar o /messages"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
+                  type="url"
+                  placeholder="https://.../banner-workout.jpg"
+                  value={image}
+                  onChange={(e) => setImage(e.target.value)}
                   className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none"
                 />
               </div>
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                  Patrón de Vibración
-                </label>
-                <select
-                  value={vibrationPreset}
-                  disabled={isSilent}
-                  onChange={(e) =>
-                    setVibrationPreset(
-                      e.target.value as 'standard' | 'urgent' | 'gentle' | 'celebration' | 'none',
-                    )
-                  }
-                  className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none disabled:opacity-50"
-                >
-                  <option value="standard">🔔 Estándar (100ms - 50ms - 100ms)</option>
-                  <option value="urgent">🚨 Urgente / Alarma (300ms - 100ms - 600ms)</option>
-                  <option value="gentle">💬 Suave / Doble toque (80ms - 40ms - 80ms)</option>
-                  <option value="celebration">🏆 Festivo / Récord (100ms - 50ms - 200ms)</option>
-                  <option value="none">🔕 Sin Vibración</option>
-                </select>
-              </div>
-            </div>
 
-            {/* Toggle de Opciones Avanzadas */}
-            <button
-              type="button"
-              onClick={() => setShowAdvanced(!showAdvanced)}
-              className="flex items-center gap-1.5 text-[11px] font-semibold text-[color:var(--color-primary)] hover:underline self-start mt-1"
-            >
-              <Icon name="chevron" size={12} className={cn(showAdvanced && 'rotate-90')} />
-              {showAdvanced
-                ? 'Ocultar Opciones Avanzadas'
-                : 'Mostrar Opciones Avanzadas (Imágenes, Botones, Tags)'}
-            </button>
-
-            {showAdvanced && (
-              <div className="flex flex-col gap-3 rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]/60 p-3 mt-1">
-                {/* Imagen Banner */}
+              {/* Tag y Badge */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                    Imagen / Banner Grande (URL)
+                    Etiqueta de Agrupación (Tag)
                   </label>
                   <input
-                    type="url"
-                    placeholder="https://.../banner-workout.jpg"
-                    value={image}
-                    onChange={(e) => setImage(e.target.value)}
-                    className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)] focus:border-[color:var(--color-primary)] focus:outline-none"
+                    type="text"
+                    placeholder="Ej. workout-alert-123"
+                    value={tag}
+                    onChange={(e) => setTag(e.target.value)}
+                    className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)]"
                   />
                 </div>
-
-                {/* Tag y Badge */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                      Etiqueta de Agrupación (Tag)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Ej. workout-alert-123"
-                      value={tag}
-                      onChange={(e) => setTag(e.target.value)}
-                      className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                      Globo Contador en Icono (Badge count)
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="99"
-                      placeholder="Ej. 1"
-                      value={badgeCount}
-                      onChange={(e) => setBadgeCount(e.target.value)}
-                      className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)]"
-                    />
-                  </div>
-                </div>
-
-                {/* Botones de Acción Interactiva */}
-                <div className="flex flex-col gap-2 pt-1 border-t border-[color:var(--color-border-soft)]">
-                  <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
-                    Botones de Acción Interactiva en la Notificación:
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div className="flex flex-col gap-1">
-                      <input
-                        type="text"
-                        placeholder="Botón 1: Texto (ej. Ver Sesión)"
-                        value={action1Title}
-                        onChange={(e) => setAction1Title(e.target.value)}
-                        className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[12px]"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Botón 1: URL (ej. /training/calendar)"
-                        value={action1Url}
-                        onChange={(e) => setAction1Url(e.target.value)}
-                        className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px]"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <input
-                        type="text"
-                        placeholder="Botón 2: Texto (ej. Confirmar)"
-                        value={action2Title}
-                        onChange={(e) => setAction2Title(e.target.value)}
-                        className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[12px]"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Botón 2: URL (ej. /training/confirm)"
-                        value={action2Url}
-                        onChange={(e) => setAction2Url(e.target.value)}
-                        className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px]"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Toggles de Comportamiento */}
-                <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-[color:var(--color-border-soft)] text-[12px]">
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={isSilent}
-                      onChange={(e) => setIsSilent(e.target.checked)}
-                      className="rounded"
-                    />
-                    <span>🔕 Notificación Silenciosa</span>
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+                    Globo Contador en Icono (Badge count)
                   </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={requireInteraction}
-                      onChange={(e) => setRequireInteraction(e.target.checked)}
-                      className="rounded"
-                    />
-                    <span>📌 Fijada en Pantalla</span>
-                  </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={renotify}
-                      onChange={(e) => setRenotify(e.target.checked)}
-                      className="rounded"
-                    />
-                    <span>🔁 Re-notificar al reemplazar</span>
-                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="99"
+                    placeholder="Ej. 1"
+                    value={badgeCount}
+                    onChange={(e) => setBadgeCount(e.target.value)}
+                    className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--color-text)]"
+                  />
                 </div>
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={sending || !title.trim() || !message.trim()}
-              className="self-end mt-2 flex items-center gap-2 rounded-md bg-[color:var(--color-primary)] px-5 py-2 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 shadow-sm"
-            >
-              {sending ? 'Enviando Notificación...' : 'Enviar Notificación Push 🚀'}
-            </button>
-          </form>
-        </section>
-      )}
+              {/* Botones de Acción Interactiva */}
+              <div className="flex flex-col gap-2 pt-1 border-t border-[color:var(--color-border-soft)]">
+                <span className="text-[11px] font-semibold text-[color:var(--color-text-strong)]">
+                  Botones de Acción Interactiva en la Notificación:
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="flex flex-col gap-1">
+                    <input
+                      type="text"
+                      placeholder="Botón 1: Texto (ej. Ver Sesión)"
+                      value={action1Title}
+                      onChange={(e) => setAction1Title(e.target.value)}
+                      className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[12px]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Botón 1: URL (ej. /training/calendar)"
+                      value={action1Url}
+                      onChange={(e) => setAction1Url(e.target.value)}
+                      className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px]"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <input
+                      type="text"
+                      placeholder="Botón 2: Texto (ej. Confirmar)"
+                      value={action2Title}
+                      onChange={(e) => setAction2Title(e.target.value)}
+                      className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[12px]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Botón 2: URL (ej. /training/confirm)"
+                      value={action2Url}
+                      onChange={(e) => setAction2Url(e.target.value)}
+                      className="rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Toggles de Comportamiento */}
+              <div className="flex flex-wrap items-center gap-4 pt-1 border-t border-[color:var(--color-border-soft)] text-[12px]">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isSilent}
+                    onChange={(e) => setIsSilent(e.target.checked)}
+                    className="rounded"
+                  />
+                  <span>🔕 Notificación Silenciosa</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={requireInteraction}
+                    onChange={(e) => setRequireInteraction(e.target.checked)}
+                    className="rounded"
+                  />
+                  <span>📌 Fijada en Pantalla</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={renotify}
+                    onChange={(e) => setRenotify(e.target.checked)}
+                    className="rounded"
+                  />
+                  <span>🔁 Re-notificar al reemplazar</span>
+                </label>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={sending || !title.trim() || !message.trim()}
+            className="self-end mt-2 flex items-center gap-2 rounded-md bg-[color:var(--color-primary)] px-5 py-2 text-[12.5px] font-semibold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-50 shadow-sm"
+          >
+            {sending ? 'Enviando Notificación...' : 'Enviar Notificación Push 🚀'}
+          </button>
+        </form>
+      </section>
     </div>
   );
 }
 
-function UnavailableTab({ state }: { state: LoadState<UserDetailUnavailableTabResponse> }) {
+function UnavailableTab({
+  state,
+}: {
+  state: LoadState<UserDetailUnavailableTabResponse>;
+}) {
   if (state.status === 'loading' || state.status === 'idle') {
     return <SectionLoader label="Cargando pestaña..." />;
   }
@@ -2202,7 +2403,7 @@ function SportRow({
           {sport.sportCode}
         </span>
         {sport.isPrimary && (
-          <span className="rounded-sm bg-[color:var(--color-primary)]/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-primary)]">
+          <span className="rounded-sm bg-[color:var(--color-primary)]/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
             Principal
           </span>
         )}
@@ -2436,7 +2637,7 @@ function RolePreviewCard({
         </div>
         <div className="flex items-center gap-1">
           {roleInfo?.isBackofficeRole && (
-            <span className="rounded bg-[color:var(--color-primary)]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+            <span className="rounded bg-[color:var(--color-primary)]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
               Backoffice
             </span>
           )}
@@ -2471,7 +2672,7 @@ function RolePreviewCard({
                 className="inline-flex items-center gap-1 rounded border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-2 py-1 font-mono text-[10px] text-[color:var(--color-text)]"
                 title={`${p.module}: ${p.description}`}
               >
-                <span className="font-bold text-[color:var(--color-primary-deep)]">•</span>
+                <span className="font-bold text-[color:var(--color-olive)]">•</span>
                 <span className="font-semibold">{p.permissionCode}</span>
                 <span className="text-[color:var(--color-text-faint)]">({p.module})</span>
               </span>
@@ -2514,7 +2715,7 @@ function SubscriptionsTab({
           <button
             type="button"
             onClick={onGrantSubscription}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
           >
             <Icon name="plus" size={12} strokeWidth={2.5} />
             Añadir suscripción manualmente
@@ -2531,7 +2732,7 @@ function SubscriptionsTab({
           <button
             type="button"
             onClick={onGrantSubscription}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
           >
             <Icon name="plus" size={12} strokeWidth={2.5} />
             Añadir suscripción manualmente

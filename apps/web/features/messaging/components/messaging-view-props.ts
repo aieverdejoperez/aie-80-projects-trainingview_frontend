@@ -18,7 +18,7 @@ export type { Thread } from '../api/contracts/threads.contract';
 export type { ChatMessage, DeliveryState } from '../lib/outbox';
 
 /** Filtro activo de la lista de conversaciones. */
-export type ThreadFilter = 'all' | 'unread' | 'groups';
+export type ThreadFilter = 'all' | 'groups' | 'athletes' | 'archived';
 
 /**
  * Estado de la grabación de voz. Vive en el container (es wiring: temporizador +
@@ -98,4 +98,6 @@ export interface MessagingViewProps {
   onStartRecording: () => void;
   onCancelRecording: () => void;
   onSendRecording: () => void;
+  /** Limpia la selección, útil para volver a la lista en móvil. */
+  onClearSelection: () => void;
 }

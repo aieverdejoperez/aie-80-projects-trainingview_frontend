@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SikuRoutingRule {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  priority        Int
+  isActive        Boolean  @default(true)
+  
+  // Condiciones de disparo
+  planType        String   // 'FREE', 'PREMIUM', 'ALL'
+  surface         String   // 'chat', 'session_generator', 'ALL'
+  hasLocalGPU     Boolean? // Null = Ignore
+  
+  // Configuración de Ejecución
+  provider        String   // 'webgpu', 'openai', 'anthropic', 'node-llama'
+  modelId         String   
+  temperature     Float    @default(0.2)
+  contextWindow   Int      @default(2048)
+  systemPrompt    String?
+
+  createdAt       DateTime @default(now())
+
+  @@map("siku_routing_rules")
+}
+
+model SikuProductionLog {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  turnId          String   @unique
+  userId          String?
+  surfaceContext  String
+  modelUsed       String   
+  
+  userPrompt      String
+  sikuResponse    String
+  
+  ttftMs          Int?     // Time-to-first-token
+  totalLatencyMs  Int?
+  
+  // Feedback del usuario
+  userFeedback    Int?     // 1 (Like), -1 (Dislike)
+  
+  createdAt       DateTime @default(now())
+
+  @@map("siku_production_logs")
+}
+
+model SikuEvalTest {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  testerId        String
+  configProvider  String
+  configModel     String
+  configTemp      Float
+  
+  testPrompt      String
+  testResponse    String
+  metricsTtft     Int
+  rating          String   // 'PASS', 'FAIL', 'GIBBERISH'
+  
+  createdAt       DateTime @default(now())
+
+  @@map("siku_eval_tests")
+}
+
+model SikuAdminSetting {
+  key           String    @id
+  value         Json
+  updated_at    DateTime  @default(now())
+  updated_reason String?
+
+  @@map("siku_admin_settings")
+}
+
+model SikuConversation {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  surface         String
+  title           String?
+  status          String   @default("open")
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt @default(now())
+  message_count   Int      @default(0)
+
+  messages        SikuMessage[]
+
+  @@map("siku_conversations")
+}
+
+model SikuMessage {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId  String   @db.Uuid
+  role            String   
+  content         Json     
+  created_at      DateTime @default(now())
+
+  conversation    SikuConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("siku_messages")
+}
+
+

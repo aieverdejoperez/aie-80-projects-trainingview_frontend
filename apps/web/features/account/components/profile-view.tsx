@@ -15,7 +15,7 @@
 import { SettingsCard, SettingsSectionHeader } from '@/components/settings/settings-shell';
 import { ACCOUNT_DICTIONARIES } from '@/lib/i18n/dictionaries/account';
 import { useDict } from '@/lib/i18n/provider';
-import { Alert, Input, Label, Text } from '@/shared/ui';
+import { Alert, Icon, Input, Label, Text } from '@/shared/ui';
 import { Button } from '@/shared/ui';
 import { AvatarUpload } from './avatar-upload';
 import type { ProfileViewProps } from './profile-view-props';
@@ -147,6 +147,7 @@ export function ProfileView({
                 role="status"
                 className="rounded-full bg-[color-mix(in_oklch,var(--color-success)_15%,transparent)] px-3 py-1 text-xs font-semibold text-[color:var(--color-success)]"
               >
+                <Icon name="check" size={14} strokeWidth={3} className="mr-1 inline-block" />
                 {t.saved}
               </span>
             )}

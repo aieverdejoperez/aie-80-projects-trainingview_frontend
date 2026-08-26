@@ -42,7 +42,7 @@ function styleColors(chip: ProgrammingDayChip): string {
 
 describe('getChipStyle · el color sale del catálogo', () => {
   it('una actividad cuyo deporte tiene color se pinta con ESE color', () => {
-    for (const status of ['planned', 'finished', 'planned'] as const) {
+    for (const status of ['planned', 'finished', 'draft'] as const) {
       expect(styleColors(makeChip({ status }))).toContain(CATALOG_COLOR);
     }
   });

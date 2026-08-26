@@ -16,5 +16,6 @@ export function usePerformanceQuery(params?: PerformanceRequest) {
     queryKey: ['performance', 'summary', params ?? {}],
     queryFn: () => getPerformance(params),
     staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }

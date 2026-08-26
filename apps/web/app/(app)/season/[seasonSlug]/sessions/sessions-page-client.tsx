@@ -2,9 +2,9 @@
 
 // PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva + Modal de creación.
 
-import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { useProgrammingViewQuery } from '@/features/planning/programming/api/queries';
 import { toChipStatus } from '@/features/planning/programming/lib/programming-derive';
+import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import {
   resolveSeasonIdFromSlug,
   useSeasonListQuery,
@@ -121,7 +121,7 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
 
   function onCreateSession() {
     setCreateError(null);
-    router.push(withSeasonSlug(ROUTES.app.season.bySeason.sessions.create.assistant(), seasonSlug));
+    setModalOpen(true);
   }
 
   function handleDirectCreate() {
@@ -184,6 +184,16 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
           selectedSessionId={selectedSessionId ?? null}
           onSelectSession={setSelectedSessionId}
           onCreateSession={onCreateSession}
+          onSaveLibrarySession={(item, dateISO) => {
+            const defaultDisciplineId = athleteProfileQuery.data?.disciplines?.[0]?.disciplineId;
+            createSession.mutate({
+              seasonId: seasonId,
+              sportId: item.sportId ?? defaultDisciplineId ?? 'swimming',
+              date: dateISO,
+              time: '09:00',
+              title: item.title,
+            });
+          }}
           creating={createSession.isPending}
           initialDate={initialDate}
         />

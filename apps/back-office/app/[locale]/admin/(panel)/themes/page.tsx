@@ -109,7 +109,7 @@ export default function AdminThemesPage() {
               className={cn(
                 'rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] transition-colors',
                 filterCategory === c
-                  ? 'border-[color:var(--color-primary)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] text-[color:var(--color-primary-deep)]'
+                  ? 'border-[color:var(--color-primary)] bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)] text-[color:var(--color-olive)]'
                   : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-muted)]',
               )}
               data-component-id={`CMP-R025.C10-CategoryBtn-${c}`}
@@ -264,7 +264,7 @@ export default function AdminThemesPage() {
                   className={cn(
                     'rounded-md px-3 py-2 text-[12.5px] font-semibold transition-colors',
                     selected.isActive
-                      ? 'border border-[color:var(--color-primary-deep)] text-[color:var(--color-primary-deep)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)]'
+                      ? 'border border-[color:var(--color-primary-deep)] text-[color:var(--color-olive)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)]'
                       : 'bg-[color:var(--color-primary)] hover:bg-[color:var(--color-primary-deep)]',
                   )}
                   style={selected.isActive ? undefined : { color: 'rgb(255 255 255)' }}
@@ -275,7 +275,7 @@ export default function AdminThemesPage() {
 
                 {!selected.wcagAaPass && (
                   <div
-                    className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)] p-2.5 text-[11.5px] text-[color:var(--color-primary-deep)]"
+                    className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)] p-2.5 text-[11.5px] text-[color:var(--color-olive)]"
                     role="alert"
                   >
                     <strong className="block font-mono text-[10px] uppercase tracking-[0.12em]">

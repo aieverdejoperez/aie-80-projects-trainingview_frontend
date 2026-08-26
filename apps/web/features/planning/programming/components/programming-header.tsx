@@ -15,7 +15,11 @@ import { useState } from 'react';
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { Button, Heading, Icon, TabBar } from '@/shared/ui';
-import type { ProgrammingViewTab } from './programming-view-props';
+import type {
+  ProgrammingDayCell,
+  ProgrammingDayChip,
+  ProgrammingViewTab,
+} from './programming-view-props';
 
 export function ProgrammingFilter({
   onFilterChange,
@@ -72,6 +76,107 @@ export function ProgrammingFilter({
   );
 }
 
+export function DayBarsChart({
+  weekDays,
+  onPrevPeriod,
+  onNextPeriod,
+}: {
+  weekDays?: ProgrammingDayCell[];
+  onPrevPeriod?: () => void;
+  onNextPeriod?: () => void;
+}) {
+  const BAR_MAX_PX = 32;
+  const BAR_MIN_PX = 6;
+  const BAR_EMPTY_PX = 3;
+  const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+  const perDay = (weekDays ?? []).map((d) => {
+    const tss = d.chips.reduce(
+      (acc: number, c: ProgrammingDayChip) => acc + (c.durationMin || 0),
+      0,
+    );
+    return { tss, count: d.chips.length, isToday: d.isToday };
+  });
+
+  const weekMaxTss = perDay.reduce((max, d) => Math.max(max, d.tss), 0);
+
+  return (
+    <div className="flex items-center gap-3 shrink-0">
+      {onPrevPeriod && (
+        <button
+          type="button"
+          onClick={onPrevPeriod}
+          title="Semana anterior"
+          className="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs transition-colors hover:bg-[color:var(--color-surface-muted)] cursor-pointer"
+        >
+          <Icon name="chevron" size={15} className="rotate-180" />
+        </button>
+      )}
+
+      <div className="flex flex-col items-center gap-1">
+        {/* Bars */}
+        <div className="flex items-end gap-2 h-[34px]">
+          {WEEKDAY_SHORT.map((label, i) => {
+            const dayData = perDay[i] ?? { tss: 0, count: 0, isToday: false };
+            const hasLoad = dayData.tss > 0 && weekMaxTss > 0;
+            const h = hasLoad
+              ? Math.max(Math.round((dayData.tss / weekMaxTss) * BAR_MAX_PX), BAR_MIN_PX)
+              : dayData.count > 0
+                ? BAR_MIN_PX
+                : BAR_EMPTY_PX;
+
+            return (
+              <div
+                key={label}
+                title={`${label}: ${dayData.tss} TSS`}
+                className={cn(
+                  'w-[18px] rounded-[3px] transition-all duration-300 origin-bottom',
+                  dayData.isToday
+                    ? 'bg-[color:var(--color-text-strong)]'
+                    : hasLoad
+                      ? 'bg-[color:var(--color-border)]'
+                      : 'bg-[color:var(--color-border-soft)]',
+                )}
+                style={{ height: `${h}px` }}
+              />
+            );
+          })}
+        </div>
+        {/* Labels */}
+        <div className="flex gap-2">
+          {WEEKDAY_SHORT.map((label, i) => {
+            const dayData = perDay[i];
+            return (
+              <span
+                key={label}
+                className={cn(
+                  'w-[18px] text-center text-3xs font-semibold',
+                  dayData?.isToday
+                    ? 'text-[color:var(--color-text-strong)] font-bold'
+                    : 'text-[color:var(--color-text-muted)]',
+                )}
+              >
+                {label}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+
+      {onNextPeriod && (
+        <button
+          type="button"
+          onClick={onNextPeriod}
+          title="Semana siguiente"
+          className="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-2xs transition-colors hover:bg-[color:var(--color-surface-muted)] cursor-pointer"
+        >
+          <Icon name="chevron" size={15} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function ProgrammingHeader({
   dateRangeLabel,
   activeTab,
@@ -81,6 +186,9 @@ export function ProgrammingHeader({
   onChangeTab,
   onFilterChange,
   rightExtra,
+  isSyncing,
+  currentWeekDays,
+  daySelectorSlot,
 }: {
   dateRangeLabel: string;
   activeTab: ProgrammingViewTab;
@@ -89,33 +197,59 @@ export function ProgrammingHeader({
   onNextPeriod: () => void;
   onChangeTab: (tab: ProgrammingViewTab) => void;
   onFilterChange?: (filter: string) => void;
+  isSyncing?: boolean;
   rightExtra?: React.ReactNode;
+  currentWeekDays?: ProgrammingDayCell[];
+  daySelectorSlot?: React.ReactNode;
 }) {
   const t = useDict(PLANNING_DICTIONARIES).calendar;
   const tabLabel: Record<ProgrammingViewTab, string> = {
     schedule: t.tab_schedule,
     week: t.tab_week,
     month: t.tab_month,
+    day: 'Día', // t.tab_day si estuviera en el diccionario
   };
 
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [prevIsSyncing, setPrevIsSyncing] = useState(isSyncing);
+
+  if (isSyncing !== prevIsSyncing) {
+    if (prevIsSyncing && !isSyncing) {
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 2000);
+    }
+    setPrevIsSyncing(isSyncing);
+  }
+
   return (
-    // LAS PESTAÑAS CENTRADAS SE COMÍAN LA FECHA.
-    //
-    // Iban `md:absolute md:left-1/2 md:-translate-x-1/2`: centradas respecto a la cabecera
-    // ENTERA y fuera del flujo, así que no ocupaban sitio y nadie les hacía hueco. En
-    // cuanto los dos lados crecían, el bloque central se les montaba encima. Medido a
-    // 820 px: el título decía «10 ago – 1» y el resto quedaba tapado por «Programación ·
-    // Semana · Mes». No era un caso raro —a 820 px la cabecera pide 1070 y hay 788—, es
-    // que el centrado absoluto no puede provocar el salto de línea que hacía falta.
-    //
-    // Ahora las tres piezas están EN EL FLUJO y en su orden visual. `grow` con base
-    // automática es lo que arregla el salto: con `flex-1` la base sería 0, el navegador
-    // creería que las pestañas no ocupan nada, no partiría la fila y volvería a solaparse.
-    // Con base = su contenido, la suma se mide de verdad y los controles de la derecha
-    // bajan de línea cuando no caben.
     <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-2 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center">
-      {/* Left side: Navigation buttons + Date range */}
+      {/* Left side: Date range */}
       <div className="flex items-center gap-4 w-full md:w-auto md:justify-start min-w-0">
+        {/* Rango de fechas */}
+        {activeTab === 'day' && daySelectorSlot ? (
+          <>
+            <Heading
+              level={1}
+              className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap hidden md:block"
+              size="xl"
+            >
+              {dateRangeLabel}
+            </Heading>
+            <div className="block md:hidden w-full">{daySelectorSlot}</div>
+          </>
+        ) : (
+          <Heading
+            level={1}
+            className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap"
+            size="xl"
+          >
+            {dateRangeLabel}
+          </Heading>
+        )}
+      </div>
+
+      {/* Pestañas de vista y Navegación — en el flujo mediante Grid de 3 columnas (1fr - auto - 1fr) */}
+      <div className="flex w-full items-center justify-center gap-4 md:w-auto md:justify-center z-10 min-w-0">
         {/* Control de navegación */}
         <div className="inline-flex items-center rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shrink-0">
           <Button
@@ -141,20 +275,6 @@ export function ProgrammingHeader({
           </Button>
         </div>
 
-        {/* Rango de fechas */}
-        <Heading
-          level={1}
-          className="text-xl font-extrabold text-[color:var(--color-text-strong)] whitespace-nowrap"
-          size="xl"
-        >
-          {dateRangeLabel}
-        </Heading>
-      </div>
-
-      {/* Pestañas de vista — en el flujo mediante Grid de 3 columnas (1fr - auto - 1fr).
-          Ambos laterales ocupan 1fr simétrico, garantizando que el bloque central esté
-          matemáticamente centrado sin importar el ancho de las opciones de la derecha. */}
-      <div className="flex w-full justify-center md:w-auto md:justify-center z-10 min-w-0">
         <TabBar
           id="programming"
           ariaLabel={t.view_tabs_label}
@@ -165,9 +285,21 @@ export function ProgrammingHeader({
         />
       </div>
 
-      {/* Right side action (filter, etc). `md:justify-end` alinea las acciones a la derecha del último 1fr */}
+      {/* Right side action (filter, etc) */}
       <div className="flex flex-wrap items-center gap-2 w-full justify-center md:gap-3 md:w-auto md:justify-end min-w-0">
         <ProgrammingFilter onFilterChange={onFilterChange} />
+        <div className="flex items-center justify-center w-[20px] h-[20px] mx-1 transition-opacity duration-300">
+          {isSyncing && (
+            <Icon
+              name="loader"
+              size={16}
+              className="text-[color:var(--color-primary)] animate-spin"
+            />
+          )}
+          {!isSyncing && showSuccess && (
+            <Icon name="check-circle" size={16} className="text-[color:var(--color-success)]" />
+          )}
+        </div>
         {rightExtra}
       </div>
     </header>
@@ -176,4 +308,4 @@ export function ProgrammingHeader({
 
 // ── Grid de mes ───────────────────────────────────────────────────────────────
 
-export const VIEW_TABS: ProgrammingViewTab[] = ['month', 'week'];
+export const VIEW_TABS: ProgrammingViewTab[] = ['month', 'week', 'day'];

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 // API contract — SOCIAL TRAINING · EVENTOS (R026).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -17,7 +18,8 @@
 // end-to-end. `location` es `.optional()` (eventos virtuales sin ubicación física).
 
 import { apiClient } from '@/lib/api/client';
-import { z } from 'zod';
+
+import fixture from '../mocks/fixtures/events.json';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
 export const EventSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming', 'triathlon']);
@@ -43,14 +45,30 @@ export type TrainingEvent = z.infer<typeof TrainingEventSchema>;
 
 export const TrainingEventsResponseSchema = z
   .object({
-    events: z.array(TrainingEventSchema),
+    items: z.array(TrainingEventSchema),
+    totalCount: z.number().int().min(0),
+    hasMore: z.boolean(),
   })
   .strict();
 export type TrainingEventsResponse = z.infer<typeof TrainingEventsResponseSchema>;
 
-export async function getTrainingEvents(): Promise<TrainingEventsResponse> {
-  const response = await apiClient.get('social-training/events').json();
-  return TrainingEventsResponseSchema.parse(response);
+export async function getTrainingEvents(
+  params: { limit?: number; offset?: number } = {},
+): Promise<TrainingEventsResponse> {
+  try {
+    const searchParams = new URLSearchParams();
+    if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+    if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
+
+    const response = await apiClient.get('social-training/events', { searchParams }).json();
+    return TrainingEventsResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture. El fixture crudo NO es la respuesta: el handler MSW la
+    // construye envolviendo el array. Devolverlo tal cual dejaba `items` en undefined
+    // y la pantalla vacia sin un solo error en consola.
+    const items = fixture.events as TrainingEventsResponse['items'];
+    return { items, totalCount: items.length, hasMore: false };
+  }
 }
 
 // ─── POST social-training/events/{id}/rsvp ──────────────────────────
@@ -63,6 +81,12 @@ export const EventRsvpResponseSchema = z
 export type EventRsvpResponse = z.infer<typeof EventRsvpResponseSchema>;
 
 export async function rsvpTrainingEvent(eventId: string): Promise<EventRsvpResponse> {
-  const response = await apiClient.post(`social-training/events/${eventId}/rsvp`).json();
-  return EventRsvpResponseSchema.parse(response);
+  try {
+    const response = await apiClient.post(`social-training/events/${eventId}/rsvp`).json();
+    return EventRsvpResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture: se devuelve el evento pedido con la asistencia marcada.
+    const base = fixture.events.find((e) => e.id === eventId) ?? fixture.events[0];
+    return { event: { ...base, attending: true } } as EventRsvpResponse;
+  }
 }

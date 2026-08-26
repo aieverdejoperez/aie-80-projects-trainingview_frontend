@@ -36,8 +36,6 @@ mkdirSync(outDir, { recursive: true });
 const htmlPath = join(outDir, `lighthouse-${slug}-${stamp}.html`);
 const jsonPath = join(outDir, `lighthouse-${slug}-${stamp}.json`);
 
-console.log(`[perf] auditando ${url}...`);
-
 const chrome = await launch({
   chromeFlags: ['--headless=new', '--disable-gpu', '--no-sandbox'],
 });
@@ -57,13 +55,6 @@ try {
   writeFileSync(jsonPath, jsonReport);
 
   const cats = runnerResult.lhr.categories;
-  console.log('');
-  console.log(`URL:           ${url}`);
-  console.log(`Performance:   ${(cats.performance.score * 100).toFixed(0)} / 100`);
-  console.log(`Accessibility: ${(cats.accessibility.score * 100).toFixed(0)} / 100`);
-  console.log(`Best practices:${(cats['best-practices'].score * 100).toFixed(0)} / 100`);
-  console.log(`SEO:           ${(cats.seo.score * 100).toFixed(0)} / 100`);
-  console.log('');
 
   const audits = runnerResult.lhr.audits;
   const metrics = [
@@ -74,25 +65,15 @@ try {
     ['Speed Index', 'speed-index'],
     ['Time to Interactive', 'interactive'],
   ];
-  console.log('Core metrics:');
   for (const [label, key] of metrics) {
     const a = audits[key];
-    if (a) console.log(`  ${label.padEnd(28)} ${a.displayValue ?? a.numericValue}`);
   }
-
-  console.log('');
-  console.log('Top 5 oportunidades (perf):');
   const opps = Object.values(audits)
     .filter((a) => a.details?.type === 'opportunity' && a.numericValue > 0)
     .sort((a, b) => b.numericValue - a.numericValue)
     .slice(0, 5);
   for (const o of opps) {
-    console.log(`  ${o.title.padEnd(50)} ${o.displayValue ?? ''}`);
   }
-
-  console.log('');
-  console.log(`Reporte HTML:  ${htmlPath}`);
-  console.log(`Reporte JSON:  ${jsonPath}`);
 } finally {
   await chrome.kill();
 }

@@ -62,7 +62,7 @@ export const navDict: Record<Locale, NavDict> = {
       emailCommunication: 'Comunicación por email',
       notifications: 'Comunicación por email',
       billing: 'Facturación',
-      coupons: 'Cupones',
+      coupons: 'Licencias',
       kyc: 'KYC / KYB',
       kb: 'Base de conocimiento',
       tickets: 'Tickets',

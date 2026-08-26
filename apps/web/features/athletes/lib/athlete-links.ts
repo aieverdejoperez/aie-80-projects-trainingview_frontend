@@ -10,19 +10,27 @@
 
 import { subjectHref } from '@/lib/coaching/subject';
 import { ROUTES } from '@/lib/routes/gen';
+import { buildEntitySlug } from '@/lib/slug/entity-slug';
+
+export type AthleteSlugInput = string | { id: string; name?: string | null };
+
+function toSlug(input: AthleteSlugInput): string {
+  return typeof input === 'string' ? input : buildEntitySlug(input);
+}
 
 /**
  * Ficha del atleta en el roster. El roster despliega en su propia lista, así que el
  * destino no es otra pantalla sino la misma con esa fila ya abierta: por eso el id viaja
  * en la query y no en el path.
  */
-export function athleteHref(athleteId: string): string {
-  return `${ROUTES.app.athletes()}?athlete=${athleteId}`;
+export function athleteHref(athlete: AthleteSlugInput): string {
+  return `${ROUTES.app.athletes()}?athlete=${toSlug(athlete)}`;
 }
 
 /** Detalle de un grupo. El builder da la raíz y el id se cuelga detrás. */
-export function groupHref(groupId: string): string {
-  return `${ROUTES.app.athletes.groups()}/${groupId}`;
+export function groupHref(group: string | { id: string; name?: string | null }): string {
+  const slug = typeof group === 'string' ? group : buildEntitySlug(group);
+  return `${ROUTES.app.athletes.groups()}/${slug}`;
 }
 
 /**
@@ -46,15 +54,19 @@ export function sessionHref(sessionId: string): string {
  * Builders sin slug por el mismo motivo que `sessionHref`. Los puentes sin slug redirigen
  * a la temporada activa CONSERVANDO el query string, así que el sujeto sobrevive al salto.
  */
-function subjectSearchHref(pathname: string, athleteId: string, extra?: URLSearchParams): string {
+function subjectSearchHref(
+  pathname: string,
+  athlete: AthleteSlugInput,
+  extra?: URLSearchParams,
+): string {
   return subjectHref(pathname, extra ?? new URLSearchParams(), {
     kind: 'athlete',
-    id: athleteId,
+    id: toSlug(athlete),
   });
 }
 
-export function assignPlanHref(athleteId: string): string {
-  return subjectSearchHref(ROUTES.app.season.plan(), athleteId);
+export function assignPlanHref(athlete: AthleteSlugInput): string {
+  return subjectSearchHref(ROUTES.app.season.plan(), athlete);
 }
 
 /**
@@ -63,16 +75,16 @@ export function assignPlanHref(athleteId: string): string {
  * propio botón "+"). Se manda la fecha de hoy porque es la suposición que el calendario
  * hace igualmente cuando no la recibe, y así el modal abre con algo visible.
  */
-export function scheduleHref(athleteId: string, todayISO: string): string {
+export function scheduleHref(athlete: AthleteSlugInput, todayISO: string): string {
   return subjectSearchHref(
     ROUTES.app.season.programming(),
-    athleteId,
+    athlete,
     new URLSearchParams({ new: '1', date: todayISO }),
   );
 }
 
-export function reportHref(athleteId: string): string {
-  return subjectSearchHref(ROUTES.app.season.performance(), athleteId);
+export function reportHref(athlete: AthleteSlugInput): string {
+  return subjectSearchHref(ROUTES.app.season.performance(), athlete);
 }
 
 /**

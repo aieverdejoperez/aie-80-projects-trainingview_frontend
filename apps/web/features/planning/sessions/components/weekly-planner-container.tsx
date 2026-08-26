@@ -4,16 +4,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-
 import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
+
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
-import {
-  normalizeSportCode,
-  useSportDisciplinesQuery,
-  useSportsQuery,
-} from '@/shared/sports-catalog';
+import { useSportsQuery } from '@/shared/sports-catalog';
 import { useScheduleActivityMutation } from '../../activities/api/queries';
+import { useSportPresentationResolver } from '../../programming/lib/sport-presentation';
 // Las filas del listado son RESUELTAS: llevan su ámbito y su procedencia
 // (`../api/contracts/session-scope.contract.ts`). El planificador todavía no las pinta,
 // pero el tipo tiene que ser el real para que quien añada el aviso de "viene del grupo"
@@ -28,6 +25,7 @@ import type {
   PlannerPeriodUnit,
   WeeklyPlannerDayVM,
   WeeklyPlannerLibraryItemVM,
+  WeeklyPlannerLibrarySportVM,
   WeeklyPlannerLoadVM,
   WeeklyPlannerNextSessionVM,
   WeeklyPlannerSessionItemVM,
@@ -36,19 +34,19 @@ import type {
 // Sólo se importan los fixtures de la BIBLIOTECA de plantillas (catálogo de sesiones tipo,
 // que es contenido editorial, no datos del atleta). `DEFAULT_FIGMA_SESSIONS` y
 // `DEFAULT_DAY_TSS` ya no se usan: la semana no se rellena con maqueta.
-import { LIBRARY_ITEMS_BY_SPORT, LIBRARY_SPORTS } from '../api/mocks/weekly-planner-fixtures';
+import { LIBRARY_ITEMS_BY_SPORT } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
   sessions: ResolvedSessionSummary[];
   selectedSessionId?: string | null;
   onSelectSession?: (id: string) => void;
-  onCreateSession?: () => void;
+  onCreateSession?: (dateISO?: string) => void;
+  onSaveLibrarySession?: (item: WeeklyPlannerLibraryItemVM, dateISO: string) => void;
   creating?: boolean;
   initialDate?: Date;
 }
 
 const STATUS_LABELS: Record<ResolvedSessionSummary['status'], string> = {
-  draft: 'Borrador',
   planned: 'Planificada',
   assigned: 'Asignada',
   scheduled: 'Programada',
@@ -138,9 +136,11 @@ function WeeklyPlannerBoard({
   selectedSessionId,
   onSelectSession,
   onCreateSession,
+  onSaveLibrarySession,
   creating,
   initialDate,
 }: WeeklyPlannerContainerProps) {
+  const sportsQuery = useSportsQuery();
   const [selectedLibrarySportId, setSelectedLibrarySportId] = useState('lib-swimming');
   const [createdSessions, setCreatedSessions] = useState<WeeklyPlannerSessionItemVM[]>([]);
   /**
@@ -161,20 +161,18 @@ function WeeklyPlannerBoard({
   const [anchorMonday, setAnchorMonday] = useState<Date>(() => getWeekMonday(initialDate));
   const monday = anchorMonday;
 
+
   const [smallModalOpen, setSmallModalOpen] = useState(false);
   const [smallModalDate, setSmallModalDate] = useState<string | undefined>();
 
   const handleCreateSessionInternal = useCallback(
     (item?: WeeklyPlannerLibraryItemVM, targetDayIndex?: number, dateISO?: string) => {
       if (item) {
-        // Nace SIEMPRE con fecha real: desde el mes la trae la celda; desde la semana sale
-        // del lunes visible + el día donde se soltó. Sin fecha, la sesión no existía para
-        // la vista de mes y se quedaba pegada a la semana en la que se creó.
         const dateForNew = dateISO ?? toISODate(addDays(monday, targetDayIndex ?? 0));
         const newSess: WeeklyPlannerSessionItemVM = {
           id: `preset-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
           title: item.title,
-          detail: item.detail,
+          detail: item.detail || '',
           sportId: item.sportId ?? 'swimming',
           date: dateForNew,
           dayIndex: isoToDayIndex(dateForNew),
@@ -183,25 +181,19 @@ function WeeklyPlannerBoard({
           tss: 45,
         };
         setCreatedSessions((prev) => [...prev, newSess]);
-        // OJO — `docs/BACKEND_GAPS.md` § G4: la mini ventana crea con `POST /activities`
-        // (dominio calendario) mientras el planificador lista `GET /training-sessions`, así
-        // que lo creado aquí NO aparece en la semana hasta que se resuelva ese cruce.
+        // Disparamos la persistencia real en background
+        onSaveLibrarySession?.(item, dateForNew);
       } else if (dateISO) {
-        // Alta desde la vista de MES: la fecha viene dada por la celda.
         setSmallModalDate(dateISO);
         setSmallModalOpen(true);
       } else if (targetDayIndex !== undefined) {
         setSmallModalDate(toISODate(addDays(monday, targetDayIndex)));
         setSmallModalOpen(true);
       } else {
-        // BOTÓN "NUEVA SESIÓN" (cabecera) → asistente de creación: primero se elige el
-        // DEPORTE (Figma 17824-10135) y a partir de ahí SIKU y el editor se adaptan a esa
-        // disciplina. No abre la mini ventana: esa es para añadir algo a un día concreto,
-        // que es la ruta de la zona "Añadir actividad" de cada columna.
         onCreateSession?.();
       }
     },
-    [monday, onCreateSession],
+    [monday, onCreateSession, onSaveLibrarySession],
   );
 
   // ── Mover una sesión ─────────────────────────────────────────────────────────
@@ -273,6 +265,21 @@ function WeeklyPlannerBoard({
         }
       }
       return changed ? next : prev;
+    });
+  }, [sessions]);
+
+  // Limpieza de arrastres optimistas desde la biblioteca: si el backend devuelve
+  // una sesión en la misma fecha, con mismo título y deporte, la consideramos resuelta.
+  useEffect(() => {
+    setCreatedSessions((prev) => {
+      if (prev.length === 0) return prev;
+      const next = prev.filter((cs) => {
+        // Mantenemos la local sólo si NO hay una sesión real equivalente
+        return !(sessions ?? []).some(
+          (s) => s.date === cs.date && s.title === cs.title && s.sportId === cs.sportId,
+        );
+      });
+      return next.length === prev.length ? prev : next;
     });
   }, [sessions]);
 
@@ -476,63 +483,39 @@ function WeeklyPlannerBoard({
       };
     }, [sessions, monday, createdSessions, sessionDateOverrides, discardedIds]);
 
-  const sportsQuery = useSportsQuery();
-  const disciplinesQuery = useSportDisciplinesQuery();
+  const resolvePresentation = useSportPresentationResolver();
 
   const activeLibrarySportsList = useMemo(() => {
-    if (!sessions || sessions.length === 0) {
-      return LIBRARY_SPORTS;
-    }
+    const activeSportsMap = new Map<string, WeeklyPlannerLibrarySportVM>();
 
-    const sports = sportsQuery.data ?? [];
-    const disciplines = disciplinesQuery.data ?? [];
+    for (const session of sessions || []) {
+      const sportDisciplineId = session.sportId; // For sessions, sportId is the discipline/sport UUID or code
+      if (!sportDisciplineId) continue;
 
-    const activeSportCodes = new Set<string>();
+      const presentation = resolvePresentation(sportDisciplineId);
 
-    for (const session of sessions) {
-      const rawIdOrCode = session.sportId;
-      if (!rawIdOrCode) continue;
-
-      const directSport = sports.find((s) => s.code === rawIdOrCode || s.id === rawIdOrCode);
-      if (directSport) {
-        activeSportCodes.add(directSport.code);
+      const catalogSport = sportsQuery.data?.find((s) => s.code === presentation.sportId);
+      if (catalogSport && catalogSport.type !== 'Deportiva') {
         continue;
       }
 
-      const discipline = disciplines.find((d) => d.id === rawIdOrCode || d.code === rawIdOrCode);
-      if (discipline) {
-        const parentSport = sports.find((s) => s.id === discipline.sportId);
-        if (parentSport) {
-          activeSportCodes.add(parentSport.code);
-          continue;
+      if (presentation.sportId && presentation.sportLabel) {
+        if (!activeSportsMap.has(presentation.sportId)) {
+          activeSportsMap.set(presentation.sportId, {
+            id: `lib-${presentation.sportId}`,
+            label: presentation.sportLabel,
+            sportId: presentation.sportId,
+            colorHex: presentation.sportColor,
+          });
         }
       }
-
-      const normalized = normalizeSportCode(rawIdOrCode);
-      if (normalized.includes('run') || normalized.includes('carrera'))
-        activeSportCodes.add('running');
-      else if (normalized.includes('cycl') || normalized.includes('bici'))
-        activeSportCodes.add('cycling');
-      else if (normalized.includes('swim') || normalized.includes('nata'))
-        activeSportCodes.add('swimming');
-      else if (
-        normalized.includes('strength') ||
-        normalized.includes('fuerza') ||
-        normalized.includes('gym')
-      )
-        activeSportCodes.add('strength');
-      else if (normalized.includes('trail')) activeSportCodes.add('trail');
-      else if (normalized.includes('triat') || normalized.includes('brick'))
-        activeSportCodes.add('triathlon');
-      else if (normalized.includes('kayak') || normalized.includes('pirag'))
-        activeSportCodes.add('kayak');
-      else if (normalized) activeSportCodes.add(normalized);
     }
 
-    const filtered = LIBRARY_SPORTS.filter((item) => activeSportCodes.has(item.sportId));
+    const filtered = Array.from(activeSportsMap.values());
+    filtered.sort((a, b) => a.label.localeCompare(b.label));
 
-    return filtered.length > 0 ? filtered : LIBRARY_SPORTS;
-  }, [sessions, sportsQuery.data, disciplinesQuery.data]);
+    return filtered;
+  }, [sessions, resolvePresentation, sportsQuery.data]);
 
   useEffect(() => {
     if (activeLibrarySportsList.length > 0) {
@@ -618,4 +601,3 @@ function WeeklyPlannerBoard({
     </>
   );
 }
-

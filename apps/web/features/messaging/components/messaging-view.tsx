@@ -42,19 +42,31 @@ export function MessagingView(props: MessagingViewProps) {
 
   return (
     <div
-      className={cn(SHELL, 'bg-[color:var(--color-surface)]')}
+      className={cn(SHELL, 'bg-[color:var(--color-surface)] relative')}
       data-page-id="PAGE-R010-messages"
       data-figma-frame="R010"
     >
-      <ThreadListPane {...props} />
+      <ThreadListPane
+        {...props}
+        className={cn(
+          'w-full md:w-[360px] md:flex shrink-0 flex-col border-r border-[color:var(--color-card-border)]',
+          props.selectedThreadId ? 'hidden' : 'flex',
+        )}
+      />
 
-      <section className="flex min-w-0 flex-1 flex-col">
+      <section
+        className={cn(
+          'min-w-0 flex-1 flex-col bg-[color:var(--color-surface)]',
+          props.selectedThreadId ? 'flex' : 'hidden md:flex',
+        )}
+      >
         {selectedThread ? (
           <>
             <ChatHeader
               thread={selectedThread}
               onToggleMuted={props.onToggleMuted}
               mutingThread={props.mutingThread}
+              onBack={props.onClearSelection}
             />
             <MessageList
               messages={props.messages}
@@ -100,22 +112,23 @@ function ThreadListPane({
   onSelectThread,
   onSearchChange,
   onFilterChange,
-}: MessagingViewProps) {
+  className,
+}: MessagingViewProps & { className?: string }) {
   const t = useDict(MESSAGING_DICTIONARIES);
   const FILTERS: Array<{ key: ThreadFilter; label: string; count?: number }> = [
     { key: 'all', label: t.filter_all },
-    // El contador sólo aparece si hay algo que contar: «Sin leer 0» es una cifra que
-    // ocupa sitio para decir que no hay nada.
-    {
-      key: 'unread',
-      label: t.filter_unread,
-      count: unreadThreadCount || undefined,
-    },
     { key: 'groups', label: t.filter_groups },
+    { key: 'athletes', label: t.filter_athletes },
+    { key: 'archived', label: t.filter_archived },
   ];
 
   return (
-    <aside className="flex w-[360px] shrink-0 flex-col border-r border-[color:var(--color-card-border)]">
+    <aside
+      className={
+        className ||
+        'flex w-[360px] shrink-0 flex-col border-r border-[color:var(--color-card-border)]'
+      }
+    >
       {/* Buscador — 72 de alto, input de 40 (Figma) */}
       <div className="flex h-[72px] shrink-0 items-center px-4">
         <div className="flex h-10 w-full items-center gap-2.5 rounded-[var(--radius-pill)] bg-[color:var(--color-surface-muted)] px-4">
@@ -158,7 +171,7 @@ function ThreadListPane({
           <ul className="flex flex-col">
             {[0, 1, 2, 3, 4].map((i) => (
               <li
-                key={i}
+                key={String(i)}
                 className="h-[68px] animate-pulse border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
               />
             ))}
@@ -324,15 +337,27 @@ function ChatHeader({
   thread,
   onToggleMuted,
   mutingThread,
+  onBack,
 }: {
   thread: Thread;
   onToggleMuted: (thread: Thread) => void;
   mutingThread: boolean;
+  onBack?: () => void;
 }) {
   const t = useDict(MESSAGING_DICTIONARIES);
   const { participant } = thread;
   return (
-    <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-[color:var(--color-card-border)] px-6">
+    <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-[color:var(--color-card-border)] px-4 md:px-6">
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={t.back_to_list || 'Back'}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[color:var(--color-label)] transition-colors hover:bg-[color:var(--color-surface-muted)] md:hidden -ml-2 mr-1"
+        >
+          <Icon name="arrow-left" size={20} />
+        </button>
+      )}
       <ThreadAvatar thread={thread} size={40} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
@@ -797,7 +822,7 @@ function Waveform({
     >
       {values.map((v, i) => (
         <span
-          key={i}
+          key={String(i)}
           className={cn(
             'rounded-full',
             color,
@@ -818,7 +843,7 @@ function TypingIndicator({ label }: { label: string }) {
       <span className="flex items-center gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <span
-            key={i}
+            key={String(i)}
             className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--color-text-faint)]"
             style={{ animationDelay: `${i * 150}ms` }}
           />

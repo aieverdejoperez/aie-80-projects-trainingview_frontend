@@ -1,7 +1,9 @@
 'use client';
 
+import { Icon } from '@/components/ui/icon';
 import { useNavLayoutStore } from '@/lib/nav/layout-store';
 import { cn } from '@/shared/utils/cn';
+import confetti from 'canvas-confetti';
 import { Calendar, Check, ChevronRight, PlaySquare, User, X, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -51,57 +53,72 @@ export function OnboardingQuickStart() {
   return (
     <>
       {/* Botón flotante al lado de Siku */}
-      {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Abrir asistente de inicio"
-          className={cn(
-            'fixed z-[35] md:bottom-6 flex h-14 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-5 sm:px-6 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
-            hasSubNav
-              ? 'bottom-[calc(140px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(88px+env(safe-area-inset-bottom))]',
-            isSikuActive ? 'right-[76px] sm:right-24' : 'right-4 sm:right-6',
-          )}
-        >
-          <Zap className="h-5 w-5 fill-current" />
-          <span className="font-semibold tracking-wide">Empezar</span>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Abrir asistente de inicio"
+        className={cn(
+          'fixed z-[35] md:bottom-6 flex h-11 items-center gap-2 rounded-full bg-[color:var(--color-text-strong)] px-4 text-[color:var(--color-surface)] shadow-[var(--shadow-cta)] transition-all hover:scale-105 active:scale-95',
+          hasSubNav
+            ? 'bottom-[calc(114px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(60px+env(safe-area-inset-bottom))]',
+          isSikuActive ? 'right-[88px] sm:right-28' : 'right-4 sm:right-6',
+        )}
+      >
+        <Zap className="h-4 w-4 fill-current" />
+        <span className="text-sm font-semibold tracking-wide">Empezar</span>
 
-          {/* Badge */}
-          <div className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-xs font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
-            1
-          </div>
-        </button>
-      )}
+        {/* Badge */}
+        <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[color:var(--color-primary)] text-[10px] font-bold text-[color:var(--color-on-primary)] shadow-sm ring-2 ring-[color:var(--color-surface)]">
+          1
+        </div>
+      </button>
 
       {/* Panel / Popover */}
       {open && (
         <section
           aria-label="Progreso de inicio"
           className={cn(
-            'fixed right-4 sm:right-6 md:bottom-24 z-[38] flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]',
+            'fixed right-4 sm:right-6 md:bottom-24 z-[95] flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)]',
             hasSubNav
-              ? 'bottom-[calc(208px+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(156px+env(safe-area-inset-bottom))]',
+              ? 'bottom-[calc(192px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(138px+env(safe-area-inset-bottom))]',
           )}
         >
           {/* Header oscurecido como en la imagen */}
           <header className="flex items-center justify-between bg-[color:var(--color-text-strong)] px-5 py-4 text-[color:var(--color-surface)]">
             <span className="font-semibold">¡A un paso de empezar!</span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar asistente"
-              className="rounded-full bg-white/10 p-1 transition-colors hover:bg-white/20"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { x: 0.85, y: 0.8 },
+                    zIndex: 90,
+                  });
+                  setOpen(false);
+                }}
+                className="text-xs font-medium bg-white/10 hover:bg-white/20 transition-colors px-3 py-1.5 rounded-full"
+              >
+                Saltar
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Cerrar asistente"
+                className="rounded-full bg-white/10 p-1 transition-colors hover:bg-white/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </header>
 
           <div className="flex flex-col p-5">
             {/* Barra de progreso */}
             <div className="mb-6 flex items-center gap-3">
-              <span className="text-xl">👏</span>
+              <Icon name="sparkles" size={20} className="text-[var(--color-text-strong)]" />
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
                 <div
                   className="h-full rounded-full bg-[color:var(--color-primary)] transition-all duration-500"

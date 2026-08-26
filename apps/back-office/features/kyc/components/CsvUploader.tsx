@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@shared/ui';
 import { useRef, useState } from 'react';
 import { useUploadCsvMutation } from '../api/mutations/useUploadCsvMutation';

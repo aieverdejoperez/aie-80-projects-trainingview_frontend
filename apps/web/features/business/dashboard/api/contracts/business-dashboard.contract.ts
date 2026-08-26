@@ -34,7 +34,6 @@
 // enseñando números distintos. Por lo mismo se fue `upcomingRenewals`: una renovación ES un
 // cargo próximo, y estaba duplicando `collections.upcoming` con menos información.
 //
-// ⚠️ SHAPE PRELIMINAR — validar con diseño (Laurent) antes de cerrar el contrato.
 // Casing camelCase end-to-end. Importes monetarios en *Cents (entero) + currency ISO-4217.
 
 import { apiClient } from '@/lib/api/client';

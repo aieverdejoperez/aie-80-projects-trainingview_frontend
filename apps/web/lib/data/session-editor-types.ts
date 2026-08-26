@@ -172,6 +172,7 @@ export interface SessionDraft {
   materialProfileId?: string;
   title?: string;
   blocks: SessionBlock[];
+  rawText?: string;
   chat: ChatMessage[];
   status: SessionStatus;
   /** Marca de cambios sin guardar (cloud icon highlight). */

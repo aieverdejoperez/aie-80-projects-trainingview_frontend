@@ -10,7 +10,7 @@ import { Suspense } from 'react';
 // SeasonPathRedirect muestra SeasonEmptyState (que auto-crea una).
 //
 // Usa [[...path]] (optional catch-all) para cubrir tanto la raíz
-// (/season/programming) como cualquier profundidad (/season/programming/week/edit).
+// (/season/programming) como cualquier profundidad (/season/programming/week/view).
 // Esto hace innecesario crear un page.tsx por cada sub-ruta nueva.
 
 export const metadata = {

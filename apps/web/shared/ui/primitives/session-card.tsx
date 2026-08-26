@@ -24,7 +24,13 @@
 
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils/cn';
-import { NEUTRAL_SPORT_COLOR, defaultSportColor, isNeutralSportColor, sportGlyphForCode } from '@/shared/sports-catalog';
+import {
+  NEUTRAL_SPORT_COLOR,
+  defaultSportColor,
+  isNeutralSportColor,
+  sportGlyphForCode,
+} from '@/shared/sports-catalog';
+import { GripVertical } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties, DragEventHandler, MouseEventHandler, ReactNode } from 'react';
 import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from './sport-glyph';
@@ -36,7 +42,13 @@ import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from './sport-glyp
  *  · `draft`     → borde punteado y tinte suave (lo que aún no está confirmado).
  *  · `skipped`   → cae en el trato de `planned`; no tiene diseño propio todavía.
  */
-export type SessionCardStatus = 'planned' | 'finished' | 'skipped' | 'draft';
+export type SessionCardStatus =
+  | 'planned'
+  | 'finished'
+  | 'skipped'
+  | 'draft'
+  | 'scheduled'
+  | 'assigned';
 
 /**
  * Densidad. Dos y solo dos, porque hay dos sitios donde vive la cajita y tienen anchos
@@ -75,9 +87,9 @@ export interface SessionCardVM {
 /** Geometría de la caja por densidad. El color no vive aquí: es el mismo en las dos. */
 const BOX: Record<SessionCardDensity, string> = {
   comfortable:
-    'w-full text-left pl-4 pr-3 py-2.5 rounded-xl min-h-[48px] flex items-center gap-3 focus:outline-none select-none relative overflow-hidden',
+    'group w-full text-left pl-4 pr-3 py-2.5 rounded-xl min-h-[48px] flex items-center gap-3 focus:outline-none select-none relative overflow-hidden',
   compact:
-    'w-full text-left pl-2.5 pr-1.5 py-1.5 rounded-[9px] flex items-center gap-1.5 focus:outline-none select-none relative overflow-hidden',
+    'group w-full text-left pl-2.5 pr-1.5 py-1.5 rounded-[9px] flex items-center gap-1.5 focus:outline-none select-none relative overflow-hidden',
 };
 
 const TITLE_SIZE: Record<SessionCardDensity, string> = {
@@ -167,7 +179,9 @@ export function getSessionCardStyle(
   }
 
   const hasValidColor = session.colorHex && !isNeutralSportColor(session.colorHex);
-  const sportColor = hasValidColor ? session.colorHex! : defaultSportColor(glyphOf(session.sport) ?? session.sport);
+  const sportColor = hasValidColor
+    ? session.colorHex!
+    : defaultSportColor(glyphOf(session.sport) ?? session.sport);
 
   if (status === 'finished') {
     // REALIZADA (Figma Biblioteca): tarjeta blanca + borde SÓLIDO 2px del deporte + baldosa
@@ -257,7 +271,9 @@ export function SessionCard({
   const hasValidColor2 = session.colorHex && !isNeutralSportColor(session.colorHex);
   const sportColor =
     session.sport !== null
-      ? hasValidColor2 ? session.colorHex! : defaultSportColor(glyph ?? session.sport)
+      ? hasValidColor2
+        ? session.colorHex!
+        : defaultSportColor(glyph ?? session.sport)
       : session.colorHex || NEUTRAL_SPORT_COLOR;
 
   const content: ReactNode = (
@@ -321,6 +337,15 @@ export function SessionCard({
           {session.subtitle}
         </span>
       </span>
+      {draggable && (
+        <GripVertical
+          size={density === 'compact' ? 14 : 16}
+          className={cn(
+            'shrink-0 text-[color:var(--color-label)] transition-all group-hover:text-[color:var(--color-text-strong)] relative z-10',
+            density === 'compact' ? 'opacity-0 group-hover:opacity-100' : 'opacity-100',
+          )}
+        />
+      )}
       {session.isPlayable && (
         <button
           type="button"
@@ -373,4 +398,3 @@ export function SessionCard({
     </button>
   );
 }
-

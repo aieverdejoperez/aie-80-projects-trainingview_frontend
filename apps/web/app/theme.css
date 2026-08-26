@@ -42,8 +42,9 @@
   /* Gris neutro de eyebrows/labels/captions del dashboard atleta (Figma 11710:*:
      "SESIONES ESTA SEMANA" #8a8e94, "Duración" #8a8e94, etc.). Es un gris frío
      puro, distinto de --color-text-faint (oliva-tintado #6b6f57); el diseño usa
-     este tono concreto para todas las etiquetas secundarias de las tarjetas. */
-  --color-label: #8a8e94;
+     este tono concreto para todas las etiquetas secundarias de las tarjetas. 
+     (Actualizado a #71717a para cumplir con contraste WCAG 2.1 AA >= 4.5:1) */
+  --color-label: #71717a;
 
   /* Domain accents (invariantes — no cambian con tema) */
   /* `training` neutralizado al GRIS de marca: el teal/turquesa NO pertenece a la
@@ -54,7 +55,7 @@
   --color-bussines-soft: oklch(94% 0.03 280); /* violet-100 (~#ede9fe) */
 
   /* Semantic (invariantes) */
-  --color-danger: #e23c3e; /* v2 danger */
+  --color-danger: #dc2626; /* v2 danger (WCAG AA) */
   --color-warn: oklch(77% 0.188 70); /* amber-500 (~#f59e0b) */
   --color-success: oklch(63% 0.194 149); /* green-600 (~#16a34a) */
   --color-info: oklch(68% 0.169 237); /* sky-500 (~#0ea5e9) */

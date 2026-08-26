@@ -41,7 +41,7 @@ export function SubscriptionsNavTabs() {
             className={cn(
               'rounded-md px-3.5 py-1.5 font-mono text-[11.5px] font-semibold transition-colors',
               active
-                ? 'bg-[color:var(--color-primary)] text-white shadow-xs'
+                ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)] shadow-xs'
                 : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
             )}
           >

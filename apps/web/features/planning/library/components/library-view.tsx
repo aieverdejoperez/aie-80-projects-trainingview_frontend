@@ -342,68 +342,72 @@ function ActivityRow({
 }) {
   return (
     <div className="flex flex-col">
-      <div className="flex items-center gap-3 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5">
-        <span
-          className="flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-extrabold text-white"
-          style={{ backgroundColor: activity.sport.color }}
-        >
-          {activity.index}
-        </span>
-        <SportTile sport={activity.sport} />
-
-        {/* La cabecera NOMBRA la actividad y ya está. Llevaba una tira técnica —Distancia,
-            Duración, Volumen, Ritmo objetivo, barra de zonas y chip de progresión— que
-            sobra por dos motivos: DURACIÓN se repetía tres divs más a la derecha
-            (`durationLabel`, en grande), y VOLUMEN ("2×(2×100 + 300)") y DISTANCIA eran un
-            resumen peor del que la fila del bloque ya da en detalle y remata con su total
-            ("3800 m"). Cada dato en un único sitio, y el sitio bueno es el bloque.
-
-            Además ocupaba el alto que necesitaban los bloques: la cabecera pesaba más que
-            el contenido que encabeza. */}
-        <span className="min-w-0 flex-1 truncate text-sm font-bold text-[color:var(--color-text-strong)]">
-          {activity.sport.label}
-        </span>
-
-        <div className="flex shrink-0 flex-col items-end gap-0.5">
-          <span className="text-lg font-extrabold leading-none text-[color:var(--color-text-strong)]">
-            {activity.durationLabel}
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <span
+            className="flex size-6 shrink-0 items-center justify-center rounded-full text-2xs font-extrabold text-white"
+            style={{ backgroundColor: activity.sport.color }}
+          >
+            {activity.index}
           </span>
-          {activity.tssLabel && (
-            <span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
-              {activity.tssLabel}
-            </span>
-          )}
+          <SportTile sport={activity.sport} />
+
+          {/* La cabecera NOMBRA la actividad y ya está. Llevaba una tira técnica —Distancia,
+              Duración, Volumen, Ritmo objetivo, barra de zonas y chip de progresión— que
+              sobra por dos motivos: DURACIÓN se repetía tres divs más a la derecha
+              (`durationLabel`, en grande), y VOLUMEN ("2×(2×100 + 300)") y DISTANCIA eran un
+              resumen peor del que la fila del bloque ya da en detalle y remata con su total
+              ("3800 m"). Cada dato en un único sitio, y el sitio bueno es el bloque.
+
+              Además ocupaba el alto que necesitaban los bloques: la cabecera pesaba más que
+              el contenido que encabeza. */}
+          <span className="min-w-0 flex-1 truncate text-sm font-bold text-[color:var(--color-text-strong)]">
+            {activity.sport.label}
+          </span>
         </div>
 
-        {activity.work.length > 0 && (
-          <button
-            type="button"
-            data-event-id="planning.library.open"
-            onClick={onToggle}
-            aria-expanded={expanded}
-            aria-label={activity.sport.label}
-            className="flex size-7 shrink-0 items-center justify-center rounded-[8px] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
-          >
-            <ChevronDown
-              size={16}
-              className={cn('transition-transform', expanded && 'rotate-180')}
-            />
-          </button>
-        )}
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-col items-end gap-0.5">
+            <span className="text-lg font-extrabold leading-none text-[color:var(--color-text-strong)]">
+              {activity.durationLabel}
+            </span>
+            {activity.tssLabel && (
+              <span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
+                {activity.tssLabel}
+              </span>
+            )}
+          </div>
 
-        <Button
-          variant="secondary"
-          eventId="planning.library.open"
-          onClick={onEdit}
-          className="shrink-0 rounded-[999px] px-4 py-1.5 text-xs"
-        >
-          {t.edit}
-        </Button>
+          {activity.work.length > 0 && (
+            <button
+              type="button"
+              data-event-id="planning.library.open"
+              onClick={onToggle}
+              aria-expanded={expanded}
+              aria-label={activity.sport.label}
+              className="flex size-7 shrink-0 items-center justify-center rounded-[8px] text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+            >
+              <ChevronDown
+                size={16}
+                className={cn('transition-transform', expanded && 'rotate-180')}
+              />
+            </button>
+          )}
+
+          <Button
+            variant="secondary"
+            eventId="planning.library.open"
+            onClick={onEdit}
+            className="shrink-0 rounded-[999px] px-4 py-1.5 text-xs"
+          >
+            {t.edit}
+          </Button>
+        </div>
       </div>
 
       {/* Bloques de la actividad: cuelgan de ella con sangrado, alineados bajo el pictograma. */}
       {expanded && activity.work.length > 0 && (
-        <div className="ml-9 mt-1.5 flex flex-col gap-1.5">
+        <div className="ml-2 sm:ml-9 mt-1.5 flex flex-col gap-1.5">
           {activity.work.map((node) => (
             <WorkNode
               key={node.id}
@@ -478,30 +482,55 @@ function SessionCard({
             onToggle();
           }
         }}
-        className="flex cursor-pointer items-center gap-3 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3.5 text-left shadow-2xs transition-colors hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
+        className="flex cursor-pointer flex-col md:flex-row md:items-center gap-3 rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 md:px-4 md:py-3.5 text-left shadow-2xs transition-colors hover:border-[color:var(--color-label)] hover:bg-[color:var(--color-surface-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]"
       >
-        <GripVertical size={16} className="shrink-0 text-[color:var(--color-label)]" />
-        <div className="flex shrink-0 items-center gap-1.5">
-          {session.sports.map((sport) => (
-            <SportTile key={sport.code} sport={sport} size={38} />
-          ))}
-        </div>
-        {/* El NOMBRE deja de ser un titular de 18 px. Es una etiqueta —"Carrera · Series
-            6×800" repite lo que la baldosa del deporte y el propio resumen ya dicen—, así
-            que se queda en una línea sobria y le cede el ancho a lo que de verdad
-            identifica la sesión: su estructura. */}
-        <div className="flex w-[190px] shrink-0 flex-col gap-0.5">
-          <span className="truncate text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
-            {session.name}
-          </span>
-          {session.badges[0] && (
-            <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
-              {session.badges[0].label}
+        <div className="flex items-center gap-3">
+          <GripVertical
+            size={16}
+            className="hidden md:block shrink-0 text-[color:var(--color-label)]"
+          />
+          <div className="flex shrink-0 items-center gap-1.5">
+            {session.sports.map((sport) => (
+              <SportTile key={sport.code} sport={sport} size={38} />
+            ))}
+          </div>
+          {/* El NOMBRE deja de ser un titular de 18 px. Es una etiqueta —"Carrera · Series
+              6×800" repite lo que la baldosa del deporte y el propio resumen ya dicen—, así
+              que se queda en una línea sobria y le cede el ancho a lo que de verdad
+              identifica la sesión: su estructura. */}
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:w-[190px] md:shrink-0 md:flex-none">
+            <span className="truncate text-[13px] font-bold leading-4 text-[color:var(--color-text-strong)]">
+              {session.name}
             </span>
-          )}
+            {session.badges[0] && (
+              <span className="truncate text-2xs text-[color:var(--color-text-muted)]">
+                {session.badges[0].label}
+              </span>
+            )}
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-0.5 md:hidden ml-auto">
+            <span className="text-lg font-extrabold leading-none text-[color:var(--color-text-strong)]">
+              {session.durationLabel}
+            </span>
+            {session.tssLabel && (
+              <span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
+                {session.tssLabel}
+              </span>
+            )}
+          </div>
+          <span
+            aria-hidden
+            className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-[color:var(--color-text-muted)] md:hidden"
+          >
+            <ChevronDown size={18} />
+          </span>
         </div>
-        <WorkSummary nodes={session.activities.flatMap((a) => a.work)} />
-        <div className="flex shrink-0 flex-col items-end gap-0.5">
+
+        <div className="flex min-w-0 flex-1 md:items-center">
+          <WorkSummary nodes={session.activities.flatMap((a) => a.work)} />
+        </div>
+
+        <div className="hidden md:flex shrink-0 flex-col items-end gap-0.5 ml-auto">
           <span className="text-xl font-extrabold leading-none text-[color:var(--color-text-strong)]">
             {session.durationLabel}
           </span>
@@ -513,7 +542,7 @@ function SessionCard({
         </div>
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-[8px] text-[color:var(--color-text-muted)]"
+          className="hidden md:flex size-8 shrink-0 items-center justify-center rounded-[8px] text-[color:var(--color-text-muted)]"
         >
           <ChevronDown size={18} />
         </span>
@@ -654,7 +683,7 @@ function SessionCard({
           </div>
         </section>
 
-        {session.splits.length > 1 && (
+        {session.splits.length > 0 && (
           <section className="flex flex-col gap-2.5">
             <h5 className="text-2xs font-semibold uppercase tracking-[0.6px] text-[color:var(--color-label)]">
               {t.by_sport}
@@ -773,12 +802,22 @@ export function LibraryView({
             {t.subtitle}
           </Text>
         </div>
-        <div className="flex items-center gap-2.5">
-          <Button variant="secondary" eventId="planning.library.open" onClick={onGenerateWithSiku}>
+        <div className="flex w-full sm:w-auto flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <Button
+            variant="secondary"
+            eventId="planning.library.open"
+            onClick={onGenerateWithSiku}
+            className="flex-1 justify-center sm:flex-none"
+          >
             <Sparkles size={15} strokeWidth={2} />
             {t.generate_with_siku}
           </Button>
-          <Button variant="primary" eventId="planning.library.open" onClick={onNewSession}>
+          <Button
+            variant="primary"
+            eventId="planning.library.open"
+            onClick={onNewSession}
+            className="flex-1 justify-center sm:flex-none"
+          >
             <Plus size={15} strokeWidth={2} />
             {t.new_session}
           </Button>
@@ -854,7 +893,7 @@ export function LibraryView({
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder={t.search_placeholder}
             aria-label={t.search_label}
-            className="max-w-md"
+            className="max-w-md w-full"
           />
         )}
 

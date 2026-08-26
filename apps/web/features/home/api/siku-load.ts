@@ -15,12 +15,11 @@
 // features/siku/api/*: se duplica deliberadamente en este bounded context.
 
 import { getAccessToken } from '@/lib/auth/session';
-import { env } from '@/lib/env';
 import { type AthleteLoad, AthleteLoadIngestSchema } from '@tv/siku-contracts';
 import type { HomeStat, HomeTrainingLoad } from './contracts/dashboard.contract';
 
 // Mismo fallback que siku-daily.contract.ts (puerto dev 3300 del servicio).
-const SIKU_SERVICE_URL = env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+const SIKU_SERVICE_URL = '';
 
 /**
  * Empuja el snapshot de carga actual del atleta a SIKU sin bloquear jamás al caller.

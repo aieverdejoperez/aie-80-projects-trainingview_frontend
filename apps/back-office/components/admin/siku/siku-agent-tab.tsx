@@ -73,32 +73,61 @@ function SikuAgentForm({
     const list: SikuModelStep[] = [];
     const globalMax = config?.max_tokens_per_agent ?? 4096;
     if (config?.llm_primary) {
-      list.push({ model: config.llm_primary, max_tokens: globalMax });
+      list.push({
+        model:
+          typeof config.llm_primary === 'string' ? config.llm_primary : config.llm_primary.model,
+        provider:
+          typeof config.llm_primary === 'object' && 'provider' in config.llm_primary
+            ? config.llm_primary.provider
+            : 'openai-compatible',
+        max_tokens: globalMax,
+      });
     }
     if (config?.llm_fallback_1) {
       list.push({
-        model: config.llm_fallback_1,
+        model:
+          typeof config.llm_fallback_1 === 'string'
+            ? config.llm_fallback_1
+            : config.llm_fallback_1.model,
+        provider:
+          typeof config.llm_fallback_1 === 'object' && 'provider' in config.llm_fallback_1
+            ? config.llm_fallback_1.provider
+            : 'openai-compatible',
         max_tokens: Math.min(globalMax * 2, 8192),
       });
     }
     if (config?.llm_fallback_2) {
       list.push({
-        model: config.llm_fallback_2,
+        model:
+          typeof config.llm_fallback_2 === 'string'
+            ? config.llm_fallback_2
+            : config.llm_fallback_2.model,
+        provider:
+          typeof config.llm_fallback_2 === 'object' && 'provider' in config.llm_fallback_2
+            ? config.llm_fallback_2.provider
+            : 'openai-compatible',
         max_tokens: Math.min(globalMax * 3, 16384),
       });
     }
     if (config?.llm_fallback_3) {
       list.push({
-        model: config.llm_fallback_3,
+        model:
+          typeof config.llm_fallback_3 === 'string'
+            ? config.llm_fallback_3
+            : config.llm_fallback_3.model,
+        provider:
+          typeof config.llm_fallback_3 === 'object' && 'provider' in config.llm_fallback_3
+            ? config.llm_fallback_3.provider
+            : 'openai-compatible',
         max_tokens: Math.min(globalMax * 4, 32768),
       });
     }
 
     if (list.length === 0) {
       return [
-        { model: 'gemini-1.5-flash', max_tokens: 2000 },
-        { model: 'gemini-1.5-pro', max_tokens: 4000 },
-        { model: 'claude-3-5-sonnet', max_tokens: 8000 },
+        { model: 'gemini-1.5-flash', provider: 'gemini', max_tokens: 2000 },
+        { model: 'gemini-1.5-pro', provider: 'gemini', max_tokens: 4000 },
+        { model: 'claude-3-5-sonnet', provider: 'openai-compatible', max_tokens: 8000 },
       ];
     }
     return list;
@@ -107,9 +136,8 @@ function SikuAgentForm({
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // Sincronizar si cambia el servidor
   useEffect(() => {
-    if (config?.models_pipeline && config.models_pipeline.length > 0) {
+    if (config?.models_pipeline) {
       setPipeline(config.models_pipeline);
     }
   }, [config]);
@@ -119,6 +147,7 @@ function SikuAgentForm({
       ...prev,
       {
         model: 'gemini-1.5-flash',
+        provider: 'gemini',
         max_tokens: (prev[prev.length - 1]?.max_tokens ?? 2000) * 2,
       },
     ]);
@@ -173,10 +202,16 @@ function SikuAgentForm({
       if (enabled && pipeline.length > 0) {
         const primary = pipeline[0]!;
         newConfig = {
-          llm_primary: primary.model,
-          llm_fallback_1: pipeline[1]?.model ?? null,
-          llm_fallback_2: pipeline[2]?.model ?? null,
-          llm_fallback_3: pipeline[3]?.model ?? null,
+          llm_primary: { model: primary.model, provider: primary.provider },
+          llm_fallback_1: pipeline[1]
+            ? { model: pipeline[1].model, provider: pipeline[1].provider }
+            : null,
+          llm_fallback_2: pipeline[2]
+            ? { model: pipeline[2].model, provider: pipeline[2].provider }
+            : null,
+          llm_fallback_3: pipeline[3]
+            ? { model: pipeline[3].model, provider: pipeline[3].provider }
+            : null,
           priority,
           max_tokens_per_agent: primary.max_tokens,
           models_pipeline: pipeline,
@@ -203,7 +238,7 @@ function SikuAgentForm({
       {actionError && (
         <div
           role="alert"
-          className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] p-3 text-[12px] text-[color:var(--color-primary-deep)]"
+          className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)] p-3 text-[12px] text-[color:var(--color-olive)]"
         >
           {actionError}
         </div>
@@ -304,7 +339,7 @@ function SikuAgentForm({
                   <button
                     type="button"
                     onClick={addStep}
-                    className="flex items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                    className="flex items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[11.5px] font-semibold transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
                   >
                     + Añadir Modelo al Waterfall
                   </button>
@@ -330,7 +365,7 @@ function SikuAgentForm({
                       {/* Selección de Modelo */}
                       <div className="flex flex-col gap-1">
                         <label className="text-[10px] font-mono uppercase text-[color:var(--color-text-faint)]">
-                          Modelo IA
+                          Modelo IA & Proveedor
                         </label>
                         <div className="flex gap-2">
                           <select
@@ -360,6 +395,16 @@ function SikuAgentForm({
                               className="w-48 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[12px] outline-none focus:border-[color:var(--color-primary)]"
                             />
                           )}
+                          <select
+                            value={step.provider || 'openai-compatible'}
+                            onChange={(e) => updateStep(idx, 'provider', e.target.value)}
+                            disabled={!canWrite}
+                            className="w-32 flex-none rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-1.5 text-[12px] outline-none focus:border-[color:var(--color-primary)]"
+                          >
+                            <option value="nvidia">NVIDIA</option>
+                            <option value="gemini">Gemini</option>
+                            <option value="openai-compatible">OpenAI-compatible</option>
+                          </select>
                         </div>
                       </div>
 
@@ -410,7 +455,7 @@ function SikuAgentForm({
                           disabled={!canWrite}
                           onClick={() => removeStep(idx)}
                           title="Eliminar paso"
-                          className="ml-1 rounded border border-[color:var(--color-primary-deep)] p-1 text-[11px] text-[color:var(--color-primary-deep)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_10%,transparent)]"
+                          className="ml-1 rounded border border-[color:var(--color-primary-deep)] p-1 text-[11px] text-[color:var(--color-olive)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_10%,transparent)]"
                         >
                           <Icon name="x" size={13} strokeWidth={2} />
                         </button>
@@ -445,7 +490,7 @@ function SikuAgentForm({
             <button
               type="submit"
               disabled={!canWrite || saving}
-              className="rounded-md bg-[color:var(--color-primary)] px-4 py-2 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="rounded-md bg-[color:var(--color-primary)] px-4 py-2 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {saving ? 'Guardando...' : 'Guardar Configuración Waterfall'}
             </button>

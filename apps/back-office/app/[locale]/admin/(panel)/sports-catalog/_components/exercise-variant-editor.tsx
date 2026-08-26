@@ -513,7 +513,7 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
               <button
                 type="button"
                 onClick={() => openCreate('factor')}
-                className="flex h-9 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                className="flex h-9 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
               >
                 <Icon name="plus" size={13} strokeWidth={2.5} />
                 Añadir factor
@@ -521,7 +521,7 @@ export function ExerciseVariantEditor({ t }: { t: SportsCatalogDict }) {
               <button
                 type="button"
                 onClick={() => openCreate('discipline')}
-                className="flex h-9 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+                className="flex h-9 items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
               >
                 <Icon name="plus" size={13} strokeWidth={2.5} />
                 Añadir modalidad

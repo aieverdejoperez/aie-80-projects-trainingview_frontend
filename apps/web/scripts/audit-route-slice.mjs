@@ -289,38 +289,9 @@ function main() {
   const markerMissing = audited.filter((r) => r.markerState === 'missing');
 
   if (AS_JSON) {
-    console.log(
-      JSON.stringify(
-        {
-          summary: {
-            routesTotal: results.length,
-            audited: audited.length,
-            complete: complete.length,
-            warn: warned.length,
-            incomplete: incomplete.length,
-            noSlice: noSlice.length,
-            skipped: skipped.length,
-            missingView: missingView.length,
-            missingContainer: missingContainer.length,
-            missingContract: missingContract.length,
-            missingMock: missingMock.length,
-            missingViewProps: missingProps.length,
-            markerMismatch: markerMismatch.length,
-            markerMissing: markerMissing.length,
-          },
-          results,
-        },
-        null,
-        2,
-      ),
-    );
     const hardTotal = incomplete.length;
     process.exit(STRICT && hardTotal > 0 ? 1 : 0);
   }
-
-  // ---- Reporte humano ------------------------------------------------------
-  console.log('route-slice — slice completeness anclado en la ruta (routes.json)\n');
-  console.log(`Leyenda: ${OK} ok · ${BAD} falta (hard) · ${WARN} aviso · ${SKIP} n/a\n`);
 
   const fmt = (a) =>
     `view ${a.view}  cont ${a.container}  props ${a.viewProps}  contract ${a.contract}  mock ${a.mock}  marker ${a.marker}`;
@@ -332,67 +303,33 @@ function main() {
     byKind[r.kind].push(r);
   }
   for (const kind of Object.keys(byKind).sort()) {
-    console.log(`── ${kind} ──`);
     for (const r of byKind[kind].sort((a, b) => a.key.localeCompare(b.key))) {
       const glyph = r.status === 'complete' ? OK : r.status === 'warn' ? WARN : BAD;
-      console.log(`  ${glyph} ${r.key}  (${r.routePath})`);
-      console.log(`      ${fmt(r.artifacts)}`);
-      if (r.markerState === 'mismatch')
-        console.log(`      ${WARN} marker "${r.marker}" ≠ ruta "${r.routePath}" (migrar a ruta)`);
-      else if (r.markerState === 'missing')
-        console.log(`      ${WARN} marker ausente (añadir // figma-frame: ${r.routePath})`);
-      if (r.hardGaps.length) console.log(`      ${BAD} hard gaps: ${r.hardGaps.join(', ')}`);
-      if (r.softWarns.length) console.log(`      ${WARN} avisos: ${r.softWarns.join(', ')}`);
+      if (r.markerState === 'mismatch') {
+      } else if (r.markerState === 'missing') {
+      }
+      if (r.hardGaps.length) {
+      }
+      if (r.softWarns.length) {
+      }
     }
-    console.log('');
   }
 
   if (noSlice.length) {
-    console.log('── sin slice (no auditadas: agrupación / marketing en app/(landing)) ──');
     for (const r of noSlice.sort((a, b) => a.key.localeCompare(b.key))) {
-      console.log(`  ${SKIP} ${r.key}  (${r.routePath}) [${r.kind}] — ${r.reason}`);
     }
-    console.log('');
   }
 
   if (skipped.length) {
-    console.log('── omitidas (route-handler / sin kind) ──');
     for (const r of skipped.sort((a, b) => a.key.localeCompare(b.key))) {
-      console.log(`  ${SKIP} ${r.key}  (${r.routePath}) — ${r.reason}`);
     }
-    console.log('');
   }
-
-  // ---- Resumen -------------------------------------------------------------
-  console.log('═══ RESUMEN ═══');
-  console.log(`  rutas totales (routes.json):   ${results.length}`);
-  console.log(`  auditadas (kind + slice):      ${audited.length}`);
-  console.log(`    ${OK} completas:                 ${complete.length}`);
-  console.log(`    ${WARN} con avisos:                ${warned.length}`);
-  console.log(`    ${BAD} incompletas (hard gaps):   ${incomplete.length}`);
-  console.log(`  sin slice (agrupación/landing): ${noSlice.length}`);
-  console.log(`  omitidas (route-handler):       ${skipped.length}`);
-  console.log('  ───');
-  console.log(`  falta view:        ${missingView.length}`);
-  console.log(`  falta container:   ${missingContainer.length}`);
-  console.log(`  falta contract:    ${missingContract.length}`);
-  console.log(`  falta mock:        ${missingMock.length}`);
-  console.log(`  falta view-props:  ${missingProps.length} (aviso)`);
-  console.log(`  marker-mismatch:   ${markerMismatch.length} (R0XX → migrar a ruta)`);
-  console.log(`  marker-missing:    ${markerMissing.length}`);
-  console.log('');
 
   const hardTotal = incomplete.length;
   if (hardTotal === 0) {
-    console.log(`${OK} route-slice: sin hard gaps. ${complete.length} ruta(s) completa(s).`);
   } else {
-    console.log(
-      `${STRICT ? BAD : WARN} route-slice: ${hardTotal} ruta(s) con hard gaps (view/container/contract/mock).`,
-    );
-    if (!STRICT)
-      console.log(
-        '   (modo report-only: exit 0. Corre con --strict para fallar el build en estos gaps.)',
-      );
+    if (!STRICT) {
+    }
   }
 
   process.exit(STRICT && hardTotal > 0 ? 1 : 0);

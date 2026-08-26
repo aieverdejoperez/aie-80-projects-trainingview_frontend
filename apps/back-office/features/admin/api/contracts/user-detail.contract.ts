@@ -178,18 +178,40 @@ export async function fetchAdminUserNotesTab(
 
 export const PushSubscriptionViewSchema = z
   .object({
-    endpoint: z.string(),
-    createdAt: z.string(),
+    endpoint: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? ''),
+    createdAt: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? new Date().toISOString()),
   })
   .passthrough();
 export type PushSubscriptionView = z.infer<typeof PushSubscriptionViewSchema>;
 
 export const PushPermissionResponseViewSchema = z
   .object({
-    id: z.string().uuid(),
-    deviceId: z.string(),
-    permission: z.string(),
-    respondedAt: z.string(),
+    id: z
+      .string()
+      .nullish()
+      .transform(
+        (val) =>
+          val ??
+          (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'temp-id'),
+      ),
+    deviceId: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? ''),
+    permission: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? 'default'),
+    respondedAt: z
+      .string()
+      .nullish()
+      .transform((val) => val ?? new Date().toISOString()),
     userAgent: z.string().nullable().optional(),
   })
   .passthrough();
@@ -199,12 +221,20 @@ export async function fetchAdminUserPushSubscriptions(id: string): Promise<PushS
   const response = await apiClient.get(`backoffice/users/${id}/push-subscriptions`, {
     throwHttpErrors: false,
   });
+  if (response.status === 404) {
+    return [];
+  }
   const payload = await readBackofficeJson<unknown>(
     response,
     'No se pudieron cargar las suscripciones push.',
     'No tienes permisos para ver las suscripciones push de este usuario.',
   );
-  return z.array(PushSubscriptionViewSchema).parse(payload);
+  const rawList = Array.isArray(payload)
+    ? payload
+    : Array.isArray((payload as { items?: unknown[] })?.items)
+      ? (payload as { items: unknown[] }).items
+      : [];
+  return z.array(PushSubscriptionViewSchema).parse(rawList);
 }
 
 export async function fetchAdminUserPushPermissionResponses(
@@ -213,12 +243,57 @@ export async function fetchAdminUserPushPermissionResponses(
   const response = await apiClient.get(`backoffice/users/${id}/push-permission-responses`, {
     throwHttpErrors: false,
   });
+  if (response.status === 404) {
+    return [];
+  }
   const payload = await readBackofficeJson<unknown>(
     response,
     'No se pudieron cargar las respuestas de permisos push.',
     'No tienes permisos para ver las respuestas de permisos push de este usuario.',
   );
-  return z.array(PushPermissionResponseViewSchema).parse(payload);
+  const rawList = Array.isArray(payload)
+    ? payload
+    : Array.isArray((payload as { items?: unknown[] })?.items)
+      ? (payload as { items: unknown[] }).items
+      : [];
+  return z.array(PushPermissionResponseViewSchema).parse(rawList);
+}
+
+export const UserDeviceViewSchema = z
+  .object({
+    id: z.string(),
+    userId: z.string().nullable().optional(),
+    deviceId: z.string(),
+    deviceType: z.string(),
+    platform: z.string(),
+    browser: z.string(),
+    userAgent: z.string().nullable().optional(),
+    isStandalone: z.boolean(),
+    installedAt: z.string().nullable().optional(),
+    installationSource: z.string().nullable().optional(),
+    screenResolution: z.string().nullable().optional(),
+    language: z.string().nullable().optional(),
+    timeZone: z.string().nullable().optional(),
+    firstSeenAt: z.string(),
+    linkedAt: z.string().nullable().optional(),
+    lastSeenAt: z.string(),
+    pushEndpoint: z.string().nullable().optional(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+  .passthrough();
+export type UserDeviceView = z.infer<typeof UserDeviceViewSchema>;
+
+export async function fetchAdminUserDevices(id: string): Promise<UserDeviceView[]> {
+  const response = await apiClient.get(`backoffice/users/${id}/devices`, {
+    throwHttpErrors: false,
+  });
+  const payload = await readBackofficeJson<unknown>(
+    response,
+    'No se pudieron cargar los dispositivos del usuario.',
+    'No tienes permisos para ver los dispositivos de este usuario.',
+  );
+  return z.array(UserDeviceViewSchema).parse(payload);
 }
 
 export interface PushNotificationActionDto {

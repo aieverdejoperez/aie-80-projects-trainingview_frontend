@@ -26,6 +26,7 @@ const STORAGE_KEYS = {
   INSTALLATION_SOURCE: 'tv_installation_source',
   LAST_SYNC_AT: 'tv_device_last_sync_at',
   LAST_SYNC_USER: 'tv_device_last_sync_user',
+  PUSH_ENDPOINT: 'tv_push_endpoint',
 };
 
 export function getOrInitDeviceId(): string {
@@ -134,8 +135,17 @@ export function collectDeviceTelemetry(): DeviceTelemetryData {
     try {
       localStorage.setItem(STORAGE_KEYS.INSTALLED_AT, installedAt);
       localStorage.setItem(STORAGE_KEYS.INSTALLATION_SOURCE, installationSource);
-    } catch {}
+    } catch {
+      // En ventana privada, con las cookies de terceros bloqueadas o con la cuota llena,
+      // `setItem` lanza. Es telemetría de instalación: perderla no le cambia nada a quien
+      // está usando la app, y avisarle de esto sería ruido puro.
+    }
   }
+
+  const pushEndpoint =
+    typeof localStorage !== 'undefined'
+      ? (localStorage.getItem(STORAGE_KEYS.PUSH_ENDPOINT) ?? undefined)
+      : undefined;
 
   const firstSeenAt =
     (typeof localStorage !== 'undefined'
@@ -162,6 +172,7 @@ export function collectDeviceTelemetry(): DeviceTelemetryData {
     language,
     timeZone,
     firstSeenAt,
+    pushEndpoint,
   };
 }
 
@@ -212,4 +223,15 @@ export function initDeviceTracker(): void {
 
   // Sincronizar en carga inicial
   syncDeviceTelemetry();
+}
+
+export function registerPushEndpoint(endpoint: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.PUSH_ENDPOINT, endpoint);
+    syncDeviceTelemetry(true);
+  } catch {
+    // Mismo motivo que arriba: almacenamiento no disponible. La suscripción push sigue
+    // viva en el navegador; lo único que se pierde es poder identificarla desde aquí.
+  }
 }

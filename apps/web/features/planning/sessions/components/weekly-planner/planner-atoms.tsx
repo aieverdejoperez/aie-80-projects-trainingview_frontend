@@ -1,5 +1,6 @@
 import {
   NEUTRAL_SPORT_COLOR as defaultSportColor,
+  normalizeSportCode,
   sportColor,
   sportGlyphForCode,
   useSportDisciplinesQuery,
@@ -18,15 +19,33 @@ export function useSportColorResolver() {
   const d = useSportDisciplinesQuery();
   return useCallback(
     (sportId: string) => {
+      if (!sportId) return defaultSportColor;
+      const normalizedInput = sportId.trim().toLowerCase();
+      const normalizedCode = normalizeSportCode(sportId);
+
       let resolvedSportId = sportId;
       if (d.data) {
-        const discipline = d.data.find((disc) => disc.id === sportId || disc.code === sportId);
+        const discipline = d.data.find(
+          (disc) =>
+            disc.id.toLowerCase() === normalizedInput ||
+            disc.code.toLowerCase() === normalizedInput ||
+            normalizeSportCode(disc.code) === normalizedCode ||
+            normalizeSportCode(disc.name) === normalizedCode,
+        );
         if (discipline) {
           resolvedSportId = discipline.sportId;
         }
       }
+
+      const normalizedResolved = resolvedSportId.trim().toLowerCase();
+      const normalizedResolvedCode = normalizeSportCode(resolvedSportId);
+
       const sport = (q.data ?? []).find(
-        (s) => s.code === resolvedSportId || s.id === resolvedSportId,
+        (s) =>
+          s.id.toLowerCase() === normalizedResolved ||
+          s.code.toLowerCase() === normalizedResolved ||
+          normalizeSportCode(s.code) === normalizedResolvedCode ||
+          normalizeSportCode(s.name) === normalizedResolvedCode,
       );
       return sport ? sportColor(sport) : defaultSportColor;
     },
@@ -39,15 +58,33 @@ export function useSportGlyphResolver() {
   const d = useSportDisciplinesQuery();
   return useCallback(
     (sportId: string) => {
+      if (!sportId) return 'running';
+      const normalizedInput = sportId.trim().toLowerCase();
+      const normalizedCode = normalizeSportCode(sportId);
+
       let resolvedSportId = sportId;
       if (d.data) {
-        const discipline = d.data.find((disc) => disc.id === sportId || disc.code === sportId);
+        const discipline = d.data.find(
+          (disc) =>
+            disc.id.toLowerCase() === normalizedInput ||
+            disc.code.toLowerCase() === normalizedInput ||
+            normalizeSportCode(disc.code) === normalizedCode ||
+            normalizeSportCode(disc.name) === normalizedCode,
+        );
         if (discipline) {
           resolvedSportId = discipline.sportId;
         }
       }
+
+      const normalizedResolved = resolvedSportId.trim().toLowerCase();
+      const normalizedResolvedCode = normalizeSportCode(resolvedSportId);
+
       const sport = (q.data ?? []).find(
-        (s) => s.code === resolvedSportId || s.id === resolvedSportId,
+        (s) =>
+          s.id.toLowerCase() === normalizedResolved ||
+          s.code.toLowerCase() === normalizedResolved ||
+          normalizeSportCode(s.code) === normalizedResolvedCode ||
+          normalizeSportCode(s.name) === normalizedResolvedCode,
       );
       return sportGlyphForCode(sport?.code) ?? 'running';
     },

@@ -25,7 +25,7 @@ export function PricingStats() {
                   strokeWidth={1.6}
                   fill="currentColor"
                   aria-hidden="true"
-                  className="text-[var(--color-primary-deep)]"
+                  className="text-[var(--color-olive)]"
                 />
               )}
             </span>

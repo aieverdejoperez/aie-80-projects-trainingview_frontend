@@ -61,7 +61,7 @@ export function AdminUserBulkToolbar({
       <button
         type="button"
         onClick={onClear}
-        className="flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-primary)]"
+        className="flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-olive)]"
       >
         <Icon name="x" size={11} strokeWidth={2.25} />
         Limpiar

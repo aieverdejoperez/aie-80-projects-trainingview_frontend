@@ -10,10 +10,8 @@
 // Qué tiene que ser, qué falta y las preguntas abiertas para backend (Carles):
 // `docs/BACKEND_GAPS.md` § G10. Cuando llegue el dato, estas dos constantes SE BORRAN.
 
-import sportsCatalog from '@/shared/sports-catalog/fixtures/sports.json';
 import type {
   WeeklyPlannerLibraryItemVM,
-  WeeklyPlannerLibrarySportVM,
   WeeklyPlannerSessionItemVM,
 } from '../../components/weekly-planner-view-props';
 
@@ -99,33 +97,6 @@ export const DEFAULT_FIGMA_SESSIONS: WeeklyPlannerSessionItemVM[] = [
     tss: 78,
   },
 ];
-
-export const DEFAULT_DAY_TSS = [58, 72, 35, undefined, 120, 95, 78];
-
-/**
- * Los deportes del selector salen del CATÁLOGO REAL, no de una lista escrita a mano: es
- * la regla de la casa —el front no decide qué deportes existen— y era además una lista de
- * cuatro que se quedaba corta en cuanto el catálogo crecía.
- *
- * Sólo los ACTIVOS: una disciplina dada de baja no puede seguir ofreciéndose para
- * programar sesiones nuevas.
- *
- * Tipado a mano y no con `any`: el fixture es el espejo de `GET sports`, y si el día de
- * mañana cambia una clave, esto tiene que romper al compilar y no dejar el selector vacío.
- */
-interface SportCatalogEntry {
-  code: string;
-  name: string;
-  isActive: boolean;
-}
-
-export const LIBRARY_SPORTS: WeeklyPlannerLibrarySportVM[] = (sportsCatalog as SportCatalogEntry[])
-  .filter((sport) => sport.isActive)
-  .map((sport) => ({
-    id: `lib-${sport.code}`,
-    label: sport.name,
-    sportId: sport.code,
-  }));
 
 export const LIBRARY_ITEMS_BY_SPORT: Record<string, WeeklyPlannerLibraryItemVM[]> = {
   swimming: [

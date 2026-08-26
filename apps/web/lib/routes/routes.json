@@ -27,7 +27,11 @@
     "app.home": "/home",
     "app.feed": "/feed",
     "app.messages": "/messages",
+    "app.messages.groups": "/messages/groups",
+    "app.messages.athletes": "/messages/athletes",
+    "app.messages.archived": "/messages/archived",
     "app.relationships": "/relationships",
+    "app.myTeam": "/my-team",
     "app.invitations": "/invitations",
     "app.library": "/library",
     "app.training": "/training",
@@ -44,8 +48,8 @@
     "app.season.bySeason.programming.programming": "/season/[seasonSlug]/programming/programming",
     "app.season.bySeason.programming.week": "/season/[seasonSlug]/programming/week",
     "app.season.bySeason.programming.week.view": "/season/[seasonSlug]/programming/week/view",
-    "app.season.bySeason.programming.week.edit": "/season/[seasonSlug]/programming/week/edit",
     "app.season.bySeason.programming.month": "/season/[seasonSlug]/programming/month",
+    "app.season.bySeason.programming.day": "/season/[seasonSlug]/programming/day",
     "app.season.bySeason.activities": "/season/[seasonSlug]/activities",
     "app.season.bySeason.sessions": "/season/[seasonSlug]/sessions",
     "app.season.bySeason.sessions.editor": "/season/[seasonSlug]/sessions/editor",
@@ -56,8 +60,6 @@
     "app.season.bySeason.plan": "/season/[seasonSlug]/plan",
     "app.season.bySeason.seasons": "/season/[seasonSlug]/seasons",
     "app.season.bySeason.performance": "/season/[seasonSlug]/performance",
-    "app.season.bySeason.myTeam": "/season/[seasonSlug]/my-team",
-    "app.season.bySeason.myCoaches": "/season/[seasonSlug]/my-coaches",
     "app.season.programming": "/season/programming",
     "app.season.activities": "/season/activities",
     "app.season.sessions": "/season/sessions",
@@ -66,8 +68,6 @@
     "app.season.plan": "/season/plan",
     "app.season.seasons": "/season/seasons",
     "app.season.performance": "/season/performance",
-    "app.season.myTeam": "/season/my-team",
-    "app.season.myCoaches": "/season/my-coaches",
     "app.settings": "/settings",
     "app.settings.profile": "/settings/profile",
     "app.settings.security": "/settings/security",
@@ -116,6 +116,7 @@
     "app.trainLink.reviews": "/train-link/reviews",
     "landing.home": "/",
     "landing.pricing": "/pricing",
+    "landing.trainingpeaksAlternative": "/trainingpeaks-alternative",
     "landing.features": "/features",
     "landing.faq": "/faq",
     "landing.company": "/company",
@@ -291,9 +292,45 @@
       }
     },
     {
+      "key": "app.messages.groups",
+      "path": "/messages/groups",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "messaging",
+        "screen": "messaging"
+      }
+    },
+    {
+      "key": "app.messages.athletes",
+      "path": "/messages/athletes",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "messaging",
+        "screen": "messaging"
+      }
+    },
+    {
+      "key": "app.messages.archived",
+      "path": "/messages/archived",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "messaging",
+        "screen": "messaging"
+      }
+    },
+    {
       "key": "app.relationships",
       "path": "/relationships",
       "kind": "app-screen"
+    },
+    {
+      "key": "app.myTeam",
+      "path": "/my-team",
+      "kind": "app-screen",
+      "slice": {
+        "feature": "planning/my-team",
+        "screen": "my-team"
+      }
     },
     {
       "key": "app.invitations",
@@ -393,17 +430,13 @@
       "kind": "app-screen"
     },
     {
-      "key": "app.season.bySeason.programming.week.edit",
-      "path": "/season/[seasonSlug]/programming/week/edit",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/sessions",
-        "screen": "session-editor"
-      }
-    },
-    {
       "key": "app.season.bySeason.programming.month",
       "path": "/season/[seasonSlug]/programming/month",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.season.bySeason.programming.day",
+      "path": "/season/[seasonSlug]/programming/day",
       "kind": "app-screen"
     },
     {
@@ -479,24 +512,6 @@
       }
     },
     {
-      "key": "app.season.bySeason.myTeam",
-      "path": "/season/[seasonSlug]/my-team",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/my-team",
-        "screen": "my-team"
-      }
-    },
-    {
-      "key": "app.season.bySeason.myCoaches",
-      "path": "/season/[seasonSlug]/my-coaches",
-      "kind": "app-screen",
-      "slice": {
-        "feature": "planning/my-coaches",
-        "screen": "my-coaches"
-      }
-    },
-    {
       "key": "app.season.programming",
       "path": "/season/programming",
       "kind": "static"
@@ -534,16 +549,6 @@
     {
       "key": "app.season.performance",
       "path": "/season/performance",
-      "kind": "static"
-    },
-    {
-      "key": "app.season.myTeam",
-      "path": "/season/my-team",
-      "kind": "static"
-    },
-    {
-      "key": "app.season.myCoaches",
-      "path": "/season/my-coaches",
       "kind": "static"
     },
     {
@@ -925,6 +930,11 @@
     {
       "key": "landing.pricing",
       "path": "/pricing",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.trainingpeaksAlternative",
+      "path": "/trainingpeaks-alternative",
       "kind": "marketing"
     },
     {
