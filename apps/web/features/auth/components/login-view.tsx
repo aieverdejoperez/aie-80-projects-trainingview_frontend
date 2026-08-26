@@ -105,7 +105,6 @@ export function LoginView(props: LoginViewProps) {
         {/* Foto del hero — solo DESKTOP (en móvil usa el backdrop superior) */}
         <AthleteBackdrop
           variant="desktop"
-          sizes="50vw"
           className="pointer-events-none hidden select-none object-cover opacity-10 grayscale lg:block"
         />
 
