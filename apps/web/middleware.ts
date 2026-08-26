@@ -265,6 +265,6 @@ export const config = {
   // Ahora el punto va escapado y la extensión anclada con $: solo casa un fichero
   // que de verdad TERMINA en esa extensión.
   matcher: [
-    '/((?!_next/|favicon.ico$|mockServiceWorker.js$|.*.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)$).*)',
+    '/((?!_next/|monitoring|favicon.ico$|mockServiceWorker.js$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|woff2?|ttf)$).*)',
   ],
 };

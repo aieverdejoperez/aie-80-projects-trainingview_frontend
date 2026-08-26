@@ -165,7 +165,7 @@ export function RegisterView(props: RegisterViewProps) {
 
       {/* HERO izquierdo — foto + logo + pill + caption (idéntico a login). */}
       <aside
-        className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-mobile-y)] pb-[var(--space-hero-stack)] lg:justify-between lg:gap-0 lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
+        className="relative z-10 flex flex-col gap-[var(--space-hero-stack)] overflow-hidden bg-transparent px-[var(--space-mobile-x)] pt-[var(--space-mobile-y)] pb-[var(--space-hero-stack)] lg:m-6 lg:justify-between lg:gap-0 lg:rounded-3xl lg:bg-[var(--color-surface-inset)] lg:px-[var(--space-hero-x)] lg:py-[var(--space-hero-y)]"
         data-component-id="CMP-AUTH-v2-Hero"
       >
         <AthleteBackdrop

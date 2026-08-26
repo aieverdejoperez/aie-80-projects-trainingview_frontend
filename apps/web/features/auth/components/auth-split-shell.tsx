@@ -150,7 +150,7 @@ export function AuthSplitShell({
             deprecado; se usa el panel claro para todo el auth. Titular uppercase italic con la
             primera línea en lima-deep (legible) y el resto onyx. */}
         <aside
-          className="relative hidden overflow-hidden bg-[var(--color-surface-inset)] px-[72px] py-[60px] lg:flex lg:flex-col lg:justify-between"
+          className="relative hidden overflow-hidden bg-[var(--color-surface-inset)] px-[72px] py-[60px] lg:m-6 lg:flex lg:flex-col lg:justify-between lg:rounded-3xl"
           data-component-id="CMP-AUTH-BrandPanel"
         >
           <div className="relative tv-hero-entrance">

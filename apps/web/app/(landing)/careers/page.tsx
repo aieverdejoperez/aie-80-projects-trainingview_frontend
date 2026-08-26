@@ -136,12 +136,12 @@ export default function CarrerasPage() {
               Mándanos tu CV. Si encajas, te contactaremos cuando abramos la posición.
             </p>
           </div>
-          <a
-            href="mailto:carreras@trainingview.es?subject=CV%20espontáneo"
+          <Link
+            href={ROUTES.landing.contact()}
             className="flex h-[48px] w-full max-w-[280px] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary)] px-6 text-base font-semibold text-[var(--color-on-primary)] transition-[background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--color-primary-deep)] hover:shadow-[var(--shadow-lg)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40 sm:w-[220px]"
           >
             Envía tu CV
-          </a>
+          </Link>
         </div>
       </section>
     </div>
