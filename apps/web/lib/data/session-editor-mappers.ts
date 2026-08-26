@@ -149,4 +149,3 @@ export function toSessionDraft(session: TrainingSession): SessionDraft {
     dirty: false,
   };
 }
-

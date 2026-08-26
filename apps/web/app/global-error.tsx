@@ -1,6 +1,6 @@
 'use client';
 
-// Global error boundary. `app/error.tsx` NO captura los fallos del propio root
+// Global error boundary. pp/error.tsx NO captura los fallos del propio root
 // layout (providers, fuentes, i18n): cuando revienta ahí, React desmonta el
 // árbol entero y Next cae en su pantalla por defecto — sin log, sin evento,
 // sin rastro. Ese es justo el caso que dejaba la app muda en producción.
@@ -8,6 +8,7 @@
 // Este boundary reemplaza al root layout, así que declara su propio <html> y
 // <body> y no puede apoyarse en Providers/i18n. Markup mínimo, tokens del tema.
 
+import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
 
 import { reportClientError } from '@/shared/observability';
@@ -21,6 +22,7 @@ interface GlobalErrorProps {
 
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
+    Sentry.captureException(error);
     reportClientError({ error, scope: 'global', app: 'web' });
   }, [error]);
 

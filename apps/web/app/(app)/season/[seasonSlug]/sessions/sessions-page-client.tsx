@@ -216,4 +216,3 @@ export function SessionsPageClient({ seasonSlug }: { seasonSlug: string }) {
     </div>
   );
 }
-
