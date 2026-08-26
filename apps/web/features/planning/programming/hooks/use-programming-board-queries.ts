@@ -1,19 +1,33 @@
-import { useMemo } from 'react';
-import { useParams } from 'next/navigation';
 import { useSubject } from '@/lib/coaching/use-subject';
-import { useSubjectSeasons } from '../../seasons/season-store';
-import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
-import { programmingRangeForSeason, dedupeEvents, toChipStatus, groupEventsByDay, buildDayDetail, presentationOf } from '../lib/programming-derive';
-import { useProgrammingViewQuery } from '../api/queries';
-import { useActivePlanQuery } from '../../seasons/api/queries/use-planning';
-import { useActivityVisibilityQuery } from '../api/queries/activity-visibility.queries';
-import { useLibrarySessionsQuery } from '../../library/api/queries/use-library';
 import { useSportDisciplinesQuery, useSportsQuery } from '@/shared/sports-catalog';
-import { useSportPresentationResolver } from '../lib/sport-presentation';
+import { useParams } from 'next/navigation';
+import { useMemo } from 'react';
+import { useLibrarySessionsQuery } from '../../library/api/queries/use-library';
+import { useActivePlanQuery } from '../../seasons/api/queries/use-planning';
+import { resolveSeasonIdFromSlug } from '../../seasons/lib/season-slug';
+import { useSubjectSeasons } from '../../seasons/season-store';
+import { useProgrammingViewQuery } from '../api/queries';
+import { useActivityVisibilityQuery } from '../api/queries/activity-visibility.queries';
 import type { ProgrammingDayDetailVM } from '../components/programming-view-props';
+import {
+  buildDayDetail,
+  dedupeEvents,
+  groupEventsByDay,
+  presentationOf,
+  programmingRangeForSeason,
+  toChipStatus,
+} from '../lib/programming-derive';
+import { useSportPresentationResolver } from '../lib/sport-presentation';
 
-const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' });
-const longDateFmt = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'long',
+  timeZone: 'UTC',
+});
+const longDateFmt = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
 
 export function useProgrammingBoardQueries({
   activeView,
@@ -33,12 +47,12 @@ export function useProgrammingBoardQueries({
   const subject = useSubject();
   const seasonSlug = useParams<{ seasonSlug?: string }>()?.seasonSlug;
   const subjectSeasons = useSubjectSeasons(subject);
-  
+
   const seasonId = useMemo(
     () => (seasonSlug ? resolveSeasonIdFromSlug(seasonSlug, subjectSeasons) : null),
     [seasonSlug, subjectSeasons],
   );
-  
+
   const selectedSeason = useMemo(
     () => subjectSeasons.find((season) => season.id === seasonId),
     [subjectSeasons, seasonId],
@@ -78,7 +92,10 @@ export function useProgrammingBoardQueries({
   );
 
   const viewQuery = useProgrammingViewQuery(
-    useMemo(() => ({ ...range, seasonId: seasonId ?? undefined, subject }), [range, seasonId, subject]),
+    useMemo(
+      () => ({ ...range, seasonId: seasonId ?? undefined, subject }),
+      [range, seasonId, subject],
+    ),
     seasonSlug ? Boolean(seasonId) : true,
   );
 
@@ -96,7 +113,9 @@ export function useProgrammingBoardQueries({
     return deduplicatedEvents.filter((ev) => {
       const status = toChipStatus(ev);
       if (filterType === 'Programadas')
-        return status === 'scheduled' || (status === 'planned' && ev.sourceModule === 'TrainingSession');
+        return (
+          status === 'scheduled' || (status === 'planned' && ev.sourceModule === 'TrainingSession')
+        );
       if (filterType === 'Planificadas') return status === 'planned';
       if (filterType === 'Realizadas') return status === 'finished';
       return true;

@@ -164,7 +164,11 @@ vi.mock('@/features/planning/sessions', () => ({
 // siquiera —importaba `@/components/planning/calendar/new-session-modal`, una carpeta que
 // ya no existe—, así que sus 24 casos no se ejecutaban. Vitest lo contaba como un fichero
 // en rojo, no como 24 pruebas caídas, y eso lo hace fácil de pasar por alto.
-const TEMPORADA = { id: 'season-real-1', name: 'Temporada 2026', sport: 'running' };
+const TEMPORADA = {
+  id: 'season-real-1',
+  name: 'Temporada 2026',
+  sport: 'running',
+};
 
 vi.mock('@/features/planning/seasons', () => ({
   useActiveSeason: () => TEMPORADA,
@@ -353,7 +357,11 @@ describe('NewSessionModal · cascada deporte → modalidad', () => {
     ).toBe('false');
     // Sin modalidad no hay sportDisciplineId: no se puede crear nada.
     expect(
-      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+      (
+        screen.getByRole('button', {
+          name: /Crear sesión/,
+        }) as HTMLButtonElement
+      ).disabled,
     ).toBe(true);
   });
 
@@ -372,7 +380,11 @@ describe('NewSessionModal · cascada deporte → modalidad', () => {
       'true',
     );
     expect(
-      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+      (
+        screen.getByRole('button', {
+          name: /Crear sesión/,
+        }) as HTMLButtonElement
+      ).disabled,
     ).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: 'Natación' }));
@@ -384,7 +396,11 @@ describe('NewSessionModal · cascada deporte → modalidad', () => {
       screen.getByRole('button', { name: 'Natación en piscina' }).getAttribute('aria-pressed'),
     ).toBe('false');
     expect(
-      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+      (
+        screen.getByRole('button', {
+          name: /Crear sesión/,
+        }) as HTMLButtonElement
+      ).disabled,
     ).toBe(true);
   });
 
@@ -416,7 +432,11 @@ describe('NewSessionModal · cascada deporte → modalidad', () => {
       'El catálogo de deportes no está disponible',
     );
     expect(
-      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+      (
+        screen.getByRole('button', {
+          name: /Crear sesión/,
+        }) as HTMLButtonElement
+      ).disabled,
     ).toBe(true);
   });
 });
@@ -457,7 +477,11 @@ describe('NewSessionModal · sesión existente de un deporte oculto', () => {
     expect(modalidad.getAttribute('aria-pressed')).toBe('true');
     // Y con la selección intacta se puede seguir: CREAR no está bloqueado.
     expect(
-      (screen.getByRole('button', { name: /Crear sesión/ }) as HTMLButtonElement).disabled,
+      (
+        screen.getByRole('button', {
+          name: /Crear sesión/,
+        }) as HTMLButtonElement
+      ).disabled,
     ).toBe(false);
   });
 

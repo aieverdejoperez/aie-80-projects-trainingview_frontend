@@ -2,9 +2,9 @@
 
 // PAGE-R012.C001 — planificador semanal + editor de la sesión prescriptiva + Modal de creación.
 
+import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import { useProgrammingViewQuery } from '@/features/planning/programming/api/queries';
 import { toChipStatus } from '@/features/planning/programming/lib/programming-derive';
-import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
 import {
   resolveSeasonIdFromSlug,
   useSeasonListQuery,

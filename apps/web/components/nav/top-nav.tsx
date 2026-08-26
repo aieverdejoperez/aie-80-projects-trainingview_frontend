@@ -748,7 +748,9 @@ function SeasonRow({
   const { data: seasonList } = useSeasonListQuery(null);
   const fullSeason = seasonList?.seasons.find((s) => s.id === season.id);
   const { data: visibility, isLoading: visLoading } = useSeasonVisibilityQuery(season.id);
-  const visibilityMutation = useSetSeasonVisibilityMutation({ seasonId: season.id });
+  const visibilityMutation = useSetSeasonVisibilityMutation({
+    seasonId: season.id,
+  });
 
   const handleSelect = () => {
     setOpen(false);

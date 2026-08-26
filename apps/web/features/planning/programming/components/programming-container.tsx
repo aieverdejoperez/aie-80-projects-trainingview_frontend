@@ -36,8 +36,14 @@ import { SessionDetailModal } from './session-detail-modal';
 
 export { applyOptimisticMove };
 
-const monthLongFmt = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: 'UTC' });
-const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', timeZone: 'UTC' });
+const monthLongFmt = new Intl.DateTimeFormat('es-ES', {
+  month: 'long',
+  timeZone: 'UTC',
+});
+const weekdayLongFmt = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'long',
+  timeZone: 'UTC',
+});
 const longDateFmt = new Intl.DateTimeFormat('es-ES', {
   day: 'numeric',
   month: 'long',

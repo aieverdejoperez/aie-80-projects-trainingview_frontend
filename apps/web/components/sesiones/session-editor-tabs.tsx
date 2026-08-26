@@ -284,7 +284,10 @@ function SessionActionsMenu() {
 
   // `idle` → nada en curso · `confirm-delete` → esperando el segundo clic.
   const [fase, setFase] = useState<'idle' | 'confirm-delete'>('idle');
-  const [aviso, setAviso] = useState<{ tono: 'ok' | 'error'; texto: string } | null>(null);
+  const [aviso, setAviso] = useState<{
+    tono: 'ok' | 'error';
+    texto: string;
+  } | null>(null);
 
   const duplicar = useCreateSessionMutation({
     onSuccess: () => setAviso({ tono: 'ok', texto: 'Sesión duplicada en el mismo día.' }),

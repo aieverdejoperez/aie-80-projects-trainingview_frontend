@@ -101,7 +101,9 @@ describe('InviteAthleteModal · un fallo NO se anuncia como éxito', () => {
     await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument());
     expect(screen.getByRole('status')).toHaveTextContent(/con éxito/i);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    await waitFor(() => expect(onSuccess).toHaveBeenCalled(), { timeout: 3000 });
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled(), {
+      timeout: 3000,
+    });
   });
 
   it('CONTROL — la petición va por apiClient a la ruta relativa, no a una absoluta', async () => {

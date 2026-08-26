@@ -3,8 +3,8 @@
 
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NewSessionModal } from '@/components/planning/programming/new-session-modal';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { GroupSubjectNotice } from '@/lib/coaching/group-subject-notice';
 import { useSubject } from '@/lib/coaching/use-subject';
@@ -160,7 +160,6 @@ function WeeklyPlannerBoard({
   // otro de una pieza (había que pulsar la flecha 4 ó 5 veces para cambiar de mes).
   const [anchorMonday, setAnchorMonday] = useState<Date>(() => getWeekMonday(initialDate));
   const monday = anchorMonday;
-
 
   const [smallModalOpen, setSmallModalOpen] = useState(false);
   const [smallModalDate, setSmallModalDate] = useState<string | undefined>();
