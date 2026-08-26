@@ -111,7 +111,10 @@ export function IntensityBar({
         {threshold !== undefined && (
           <div
             className="flex flex-col items-center absolute"
-            style={{ left: `${getPercentage(threshold)}%`, transform: 'translateX(-50%)' }}
+            style={{
+              left: `${getPercentage(threshold)}%`,
+              transform: 'translateX(-50%)',
+            }}
           >
             <span className="text-[color:var(--color-text)] tracking-wider">UMBRAL</span>
           </div>

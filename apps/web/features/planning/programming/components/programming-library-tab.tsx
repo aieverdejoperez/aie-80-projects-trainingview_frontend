@@ -24,7 +24,11 @@ export function ProgrammingLibraryTab({
     dayIndex?: number,
     dateISO?: string,
   ) => void;
-  activeCalendarSports?: Array<{ sportId: string; label: string; colorHex: string | null }>;
+  activeCalendarSports?: Array<{
+    sportId: string;
+    label: string;
+    colorHex: string | null;
+  }>;
   calendarEvents?: any[]; // use any for now to avoid circular deps if needed, or import it.
 }) {
   const librarySessionsQuery = useLibrarySessionsQuery();

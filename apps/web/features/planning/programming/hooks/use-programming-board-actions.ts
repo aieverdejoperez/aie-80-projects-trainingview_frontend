@@ -1,13 +1,12 @@
-import { useCallback } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/client';
-import { isoDate } from './use-programming-board-state';
 import { normalizeSportCode } from '@/shared/sports-catalog';
-import { LIBRARY_ITEMS_BY_SPORT } from '../../sessions/api/mocks/weekly-planner-fixtures';
+import type { QueryClient, UseMutationResult } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import librarySessionsFixture from '../../library/api/mocks/fixtures/library-sessions.json';
+import { LIBRARY_ITEMS_BY_SPORT } from '../../sessions/api/mocks/weekly-planner-fixtures';
 import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
 import type { ProgrammingViewTab } from '../components/programming-view-props';
-import type { UseMutationResult, QueryClient } from '@tanstack/react-query';
+import { isoDate } from './use-programming-board-state';
 
 interface UseProgrammingBoardActionsProps {
   activeView: 'programming' | 'week' | 'month' | 'day';
@@ -26,7 +25,11 @@ interface UseProgrammingBoardActionsProps {
   disciplinesQuery: any;
   sportsQuery: any;
   filteredEvents: ProgrammingEvent[];
-  resolveSportPresentation: (sportDisciplineId: string | null) => { sport: string | null; sportLabel?: string | null; sportColor: string | null };
+  resolveSportPresentation: (sportDisciplineId: string | null) => {
+    sport: string | null;
+    sportLabel?: string | null;
+    sportColor: string | null;
+  };
   selectedActivityId: string | null;
   activityVisibilityMutation: UseMutationResult<any, any, boolean | null, any>;
 }
@@ -132,14 +135,20 @@ export function useProgrammingBoardActions({
     (eventId: string) => {
       queryClient.setQueryData(['planning', 'programming'], (old: ProgrammingEvent[]) => {
         if (!Array.isArray(old)) return old;
-        return old.filter((e: ProgrammingEvent) => e.eventId !== eventId && e.sessionId !== eventId);
+        return old.filter(
+          (e: ProgrammingEvent) => e.eventId !== eventId && e.sessionId !== eventId,
+        );
       });
       deleteActivityMutation.mutate(eventId);
       setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
+        queryClient.invalidateQueries({
+          queryKey: ['planning', 'programming'],
+        });
         queryClient.invalidateQueries({ queryKey: ['planning', 'day'] });
       }, 100);
-      apiClient.delete(`activities/${eventId}`).catch((err) => console.error('Error delete activity:', err));
+      apiClient
+        .delete(`activities/${eventId}`)
+        .catch((err) => console.error('Error delete activity:', err));
     },
     [queryClient, deleteActivityMutation],
   );
@@ -153,7 +162,9 @@ export function useProgrammingBoardActions({
 
   const onDuplicateEvent = useCallback(
     (eventId: string) => {
-      const calEvent = filteredEvents.find((e: ProgrammingEvent) => e.eventId === eventId || e.sessionId === eventId);
+      const calEvent = filteredEvents.find(
+        (e: ProgrammingEvent) => e.eventId === eventId || e.sessionId === eventId,
+      );
       const targetDate = calEvent?.date || todayISO;
       const foundSportId = calEvent?.sportDisciplineId || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01';
       createActivityMutation.mutate({
@@ -183,7 +194,8 @@ export function useProgrammingBoardActions({
       if (session) {
         foundName = session.name;
         foundSport = session.activities?.[0]?.sport;
-        foundDuration = session.activities?.reduce((acc: number, a: any) => acc + (a.durationMin ?? 0), 0) || 60;
+        foundDuration =
+          session.activities?.reduce((acc: number, a: any) => acc + (a.durationMin ?? 0), 0) || 60;
       }
 
       if (!foundName) {
@@ -191,7 +203,11 @@ export function useProgrammingBoardActions({
         if (fixtureSession) {
           foundName = fixtureSession.name;
           foundSport = fixtureSession.activities?.[0]?.sport;
-          foundDuration = fixtureSession.activities?.reduce((acc: number, a: any) => acc + (a.durationMin ?? 0), 0) || 60;
+          foundDuration =
+            fixtureSession.activities?.reduce(
+              (acc: number, a: any) => acc + (a.durationMin ?? 0),
+              0,
+            ) || 60;
         }
       }
 
@@ -207,7 +223,9 @@ export function useProgrammingBoardActions({
       }
 
       if (!foundName) {
-        const calEvent = filteredEvents.find((e: ProgrammingEvent) => e.sessionId === templateId || e.eventId === templateId);
+        const calEvent = filteredEvents.find(
+          (e: ProgrammingEvent) => e.sessionId === templateId || e.eventId === templateId,
+        );
         if (calEvent) {
           foundName = calEvent.title ?? undefined;
           foundSport = calEvent.sportDisciplineId
@@ -250,7 +268,8 @@ export function useProgrammingBoardActions({
         if (matchingSport) match = disciplines.find((d: any) => d.sportId === matchingSport.id);
       }
 
-      const sportDisciplineId = match?.id || disciplines[0]?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01';
+      const sportDisciplineId =
+        match?.id || disciplines[0]?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01';
 
       createActivityMutation.mutate(
         {
@@ -277,12 +296,20 @@ export function useProgrammingBoardActions({
                 payload: { templateId, dateISO, sportDisciplineId },
               }),
               keepalive: true,
-            }).catch(() => {});
+            }).catch(() => undefined);
           },
         },
       );
     },
-    [librarySessionsQuery, disciplinesQuery, sportsQuery, filteredEvents, createActivityMutation, seasonId, resolveSportPresentation],
+    [
+      librarySessionsQuery,
+      disciplinesQuery,
+      sportsQuery,
+      filteredEvents,
+      createActivityMutation,
+      seasonId,
+      resolveSportPresentation,
+    ],
   );
 
   return {
