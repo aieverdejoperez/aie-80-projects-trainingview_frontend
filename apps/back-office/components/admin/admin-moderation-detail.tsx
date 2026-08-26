@@ -93,7 +93,7 @@ function ContentPreview({ item }: { item: ModerationItem }) {
             {item.threadContextSnippet}
           </div>
           <div className="rounded-lg border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_4%,transparent)] p-3">
-            <div className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-primary-deep)]">
+            <div className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-olive)]">
               Mensaje reportado
             </div>
             <p className="text-[13px]">{item.body}</p>
@@ -105,7 +105,7 @@ function ContentPreview({ item }: { item: ModerationItem }) {
         <div className="rounded-lg border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] p-4">
           <div className="mb-1 text-[14px] font-semibold">{item.displayName}</div>
           <p className="text-[12.5px] text-[color:var(--color-text)]">{item.bio}</p>
-          <div className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-primary-deep)]">
+          <div className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[color:var(--color-olive)]">
             Campos flagged: {item.flaggedFields.join(', ')}
           </div>
         </div>
@@ -131,9 +131,7 @@ function Stars({ n }: { n: number }) {
           name="star"
           size={11}
           strokeWidth={2}
-          className={
-            i < n ? 'text-[color:var(--color-accent)]' : 'text-[color:var(--color-border)]'
-          }
+          className={i < n ? 'text-[color:var(--color-olive)]' : 'text-[color:var(--color-border)]'}
         />
       ))}
     </span>

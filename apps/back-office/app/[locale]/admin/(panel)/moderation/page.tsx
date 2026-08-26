@@ -365,11 +365,11 @@ interface ActionBtnProps {
 function ActionBtn({ decision, tone, disabled, onClick, shortcut, children }: ActionBtnProps) {
   const styles =
     tone === 'accent'
-      ? 'border-[color:var(--color-accent)] text-[color:var(--color-accent)] hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]'
+      ? 'border-[color:var(--color-accent)] text-[color:var(--color-olive)] hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]'
       : tone === 'danger'
-        ? 'border-[color:var(--color-primary-deep)] text-[color:var(--color-primary-deep)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)]'
+        ? 'border-[color:var(--color-primary-deep)] text-[color:var(--color-olive)] hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)]'
         : tone === 'warning'
-          ? 'border-[color:var(--color-primary)] text-[color:var(--color-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]'
+          ? 'border-[color:var(--color-primary)] text-[color:var(--color-olive)] hover:bg-[color-mix(in_srgb,var(--color-primary)_8%,transparent)]'
           : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-primary)]';
   return (
     <button

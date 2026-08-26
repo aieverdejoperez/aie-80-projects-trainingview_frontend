@@ -74,7 +74,7 @@ export function SikuAutolearningTab() {
   return (
     <div className="flex flex-col gap-4">
       {actionError && (
-        <div role="alert" className="text-[12px] text-[color:var(--color-primary-deep)]">
+        <div role="alert" className="text-[12px] text-[color:var(--color-olive)]">
           {actionError}
         </div>
       )}
@@ -186,7 +186,7 @@ export function SikuAutolearningTab() {
                       <button
                         type="button"
                         onClick={() => setRetiring(p)}
-                        className="ml-auto shrink-0 rounded-md border border-[color:var(--color-border)] px-2 py-1 text-[10.5px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary-deep)] hover:text-[color:var(--color-primary-deep)]"
+                        className="ml-auto shrink-0 rounded-md border border-[color:var(--color-border)] px-2 py-1 text-[10.5px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary-deep)] hover:text-[color:var(--color-olive)]"
                         data-component-id="CMP-R025.C09-SIKU-RetirePatternBtn"
                       >
                         Retirar

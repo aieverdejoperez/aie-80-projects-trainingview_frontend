@@ -95,14 +95,13 @@ function SlaBadge({ seconds }: { seconds: number | null }) {
   }
   if (seconds < 0) {
     return (
-      <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.06em] text-[color:var(--color-primary-deep)]">
+      <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.06em] text-[color:var(--color-olive)]">
         ⚠ Vencido
       </span>
     );
   }
   const h = Math.floor(seconds / 3600);
-  const tone =
-    h < 24 ? 'text-[color:var(--color-primary)]' : 'text-[color:var(--color-text-muted)]';
+  const tone = h < 24 ? 'text-[color:var(--color-olive)]' : 'text-[color:var(--color-text-muted)]';
   return <span className={cn('font-mono text-[10px] tabular-nums', tone)}>{h}h restantes</span>;
 }
 

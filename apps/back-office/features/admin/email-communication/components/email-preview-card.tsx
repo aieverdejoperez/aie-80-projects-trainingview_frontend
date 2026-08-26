@@ -29,7 +29,7 @@ export function EmailPreviewCard({
             {title}
           </span>
         </div>
-        <span className="inline-flex items-center rounded bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+        <span className="inline-flex items-center rounded bg-[color:var(--color-primary)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[color:var(--color-on-primary)]">
           {locale}
         </span>
       </div>

@@ -77,7 +77,7 @@ export function AdminModerationAiScore({ score }: AdminModerationAiScoreProps) {
 
       {flagged.length > 0 && (
         <div className="rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] px-3 py-2 text-[12px] leading-relaxed text-[color:var(--color-text)]">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-primary-deep)]">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-olive)]">
             Flag activo ({flagged.length})
           </span>
           <p className="mt-1">{score.explanation}</p>

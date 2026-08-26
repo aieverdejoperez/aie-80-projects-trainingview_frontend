@@ -290,7 +290,7 @@ function Toolbar({
         type="button"
         onClick={onExport}
         disabled={disabled}
-        className="flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex items-center gap-1.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-1.5 text-[12px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)] disabled:cursor-not-allowed disabled:opacity-60"
         data-component-id="CMP-R025.C01-ExportCsvBtn"
       >
         <Icon name="download" size={12} strokeWidth={2.25} />

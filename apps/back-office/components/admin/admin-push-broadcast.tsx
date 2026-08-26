@@ -364,7 +364,7 @@ export function AdminPushBroadcast() {
                               {selectedUsers.map((u) => (
                                 <div
                                   key={u.id}
-                                  className="flex items-center gap-1 rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-[11px] text-[color:var(--color-primary-deep)]"
+                                  className="flex items-center gap-1 rounded bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-[11px] text-[color:var(--color-olive)]"
                                 >
                                   <span>{u.name || u.email}</span>
                                   <button
@@ -495,7 +495,7 @@ export function AdminPushBroadcast() {
                         🔕 Silenciosa
                       </span>
                     ) : (
-                      <span className="rounded bg-[color:var(--color-accent)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[color:var(--color-accent)]">
+                      <span className="rounded bg-[color:var(--color-accent)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[color:var(--color-olive)]">
                         Vibración: {vibrationPreset}
                       </span>
                     )}
@@ -550,7 +550,7 @@ export function AdminPushBroadcast() {
                           'El texto del mensaje aparecerá aquí en la pantalla de bloqueo del móvil...'}
                       </p>
                       {url && (
-                        <span className="text-[10px] font-mono text-[color:var(--color-primary)] truncate mt-0.5">
+                        <span className="text-[10px] font-mono text-[color:var(--color-olive)] truncate mt-0.5">
                           Destino: {url}
                         </span>
                       )}
@@ -688,7 +688,7 @@ export function AdminPushBroadcast() {
                 <button
                   type="button"
                   onClick={() => setShowAdvanced(!showAdvanced)}
-                  className="flex items-center gap-1.5 text-[11px] font-semibold text-[color:var(--color-primary)] hover:underline self-start mt-2"
+                  className="flex items-center gap-1.5 text-[11px] font-semibold text-[color:var(--color-olive)] hover:underline self-start mt-2"
                 >
                   <Icon name="chevron" size={12} className={cn(showAdvanced && 'rotate-90')} />
                   Opciones Avanzadas
@@ -811,7 +811,7 @@ export function AdminPushBroadcast() {
               <button
                 type="submit"
                 disabled={sending || !title.trim() || !message.trim()}
-                className="flex items-center justify-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-8 py-3 text-[14px] font-bold text-white shadow-md transition-all hover:bg-[color:var(--color-primary-deep)] disabled:opacity-50"
+                className="flex items-center justify-center gap-2 rounded-lg bg-[color:var(--color-primary)] px-8 py-3 text-[14px] font-bold text-[color:var(--color-on-primary)] shadow-md transition-all hover:bg-[color:var(--color-primary-deep)] disabled:opacity-50"
               >
                 {sending ? 'Enviando...' : 'Enviar Notificación 🚀'}
               </button>
@@ -989,7 +989,7 @@ function DeliveryOption({
           className={cn(
             'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
             checked
-              ? 'bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]'
+              ? 'bg-[color:var(--color-primary)]/10 text-[color:var(--color-olive)]'
               : 'bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-muted)]',
           )}
         >

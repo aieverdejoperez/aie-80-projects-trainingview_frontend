@@ -371,7 +371,7 @@ export function SportsCatalogFormModal({
               <button
                 type="button"
                 aria-label="Cerrar"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-primary)]"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[color:var(--color-text-muted)] transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-olive)]"
               >
                 <Icon name="x" size={14} strokeWidth={2.25} />
               </button>
@@ -450,7 +450,7 @@ export function SportsCatalogFormModal({
                     type="button"
                     onClick={() => setColorHex(null)}
                     disabled={submitting || hasNoColor}
-                    className="flex h-10 shrink-0 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-45"
+                    className="flex h-10 shrink-0 items-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)] disabled:cursor-not-allowed disabled:opacity-45"
                     data-component-id="CMP-SportsCatalogFormModal-ColorClear"
                   >
                     Sin color
@@ -519,7 +519,7 @@ export function SportsCatalogFormModal({
                   <button
                     type="button"
                     onClick={() => handleCreateNested('exercise')}
-                    className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+                    className="text-[10.5px] font-medium text-[color:var(--color-olive)] hover:underline"
                   >
                     Crear nuevo
                   </button>
@@ -579,7 +579,7 @@ export function SportsCatalogFormModal({
                       <button
                         type="button"
                         onClick={() => handleCreateNested('exercise', { sportId })}
-                        className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+                        className="text-[10.5px] font-medium text-[color:var(--color-olive)] hover:underline"
                       >
                         Crear nuevo
                       </button>
@@ -587,7 +587,7 @@ export function SportsCatalogFormModal({
                       <button
                         type="button"
                         onClick={() => handleCreateNested('factor', { sportId })}
-                        className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+                        className="text-[10.5px] font-medium text-[color:var(--color-olive)] hover:underline"
                       >
                         Crear nuevo
                       </button>
@@ -616,7 +616,7 @@ export function SportsCatalogFormModal({
                       <button
                         type="button"
                         onClick={() => handleCreateNested('discipline', { sportId })}
-                        className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+                        className="text-[10.5px] font-medium text-[color:var(--color-olive)] hover:underline"
                       >
                         Crear nueva
                       </button>
@@ -641,7 +641,7 @@ export function SportsCatalogFormModal({
                     <button
                       type="button"
                       onClick={() => handleCreateNested('metric')}
-                      className="text-[10.5px] font-medium text-[color:var(--color-primary)] hover:underline"
+                      className="text-[10.5px] font-medium text-[color:var(--color-olive)] hover:underline"
                     >
                       Crear nueva
                     </button>

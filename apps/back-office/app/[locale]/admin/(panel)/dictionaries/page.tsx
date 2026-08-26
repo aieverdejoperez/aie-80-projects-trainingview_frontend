@@ -260,7 +260,7 @@ function CustomExercisesQueue() {
   return (
     <div className="flex flex-col gap-3" data-component-id="CMP-R025.C08-CustomExercisesQueue">
       <div className="rounded-md border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3 text-[12.5px]">
-        <strong className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-primary)]">
+        <strong className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[color:var(--color-olive)]">
           Cola moderación
         </strong>
         <p className="mt-1 text-[12px] text-[color:var(--color-text-muted)]">
@@ -304,7 +304,7 @@ function CustomExercisesQueue() {
                 <button
                   type="button"
                   onClick={() => void decide(e, true)}
-                  className="flex items-center gap-1 rounded-md border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[10.5px] font-semibold text-[color:var(--color-accent)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]"
+                  className="flex items-center gap-1 rounded-md border border-[color:var(--color-accent)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[10.5px] font-semibold text-[color:var(--color-olive)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-accent)_8%,transparent)]"
                   data-component-id={`CMP-R025.C08-ApproveBtn-${e.id}`}
                 >
                   <Icon name="check" size={10} strokeWidth={2.5} />
@@ -313,7 +313,7 @@ function CustomExercisesQueue() {
                 <button
                   type="button"
                   onClick={() => void decide(e, false)}
-                  className="flex items-center gap-1 rounded-md border border-[color:var(--color-primary-deep)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[10.5px] font-semibold text-[color:var(--color-primary-deep)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)]"
+                  className="flex items-center gap-1 rounded-md border border-[color:var(--color-primary-deep)] bg-[color:var(--color-surface)] px-2.5 py-1 text-[10.5px] font-semibold text-[color:var(--color-olive)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_8%,transparent)]"
                   data-component-id={`CMP-R025.C08-RejectBtn-${e.id}`}
                 >
                   <Icon name="x" size={10} strokeWidth={2.5} />

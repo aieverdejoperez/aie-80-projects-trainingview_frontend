@@ -86,7 +86,7 @@ export function CatalogTable({
         <button
           type="button"
           onClick={onCreate}
-          className="flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-white tracking-tight shadow-[var(--shadow-cta)] transition-colors hover:bg-[color:var(--color-primary-deep)]"
+          className="flex h-9 items-center gap-1.5 rounded-md bg-[color:var(--color-primary)] px-3 text-[12px] font-semibold text-[color:var(--color-on-primary)] tracking-tight shadow-[var(--shadow-cta)] transition-colors hover:bg-[color:var(--color-primary-deep)]"
           data-component-id="CMP-SportsCatalog-Create"
         >
           <Icon name="plus" size={13} strokeWidth={2.5} />
@@ -155,7 +155,7 @@ export function NameCell({
           type="button"
           onClick={onClick}
           className={cn(
-            'text-left transition-colors hover:text-[color:var(--color-primary)] hover:underline cursor-pointer',
+            'text-left transition-colors hover:text-[color:var(--color-olive)] hover:underline cursor-pointer',
             inactive
               ? 'text-[color:var(--color-text-muted)] line-through decoration-[1.5px]'
               : 'text-[color:var(--color-text-strong)]',
@@ -214,7 +214,7 @@ export function EditCell({ onEdit, label }: { onEdit: () => void; label: string 
       <button
         type="button"
         onClick={onEdit}
-        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+        className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
         data-component-id="CMP-SportsCatalog-Edit"
       >
         {label}
@@ -238,7 +238,7 @@ export function RowActionButton({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+      className="inline-flex h-7 items-center gap-1 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[11px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
     >
       {label}
     </button>

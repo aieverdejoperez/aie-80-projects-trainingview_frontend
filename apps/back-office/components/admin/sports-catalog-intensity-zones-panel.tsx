@@ -64,12 +64,12 @@ export function SportsCatalogIntensityZonesPanel({
       {/* Cabecera del desplegable inline */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/50 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-[color:var(--color-primary-soft)] text-[color:var(--color-primary-deep)] font-bold text-xs">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)] font-bold text-xs">
             <Icon name="sliders" size={15} strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
             <h3 className="truncate font-[family-name:var(--font-display)] text-[15px] font-semibold leading-tight text-[color:var(--color-text-strong)]">
-              {heading} — <span className="text-[color:var(--color-primary)]">{target.name}</span>
+              {heading} — <span className="text-[color:var(--color-olive)]">{target.name}</span>
             </h3>
             <p className="truncate text-[12px] text-[color:var(--color-text-muted)]">
               {t.intensityZones.listSubtitle}
@@ -80,7 +80,7 @@ export function SportsCatalogIntensityZonesPanel({
           type="button"
           onClick={onClose}
           aria-label="Cerrar zonas"
-          className="flex h-8 items-center gap-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)] cursor-pointer"
+          className="flex h-8 items-center gap-1.5 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 text-[12px] font-semibold text-[color:var(--color-text-muted)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)] cursor-pointer"
         >
           <Icon name="x" size={14} strokeWidth={2.25} />
           <span>Cerrar</span>

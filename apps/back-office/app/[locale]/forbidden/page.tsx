@@ -27,7 +27,7 @@ function AdminForbiddenContent() {
         className="mx-auto flex max-w-[560px] flex-col gap-4 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-8 shadow-[var(--shadow-sm)]"
         data-component-id="CMP-R025-ForbiddenCard"
       >
-        <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-primary-deep)]">
+        <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[color:var(--color-olive)]">
           403 · Forbidden
         </div>
         <h2 className="font-[family-name:var(--font-display)] text-[24px] font-semibold tracking-[-0.025em] text-[color:var(--color-text-strong)]">
@@ -51,7 +51,7 @@ function AdminForbiddenContent() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="flex h-10 flex-1 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[12.5px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-primary)]"
+            className="flex h-10 flex-1 items-center justify-center rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[12.5px] font-semibold text-[color:var(--color-text)] transition-colors hover:border-[color:var(--color-primary)] hover:text-[color:var(--color-olive)]"
           >
             Volver atrás
           </button>

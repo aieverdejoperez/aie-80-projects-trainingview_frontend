@@ -182,7 +182,7 @@ export function CalendarToolbarRow() {
               className={cn(
                 'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]',
                 filterCount > 0
-                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)] hover:text-[var(--color-on-primary)]'
+                  ? 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)] hover:bg-[color:var(--color-primary)] hover:text-[color:var(--color-on-primary)] hover:text-[var(--color-on-primary)]'
                   : 'bg-[color:var(--color-surface-muted)]/60 text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
               )}
             >

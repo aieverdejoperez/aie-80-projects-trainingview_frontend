@@ -155,7 +155,7 @@ function TokensSection({ data, onReload }: { data: TokensAdmin; onReload: () => 
                       <code className="font-mono text-[11.5px] font-semibold text-[color:var(--color-text-strong)]">
                         {m.id}
                       </code>
-                      <span className="font-[family-name:var(--font-display)] text-[15px] font-bold tracking-[-0.015em] text-[color:var(--color-primary-deep)] tabular-nums">
+                      <span className="font-[family-name:var(--font-display)] text-[15px] font-bold tracking-[-0.015em] text-[color:var(--color-olive)] tabular-nums">
                         {m.amount.toLocaleString('en-US')} $HST
                       </span>
                       <span
@@ -297,7 +297,7 @@ function TokensSection({ data, onReload }: { data: TokensAdmin; onReload: () => 
                     href={t.blockchainExplorerUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 text-[color:var(--color-primary)] hover:underline"
+                    className="shrink-0 text-[color:var(--color-olive)] hover:underline"
                   >
                     explorer ↗
                   </a>
@@ -387,7 +387,7 @@ function MarketplaceSection({
               <span className="font-mono text-[10.5px] tabular-nums text-[color:var(--color-text-muted)]">
                 {c.productCount} productos
               </span>
-              <span className="font-mono text-[11px] font-bold tabular-nums text-[color:var(--color-primary)]">
+              <span className="font-mono text-[11px] font-bold tabular-nums text-[color:var(--color-olive)]">
                 {c.commissionPct}%
               </span>
               <span
@@ -480,7 +480,7 @@ function MarketplaceSection({
 
               {selected.openDisputes > 0 && (
                 <div
-                  className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)] p-3 text-[11.5px] text-[color:var(--color-primary-deep)]"
+                  className="rounded-md border border-[color:var(--color-primary-deep)] bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)] p-3 text-[11.5px] text-[color:var(--color-olive)]"
                   role="alert"
                 >
                   <strong className="font-mono text-[10px] uppercase tracking-[0.12em]">
@@ -538,7 +538,7 @@ function MarketplaceSection({
                   <button
                     type="button"
                     onClick={() => setDecision('reject')}
-                    className="flex-1 rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-primary-deep)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)]"
+                    className="flex-1 rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-olive)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-deep)_6%,transparent)]"
                     data-component-id="CMP-R025.C19-RejectProductBtn"
                   >
                     ✗ Rechazar

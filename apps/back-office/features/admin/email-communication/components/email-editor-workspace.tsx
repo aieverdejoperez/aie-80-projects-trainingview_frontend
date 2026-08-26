@@ -132,7 +132,7 @@ export function EmailEditorWorkspace({
               <span
                 className={`font-mono text-[10px] ${
                   draft.subject.trim().length > SUBJECT_MAX_LENGTH
-                    ? 'text-[color:var(--color-primary-deep)] font-bold'
+                    ? 'text-[color:var(--color-olive)] font-bold'
                     : 'text-[color:var(--color-text-faint)]'
                 }`}
               >
@@ -163,7 +163,7 @@ export function EmailEditorWorkspace({
               <span
                 className={`font-mono text-[10px] ${
                   draft.body.trim().length > BODY_MAX_LENGTH
-                    ? 'text-[color:var(--color-primary-deep)] font-bold'
+                    ? 'text-[color:var(--color-olive)] font-bold'
                     : 'text-[color:var(--color-text-faint)]'
                 }`}
               >

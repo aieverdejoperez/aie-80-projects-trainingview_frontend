@@ -139,7 +139,7 @@ export function AdminTwoFactorSecurity() {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-[color:var(--color-primary-deep)]/30 bg-[color:var(--color-primary-deep)]/10 px-3 py-2 text-[12px] text-[color:var(--color-primary-deep)]"
+          className="rounded-md border border-[color:var(--color-primary-deep)]/30 bg-[color:var(--color-primary-deep)]/10 px-3 py-2 text-[12px] text-[color:var(--color-olive)]"
         >
           {error}
         </div>
@@ -215,7 +215,7 @@ export function AdminTwoFactorSecurity() {
                   }}
                   disabled={busy}
                   className={cn(
-                    'rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-primary-deep)]',
+                    'rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-olive)]',
                     busy && 'cursor-not-allowed opacity-50',
                   )}
                 >
@@ -272,7 +272,7 @@ export function AdminTwoFactorSecurity() {
                   type="submit"
                   disabled={busy || !password || totpCode.length !== 6}
                   className={cn(
-                    'rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-primary-deep)]',
+                    'rounded-md border border-[color:var(--color-primary-deep)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-olive)]',
                     (busy || !password || totpCode.length !== 6) && 'cursor-not-allowed opacity-50',
                   )}
                 >
@@ -305,7 +305,7 @@ function ActionButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="mt-3 rounded-md bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+      className="mt-3 rounded-md bg-[color:var(--color-primary)] px-3 py-2 text-[12px] font-semibold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {children}
     </button>

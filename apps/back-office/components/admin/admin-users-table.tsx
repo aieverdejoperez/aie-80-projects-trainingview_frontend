@@ -102,7 +102,7 @@ export function AdminUsersTable({
                   <button
                     type="button"
                     onClick={() => onRowClick(item)}
-                    className="text-left font-mono text-[12px] text-[color:var(--color-text)] hover:text-[color:var(--color-primary)] hover:underline"
+                    className="text-left font-mono text-[12px] text-[color:var(--color-text)] hover:text-[color:var(--color-olive)] hover:underline"
                   >
                     {item.email}
                   </button>
@@ -129,11 +129,11 @@ export function AdminUsersTable({
 
                 <Td>
                   {item.isActive ? (
-                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-accent)]">
+                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-olive)]">
                       Activo
                     </span>
                   ) : (
-                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-primary-deep)]">
+                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-olive)]">
                       Suspendido
                     </span>
                   )}

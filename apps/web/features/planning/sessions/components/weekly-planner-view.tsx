@@ -143,7 +143,7 @@ function SessionCard({
             </span>
             {session.isPlayable && (
               <div
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 text-[color:var(--color-primary)]"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-primary)]/10 text-[color:var(--color-olive)]"
                 title="Esta sesión está planificada y puede ser programada/reproducida"
               >
                 <Play size={10} className="ml-0.5 fill-current" />
