@@ -226,6 +226,36 @@ export function AdminPushBroadcast() {
         scope: scope,
         method: deliveryMethod,
         user_ids: resolvedUserIds,
+        image: image.trim() || undefined,
+        vibrate:
+          vibrationPreset === 'standard'
+            ? [100, 50, 100]
+            : vibrationPreset === 'urgent'
+              ? [300, 100, 600]
+              : vibrationPreset === 'gentle'
+                ? [80, 40, 80]
+                : vibrationPreset === 'celebration'
+                  ? [100, 50, 200]
+                  : undefined,
+        tag: tag.trim() || undefined,
+        renotify: renotify,
+        silent: isSilent,
+        requireInteraction: requireInteraction,
+        badgeCount: badgeCount ? Number.parseInt(badgeCount, 10) : undefined,
+        actions:
+          action1Title || action2Title
+            ? [
+                ...(action1Title ? [{ action: 'action1', title: action1Title }] : []),
+                ...(action2Title ? [{ action: 'action2', title: action2Title }] : []),
+              ]
+            : undefined,
+        actionUrls:
+          action1Url || action2Url
+            ? {
+                ...(action1Url ? { action1: action1Url } : {}),
+                ...(action2Url ? { action2: action2Url } : {}),
+              }
+            : undefined,
       });
 
       const newRecord: BroadcastHistoryRecord = {

@@ -439,6 +439,23 @@ export const AdminUserBroadcastPushRequestSchema = z
     scope: z.enum(['all', 'selected']),
     method: z.enum(['pwa', 'inbox', 'toast']),
     user_ids: z.array(z.string().uuid()).optional(),
+    image: z.string().optional(),
+    vibrate: z.array(z.number()).optional(),
+    tag: z.string().optional(),
+    renotify: z.boolean().optional(),
+    silent: z.boolean().optional(),
+    requireInteraction: z.boolean().optional(),
+    badgeCount: z.number().optional(),
+    actions: z
+      .array(
+        z.object({
+          action: z.string(),
+          title: z.string(),
+          icon: z.string().optional(),
+        }),
+      )
+      .optional(),
+    actionUrls: z.record(z.string()).optional(),
   })
   .strict();
 
