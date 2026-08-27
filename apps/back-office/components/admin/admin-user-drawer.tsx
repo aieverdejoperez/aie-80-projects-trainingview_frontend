@@ -1736,11 +1736,33 @@ function PushTab({
                       </div>
                     </div>
 
-                    {device.pushEndpoint && (
-                      <span className="rounded bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-purple-600 dark:text-purple-400">
-                        🔔 Push Activo
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {device.pushEndpoint && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const command = {
+                              title: 'Test Notificación',
+                              message: 'Test específico al dispositivo.',
+                              targetEndpoint: device.pushEndpoint!,
+                            };
+                            toast.promise(sendAdminUserPushNotification(userId, command), {
+                              loading: 'Enviando push...',
+                              success: 'Push enviado',
+                              error: (err) => err instanceof Error ? err.message : 'Error al enviar',
+                            });
+                          }}
+                          className="rounded bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-600 hover:bg-blue-500/20 dark:text-blue-400 transition-colors"
+                        >
+                          🧪 Test
+                        </button>
+                      )}
+                      {device.pushEndpoint && (
+                        <span className="rounded bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+                          🔔 Push Activo
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[color:var(--color-border-soft)] text-[11.5px] text-[color:var(--color-text-muted)]">

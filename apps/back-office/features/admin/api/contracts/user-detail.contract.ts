@@ -317,6 +317,7 @@ export interface SendAdminPushNotificationCommand {
   actionUrls?: Record<string, string>;
   badgeCount?: number;
   extraData?: Record<string, unknown>;
+  targetEndpoint?: string;
 }
 
 export async function sendAdminUserPushNotification(
