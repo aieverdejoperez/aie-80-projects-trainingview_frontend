@@ -27,7 +27,8 @@ import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
 import { PROFESSIONAL_KINDS, type ProfessionalKind, trainsSports } from '@/shared/people';
 import { useSportsQuery } from '@/shared/sports-catalog';
-import { Button, Input, Label, SportTile, Text } from '@/shared/ui';
+import { SelectorCatalogo } from '@/shared/ui';
+import { Button, Input, Label, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useState } from 'react';
@@ -284,40 +285,19 @@ export function InviteCoachModal({
             {asksSports && (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="invite-coach-sports">{tm.sports_label}</Label>
-                <div id="invite-coach-sports" className="flex flex-wrap gap-2">
-                  {(sports.data ?? [])
-                    .filter((sport) => sport.isActive)
-                    .map((sport) => {
-                      const on = selected.includes(sport.code);
-                      return (
-                        <Button
-                          key={sport.id}
-                          eventId="planning.coaches.invite"
-                          type="button"
-                          variant={on ? 'primary' : 'ghost'}
-                          size="sm"
-                          className={cn(
-                            'normal-case',
-                            !on && 'border border-[color:var(--color-border)] bg-transparent',
-                          )}
-                          aria-pressed={on}
-                          onClick={() =>
-                            setSelected((prev) =>
-                              on ? prev.filter((c) => c !== sport.code) : [...prev, sport.code],
-                            )
-                          }
-                        >
-                          <SportTile
-                            sport={sport.code}
-                            colorHex={sport.colorHex}
-                            size={16}
-                            className="-ml-1"
-                          />
-                          {sport.name}
-                        </Button>
-                      );
-                    })}
-                </div>
+                <SelectorCatalogo
+                  id="invite-coach-sports"
+                  entradas={sports.data ?? []}
+                  seleccion={selected}
+                  onToggle={(code) =>
+                    setSelected((prev) =>
+                      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code],
+                    )
+                  }
+                  eventId="planning.coaches.invite"
+                  rotuloDeportes={tm.group_sports}
+                  rotuloEspecialidades={tm.group_specialties}
+                />
                 {sportsError && (
                   <Text as="p" size="xs" tone="danger">
                     {sportsError}
