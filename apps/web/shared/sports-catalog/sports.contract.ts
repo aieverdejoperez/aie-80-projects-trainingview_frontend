@@ -39,6 +39,26 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
 
+/**
+ * El `code` de un deporte del catálogo — el slug en minúsculas con guiones
+ * (`ciclismo`, `trailrunning`, `ciclismo-indoor`).
+ *
+ * VIVE AQUÍ Y NO EN UNA FEATURE. Estaba escrito dentro de
+ * `features/onboarding/api/contracts/_shared.ts`, y `features/performance` lo importaba
+ * de allí: eso es un import entre features, que el guard B1 prohíbe — y lo estaba
+ * rechazando, o sea que TODO push del repo fallaba por ello, tocara el blog o no.
+ *
+ * Y el sitio correcto era éste desde el principio: su propio mensaje de error dice
+ * «debe ser un `code` del catálogo deportivo». El onboarding lo reexporta para no
+ * romper a sus consumidores.
+ */
+export const SportCodeSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'debe ser un `code` del catálogo deportivo');
+export type SportCode = z.infer<typeof SportCodeSchema>;
+
 export const SportSchema = z
   .object({
     /** Identificador del deporte en el catálogo (el `sportId` de las disciplinas). */

@@ -20,6 +20,8 @@ export {
   getSports,
 } from './sports.contract';
 export type { Sport, SportsResponse } from './sports.contract';
+export { SportCodeSchema } from './sports.contract';
+export type { SportCode } from './sports.contract';
 
 export {
   SportDisciplineSchema,

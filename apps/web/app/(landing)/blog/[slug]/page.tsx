@@ -1,3 +1,7 @@
+// El registro de rutas es el SSoT (routing-002) y el guard B9 lo hace cumplir: un
+// `/blog/...` escrito a mano no aparece en `routes.json`, que es lo que consume el
+// backend para los correos, y se queda fuera de cualquier cambio de rutas. Las tres
+// hijas del blog ya estan declaradas en `lib/routes/config.ts`.
 import { ArticleCover } from '@/components/marketing/article-cover';
 import { ArticleShare } from '@/components/marketing/article-share';
 import { mdxComponents } from '@/components/mdx/mdx-components';
@@ -30,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       type: 'article',
       publishedTime: post.date,
       authors: [post.author],
-      url: `${ROUTES.landing.blog()}/${post.slug}`,
+      url: ROUTES.landing.blog.bySlug().replace('[slug]', post.slug),
       images: post.coverSrc ? [{ url: post.coverSrc }] : [],
     },
     twitter: {
@@ -40,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       images: post.coverSrc ? [post.coverSrc] : [],
     },
     alternates: {
-      canonical: `${ROUTES.landing.blog()}/${post.slug}`,
+      canonical: ROUTES.landing.blog.bySlug().replace('[slug]', post.slug),
     },
   };
 }
@@ -160,7 +164,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           {related.map((p) => (
             <Link
               key={p.slug}
-              href={`${ROUTES.landing.blog()}/${p.slug}`}
+              href={ROUTES.landing.blog.bySlug().replace('[slug]', p.slug)}
               className="group flex w-full flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-surface)] transition-[border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-[var(--color-primary)]/50 hover:shadow-[var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
               data-component-id="CMP-LND-RelatedPostCard"
             >
