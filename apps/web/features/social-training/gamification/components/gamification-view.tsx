@@ -9,6 +9,7 @@ import { Card, CardBody } from '@/shared/ui';
 import { Icon } from '@/shared/ui';
 import { KpiStrip } from '@/shared/ui';
 import { Pill } from '@/shared/ui';
+import { BadgeIcon } from '../../components/badge-icon';
 import type { GamificationViewProps } from './gamification-view-props';
 
 /** % de avance hacia el siguiente nivel, acotado a [0, 100]. */
@@ -26,6 +27,14 @@ function levelPct(xp: number, xpToNext: number | null | undefined): number | nul
   const total = xp + xpToNext;
   if (total <= 0) return 0;
   return Math.min(100, Math.max(0, Math.round((xp / total) * 100)));
+}
+
+/** «Ganada el 12 mar 2026». La fecha es lo que le da valor a una insignia. */
+function ganadaEl(iso: string | null | undefined): string {
+  if (!iso) return 'Ganada';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Ganada';
+  return `Ganada el ${d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
 export function GamificationView({ summary, loading, error }: GamificationViewProps) {
@@ -139,22 +148,22 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                         key={badge.id}
                         className="flex flex-col items-center gap-2 rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-3 py-4 text-center"
                       >
-                        <span
-                          className={
-                            earned
-                              ? 'flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                              : 'flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-faint)]'
-                          }
-                        >
-                          <Icon name={earned ? 'star' : 'shield'} size={18} />
+                        {/* EL DIBUJO DE CADA INSIGNIA VIAJA EN EL DATO (`badge.iconUrl`)
+                            y esta pantalla lo tiraba para pintar la misma estrella en
+                            todas. `BadgeIcon` ya resuelve esto: usa el dibujo real y solo
+                            cae a la copa si no hay o si la imagen falla. */}
+                        <span className={earned ? undefined : 'opacity-45 grayscale'}>
+                          <BadgeIcon iconUrl={badge.iconUrl} nombre={badge.name} size="md" />
                         </span>
                         <span className="line-clamp-2 text-xs font-medium text-[color:var(--color-text)]">
                           {badge.name}
                         </span>
                         {earned ? (
-                          <Pill tone="success" variant="outline">
-                            Ganada
-                          </Pill>
+                          // La FECHA en que se gano, que es el dato que le da valor. Estaba
+                          // en el contrato (`earnedAtUtc`) y solo se usaba como booleano.
+                          <span className="text-[11px] text-[color:var(--color-text-muted)]">
+                            {ganadaEl(badge.earnedAtUtc)}
+                          </span>
                         ) : (
                           <Pill tone="neutral" variant="ghost">
                             Bloqueada

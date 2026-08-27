@@ -37,6 +37,7 @@ import { Button, Card, CardBody, SportTile, Text } from '@/shared/ui';
 import type { TrainingChallenge } from '../challenges/api/contracts/challenges.contract';
 import type { TrainingEvent } from '../events/api/contracts/events.contract';
 import type { TrainingGroup } from '../groups/api/contracts/groups.contract';
+import type { SharedRoute } from '../routes/api/contracts/routes.contract';
 
 // ── Piezas comunes ───────────────────────────────────────────────────────────
 
@@ -304,6 +305,107 @@ export function TarjetaQuedada({
             </Button>
           )}
         </div>
+      </CardBody>
+    </Card>
+  );
+}
+
+// ── Ruta ─────────────────────────────────────────────────────────────────────
+
+const SUPERFICIE: Record<string, string> = {
+  road: 'Asfalto',
+  trail: 'Sendero',
+  mixed: 'Mixto',
+};
+
+export function TarjetaRuta({
+  ruta,
+  ocupado = false,
+  onGuardar,
+}: {
+  ruta: SharedRoute;
+  ocupado?: boolean;
+  onGuardar: (ruta: SharedRoute) => void;
+}) {
+  // La miniatura SI viaja en el contrato (`thumbnailUrl`) y la pantalla no la usaba: cada
+  // ruta salia con el mismo icono generico. Si no hay imagen, o si falla, se cae al color
+  // del deporte — que es dato del catalogo, no una foto de archivo.
+  const [rota, setRota] = useState(false);
+  const hayFoto = Boolean(ruta.thumbnailUrl) && !rota;
+  const color = defaultSportColor(ruta.sport);
+
+  return (
+    <Card className="overflow-hidden border-none shadow-sm ring-1 ring-[color:var(--color-border-soft)]">
+      <div
+        className="relative h-28 w-full overflow-hidden"
+        style={
+          hayFoto
+            ? undefined
+            : { backgroundImage: `linear-gradient(135deg, ${color} 0%, ${color}00 130%)` }
+        }
+      >
+        {hayFoto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={ruta.thumbnailUrl ?? ''}
+            alt=""
+            className="size-full object-cover"
+            loading="lazy"
+            onError={() => setRota(true)}
+          />
+        ) : null}
+        <span className="absolute left-3 top-3">
+          <SportTile sport={ruta.sport} nombre={ruta.sport} size={28} />
+        </span>
+        {ruta.surface ? (
+          <span className="absolute right-3 top-3 inline-flex items-center rounded-[var(--radius-pill)] bg-[color:var(--color-surface)]/90 px-2.5 py-1 text-xs font-semibold text-[color:var(--color-text-strong)]">
+            {SUPERFICIE[ruta.surface] ?? ruta.surface}
+          </span>
+        ) : null}
+      </div>
+
+      <CardBody className="gap-2.5 px-4 py-4">
+        <Text as="h3" size="base" weight="bold" tone="strong" family="display" truncate>
+          {ruta.name}
+        </Text>
+
+        {/* Las dos metricas como CIFRAS, no como una linea gris: son lo que decide si una
+            ruta te sirve. Y en espanol el decimal es coma — «21.4 km» estaba en ingles. */}
+        <dl className="flex gap-6">
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+              Distancia
+            </dt>
+            <dd className="font-display text-lg font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+              {(ruta.distanceM / 1000).toFixed(1).replace('.', ',')}
+              <span className="ml-1 text-xs font-normal text-[color:var(--color-text-muted)]">
+                km
+              </span>
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+              Desnivel
+            </dt>
+            <dd className="font-display text-lg font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+              {miles(ruta.elevationGainM)}
+              <span className="ml-1 text-xs font-normal text-[color:var(--color-text-muted)]">
+                m+
+              </span>
+            </dd>
+          </div>
+        </dl>
+
+        <Button
+          eventId="social.routes.save"
+          size="sm"
+          variant={ruta.savedByMe ? 'secondary' : 'primary'}
+          className="mt-1 w-full normal-case"
+          loading={ocupado}
+          onClick={() => onGuardar(ruta)}
+        >
+          {ruta.savedByMe ? 'Quitar de mis rutas' : 'Guardar ruta'}
+        </Button>
       </CardBody>
     </Card>
   );
