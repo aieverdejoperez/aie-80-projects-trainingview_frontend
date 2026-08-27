@@ -83,9 +83,12 @@ const ESTADO_CLUB = {
 export function TarjetaClub({
   grupo,
   onToggle,
+  ocupado = false,
 }: {
   grupo: TrainingGroup;
   onToggle: (id: string, esMiembro: boolean) => void;
+  /** `true` mientras la peticion de unirse o salir esta en vuelo. */
+  ocupado?: boolean;
 }) {
   const estado = grupo.isMember ? ESTADO_CLUB.miembro : ESTADO_CLUB.fuera;
   // Una portada rota no se deja rota. `coverUrl` puede apuntar a un CDN que no responde
@@ -145,6 +148,7 @@ export function TarjetaClub({
           size="sm"
           variant={grupo.isMember ? 'secondary' : 'primary'}
           className="mt-1 w-full normal-case"
+          loading={ocupado}
           onClick={() => onToggle(grupo.id, grupo.isMember)}
         >
           {grupo.isMember ? estado.accion : ESTADO_CLUB.fuera.accion}

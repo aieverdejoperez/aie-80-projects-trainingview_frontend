@@ -28,9 +28,7 @@ export const metadata = {
 };
 
 export default function Page() {
-  return (
-    <div className="mx-auto w-full max-w-[900px] pb-24">
-      <CommunityContainer />
-    </div>
-  );
+  // El ancho y el margen los pone `layout.tsx` de esta seccion, para que las seis
+  // pantallas de Social midan igual. Aqui solo va el contenido.
+  return <CommunityContainer />;
 }

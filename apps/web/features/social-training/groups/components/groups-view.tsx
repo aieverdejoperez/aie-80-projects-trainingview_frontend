@@ -1,24 +1,32 @@
 'use client';
 
 // figma-frame: /social-training/groups
-// groups-view.tsx — visual PURO de social-training/groups. Recibe GroupsViewProps; NO
-// importa runtime de api/ (B8). v0 estructura-antes-de-mockup: Laurent refina contra
-// el contrato. Tipos del contrato permitidos vía `import type` (B8).
+//
+// «Clubes y grupetas» — Figma S5 (19147:10106), bloque de clubes, y 5k «Muro del club».
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// LO QUE ESTABA MAL, VISTO EN PANTALLA
+//
+// · TODO CENTRADO dentro de la tarjeta —nombre, deporte, miembros y botón—, que es lo que
+//   hace que una lista se lea como un cartel y no como una lista. En el Figma todo va
+//   alineado a la izquierda salvo la chapa de estado.
+// · EL MISMO ICONO GENÉRICO para cada grupo, cuando el contrato trae su `sport` y el
+//   catálogo su color. Cinco clubes de cinco deportes distintos se veían idénticos.
+// · SIN PORTADA. El Figma le da una banda de color a cada club, que es lo que permite
+//   distinguirlos de un vistazo en una rejilla.
+// · «MIEMBRO» y «UNIRSE» EN MAYÚSCULAS SOSTENIDAS, que grita.
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// SE REUTILIZA LA TARJETA, NO SE ESCRIBE OTRA
+//
+// `TarjetaClub` ya existe para el índice de Social y resuelve exactamente esto: portada
+// con el color del deporte, tesela, chapa de estado y botón. Dos tarjetas de club escritas
+// por separado divergen a la primera corrección — y esta pantalla y el índice enseñan LA
+// MISMA COSA.
 
-import { Button } from '@/shared/ui';
-import { Card, CardBody } from '@/shared/ui';
-import { Icon } from '@/shared/ui';
-import { Pill } from '@/shared/ui';
-import type { GroupSport } from '../api/contracts/groups.contract';
+import { EncabezadoSeccion, Text, WidgetVacio } from '@/shared/ui';
+import { TarjetaClub } from '../../components/tarjetas-descubrir';
 import type { GroupsViewProps } from './groups-view-props';
-
-const SPORT_LABEL: Record<GroupSport, string> = {
-  running: 'Running',
-  trail: 'Trail',
-  cycling: 'Ciclismo',
-  swimming: 'Natación',
-  triathlon: 'Triatlón',
-};
 
 export function GroupsView({
   groups,
@@ -29,92 +37,119 @@ export function GroupsView({
   onLeave,
 }: GroupsViewProps) {
   return (
-    <div data-page-id="PAGE-R023-Groups" data-figma-frame="R023" className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
-          Grupos
-        </h2>
-        <p className="text-base text-[color:var(--color-text-muted)]">
-          Comunidades por deporte, ciudad o equipo. Únete y entrena acompañado.
-        </p>
+    <div data-page-id="PAGE-R023-groups" data-figma-frame="S5" className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <Text
+          as="h1"
+          size="3xl"
+          weight="bold"
+          tone="strong"
+          family="display"
+          className="tracking-tight"
+        >
+          Clubes y grupetas
+        </Text>
+        <Text as="p" size="sm" tone="muted" className="max-w-[70ch]">
+          Gente que entrena parecido a ti: se comparten salidas, rutas y quedadas. Unirte a un club
+          no cambia tu plan de entrenamiento.
+        </Text>
       </header>
 
       {loading ? (
-        <GroupsSkeleton />
+        <Esqueleto />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          No se pudieron cargar los grupos. Reintenta en unos segundos.
-        </div>
+        <Caja>
+          <WidgetVacio
+            icono="alert-triangle"
+            titulo="Los clubes no han cargado"
+            instruccion="No se ha perdido nada. Vuelve a cargar la página y seguirán donde estaban."
+          />
+        </Caja>
       ) : groups.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          Aún no hay grupos disponibles para descubrir.
-        </div>
+        <Caja>
+          <WidgetVacio
+            icono="group"
+            titulo="Todavía no hay clubes"
+            instruccion="Un club es gente que entrena parecido a ti y comparte salidas y rutas. Cuando haya alguno abierto aparecerá aquí con sus miembros y su deporte."
+          />
+        </Caja>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {groups.map((group) => (
-            <li key={group.id}>
-              <Card>
-                <CardBody className="flex items-center gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-                    <Icon name="group" size={20} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-base font-semibold text-[color:var(--color-text)]">
-                        {group.name}
-                      </span>
-                      {group.isMember ? (
-                        <Pill tone="success" variant="outline">
-                          Miembro
-                        </Pill>
-                      ) : null}
-                    </div>
-                    <div className="mt-0.5 truncate text-xs text-[color:var(--color-text-muted)]">
-                      {SPORT_LABEL[group.sport]} · {group.memberCount}{' '}
-                      {group.memberCount === 1 ? 'miembro' : 'miembros'}
-                    </div>
-                  </div>
-                  {group.isMember ? (
-                    <Button
-                      eventId="social.groups.leave"
-                      eventProps={{ sport: group.sport }}
-                      variant="ghost"
-                      size="sm"
-                      loading={pendingId === group.id}
-                      onClick={() => onLeave(group)}
-                    >
-                      Salir
-                    </Button>
-                  ) : (
-                    <Button
-                      eventId="social.groups.join"
-                      eventProps={{ sport: group.sport }}
-                      size="sm"
-                      loading={pendingId === group.id}
-                      onClick={() => onJoin(group)}
-                    >
-                      Unirse
-                    </Button>
-                  )}
-                </CardBody>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <>
+          {misClubes(groups).length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <EncabezadoSeccion titulo="Tus clubes" />
+              <Rejilla>
+                {misClubes(groups).map((g) => (
+                  <TarjetaClub
+                    key={g.id}
+                    grupo={g}
+                    onToggle={() => onLeave(g)}
+                    ocupado={pendingId === g.id}
+                  />
+                ))}
+              </Rejilla>
+            </section>
+          ) : null}
+
+          <section className="flex flex-col gap-3">
+            <EncabezadoSeccion titulo="Abiertos a nuevos miembros" />
+            {abiertos(groups).length === 0 ? (
+              <Caja>
+                <WidgetVacio
+                  icono="group"
+                  titulo="Estás en todos los que hay"
+                  instruccion="No queda ningún club abierto al que unirte ahora mismo. Cuando alguien cree uno nuevo aparecerá aquí."
+                />
+              </Caja>
+            ) : (
+              <Rejilla>
+                {abiertos(groups).map((g) => (
+                  <TarjetaClub
+                    key={g.id}
+                    grupo={g}
+                    onToggle={() => onJoin(g)}
+                    ocupado={pendingId === g.id}
+                  />
+                ))}
+              </Rejilla>
+            )}
+          </section>
+        </>
       )}
     </div>
   );
 }
 
-function GroupsSkeleton() {
+/** Se separan los tuyos de los abiertos: es la primera pregunta que se hace quien entra. */
+function misClubes(groups: GroupsViewProps['groups']) {
+  return groups.filter((g) => g.isMember);
+}
+
+function abiertos(groups: GroupsViewProps['groups']) {
+  return groups.filter((g) => !g.isMember);
+}
+
+function Rejilla({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div>;
+}
+
+function Caja({ children }: { children: React.ReactNode }) {
   return (
-    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      {[0, 1, 2, 3].map((i) => (
-        <li
+    <div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
+      {children}
+    </div>
+  );
+}
+
+function Esqueleto() {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <span
           key={i}
-          className="h-[84px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
+          className="h-52 animate-pulse rounded-[var(--radius-xl)] bg-[color:var(--color-surface-inset)]"
         />
       ))}
-    </ul>
+    </div>
   );
 }
