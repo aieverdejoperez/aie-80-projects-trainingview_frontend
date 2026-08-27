@@ -19,8 +19,14 @@ const METRIC_LABEL: Record<ChallengeMetric, string> = {
   sessions: 'Sesiones',
 };
 
-/** % de avance acotado a [0, 100], o null si el reto no tiene progreso. */
-function progressPct(progress: number | undefined, goal: number): number | null {
+/**
+ * % de avance acotado a [0, 100], o null si el reto no tiene progreso.
+ *
+ * `progress` admite `null` porque el backend lo manda literalmente: su serializador no
+ * omite los nulos (ver la nota de `challenges.contract.ts`). La guarda de abajo ya lo
+ * trataba bien —`typeof null !== 'number'`—; lo estrecho era el tipo, no la lógica.
+ */
+function progressPct(progress: number | null | undefined, goal: number): number | null {
   if (typeof progress !== 'number' || goal <= 0) return null;
   return Math.min(100, Math.max(0, Math.round((progress / goal) * 100)));
 }

@@ -22,6 +22,15 @@ import { z } from 'zod';
 import fixture from '../mocks/fixtures/challenges.json';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
+// EL BACKEND MANDA `null` Y `.optional()` LO RECHAZA.
+//
+// `Program.cs:72-75` configura camelCase pero no `DefaultIgnoreCondition = WhenWritingNull`,
+// asi que System.Text.Json escribe los nulls en la respuesta. En Zod `.optional()` acepta
+// que la clave FALTE, no que valga `null`: son cosas distintas y aqui se notaba.
+//
+// Por eso los campos que el backend puede dejar vacios van con `.nullish()`, que es
+// `.nullable().optional()`. Cuando el backend deje de mandar nulls esto sigue valiendo; al
+// reves no. La cura de verdad es esa linea del backend; esto es el cinturon.
 export const ChallengeMetricSchema = z.enum(['distance', 'duration', 'elevation', 'sessions']);
 export type ChallengeMetric = z.infer<typeof ChallengeMetricSchema>;
 
@@ -38,7 +47,7 @@ export const TrainingChallengeSchema = z
     startAtUtc: z.string().datetime({ offset: true }),
     endAtUtc: z.string().datetime({ offset: true }),
     /** Avance acumulado del usuario (misma unidad que `goal`). Sólo si participa. */
-    progress: z.number().min(0).optional(),
+    progress: z.number().min(0).nullish(),
   })
   .strict();
 export type TrainingChallenge = z.infer<typeof TrainingChallengeSchema>;
@@ -66,7 +75,7 @@ export async function getTrainingChallenges(
     // Fallback al fixture. El fixture crudo NO es la respuesta: el handler MSW la
     // construye envolviendo el array. Devolverlo tal cual dejaba `items` en undefined
     // y la pantalla vacia sin un solo error en consola.
-    const items = fixture.challenges as TrainingChallengesResponse['items'];
+    const items = fixture.items as TrainingChallengesResponse['items'];
     return { items, totalCount: items.length, hasMore: false };
   }
 }
@@ -87,7 +96,7 @@ export async function joinTrainingChallenge(challengeId: string): Promise<Challe
   } catch (error) {
     // Fallback al fixture: se devuelve el reto pedido ya unido, que es lo que
     // responde el backend. Si el id no esta en el fixture, se usa el primero.
-    const base = fixture.challenges.find((c) => c.id === challengeId) ?? fixture.challenges[0];
+    const base = fixture.items.find((c) => c.id === challengeId) ?? fixture.items[0];
     return { challenge: { ...base, joined: true } } as ChallengeJoinResponse;
   }
 }

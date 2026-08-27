@@ -34,12 +34,14 @@ import { z } from 'zod';
  * minúsculas, dígitos y guiones), para que un nombre crudo con acentos o un GUID no
  * se cuelen como si fueran un `code`.
  */
-export const SportCodeSchema = z
-  .string()
-  .min(1)
-  .max(64)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'debe ser un `code` del catálogo deportivo');
-export type SportCode = z.infer<typeof SportCodeSchema>;
+// El `code` del catalogo vive en `shared/sports-catalog` — es lo que valida, y desde
+// ahi lo puede usar cualquier feature sin romper el guard B1 (que es lo que pasaba:
+// `features/performance` lo importaba de aqui). Se reexporta para no tocar a los
+// consumidores que ya lo traen de este modulo.
+import { SportCodeSchema } from '@/shared/sports-catalog';
+
+export { SportCodeSchema };
+export type { SportCode } from '@/shared/sports-catalog';
 
 export const ExperienceLevelSchema = z.enum(['beginner', 'intermediate', 'advanced', 'elite']);
 export type ExperienceLevel = z.infer<typeof ExperienceLevelSchema>;

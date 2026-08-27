@@ -111,6 +111,52 @@ export function sportGlyphForCode(code: string | null | undefined): SportGlyphNa
   return GLYPH_BY_SPORT_CODE[normalizeSportCode(code)];
 }
 
+/**
+ * NOMBRE VISIBLE del deporte, en español.
+ *
+ * Existe porque el mismo mapa estaba escrito a mano DENTRO de una feature
+ * (`features/athletes/components/athletes-container.tsx`, con seis entradas) y el muro
+ * necesitaba lo mismo. El guard B1 prohíbe que una feature importe de otra, así que la
+ * alternativa era una segunda copia — y dos copias del mismo diccionario se separan a la
+ * primera corrección. Sube aquí, junto a `sportGlyphForCode`, que resuelve el problema
+ * gemelo con el mismo `normalizeSportCode`.
+ *
+ * Se cubren los ocho codes canónicos (derivados del nombre en ESPAÑOL) y los alias en
+ * inglés que viven en los fixtures MSW — que es justo lo que hacía que el muro pintara
+ * «running · 5 jun» en una aplicación en español.
+ *
+ * Si el deporte no se reconoce se devuelve el texto recibido con la inicial en mayúscula,
+ * NO un deporte aproximado: llamarle «Ciclismo» a algo que no lo es sería peor que
+ * enseñar el nombre crudo.
+ */
+const LABEL_BY_SPORT_CODE: Record<string, string> = {
+  // Canónicos (los ocho que sirve GET /api/v1/sports-catalog/sports).
+  ciclismo: 'Ciclismo',
+  'ciclismo-indoor': 'Ciclismo indoor',
+  gimnasio: 'Gimnasio',
+  natacion: 'Natación',
+  piraguismo: 'Piragüismo',
+  running: 'Carrera',
+  trailrunning: 'Trail',
+  triatlon: 'Triatlón',
+  // Alias en inglés — vocabulario de los fixtures, no del catálogo.
+  swimming: 'Natación',
+  cycling: 'Ciclismo',
+  trail: 'Trail',
+  strength: 'Fuerza',
+  triathlon: 'Triatlón',
+  kayak: 'Kayak',
+  canoe: 'Canoa',
+  canoa: 'Canoa',
+};
+
+export function sportLabelForCode(code: string | null | undefined): string {
+  if (!code) return '';
+  const conocido = LABEL_BY_SPORT_CODE[normalizeSportCode(code)];
+  if (conocido) return conocido;
+  return code.charAt(0).toUpperCase() + code.slice(1);
+}
+
 /** Hex CSS válido: #rgb, #rgba, #rrggbb o #rrggbbaa. */
 const HEX_RE = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 

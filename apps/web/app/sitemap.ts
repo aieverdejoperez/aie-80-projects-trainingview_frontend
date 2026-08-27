@@ -1,3 +1,7 @@
+// El registro de rutas es el SSoT (routing-002) y el guard B9 lo hace cumplir: un
+// `/blog/...` escrito a mano no aparece en `routes.json`, que es lo que consume el
+// backend para los correos, y se queda fuera de cualquier cambio de rutas. Las tres
+// hijas del blog ya estan declaradas en `lib/routes/config.ts`.
 import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from '@/lib/i18n/locales';
 import { ROUTES, withLocale } from '@/lib/routes/gen';
 import { SITEMAP_ENTRIES } from '@/lib/routes/sitemap.gen';
@@ -48,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getAllPosts();
 
   const mdxPostEntries: MetadataRoute.Sitemap = posts.map((post) => {
-    const path = `${ROUTES.landing.blog()}/${post.slug}`;
+    const path = ROUTES.landing.blog.bySlug().replace('[slug]', post.slug);
     const languages: Record<string, string> = {};
     for (const locale of SUPPORTED_LOCALES) {
       languages[locale] = absUrl(path, locale);
@@ -66,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categoryEntries: MetadataRoute.Sitemap = BLOG_CATEGORIES.filter((c) => c.id !== 'all').map(
     (category) => {
-      const path = `${ROUTES.landing.blog()}/category/${category.id}`;
+      const path = ROUTES.landing.blog.category.bySlug().replace('[categorySlug]', category.id);
       const languages: Record<string, string> = {};
       for (const locale of SUPPORTED_LOCALES) {
         languages[locale] = absUrl(path, locale);

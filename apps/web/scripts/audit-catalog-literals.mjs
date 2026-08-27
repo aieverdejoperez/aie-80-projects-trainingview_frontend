@@ -341,6 +341,19 @@ async function main() {
   const BOLD = '\x1b[1m';
 
   if (violaciones.length === 0) {
+    // UN GUARD MUDO AL PASAR NO SE DISTINGUE DE UN GUARD QUE NO SE EJECUTO.
+    //
+    // Salia con codigo 0 sin imprimir NADA, asi que quien lo encadenaba no podia
+    // diferenciar «no hay listas escritas a mano» de «el script murio antes de mirar» o
+    // «el scope no caso ningun directorio». Su propia prueba lo llevaba diciendo en rojo:
+    // `hardcoded-sports-list.test.ts:67` espera esta linea y no la encontraba nunca.
+    //
+    // La linea dice ademas CUANTOS ficheros se miraron. Un «0 ficheros» en verde es la
+    // forma exacta que tiene un filtro mal escrito de parecer un exito.
+    console.log(
+      `${GREEN}✓${RESET} Sin listas de catálogo escritas a mano ` +
+        `${DIM}(${stats.filesScanned} ficheros en ${SCAN_DIRS.join(', ')})${RESET}`,
+    );
     process.exit(0);
   }
 

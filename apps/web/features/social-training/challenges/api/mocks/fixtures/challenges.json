@@ -1,5 +1,5 @@
 {
-  "challenges": [
+  "items": [
     {
       "id": "chl-june-200k",
       "name": "200 km en junio",
@@ -46,5 +46,7 @@
       "startAtUtc": "2026-06-10T00:00:00+00:00",
       "endAtUtc": "2026-06-24T23:59:59+00:00"
     }
-  ]
+  ],
+  "totalCount": 4,
+  "hasMore": false
 }

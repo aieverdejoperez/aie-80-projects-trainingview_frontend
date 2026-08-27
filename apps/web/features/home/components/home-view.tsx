@@ -26,7 +26,7 @@ import {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog/use-sports-catalog';
-import { Button, Text, KpiStrip as UiKpiStrip } from '@/shared/ui';
+import { Button, Text, KpiStrip as UiKpiStrip, WidgetVacio } from '@/shared/ui';
 import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
 import { type ReactNode, useState } from 'react';
 import type {
@@ -46,7 +46,6 @@ import type {
   HomeViewProps,
   HomeWeek,
 } from './home-view-props';
-import { WidgetVacio } from './widget-vacio';
 
 /** Token de color por zona de intensidad (rampa real de theme.css). */
 const ZONE_COLOR = (z: number) => `var(--color-zone-${z})`;

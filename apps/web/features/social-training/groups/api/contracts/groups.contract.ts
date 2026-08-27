@@ -24,6 +24,15 @@ import { apiClient } from '@/lib/api/client';
 import fixture from '../mocks/fixtures/groups.json';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
+// EL BACKEND MANDA `null` Y `.optional()` LO RECHAZA.
+//
+// `Program.cs:72-75` configura camelCase pero no `DefaultIgnoreCondition = WhenWritingNull`,
+// asi que System.Text.Json escribe los nulls en la respuesta. En Zod `.optional()` acepta
+// que la clave FALTE, no que valga `null`: son cosas distintas y aqui se notaba.
+//
+// Por eso los campos que el backend puede dejar vacios van con `.nullish()`, que es
+// `.nullable().optional()`. Cuando el backend deje de mandar nulls esto sigue valiendo; al
+// reves no. La cura de verdad es esa linea del backend; esto es el cinturon.
 export const GroupSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming', 'triathlon']);
 export type GroupSport = z.infer<typeof GroupSportSchema>;
 
@@ -36,7 +45,7 @@ export const TrainingGroupSchema = z
     memberCount: z.number().int().min(0),
     isMember: z.boolean(),
     coverUrl: z.string().url().nullable().optional(),
-    description: z.string().optional(),
+    description: z.string().nullish(),
   })
   .strict();
 export type TrainingGroup = z.infer<typeof TrainingGroupSchema>;

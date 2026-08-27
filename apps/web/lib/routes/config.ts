@@ -990,6 +990,45 @@ export const routesConfig = {
           kind: 'marketing',
           analytics: 'landing.blog.view',
           meta: { sitemap: true },
+          // Las tres hijas del blog existen en disco desde que entro la feature
+          // (app/(landing)/blog/[slug], /category/[categorySlug], /author/[authorSlug])
+          // pero NO estaban declaradas aqui, que es el SSoT del routing. Consecuencia:
+          // el codigo construia `/blog/${slug}` a mano en cinco sitios y el guard B9
+          // rechazaba TODO push del repo, tambien el de quien no habia tocado el blog.
+          children: {
+            bySlug: {
+              path: '[slug]',
+              params: ['slug'],
+              kind: 'marketing',
+              analytics: 'landing.blog.view',
+            },
+            category: {
+              path: 'category',
+              kind: 'marketing',
+              analytics: 'landing.blog.view',
+              children: {
+                bySlug: {
+                  path: '[categorySlug]',
+                  params: ['categorySlug'],
+                  kind: 'marketing',
+                  analytics: 'landing.blog.view',
+                },
+              },
+            },
+            author: {
+              path: 'author',
+              kind: 'marketing',
+              analytics: 'landing.blog.view',
+              children: {
+                bySlug: {
+                  path: '[authorSlug]',
+                  params: ['authorSlug'],
+                  kind: 'marketing',
+                  analytics: 'landing.blog.view',
+                },
+              },
+            },
+          },
         },
         cases: {
           path: 'cases',

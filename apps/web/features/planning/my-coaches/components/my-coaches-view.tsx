@@ -29,6 +29,7 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
+import { CabeceraPanel } from '@/shared/ui';
 import {
   AutoSkeleton,
   Button,
@@ -246,27 +247,29 @@ export function MyCoachesView({
 
   return (
     <div data-page-id="PAGE-R014-MyCoaches" data-figma-frame="R014" className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
-            {t.title}
-          </Text>
-          {/* DOS líneas y no una. La primera dice QUÉ ES esta pantalla frente a Teams:
-              la misma persona ve dos listas de personas y hasta ahora nada explicaba que
-              una es «los que me ven a mí» y la otra «los que veo yo» — el único sitio
-              donde estaba escrito era un comentario de código. La segunda es el recuento,
-              que en cuanto hay gente dice más que cualquier frase de manual. */}
-          <Text as="p" size="sm" tone="muted">
-            {t.vs_team}
-          </Text>
-          <Text as="p" size="xs" tone="faint">
-            {summary || t.subtitle}
-          </Text>
-        </div>
-        <Button eventId="planning.coaches.invite" size="sm" onClick={() => onInvite()}>
-          {t.invite}
-        </Button>
-      </header>
+      {/* Tesela NEUTRA a proposito: si los dos lados fueran lima volverian a ser el
+          mismo lado. El icono `coach` y la frase de direccion son lo que dice, sin leer,
+          que aqui esta quien te entrena A TI — no a quien entrenas tu. */}
+      <CabeceraPanel
+        icono="coach"
+        titulo={t.title}
+        direccion={t.panel_direction}
+        tono="neutro"
+        cifras={[
+          { valor: active.length, rotulo: t.count_active, rotuloPlural: t.count_active_plural },
+          {
+            valor: invited.length,
+            rotulo: t.count_pending_label,
+            rotuloPlural: t.count_pending_label_plural,
+          },
+          { valor: past.length, rotulo: t.count_past, rotuloPlural: t.count_past_plural },
+        ]}
+        accion={
+          <Button eventId="planning.coaches.invite" size="sm" onClick={() => onInvite()}>
+            {t.invite}
+          </Button>
+        }
+      />
 
       {loading ? (
         <AutoSkeleton variant="list" items={4} />

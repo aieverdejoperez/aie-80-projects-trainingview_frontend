@@ -121,6 +121,11 @@ export const PATHS = {
   "landing.contact": "/contact",
   "landing.support": "/support",
   "landing.blog": "/blog",
+  "landing.blog.bySlug": "/blog/[slug]",
+  "landing.blog.category": "/blog/category",
+  "landing.blog.category.bySlug": "/blog/category/[categorySlug]",
+  "landing.blog.author": "/blog/author",
+  "landing.blog.author.bySlug": "/blog/author/[authorSlug]",
   "landing.cases": "/cases",
   "landing.press": "/press",
   "landing.careers": "/careers",
@@ -303,7 +308,15 @@ export const ROUTES = {
     company: (locale?: Locale) => withLocale("/company", locale),
     contact: (locale?: Locale) => withLocale("/contact", locale),
     support: (locale?: Locale) => withLocale("/support", locale),
-    blog: (locale?: Locale) => withLocale("/blog", locale),
+    blog: Object.assign((locale?: Locale) => withLocale("/blog", locale), {
+        bySlug: (locale?: Locale) => withLocale("/blog/[slug]", locale),
+        category: Object.assign((locale?: Locale) => withLocale("/blog/category", locale), {
+            bySlug: (locale?: Locale) => withLocale("/blog/category/[categorySlug]", locale),
+          }),
+        author: Object.assign((locale?: Locale) => withLocale("/blog/author", locale), {
+            bySlug: (locale?: Locale) => withLocale("/blog/author/[authorSlug]", locale),
+          }),
+      }),
     cases: (locale?: Locale) => withLocale("/cases", locale),
     press: (locale?: Locale) => withLocale("/press", locale),
     careers: (locale?: Locale) => withLocale("/careers", locale),

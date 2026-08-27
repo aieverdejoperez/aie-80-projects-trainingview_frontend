@@ -24,6 +24,15 @@ import { apiClient } from '@/lib/api/client';
 import fixture from '../mocks/fixtures/routes.json';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
+// EL BACKEND MANDA `null` Y `.optional()` LO RECHAZA.
+//
+// `Program.cs:72-75` configura camelCase pero no `DefaultIgnoreCondition = WhenWritingNull`,
+// asi que System.Text.Json escribe los nulls en la respuesta. En Zod `.optional()` acepta
+// que la clave FALTE, no que valga `null`: son cosas distintas y aqui se notaba.
+//
+// Por eso los campos que el backend puede dejar vacios van con `.nullish()`, que es
+// `.nullable().optional()`. Cuando el backend deje de mandar nulls esto sigue valiendo; al
+// reves no. La cura de verdad es esa linea del backend; esto es el cinturon.
 export const RouteSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming']);
 export type RouteSport = z.infer<typeof RouteSportSchema>;
 
@@ -38,7 +47,7 @@ export const SharedRouteSchema = z
     sport: RouteSportSchema,
     distanceM: z.number().min(0),
     elevationGainM: z.number().min(0),
-    surface: RouteSurfaceSchema.optional(),
+    surface: RouteSurfaceSchema.nullish(),
     savedByMe: z.boolean(),
     thumbnailUrl: z.string().url().nullable().optional(),
   })
