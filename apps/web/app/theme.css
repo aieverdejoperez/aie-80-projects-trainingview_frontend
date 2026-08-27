@@ -100,6 +100,14 @@
   --color-zone-3: oklch(70% 0.22 45); /* Z3 — naranja (tempo / subumbral) */
   --color-zone-4: oklch(64% 0.237 25); /* Z4 — rojo (umbral láctico) */
   --color-zone-5: oklch(54% 0.281 293); /* Z5 — morado (VO2max / anaeróbico) */
+  --color-zone-6: oklch(52% 0.28 320); /* Z6 */
+  --color-zone-7: oklch(50% 0.28 335); /* Z7 */
+  --color-zone-8: oklch(48% 0.28 350); /* Z8 */
+  --color-zone-9: oklch(46% 0.28 5); /* Z9 */
+  --color-zone-10: oklch(44% 0.28 20); /* Z10 */
+  --color-zone-11: oklch(42% 0.28 35); /* Z11 */
+  --color-zone-12: oklch(40% 0.28 50); /* Z12 */
+  --color-zone-13: oklch(35% 0.28 65); /* Z13 */
   --color-zone-grand-total: oklch(96% 0.05 115); /* fila grand-total tabla zonas (#f2f6c7 Figma) */
   /* Tiers de insignia de logro (R016 · pestaña Logros). Estaban escritos a mano dentro
      del componente, que es donde los colores del producto se pierden: aquí se ven, se

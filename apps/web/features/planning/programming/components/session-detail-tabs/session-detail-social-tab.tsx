@@ -65,60 +65,42 @@ export function SessionDetailSocialTab() {
       {/* Top Heart Rate / Power Zones Legend Bar */}
       <div className="flex flex-col gap-2 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4 shadow-xs">
         <div className="flex h-3 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-          <div
-            className="h-full bg-[color:var(--color-zone-1)]"
-            style={{ width: '12%' }}
-            title="Z1 12%"
-          />
-          <div
-            className="h-full bg-[color:var(--color-zone-2)]"
-            style={{ width: '34%' }}
-            title="Z2 34%"
-          />
-          <div
-            className="h-full bg-[color:var(--color-zone-3)]"
-            style={{ width: '28%' }}
-            title="Z3 28%"
-          />
-          <div
-            className="h-full bg-[color:var(--color-zone-4)]"
-            style={{ width: '19%' }}
-            title="Z4 19%"
-          />
-          <div
-            className="h-full bg-[color:var(--color-zone-5)]"
-            style={{ width: '7%' }}
-            title="Z5 7%"
-          />
+          {Array.from({ length: 13 }).map((_, i) => {
+            const zoneNum = i + 1;
+            // Fake data distribution:
+            const percents = [12, 34, 28, 15, 5, 2, 1, 1, 1, 1, 0, 0, 0];
+            const p = percents[i];
+            if (p === 0) return null;
+            return (
+              <div
+                key={zoneNum}
+                className={`h-full bg-[color:var(--color-zone-${zoneNum})]`}
+                style={{ width: `${p}%` }}
+                title={`Z${zoneNum} ${p}%`}
+              />
+            );
+          })}
         </div>
 
         <div className="flex items-center justify-between text-3xs font-extrabold flex-wrap gap-2 pt-1">
           <div className="flex items-center gap-4 flex-wrap text-[color:var(--color-text-strong)]">
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-[color:var(--color-zone-1)]" /> Z1
-              Recuperación <b className="text-[color:var(--color-text-strong)]">12%</b>{' '}
-              <span className="text-[color:var(--color-text-faint)]">19:14</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-[color:var(--color-zone-2)]" /> Z2 Fondo{' '}
-              <b className="text-[color:var(--color-text-strong)]">34%</b>{' '}
-              <span className="text-[color:var(--color-text-faint)]">54:26</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-[color:var(--color-zone-3)]" /> Z3 Tempo{' '}
-              <b className="text-[color:var(--color-text-strong)]">28%</b>{' '}
-              <span className="text-[color:var(--color-text-faint)]">44:52</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-[color:var(--color-zone-4)]" /> Z4 Umbral{' '}
-              <b className="text-[color:var(--color-text-strong)]">19%</b>{' '}
-              <span className="text-[color:var(--color-text-faint)]">30:25</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-[color:var(--color-zone-5)]" /> Z5 VO₂ máx{' '}
-              <b className="text-[color:var(--color-text-strong)]">7%</b>{' '}
-              <span className="text-[color:var(--color-text-faint)]">11:16</span>
-            </span>
+            {Array.from({ length: 13 }).map((_, i) => {
+              const zoneNum = i + 1;
+              const percents = [12, 34, 28, 15, 5, 2, 1, 1, 1, 1, 0, 0, 0];
+              const times = [
+                '19:14', '54:26', '44:52', '24:00', '08:00', '03:12', '01:36', '01:36', '01:36', '01:36', '00:00', '00:00', '00:00'
+              ];
+              const labels = ['Recuperación', 'Fondo', 'Tempo', 'Umbral', 'VO₂ máx', 'Supramáxima', 'Supramáxima', 'Supramáxima', 'Supramáxima', 'Supramáxima', 'Supramáxima', 'Supramáxima', 'Supramáxima'];
+              const p = percents[i];
+              if (p === 0) return null;
+              return (
+                <span key={zoneNum} className="flex items-center gap-1.5">
+                  <span className={`size-2 rounded-full bg-[color:var(--color-zone-${zoneNum})]`} /> Z{zoneNum} {labels[i]}{' '}
+                  <b className="text-[color:var(--color-text-strong)]">{p}%</b>{' '}
+                  <span className="text-[color:var(--color-text-faint)]">{times[i]}</span>
+                </span>
+              );
+            })}
           </div>
 
           <Button

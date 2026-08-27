@@ -94,12 +94,12 @@ export function useSportGlyphResolver() {
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
-export function TssLabel({ tss }: { tss?: number }) {
-  if (!tss) return <span className="text-2xs font-medium text-[color:var(--color-label)]">—</span>;
+export function LoadLabel({ load }: { load?: number }) {
+  if (!load) return <span className="text-2xs font-medium text-[color:var(--color-label)]">—</span>;
   return (
     // Figma 18869:31629 — pill 10px semibold, sin animación de hover (es un dato, no un control).
     <span className="rounded-full bg-[color:var(--color-surface)] px-2 py-[3px] text-2xs font-semibold text-[color:var(--color-label)]">
-      {tss} TSS
+      {load} Load
     </span>
   );
 }

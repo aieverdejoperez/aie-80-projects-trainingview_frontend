@@ -193,7 +193,7 @@ describe('buildDayDetail', () => {
     // datos, el test debe cambiar con ellos.
     expect(detail.kpis).toEqual([
       { value: '2h 30m', label: 'VOLUMEN' },
-      { value: '0', label: 'TSS' },
+      { value: '0', label: 'Carga' },
       { value: 'Alta', label: 'CARGA' },
       { value: '0 km', label: 'DISTANCIA' },
       { value: '0', label: 'CALORÍAS' },

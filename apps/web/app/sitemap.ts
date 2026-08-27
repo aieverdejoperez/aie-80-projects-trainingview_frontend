@@ -23,10 +23,13 @@ function absUrl(path: string, locale: Locale): string {
   return `${BASE}${withLocale(path, locale)}`;
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+import { getAllPosts } from '@/lib/data/mdx';
+import { BLOG_CATEGORIES } from '@/lib/data/blog';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
 
-  return SITEMAP_ENTRIES.map((entry) => {
+  const staticEntries: MetadataRoute.Sitemap = SITEMAP_ENTRIES.map((entry) => {
     const languages: Record<string, string> = {};
     for (const locale of SUPPORTED_LOCALES) {
       languages[locale] = absUrl(entry.path, locale);
@@ -41,4 +44,44 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages },
     };
   });
+
+  const posts = await getAllPosts();
+  
+  const mdxPostEntries: MetadataRoute.Sitemap = posts.map((post) => {
+    const path = `/blog/${post.slug}`;
+    const languages: Record<string, string> = {};
+    for (const locale of SUPPORTED_LOCALES) {
+      languages[locale] = absUrl(path, locale);
+    }
+    languages['x-default'] = absUrl(path, DEFAULT_LOCALE);
+
+    return {
+      url: absUrl(path, DEFAULT_LOCALE),
+      lastModified: new Date(post.date),
+      changeFrequency: 'monthly',
+      priority: post.featured ? 0.8 : 0.6,
+      alternates: { languages },
+    };
+  });
+
+  const categoryEntries: MetadataRoute.Sitemap = BLOG_CATEGORIES.filter((c) => c.id !== 'all').map(
+    (category) => {
+      const path = `/blog/category/${category.id}`;
+      const languages: Record<string, string> = {};
+      for (const locale of SUPPORTED_LOCALES) {
+        languages[locale] = absUrl(path, locale);
+      }
+      languages['x-default'] = absUrl(path, DEFAULT_LOCALE);
+
+      return {
+        url: absUrl(path, DEFAULT_LOCALE),
+        lastModified,
+        changeFrequency: 'weekly',
+        priority: 0.7,
+        alternates: { languages },
+      };
+    }
+  );
+
+  return [...staticEntries, ...mdxPostEntries, ...categoryEntries];
 }

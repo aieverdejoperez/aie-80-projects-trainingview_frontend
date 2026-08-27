@@ -18,9 +18,9 @@ const CHART_TABS: Array<{ key: ChartType; label: string }> = [
 ];
 
 const LOAD_LEGEND = [
-  { color: LOAD_METRIC_COLORS.ctl, label: 'CTL (forma)' },
-  { color: LOAD_METRIC_COLORS.atl, label: 'ATL (fatiga)' },
-  { color: LOAD_METRIC_COLORS.tsb, label: 'TSB +18 en pico A' },
+  { color: LOAD_METRIC_COLORS.neuromuscular, label: 'Neuromuscular' },
+  { color: LOAD_METRIC_COLORS.cardiovascular, label: 'Cardiovascular' },
+  { color: LOAD_METRIC_COLORS.metabolic, label: 'Metabólico' },
 ];
 
 export function PlanningChartFrame() {
@@ -268,6 +268,7 @@ function VolumeTimeChart() {
 
       <div className="relative h-5 overflow-hidden" style={{ marginLeft: `${PLOT_LEFT_PX}px` }}>
         {buildMonthLabels(seasonStart, seasonEnd).map((m, idx) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: Fixed labels, array index is safe here
           <span
             key={`xlabel-${idx}`}
             className="absolute top-0 -translate-x-1/2 text-3xs font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]"

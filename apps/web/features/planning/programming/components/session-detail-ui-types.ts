@@ -112,7 +112,9 @@ export type SessionDetailDto = {
     maxHrBpm?: number;
     maxPowerWatts?: number;
     avgCadenceRpm?: number;
-    tss?: number;
+    neuromuscular?: number;
+    cardiovascular?: number;
+    metabolic?: number;
     if?: number;
     npWatts?: number;
     workKj?: number;

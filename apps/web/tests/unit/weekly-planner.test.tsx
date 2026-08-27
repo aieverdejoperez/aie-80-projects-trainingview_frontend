@@ -3,7 +3,7 @@
 // 1. Navegación del carrusel de deportes (Natación, Carrera, Ciclismo, Fuerza)
 // 2. Estado colapsable de la Biblioteca (abierta por defecto, 340px ↔ rail de 28px)
 // 3. Manejo de HTML5 Drag & Drop de plantillas hacia las columnas de días
-// 4. Semana vacía: NO se fabrican sesiones ni TSS de maqueta
+// 4. Semana vacía: NO se fabrican sesiones ni Load de maqueta
 
 import { WeeklyPlannerContainer } from '@/features/planning/sessions/components/weekly-planner-container';
 import { WeeklyPlannerView } from '@/features/planning/sessions/components/weekly-planner-view';
@@ -202,7 +202,7 @@ describe('WeeklyPlanner · HTML5 Drag & Drop de plantillas', () => {
 
 describe('WeeklyPlanner · Semana vacía: nada de maqueta', () => {
   // El planificador YA NO rellena la semana con `DEFAULT_FIGMA_SESSIONS` /
-  // `DEFAULT_DAY_TSS` cuando no llegan datos (ver el comentario de cabecera de
+  // `DEFAULT_DAY_Load` cuando no llegan datos (ver el comentario de cabecera de
   // weekly-planner-container.tsx). Enseñar sesiones inventadas al atleta era peor que
   // enseñar la semana vacía: no sabía cuáles eran suyas. Estos tests fijan justo eso.
   it('cuando sessions es [], NO se fabrican las sesiones de maqueta', () => {
@@ -214,11 +214,11 @@ describe('WeeklyPlanner · Semana vacía: nada de maqueta', () => {
     expect(screen.queryByText('12 km · Z2')).toBeNull();
   });
 
-  it('cuando sessions es [], NO se pintan los TSS de maqueta', () => {
+  it('cuando sessions es [], NO se pintan los Load de maqueta', () => {
     renderWithProviders(<WeeklyPlannerContainer sessions={[]} />);
 
-    expect(screen.queryByText('58 TSS')).toBeNull();
-    expect(screen.queryByText('72 TSS')).toBeNull();
-    expect(screen.queryByText('120 TSS')).toBeNull();
+    expect(screen.queryByText('58 Load')).toBeNull();
+    expect(screen.queryByText('72 Load')).toBeNull();
+    expect(screen.queryByText('120 Load')).toBeNull();
   });
 });

@@ -207,7 +207,7 @@ function HeroMock() {
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-muted)] px-2 py-1 text-2xs font-medium text-[var(--color-text-muted)]">
             <span className="h-1 w-1 rounded-full bg-[var(--color-on-primary)]" />
-            CTL 82
+            Carga NM 82
           </span>
         </div>
       </div>

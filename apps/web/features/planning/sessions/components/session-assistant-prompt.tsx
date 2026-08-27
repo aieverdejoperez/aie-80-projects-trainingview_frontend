@@ -39,6 +39,11 @@ interface SessionAssistantPromptProps {
   sport: { code: string; name: string; glyph?: SportGlyphName } | null;
   onBack: () => void;
   onGenerated: () => void;
+  /**
+   * TODO: Wire this from the active mesocycle state.
+   * Distribución de carga (Neuromuscular, Cardiovascular, Metabólica) del mesociclo activo.
+   */
+  targetLoadDistribution?: { n: number; c: number; m: number };
 }
 
 /**
@@ -63,7 +68,7 @@ const PROMPT_PRESETS: Partial<Record<SportGlyphName, string[]>> = {
   ],
   cycling: [
     'Rodaje de base de 2 h en zona 2',
-    'Intervalos de FTP: 4×8 min al 100 % con 4 min de recuperación',
+    'Intervalos de CP: 4×8 min al 100 % con 4 min de recuperación',
     'Fuerza en subida: 6×5 min a 60 rpm sentado',
   ],
   strength: [
@@ -120,6 +125,7 @@ export function SessionAssistantPrompt({
   sport,
   onBack,
   onGenerated,
+  targetLoadDistribution,
 }: SessionAssistantPromptProps) {
   const [prompt, setPrompt] = React.useState('');
   const { mutate: generateSession, isPending: isGenerating } = useGenerateSessionAssistantMutation({
@@ -141,7 +147,17 @@ export function SessionAssistantPrompt({
 
   const handleGenerate = () => {
     if (!canGenerate) return;
-    generateSession({ prompt, seasonSlug });
+    
+    let finalPrompt = prompt;
+    if (targetLoadDistribution) {
+      finalPrompt = `${prompt}\n\nDirectiva SIKU: El mesociclo activo restringe la distribución de carga a: N: ${targetLoadDistribution.n}%, C: ${targetLoadDistribution.c}%, M: ${targetLoadDistribution.m}%. Si el usuario pide un entrenamiento que viole flagrantemente este presupuesto, adviértele educadamente antes de programarlo.`;
+    }
+
+    generateSession({ 
+      prompt: finalPrompt, 
+      seasonSlug,
+      targetLoadDistribution,
+    });
   };
 
   return (

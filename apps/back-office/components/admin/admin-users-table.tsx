@@ -1,8 +1,9 @@
 'use client';
 
 import type { AdminUserListItem } from '@/features/admin/api/contracts/users.contract';
-import { AutoSkeleton } from '@shared/ui';
+import { AutoSkeleton, Icon } from '@shared/ui';
 import { cn } from '@shared/utils/cn';
+import { useMemo, useState } from 'react';
 
 // CMP-R025.C02-UsersTable — tabla densa con bulk select. Sin columnas KYC ni Acciones
 // (retiradas a petición de producto 2026-06-22). El detalle/mutations se gestionan
@@ -17,6 +18,8 @@ interface AdminUsersTableProps {
   loading?: boolean;
 }
 
+type SortDirection = 'desc' | 'asc' | null;
+
 export function AdminUsersTable({
   items,
   selectedIds,
@@ -27,6 +30,21 @@ export function AdminUsersTable({
 }: AdminUsersTableProps) {
   const allSelected = items.length > 0 && items.every((i) => selectedIds.has(i.id));
   const someSelected = items.some((i) => selectedIds.has(i.id));
+
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+
+  const sortedItems = useMemo(() => {
+    if (!sortDirection) return items;
+    return [...items].sort((a, b) => {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+      return sortDirection === 'asc' ? dateA - dateB : dateB - dateA;
+    });
+  }, [items, sortDirection]);
+
+  function toggleSort() {
+    setSortDirection((prev) => (prev === 'desc' ? 'asc' : 'desc'));
+  }
 
   return (
     <div
@@ -52,30 +70,39 @@ export function AdminUsersTable({
             <Th>Email</Th>
             <Th>Nombre</Th>
             <Th>Roles</Th>
-
             <Th className="w-24">Activo</Th>
+            <Th className="w-32 cursor-pointer hover:text-[color:var(--color-text)] transition-colors group" onClick={toggleSort}>
+              <div className="flex items-center gap-1">
+                Registro
+                <Icon
+                  name={sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'}
+                  size={12}
+                  className={cn('transition-opacity', sortDirection ? 'opacity-100' : 'opacity-0 group-hover:opacity-40')}
+                />
+              </div>
+            </Th>
             <Th className="w-32">Last login</Th>
           </tr>
         </thead>
         <tbody>
           {loading && items.length === 0 && (
             <tr>
-              <td colSpan={6} className="px-3 py-4">
-                <AutoSkeleton variant="table" rows={4} cols={6} />
+              <td colSpan={7} className="px-3 py-4">
+                <AutoSkeleton variant="table" rows={4} cols={7} />
               </td>
             </tr>
           )}
           {!loading && items.length === 0 && (
             <tr>
               <td
-                colSpan={6}
+                colSpan={7}
                 className="px-3 py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]"
               >
                 Sin resultados con los filtros aplicados
               </td>
             </tr>
           )}
-          {items.map((item) => {
+          {sortedItems.map((item) => {
             const selected = selectedIds.has(item.id);
             return (
               <tr
@@ -126,7 +153,6 @@ export function AdminUsersTable({
                     )}
                   </div>
                 </Td>
-
                 <Td>
                   {item.isActive ? (
                     <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[color:var(--color-olive)]">
@@ -137,6 +163,11 @@ export function AdminUsersTable({
                       Suspendido
                     </span>
                   )}
+                </Td>
+                <Td>
+                  <span className="font-mono text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
+                    {formatDate(item.createdAt)}
+                  </span>
                 </Td>
                 <Td>
                   <span className="font-mono text-[11px] tabular-nums text-[color:var(--color-text-muted)]">
@@ -156,9 +187,10 @@ export function AdminUsersTable({
   );
 }
 
-function Th({ children, className }: { children: React.ReactNode; className?: string }) {
+function Th({ children, className, onClick }: { children: React.ReactNode; className?: string; onClick?: () => void }) {
   return (
     <th
+      onClick={onClick}
       className={cn(
         'px-3 py-2 text-left font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]',
         className,
@@ -181,4 +213,13 @@ function formatRelative(iso: string): string {
   if (days < 30) return `${days}d`;
   if (days < 365) return `${Math.floor(days / 30)}mes`;
   return `${Math.floor(days / 365)}año`;
+}
+
+function formatDate(iso: string): string {
+  const date = new Date(iso);
+  return date.toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
 }

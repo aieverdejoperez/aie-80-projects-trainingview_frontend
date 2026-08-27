@@ -106,7 +106,19 @@ import {
 } from 'lucide-react';
 import { type SVGAttributes, forwardRef } from 'react';
 
-const ICON_MAP = {
+/**
+ * Se exporta para que una prueba pueda AFIRMAR que un nombre de icono existe.
+ *
+ * `IconName` es `keyof typeof ICON_MAP`, pero `Icon` acepta ademas `string` (linea de
+ * abajo), y varios sitios del producto pasan nombres calculados en tiempo de ejecucion —
+ * el mapper del home, las pastillas de deporte, los mockups de marketing—. Ahi TypeScript
+ * ya no protege, y un nombre inventado cae al `Square` de reserva sin decir nada.
+ *
+ * Exportando el mapa, `tests/unit/home-iconos-existen.test.ts` puede recorrer lo que emite
+ * el mapper y exigir que cada nombre sea una clave real. Es lo unico que caza el fallo,
+ * porque el esquema Zod del contrato solo exige `z.string().min(1)`.
+ */
+export const ICON_MAP = {
   // App nav
   home: Home,
   users: Users,

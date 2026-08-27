@@ -217,7 +217,7 @@ export function LibraryContainer() {
       [
         line.pace && `${t.m_pace} ${line.pace}`,
         line.hrRange && `${t.m_hr} ${line.hrRange}`,
-        line.tssShare !== undefined && `${t.m_tss} ${line.tssShare}`,
+        line.loadShare !== undefined && `${t.m_tss} ${line.loadShare}`,
         line.rpe !== undefined && `${t.m_rpe} ${line.rpe}`,
       ]
         .filter(Boolean)
@@ -288,7 +288,7 @@ export function LibraryContainer() {
       })
       .map((session: LibrarySession) => {
         const durationMin = session.activities.reduce((acc, a) => acc + a.durationMin, 0);
-        const tss = session.activities.reduce((acc, a) => acc + (a.tss ?? 0), 0);
+        const tss = session.activities.reduce((acc, a) => acc + ((a.cardiovascular ?? a.neuromuscular ?? a.metabolic) ?? 0), 0);
         const sportCodes = [...new Set(session.activities.map((a) => a.sport))];
 
         // Zonas de la sesión = suma de las zonas de sus actividades, sin duplicar la cuenta.
@@ -306,11 +306,11 @@ export function LibraryContainer() {
         const splits = sportCodes.map((code) => {
           const own = session.activities.filter((a) => a.sport === code);
           const minutes = own.reduce((acc, a) => acc + a.durationMin, 0);
-          const ownTss = own.reduce((acc, a) => acc + (a.tss ?? 0), 0);
+          const ownTss = own.reduce((acc, a) => acc + ((a.cardiovascular ?? a.neuromuscular ?? a.metabolic) ?? 0), 0);
           return {
             sport: sportOf(code),
             minutesLabel: `${Math.round(minutes)} ${t.min_suffix}`,
-            tssLabel: ownTss > 0 ? `${Math.round(ownTss)} TSS` : undefined,
+            tssLabel: ownTss > 0 ? `${Math.round(ownTss)} Carga` : undefined,
             pct: durationMin > 0 ? (minutes / durationMin) * 100 : 0,
           };
         });
@@ -346,7 +346,7 @@ export function LibraryContainer() {
             {
               id: 'load',
               label: t.total_load,
-              value: tss > 0 ? `${Math.round(tss)} TSS` : EM_DASH,
+              value: tss > 0 ? `${Math.round(tss)} Carga` : EM_DASH,
             },
             {
               id: 'transitions',
@@ -369,7 +369,7 @@ export function LibraryContainer() {
               zones: zonesOf(activity.zones),
               progression: activity.progression,
               durationLabel: `${Math.round(activity.durationMin)} ${t.min_suffix}`,
-              tssLabel: activity.tss !== undefined ? `${Math.round(activity.tss)} TSS` : undefined,
+              tssLabel: (activity.cardiovascular ?? activity.neuromuscular ?? activity.metabolic) !== undefined ? `${Math.round((activity.cardiovascular ?? activity.neuromuscular ?? activity.metabolic)!)} Carga` : undefined,
               work: activity.work.map(nodeOf),
               transitionAfter: transition
                 ? `${t.transition} · ${transition.minutes} ${t.min_suffix} · ${transition.label}`
@@ -378,7 +378,7 @@ export function LibraryContainer() {
           }),
           totalLabel: `${t.session_total} · ${session.activities.length} ${t.tab_activities.toLowerCase()} + ${session.transitions.length} ${t.total_transitions.toLowerCase()}`,
           durationLabel: `${Math.round(durationMin)} ${t.min_suffix}`,
-          tssLabel: tss > 0 ? `${Math.round(tss)} TSS` : undefined,
+          tssLabel: tss > 0 ? `${Math.round(tss)} Carga` : undefined,
           compactMetrics: first ? metricsOf(first) : [],
           zones,
           splits,

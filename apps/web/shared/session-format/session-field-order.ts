@@ -79,9 +79,9 @@ export const SESSION_TOTAL_LABEL: Record<SessionTotal, string> = {
  * · `hr` deriva de la zona más el perfil del atleta.
  * · `rpe` lo reporta el atleta DESPUÉS de ejecutar; si se pudiera escribir en el plan,
  *   se destruiría la única métrica que valida si el plan funcionó.
- * · `tss` y `power` son cálculos, no decisiones del entrenador.
+ * · `load` y `power` son cálculos, no decisiones del entrenador.
  */
-export const EXECUTION_ONLY_METRICS = ['hr', 'rpe', 'tss', 'power'] as const;
+export const EXECUTION_ONLY_METRICS = ['hr', 'rpe', 'load', 'power'] as const;
 
 export interface OrderedField<T> {
   field: SessionField;

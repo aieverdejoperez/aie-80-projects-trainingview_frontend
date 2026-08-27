@@ -26,7 +26,7 @@ const LEVELS: ReadonlyArray<ExperienceLevel> = ['beginner', 'intermediate', 'adv
 
 const QUIZ_QUESTIONS = [
   '¿Cuántos km/sesión semanales acumulas habitualmente?',
-  '¿Sabes tu FTP / VAM / pace de umbral aproximado?',
+  '¿Sabes tu CP / VAM / pace de umbral aproximado?',
   '¿Cuántos años llevas entrenando con regularidad?',
   '¿Has competido oficialmente en los últimos 12 meses?',
 ];

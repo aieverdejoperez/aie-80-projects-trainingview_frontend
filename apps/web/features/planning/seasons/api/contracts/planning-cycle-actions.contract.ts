@@ -98,6 +98,9 @@ export const CreateMesocycleRequestSchema = z
     end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'),
     objectives: z.array(z.string().max(120)).default([]),
     focus_label: z.string().max(40).optional(),
+    target_neuromuscular_pct: z.number().min(0).max(100).optional(),
+    target_cardiovascular_pct: z.number().min(0).max(100).optional(),
+    target_metabolic_pct: z.number().min(0).max(100).optional(),
   })
   .strict();
 export type CreateMesocycleRequest = z.infer<typeof CreateMesocycleRequestSchema>;
@@ -156,7 +159,9 @@ export const CreateMicrocycleRequestSchema = z
     start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'),
     end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD'),
     notes: z.string().max(300).default(''),
-    target_tss: z.number().int().min(0).optional(),
+    target_neuromuscular_load: z.number().int().min(0).optional(),
+    target_cardiovascular_load: z.number().int().min(0).optional(),
+    target_metabolic_load: z.number().int().min(0).optional(),
   })
   .strict();
 export type CreateMicrocycleRequest = z.infer<typeof CreateMicrocycleRequestSchema>;

@@ -72,7 +72,7 @@ export function SessionCard({
           : undefined,
       }}
     >
-      {/* Chip de deporte · (título + duración·TSS) · grip, en UNA fila centrada
+      {/* Chip de deporte · (título + duración·Load) · grip, en UNA fila centrada
           verticalmente. El grip estaba metido dentro de la fila del título, así que
           `self-center` lo centraba respecto a esa fila de 22px y no respecto a la tarjeta:
           quedaba pegado arriba. Ahora es hermano del bloque de texto y sí queda centrado. */}
@@ -104,9 +104,16 @@ export function SessionCard({
           {/* La segunda línea es el dato que más se consulta (duración y carga): sube a 12px
               semibold y al gris de texto, en vez de 10,5px medium en gris de etiqueta, que
               apenas se leía. */}
-          <span className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-muted)]">
-            {session.detail}
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-xs font-semibold leading-tight text-[color:var(--color-text-muted)]">
+              {session.detail}
+            </span>
+            <div className="flex items-end gap-[2px] h-3 shrink-0" title={`Carga SIKU - Neuro: ${session.neuromuscularLoad || 0} | Cardio: ${session.cardiovascularLoad || 0} | Metab: ${session.metabolicLoad || 0}`}>
+              <div className="w-1.5 bg-purple-500 rounded-[1px]" style={{ height: `${Math.max(20, Math.min(100, (session.neuromuscularLoad || 0)))}%` }} />
+              <div className="w-1.5 bg-rose-500 rounded-[1px]" style={{ height: `${Math.max(20, Math.min(100, (session.cardiovascularLoad || 0)))}%` }} />
+              <div className="w-1.5 bg-amber-500 rounded-[1px]" style={{ height: `${Math.max(20, Math.min(100, (session.metabolicLoad || 0)))}%` }} />
+            </div>
+          </div>
         </div>
         <GripDots className="shrink-0 text-[color:var(--color-label)] transition-colors group-hover:text-[color:var(--color-text-strong)]" />
       </div>

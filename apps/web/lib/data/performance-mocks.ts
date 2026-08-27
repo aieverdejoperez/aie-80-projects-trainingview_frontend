@@ -56,7 +56,7 @@ export const KPI_BAND_BY_SPORT: Partial<Record<SportCode, KpiValue[]>> = {
     { label: 'Distancia', value: '624', unit: 'km', delta: 18, trend: 'up' },
     { label: 'Duración', value: '24h 12’', delta: 14, trend: 'up' },
     { label: 'Sesiones', value: '11', delta: 1, trend: 'up' },
-    { label: 'TSS', value: '1248', delta: 9, trend: 'up' },
+    { label: 'LoadScore', value: '1248', delta: 9, trend: 'up' },
     { label: 'NP medio', value: '218', unit: 'W', delta: 4, trend: 'up' },
   ],
   swimming: [
@@ -356,8 +356,8 @@ export const ZONE_SETS_BY_SPORT: Partial<Record<SportCode, SportZoneSet[]>> = {
     {
       sport: 'cycling',
       metric: 'power',
-      metricLabel: 'Potencia (Coggan 7z)',
-      anchor: 'FTP',
+      metricLabel: 'Potencia (Modelo Topológico 13z SIKU)',
+      anchor: 'CP',
       anchorValue: '268 W',
       zones: [
         {
@@ -687,7 +687,7 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportCode, SportZoneMatrix>> =
         anchor: 'Velocidad expresada como pace · mm:ss',
         invertScale: true,
       },
-      { key: 'pwr', label: 'Potencia', unit: 'W', anchor: 'FTP 268 W' },
+      { key: 'pwr', label: 'Potencia', unit: 'W', anchor: 'CP 268 W' },
       { key: 'hr', label: 'FC', unit: 'lpm', anchor: 'FC umbral 172 lpm' },
       { key: 'cad', label: 'Cadencia', unit: 'rpm', anchor: 'Óptimo 90 rpm' },
     ],
@@ -930,7 +930,7 @@ export const ZONE_MATRIX_BY_SPORT: Partial<Record<SportCode, SportZoneMatrix>> =
   },
 };
 
-// ─── Sport profile (FTP, FTHR, CSS, VDOT, ...) ──────────────────────────────
+// ─── Sport profile (CP, FTHR, CSS, VDOT, ...) ──────────────────────────────
 export interface SportProfileField {
   key: string;
   label: string;
@@ -981,7 +981,7 @@ export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportCode, SportProfileField
     },
   ],
   cycling: [
-    { key: 'ftp', label: 'FTP', value: 268, unit: 'W', editable: true },
+    { key: 'cp', label: 'CP', value: 268, unit: 'W', editable: true },
     {
       key: 'fthr',
       label: 'FC umbral',
@@ -1000,7 +1000,7 @@ export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportCode, SportProfileField
       key: 'wkg',
       label: 'W/kg umbral',
       value: 3.72,
-      hint: 'FTP / peso',
+      hint: 'CP / peso',
       editable: false,
     },
     {
@@ -1032,7 +1032,7 @@ export const SPORT_PROFILE_BY_SPORT: Partial<Record<SportCode, SportProfileField
     },
   ],
   triathlon: [
-    { key: 'ftp', label: 'FTP', value: 268, unit: 'W', editable: true },
+    { key: 'cp', label: 'CP', value: 268, unit: 'W', editable: true },
     {
       key: 'thr_pace',
       label: 'Run threshold',
@@ -1274,29 +1274,51 @@ export function buildEvolutionSeries(distance: string): EvolutionPoint[] {
   return points;
 }
 
-// ─── PMC (CTL/ATL/TSB · 90 días) ────────────────────────────────────────────
-export interface PMCPoint {
+// ─── Readiness Tridimensional (Banister desacoplado) ─────────────────────────
+export interface ReadinessPoint {
   date: string;
-  ctl: number;
-  atl: number;
-  tsb: number;
+  neuromuscular: number;
+  cardiovascular: number;
+  metabolic: number;
 }
 
-export function buildPMC(): PMCPoint[] {
-  const out: PMCPoint[] = [];
-  let ctl = 42;
-  let atl = 38;
+export function buildReadiness(): ReadinessPoint[] {
+  const out: ReadinessPoint[] = [];
+  // Semillas para cada eje (simulando que responden diferente)
+  let nmLoad = 40;
+  let nmFat = 30;
+  let cvLoad = 45;
+  let cvFat = 35;
+  let mbLoad = 38;
+  let mbFat = 40;
+
   for (let i = 89; i >= 0; i--) {
     const d = new Date(today);
     d.setDate(d.getDate() - i);
-    const tssDay = 50 + Math.sin(i * 0.18) * 35 + Math.random() * 12;
-    ctl = ctl + (tssDay - ctl) / 42;
-    atl = atl + (tssDay - atl) / 7;
+
+    // Carga del día (randomizada pero con tendencia)
+    const baseLoad = 50 + Math.sin(i * 0.18) * 30 + Math.random() * 20;
+
+    // Cada sistema tiene su propia respuesta a la misma carga (heterocronía)
+    // Constantes de recuperación distintas:
+    // NM recupera rápido pero se fatiga mucho
+    nmLoad = nmLoad + (baseLoad * 1.2 - nmLoad) / 30;
+    nmFat = nmFat + (baseLoad * 1.5 - nmFat) / 5;
+
+    // CV es más estable
+    cvLoad = cvLoad + (baseLoad * 0.9 - cvLoad) / 42;
+    cvFat = cvFat + (baseLoad * 0.8 - cvFat) / 7;
+
+    // Metabólico tarda en asimilar pero la fatiga dura más
+    mbLoad = mbLoad + (baseLoad * 1.0 - mbLoad) / 35;
+    mbFat = mbFat + (baseLoad * 1.1 - mbFat) / 11;
+
+    // La 'forma' o Readiness es la diferencia entre Fitness y Fatiga en cada eje
     out.push({
       date: d.toISOString().slice(0, 10),
-      ctl: Math.round(ctl * 10) / 10,
-      atl: Math.round(atl * 10) / 10,
-      tsb: Math.round((ctl - atl) * 10) / 10,
+      neuromuscular: Math.round((nmLoad - nmFat) * 10) / 10,
+      cardiovascular: Math.round((cvLoad - cvFat) * 10) / 10,
+      metabolic: Math.round((mbLoad - mbFat) * 10) / 10,
     });
   }
   return out;
@@ -1462,8 +1484,8 @@ export const MOCK_ACHIEVEMENTS: Achievement[] = [
   {
     id: 'a8',
     category: 'training',
-    title: 'FTP +5%',
-    description: 'Mejora tu FTP un 5% en 4 semanas',
+    title: 'CP +5%',
+    description: 'Mejora tu CP un 5% en 4 semanas',
     tier: 'bronze',
     unlocked: true,
     unlockedAt: '2026-02-08',

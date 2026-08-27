@@ -6,11 +6,11 @@
 //
 //   · SIKU: `features/siku/api/mocks/fixtures/daily-recommendation.json` — el mismo
 //     literal que devuelve el backend en `SikuEndpoints.cs`. Las señales son los campos
-//     REALES del contrato `packages/siku-contracts/.../athlete-load.schema.ts`: tsb,
-//     ctl, atl, sessions_7d. Deliberadamente NO aparecen sueño ni frecuencia cardiaca:
+//     REALES del contrato `packages/siku-contracts/.../athlete-load.schema.ts`: metabolic,
+//     neuromuscular, cardiovascular, sessions_7d. Deliberadamente NO aparecen sueño ni frecuencia cardiaca:
 //     no están en el contrato, y la spec los declara "cero integración".
 //   · Calendario y sesiones: nombres y estructura de `lib/data/session-editor-mocks.ts`.
-//   · Rendimiento: CTL/ATL/TSB, que es lo que expone `features/performance`.
+//   · Rendimiento: CTL/ATL/metabolic, que es lo que expone `features/performance`.
 //   · Deportes: los 8 del catálogo canónico (`handbook/.../catalogos-seed.md`), no la
 //     lista de la landing vieja, que traía Yoga, CrossFit y Esquí — que no son del MVP.
 
@@ -67,8 +67,8 @@ export function MockSikuFeature() {
             Basado en tus datos de carga
           </span>
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-            <Metrica etiqueta="Forma (TSB)" valor="−13" />
-            <Metrica etiqueta="Fondo (CTL)" valor="58" />
+            <Metrica etiqueta="Carga MET" valor="−13" />
+            <Metrica etiqueta="Carga NM" valor="58" />
             <Metrica etiqueta="Sesiones 7d" valor="3" />
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -112,7 +112,7 @@ export function MockCalendarFeature() {
   return (
     <>
       <MockupWindow>
-        <MockupChromeBar title="Semana 32" pill={<PillEnVivo>CTL 82</PillEnVivo>} />
+        <MockupChromeBar title="Semana 32" pill={<PillEnVivo>Carga NM 82</PillEnVivo>} />
         <div className="flex flex-col gap-3 p-3 sm:p-5">
           <div className="grid grid-cols-7 gap-1">
             {DIAS.map((d, i) => (
@@ -185,9 +185,9 @@ export function MockPerformanceFeature() {
         <MockupChromeBar title="Curva de forma" pill={<PillEnVivo>42 semanas</PillEnVivo>} />
         <div className="flex flex-col gap-3 p-3 sm:p-5">
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-            <Metrica etiqueta="Fondo (CTL)" valor="58" nota="↑" />
-            <Metrica etiqueta="Fatiga (ATL)" valor="70" />
-            <Metrica etiqueta="Forma (TSB)" valor="−12" />
+            <Metrica etiqueta="Carga NM" valor="58" nota="↑" />
+            <Metrica etiqueta="Carga CV" valor="70" />
+            <Metrica etiqueta="Carga MET" valor="−12" />
           </div>
           <svg
             viewBox="0 0 456 120"
@@ -223,14 +223,14 @@ export function MockPerformanceFeature() {
                 className="h-0.5 w-4 rounded-full bg-[var(--color-primary)]"
                 aria-hidden="true"
               />
-              Fondo (CTL)
+              Carga NM
             </span>
             <span className="flex items-center gap-1.5 text-[10px] text-[var(--color-text-muted)]">
               <span
                 className="h-0.5 w-4 rounded-full bg-[var(--color-text-muted)]"
                 aria-hidden="true"
               />
-              Fatiga (ATL)
+              Carga CV
             </span>
           </div>
         </div>
@@ -241,7 +241,7 @@ export function MockPerformanceFeature() {
         </span>
         <span className="flex flex-col">
           <span className="font-[family-name:var(--font-display)] text-[15px] font-extrabold text-[color:var(--color-text-strong)]">
-            420 TSS
+            420 Carga
           </span>
           <span className="text-[10px] text-[var(--color-text-muted)]">carga de 7 días</span>
         </span>

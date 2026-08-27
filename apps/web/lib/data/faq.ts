@@ -51,7 +51,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'cuenta',
     question: '¿Cómo configuro mis zonas de frecuencia cardíaca, potencia y ritmo?',
     answer:
-      'En Ajustes → Perfil Deportivo puedes definir tus valores umbral: Frecuencia Cardíaca Máxima (FC Máx), Frecuencia Cardíaca en Reposo, Umbral Funcional de Potencia (FTP) y Umbral de Lactato (LT). TrainingView calculará automáticamente tus zonas de entrenamiento según los modelos estándar (Coggan 7 zonas, Karvonen o Friel).',
+      'En Ajustes → Perfil Deportivo puedes definir tus valores umbral: Frecuencia Cardíaca Máxima (FC Máx), Frecuencia Cardíaca en Reposo, Umbral Funcional de Potencia (CP) y Umbral de Lactato (LT). TrainingView calculará automáticamente tus zonas de entrenamiento según el Modelo Topológico de 13 Zonas SIKU.',
   },
 
   // Dispositivos e Integraciones
@@ -83,7 +83,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'siku-ai',
     question: '¿Qué es SIKU AI y cómo ayuda a mi entrenamiento?',
     answer:
-      'SIKU AI es nuestro asistente de inteligencia artificial especializado en ciencias del deporte y periodización del entrenamiento. Analiza tu historial de carga, fatiga acumulada (ATL), estado de forma (CTL) y equilibrio (TSB) para recomendarte ajustes en tus sesiones diarias o estructurar bloques completos de entrenamiento.',
+      'SIKU AI es nuestro asistente de inteligencia artificial especializado en ciencias del deporte y periodización del entrenamiento. Analiza tu historial de carga mediante el Readiness Tridimensional (Fitness/Fatigue/Readiness) para recomendarte ajustes en tus sesiones diarias o estructurar bloques completos de entrenamiento.',
   },
   {
     id: 'siku-vs-chatgpt',
@@ -106,7 +106,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: 'planes',
     question: '¿Cómo estructuro y programo entrenamientos por intervalos?',
     answer:
-      'Desde la sección Calendario o Biblioteca de Entrenamientos, puedes usar el Creador de Sesiones visual. Arrastra bloques de calentamiento, intervalos por % de FTP o % de FC Máx, recuperaciones y enfriamiento. La sesión generará un gráfico de potencia y descripción por fases.',
+      'Desde la sección Calendario o Biblioteca de Entrenamientos, puedes usar el Creador de Sesiones visual. Arrastra bloques de calentamiento, intervalos por % de CP o % de FC Máx, recuperaciones y enfriamiento. La sesión generará un gráfico de potencia y descripción por fases.',
   },
   {
     id: 'enviar-dispositivos',

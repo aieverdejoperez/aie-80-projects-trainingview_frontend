@@ -41,7 +41,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
           durationMin: 54,
           elevationM: 304,
           intensityZone: 'Z2',
-          tss: 60,
+          load: { neuromuscular: 60, cardiovascular: 60, metabolic: 60 },
         },
         'planned',
         'siku',
@@ -49,7 +49,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'strength',
         'Gym A1',
-        { durationMin: 60, laps: '12 ejercicios', tss: 35 },
+        { durationMin: 60, laps: '12 ejercicios', load: { neuromuscular: 35, cardiovascular: 35, metabolic: 35 } },
         'planned',
         'plan',
       ),
@@ -64,7 +64,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
           distanceKm: 3.0,
           durationMin: 74,
           intensityZone: 'Z2',
-          tss: 70,
+          load: { neuromuscular: 70, cardiovascular: 70, metabolic: 70 },
           laps: '12×250',
         },
         'planned',
@@ -81,7 +81,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
           durationMin: 79,
           elevationM: 410,
           intensityZone: 'Z5',
-          tss: 110,
+          load: { neuromuscular: 110, cardiovascular: 110, metabolic: 110 },
         },
         'planned',
         'coach',
@@ -89,7 +89,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'strength',
         'Core 20min',
-        { durationMin: 20, laps: '6 ejercicios', tss: 18 },
+        { durationMin: 20, laps: '6 ejercicios', load: { neuromuscular: 18, cardiovascular: 18, metabolic: 18 } },
         'planned',
         'plan',
       ),
@@ -99,7 +99,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'swimming',
         'Umbral 30’',
-        { distanceKm: 3.0, durationMin: 74, intensityZone: 'Z3', tss: 85 },
+        { distanceKm: 3.0, durationMin: 74, intensityZone: 'Z3', load: { neuromuscular: 85, cardiovascular: 85, metabolic: 85 } },
         'planned',
         'coach',
         undefined,
@@ -112,7 +112,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
           distanceKm: 8.4,
           durationMin: 54,
           intensityZone: 'Z4',
-          tss: 75,
+          load: { neuromuscular: 75, cardiovascular: 75, metabolic: 75 },
           elevationM: 320,
           laps: '10×30"',
         },
@@ -125,14 +125,14 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'running',
         'Tempo 40’',
-        { distanceKm: 8.4, durationMin: 54, intensityZone: 'Z3', tss: 78 },
+        { distanceKm: 8.4, durationMin: 54, intensityZone: 'Z3', load: { neuromuscular: 78, cardiovascular: 78, metabolic: 78 } },
         'planned',
         'siku',
       ),
       sess(
         'strength',
         'Gym A2',
-        { durationMin: 60, laps: '12 ejercicios', tss: 35 },
+        { durationMin: 60, laps: '12 ejercicios', load: { neuromuscular: 35, cardiovascular: 35, metabolic: 35 } },
         'planned',
         'plan',
       ),
@@ -147,7 +147,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
           durationMin: 319,
           elevationM: 1820,
           intensityZone: 'Z2',
-          tss: 240,
+          load: { neuromuscular: 240, cardiovascular: 240, metabolic: 240 },
         },
         'planned',
         'coach',
@@ -163,7 +163,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
           distanceKm: 12.9,
           durationMin: 79,
           intensityZone: 'Z2',
-          tss: 90,
+          load: { neuromuscular: 90, cardiovascular: 90, metabolic: 90 },
           elevationM: 480,
         },
         'planned',
@@ -179,7 +179,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'running',
         'Regenerativo Z1',
-        { distanceKm: 6.0, durationMin: 36, intensityZone: 'Z1', tss: 30 },
+        { distanceKm: 6.0, durationMin: 36, intensityZone: 'Z1', load: { neuromuscular: 30, cardiovascular: 30, metabolic: 30 } },
         'planned',
         'plan',
       ),
@@ -190,14 +190,14 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'swimming',
         'Técnica + Umbral',
-        { distanceKm: 3.2, durationMin: 74, intensityZone: 'Z3', tss: 78 },
+        { distanceKm: 3.2, durationMin: 74, intensityZone: 'Z3', load: { neuromuscular: 78, cardiovascular: 78, metabolic: 78 } },
         'planned',
         'coach',
       ),
       sess(
         'strength',
         'Gym B1',
-        { durationMin: 50, laps: '10 ejercicios', tss: 32 },
+        { durationMin: 50, laps: '10 ejercicios', load: { neuromuscular: 32, cardiovascular: 32, metabolic: 32 } },
         'planned',
         'plan',
       ),
@@ -212,7 +212,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
           durationMin: 85,
           elevationM: 250,
           intensityZone: 'Z4',
-          tss: 115,
+          load: { neuromuscular: 115, cardiovascular: 115, metabolic: 115 },
         },
         'planned',
         'coach',
@@ -223,14 +223,14 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'swimming',
         'Umbral 4×400',
-        { distanceKm: 2.8, durationMin: 65, intensityZone: 'Z4', tss: 80 },
+        { distanceKm: 2.8, durationMin: 65, intensityZone: 'Z4', load: { neuromuscular: 80, cardiovascular: 80, metabolic: 80 } },
         'planned',
         'coach',
       ),
       sess(
         'running',
         'Series 8×400',
-        { distanceKm: 7.2, durationMin: 50, intensityZone: 'Z5', tss: 95 },
+        { distanceKm: 7.2, durationMin: 50, intensityZone: 'Z5', load: { neuromuscular: 95, cardiovascular: 95, metabolic: 95 } },
         'planned',
         'coach',
       ),
@@ -241,14 +241,14 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'running',
         'Rodaje largo',
-        { distanceKm: 16.0, durationMin: 105, intensityZone: 'Z2', tss: 130 },
+        { distanceKm: 16.0, durationMin: 105, intensityZone: 'Z2', load: { neuromuscular: 130, cardiovascular: 130, metabolic: 130 } },
         'planned',
         'siku',
       ),
       sess(
         'strength',
         'Core 30min',
-        { durationMin: 30, laps: '8 ejercicios', tss: 20 },
+        { durationMin: 30, laps: '8 ejercicios', load: { neuromuscular: 20, cardiovascular: 20, metabolic: 20 } },
         'planned',
         'plan',
       ),
@@ -263,7 +263,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
           durationMin: 340,
           elevationM: 1400,
           intensityZone: 'Z2',
-          tss: 280,
+          load: { neuromuscular: 280, cardiovascular: 280, metabolic: 280 },
         },
         'planned',
         'coach',
@@ -275,7 +275,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'brick',
         'Brick run–bike',
-        { distanceKm: 110.0, durationMin: 220, intensityZone: 'Z3', tss: 200 },
+        { distanceKm: 110.0, durationMin: 220, intensityZone: 'Z3', load: { neuromuscular: 200, cardiovascular: 200, metabolic: 200 } },
         'planned',
         'coach',
         undefined,
@@ -291,7 +291,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'running',
         'Regenerativo',
-        { distanceKm: 5.0, durationMin: 32, intensityZone: 'Z1', tss: 25 },
+        { distanceKm: 5.0, durationMin: 32, intensityZone: 'Z1', load: { neuromuscular: 25, cardiovascular: 25, metabolic: 25 } },
         'planned',
         'plan',
       ),
@@ -302,14 +302,14 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'swimming',
         'Aeróbico T1',
-        { distanceKm: 2.8, durationMin: 65, intensityZone: 'Z2', tss: 60 },
+        { distanceKm: 2.8, durationMin: 65, intensityZone: 'Z2', load: { neuromuscular: 60, cardiovascular: 60, metabolic: 60 } },
         'planned',
         'plan',
       ),
       sess(
         'strength',
         'Activación 30’',
-        { durationMin: 30, laps: '6 ejercicios', tss: 18 },
+        { durationMin: 30, laps: '6 ejercicios', load: { neuromuscular: 18, cardiovascular: 18, metabolic: 18 } },
         'planned',
         'plan',
       ),
@@ -319,7 +319,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'cycling',
         'Z3 tempo',
-        { distanceKm: 45.0, durationMin: 95, intensityZone: 'Z3', tss: 100 },
+        { distanceKm: 45.0, durationMin: 95, intensityZone: 'Z3', load: { neuromuscular: 100, cardiovascular: 100, metabolic: 100 } },
         'planned',
         'coach',
       ),
@@ -329,14 +329,14 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'swimming',
         'Test 1.500m',
-        { distanceKm: 2.4, durationMin: 55, intensityZone: 'Z4', tss: 75 },
+        { distanceKm: 2.4, durationMin: 55, intensityZone: 'Z4', load: { neuromuscular: 75, cardiovascular: 75, metabolic: 75 } },
         'planned',
         'coach',
       ),
       sess(
         'running',
         'Rodaje suave',
-        { distanceKm: 8.0, durationMin: 50, intensityZone: 'Z2', tss: 55 },
+        { distanceKm: 8.0, durationMin: 50, intensityZone: 'Z2', load: { neuromuscular: 55, cardiovascular: 55, metabolic: 55 } },
         'planned',
         'plan',
       ),
@@ -346,7 +346,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'strength',
         'Gym tapering',
-        { durationMin: 40, laps: '8 ejercicios', tss: 22 },
+        { durationMin: 40, laps: '8 ejercicios', load: { neuromuscular: 22, cardiovascular: 22, metabolic: 22 } },
         'planned',
         'plan',
       ),
@@ -356,7 +356,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'brick',
         'Simulacro 70.3',
-        { distanceKm: 112.9, durationMin: 350, intensityZone: 'Z3', tss: 320 },
+        { distanceKm: 112.9, durationMin: 350, intensityZone: 'Z3', load: { neuromuscular: 320, cardiovascular: 320, metabolic: 320 } },
         'planned',
         'coach',
         undefined,
@@ -368,7 +368,7 @@ const WEEK_PATTERN: ReadonlyArray<ReadonlyArray<DaySeed>> = [
       sess(
         'running',
         'Activación',
-        { distanceKm: 4.0, durationMin: 26, intensityZone: 'Z1', tss: 18 },
+        { distanceKm: 4.0, durationMin: 26, intensityZone: 'Z1', load: { neuromuscular: 18, cardiovascular: 18, metabolic: 18 } },
         'planned',
         'plan',
       ),
@@ -485,10 +485,10 @@ export function getWeekSummary(weekStart: Date): CalendarWeekSummary {
   let durationMin = 0;
   let distanceKm = 0;
   let sessions = 0;
-  let tss = 0;
+  let load = 0;
   const distribution = (['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const).map((day, i) => {
-    const total = (pattern[i] ?? []).reduce((sum, s) => sum + (s.metrics.tss ?? 0), 0);
-    return { day, tss: total };
+    const total = (pattern[i] ?? []).reduce((sum, s) => sum + (s.metrics.load?.cardiovascular ?? 0), 0);
+    return { day, load: { neuromuscular: total, cardiovascular: total, metabolic: total } };
   });
 
   for (const day of pattern) {
@@ -496,7 +496,7 @@ export function getWeekSummary(weekStart: Date): CalendarWeekSummary {
       durationMin += s.metrics.durationMin ?? 0;
       distanceKm += s.metrics.distanceKm ?? 0;
       sessions += 1;
-      tss += s.metrics.tss ?? 0;
+      load += s.metrics.load?.cardiovascular ?? 0;
     }
   }
 
@@ -511,12 +511,7 @@ export function getWeekSummary(weekStart: Date): CalendarWeekSummary {
     rangeLabel,
     start: isoDate(weekStart),
     end: isoDate(end),
-    totals: {
-      durationMin,
-      distanceKm: Math.round(distanceKm * 10) / 10,
-      sessions,
-      tss,
-    },
+    totals: { durationMin, distanceKm: Math.round(distanceKm * 10) / 10, sessions, load: { neuromuscular: load, cardiovascular: load, metabolic: load } },
     sikuFeedback: SIKU_FEEDBACKS[safeIdx % SIKU_FEEDBACKS.length],
     distribution,
   };
@@ -530,13 +525,13 @@ export function getSportLoadByDay(weekStart: Date): SportLoadByDay[] {
   const pattern = WEEK_PATTERN[safeIdx] ?? [];
   return (['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const).map((day, i) => {
     const bySport: Partial<Record<CalendarSession['type'], number>> = {};
-    let tss = 0;
+    let load = 0;
     for (const s of pattern[i] ?? []) {
-      const v = s.metrics.tss ?? 0;
-      tss += v;
+      const v = s.metrics.load?.cardiovascular ?? 0;
+      load += v;
       bySport[s.type] = (bySport[s.type] ?? 0) + v;
     }
-    return { day, tss, bySport };
+    return { day, load: { neuromuscular: load, cardiovascular: load, metabolic: load }, bySport };
   });
 }
 
@@ -544,7 +539,7 @@ export function getCaloriesByDay(weekStart: Date): CaloriesByDay[] {
   const sport = getSportLoadByDay(weekStart);
   return sport.map((d) => ({
     day: d.day,
-    kcal: Math.round(d.tss * 9.5 + 220),
+    kcal: Math.round(d.load.cardiovascular * 9.5 + 220),
   }));
 }
 
@@ -566,7 +561,7 @@ export function getTrend6Weeks(currentWeekStart: Date): MetricsTrendPoint[] {
     points.push({
       weekNumber: sum.weekNumber,
       weekLabel: `S${sum.weekNumber}`,
-      tss: sum.totals.tss,
+      load: sum.totals.load,
       distanceKm: sum.totals.distanceKm,
       hours: Math.round((sum.totals.durationMin / 60) * 10) / 10,
     });

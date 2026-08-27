@@ -15,7 +15,7 @@
 //   · El color del deporte viene del catálogo y tiñe avatares y píldoras de deporte.
 // NO importa api/ (guard B8): los tipos llegan por home-view-props (B10).
 
-import { Icon } from '@/components/ui/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { Link } from '@/lib/i18n/link';
 import { useDict } from '@/lib/i18n/provider';
@@ -46,6 +46,7 @@ import type {
   HomeViewProps,
   HomeWeek,
 } from './home-view-props';
+import { WidgetVacio } from './widget-vacio';
 
 /** Token de color por zona de intensidad (rampa real de theme.css). */
 const ZONE_COLOR = (z: number) => `var(--color-zone-${z})`;
@@ -111,18 +112,76 @@ export function HomeView(props: HomeViewProps) {
       <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex min-w-0 flex-col gap-5">
           <OnboardingCard isAthlete={props.isAthlete} />
-          {dashboard.todaySession && <TodaySessionCard {...props} />}
-          {dashboard.trainingLoad && <TrainingLoadCard load={dashboard.trainingLoad} />}
+          {dashboard.todaySession ? (
+            <TodaySessionCard {...props} />
+          ) : (
+            <TarjetaVacia
+              titulo="Sesión de hoy"
+              icono="session"
+              que="Hoy no tienes nada programado"
+              como="Aquí aparece el entreno del día con su estructura y el botón para empezarlo. Programa uno en el calendario y lo verás."
+              accion="Ir al calendario"
+              href={ROUTES.app.season.programming()}
+            />
+          )}
+          {dashboard.trainingLoad ? (
+            <TrainingLoadCard load={dashboard.trainingLoad} />
+          ) : (
+            <TarjetaVacia
+              titulo="Carga de entrenamiento"
+              icono="trending"
+              que="Tu forma y tu fatiga, dibujadas"
+              como="Necesita entrenos registrados para calcularlas. Conecta tu reloj o Strava y entran solos, sin que escribas nada."
+              accion="Conectar un dispositivo"
+              href={ROUTES.app.settings.integrations()}
+            />
+          )}
           {dashboard.performance && <PerformanceCard performance={dashboard.performance} />}
-          {dashboard.feed.length > 0 && <FeedCard posts={dashboard.feed} />}
+          {dashboard.feed.length > 0 ? (
+            <FeedCard posts={dashboard.feed} />
+          ) : (
+            <TarjetaVacia
+              titulo="Feed de entrenamiento"
+              icono="users"
+              que="Los entrenos de la gente que sigues"
+              como="Todavía no sigues a nadie. Busca a tus compañeros de club o a tu entrenador y sus sesiones aparecerán aquí."
+              accion="Buscar gente"
+              href={ROUTES.app.relationships()}
+            />
+          )}
           {dashboard.coachAthletes && (
             <CoachAthletesCard data={dashboard.coachAthletes} onAction={props.onAthleteAction} />
           )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
-          {dashboard.week && <WeekCard week={dashboard.week} />}
-          {dashboard.season && <SeasonCard season={dashboard.season} />}
+          {dashboard.week ? (
+            <WeekCard week={dashboard.week} />
+          ) : (
+            <TarjetaVacia
+              titulo="Esta semana"
+              icono="calendar"
+              que="Tu semana de un vistazo"
+              como="Los siete días con su sesión, el volumen por día y cuánto llevas del plan. Programa tu semana y se rellena sola."
+              accion="Planificar la semana"
+              href={ROUTES.app.season.programming()}
+            />
+          )}
+          {dashboard.season ? (
+            <SeasonCard season={dashboard.season} />
+          ) : (
+            <TarjetaVacia
+              titulo="Temporada"
+              // `seasons` es CalendarRange y a 20px se confunde con el `calendar` de
+              // «Esta semana», que esta justo encima. La bandera dice mejor lo que es:
+              // una temporada es la carrera hacia una meta.
+              icono="flag"
+              que="Tu año, organizado por bloques"
+              como="Una temporada reparte la carga en fases hasta tu objetivo. Crea la tuya y aquí verás en qué fase estás y cuánto falta."
+              accion="Crear temporada"
+              href={ROUTES.app.season.seasons()}
+            />
+          )}
           {dashboard.business && <BusinessCard business={dashboard.business} />}
           {dashboard.messages.length > 0 && (
             <MessagesCard messages={dashboard.messages} onSend={props.onSendMessage} />
@@ -132,18 +191,36 @@ export function HomeView(props: HomeViewProps) {
 
       {/* Banda inferior — 437 + 437 + 446 */}
       <section className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-[437fr_437fr_446fr]">
-        {dashboard.objectives.length > 0 && (
+        {dashboard.objectives.length > 0 ? (
           <ObjectivesCard
             objectives={dashboard.objectives}
             globalPct={dashboard.objectivesGlobalPct}
+          />
+        ) : (
+          <TarjetaVacia
+            titulo="Objetivos"
+            icono="trophy"
+            que="Lo que te has propuesto este mes"
+            como="Ponte una meta de volumen o de constancia y aquí verás cuánto llevas de ella."
+            accion="Añadir un objetivo"
+            href={ROUTES.app.season.performance()}
           />
         )}
         {dashboard.nextEvent && <NextEventCard event={dashboard.nextEvent} />}
         {dashboard.community && <CommunityCard community={dashboard.community} />}
       </section>
 
-      {dashboard.devices.length > 0 && (
+      {dashboard.devices.length > 0 ? (
         <DevicesStrip devices={dashboard.devices} syncLabel={dashboard.devicesSyncLabel} />
+      ) : (
+        <TarjetaVacia
+          titulo="Dispositivos"
+          icono="plug"
+          que="Tus entrenos, sin escribir nada"
+          como="Conecta Garmin o Strava y cada actividad entra sola con su distancia, su tiempo y su frecuencia cardíaca."
+          accion="Conectar"
+          href={ROUTES.app.settings.integrations()}
+        />
       )}
     </div>
   );
@@ -152,6 +229,39 @@ export function HomeView(props: HomeViewProps) {
 // ─── Piezas compartidas ───────────────────────────────────────────────────
 
 /** Tarjeta base: blanca, radio 16, borde divisor, padding 18. */
+/**
+ * Tarjeta de un widget que todavia no tiene datos.
+ *
+ * Usa el MISMO `Card` y la MISMA `CardHeader` que la version llena, asi que cuando llega
+ * el primer dato la tarjeta no salta de sitio ni cambia de ancho: solo se le cae el
+ * interior. Sin esto, el home se reorganizaria entero en cuanto el usuario registra su
+ * primera sesion.
+ */
+function TarjetaVacia({
+  titulo,
+  icono,
+  que,
+  como,
+  accion,
+  href,
+}: {
+  titulo: string;
+  icono: IconName;
+  /** Que ES esta seccion. */
+  que: string;
+  /** Que tiene que hacer el usuario para que se llene. */
+  como: string;
+  accion?: string;
+  href?: string;
+}) {
+  return (
+    <Card>
+      <CardHeader title={titulo} />
+      <WidgetVacio icono={icono} titulo={que} instruccion={como} accion={accion} href={href} />
+    </Card>
+  );
+}
+
 function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <section
@@ -880,11 +990,16 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
         eventId="home.widget.action"
       />
       <div className="flex items-center gap-4">
-        <LegendDot color="var(--color-primary)" label={t.load_forma} />
-        <LegendDot color="var(--color-border)" label={t.load_fatiga} />
+        <LegendDot color="#8ca61a" label="Neuromuscular" />
+        <LegendDot color="#d97706" label="Cardiovascular" />
+        <LegendDot color="#3b82f6" label="Metabólico" />
       </div>
       <div className="mt-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] px-4 py-3">
-        <DualLineChart ctl={load.ctl} atl={load.atl} />
+        <TridimensionalLoadChart
+          neuromuscular={load.neuromuscular}
+          cardiovascular={load.cardiovascular}
+          metabolic={load.metabolic}
+        />
       </div>
       <div
         className={cn(
@@ -1819,8 +1934,16 @@ function ProgressRing({ pct, size = 30 }: { pct: number; size?: number }) {
   );
 }
 
-function DualLineChart({ ctl, atl }: { ctl: number[]; atl: number[] }) {
-  const all = [...ctl, ...atl];
+function TridimensionalLoadChart({
+  neuromuscular,
+  cardiovascular,
+  metabolic,
+}: {
+  neuromuscular: number[];
+  cardiovascular: number[];
+  metabolic: number[];
+}) {
+  const all = [...neuromuscular, ...cardiovascular, ...metabolic];
   const min = Math.min(...all);
   const max = Math.max(...all, min + 1);
   const map = (vals: number[]) =>
@@ -1839,18 +1962,27 @@ function DualLineChart({ ctl, atl }: { ctl: number[]; atl: number[] }) {
       aria-hidden="true"
     >
       <polyline
-        points={map(atl)}
+        points={map(neuromuscular)}
         fill="none"
-        stroke="var(--color-border)"
-        strokeWidth="1.5"
-        strokeDasharray="3 3"
+        stroke="#8ca61a"
+        strokeWidth="2"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
+        strokeLinecap="round"
       />
       <polyline
-        points={map(ctl)}
+        points={map(cardiovascular)}
         fill="none"
-        stroke="var(--color-primary)"
+        stroke="#d97706"
+        strokeWidth="2"
+        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <polyline
+        points={map(metabolic)}
+        fill="none"
+        stroke="#3b82f6"
         strokeWidth="2"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"

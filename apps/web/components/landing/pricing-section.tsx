@@ -52,7 +52,7 @@ const PLANS: Plan[] = [
       'Deportes ilimitados (8)',
       'SIKU AI — análisis y recomendaciones diarias',
       'Calendario inteligente con ajuste automático',
-      'Analítica completa: CTL, ATL, TSB, potencia',
+      'Analítica completa: Carga NM/CV/MET, potencia',
       'Sincronización ilimitada de dispositivos',
       'Soporte prioritario en español',
     ],

@@ -42,9 +42,9 @@ export type PlanningPhaseName = keyof typeof PLANNING_PALETTE;
 export const PLANNING_PHASE_NAMES: PlanningPhaseName[] = ['blue', 'orange', 'red', 'green'];
 
 export const LOAD_METRIC_COLORS = {
-  ctl: '#8ca61a',
-  atl: '#d97706',
-  tsb: '#3b82f6',
+  neuromuscular: '#8ca61a',
+  cardiovascular: '#d97706',
+  metabolic: '#3b82f6',
 } as const;
 
 // Chips de zona de la hoja "VOLUMEN / TIEMPO" del creator — Figma 17643:17757.

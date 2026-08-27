@@ -8,14 +8,14 @@ import {
 } from './planning-cycle-actions.contract';
 
 describe('planning tree action contracts', () => {
-  it('accepts a non-negative target_tss update', () => {
-    expect(UpdateMicrocycleRequestSchema.parse({ target_tss: 420 })).toEqual({
-      target_tss: 420,
+  it('accepts a non-negative target_cardiovascular_load update', () => {
+    expect(UpdateMicrocycleRequestSchema.parse({ target_cardiovascular_load: 420 })).toEqual({
+      target_cardiovascular_load: 420,
     });
   });
 
-  it('rejects a negative target_tss update', () => {
-    expect(() => UpdateMicrocycleRequestSchema.parse({ target_tss: -1 })).toThrow();
+  it('rejects a negative target_cardiovascular_load update', () => {
+    expect(() => UpdateMicrocycleRequestSchema.parse({ target_cardiovascular_load: -1 })).toThrow();
   });
 
   it('accepts the basic TV-779 session plan payload', () => {

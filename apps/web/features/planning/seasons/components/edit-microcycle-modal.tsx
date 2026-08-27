@@ -3,7 +3,7 @@
 // edit-microcycle-modal.tsx — modal F3 de edición de un microciclo.
 // figma-frame: 16872:12020
 //
-// Mismo patrón Radix Dialog. Incluye selector de foco (focus enum), TSS objetivo,
+// Mismo patrón Radix Dialog. Incluye selector de foco (focus enum), Carga objetivo,
 // fechas y notas libres. Emite `onSubmit(microId, patch)`.
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
@@ -51,7 +51,9 @@ export function EditMicrocycleModal({
   const [focus, setFocus] = useState<MicroFocus>('volume');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const [targetTss, setTargetTss] = useState('');
+  const [targetNLoad, setTargetNLoad] = useState('');
+  const [targetCLoad, setTargetCLoad] = useState('');
+  const [targetMLoad, setTargetMLoad] = useState('');
   const [notes, setNotes] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -61,9 +63,9 @@ export function EditMicrocycleModal({
       setFocus(initialData.focus ?? 'volume');
       setStartDate(initialData.start_date ?? '');
       setEndDate(initialData.end_date ?? '');
-      setTargetTss(
-        typeof initialData.target_tss === 'number' ? String(initialData.target_tss) : '',
-      );
+      setTargetNLoad(typeof initialData.target_neuromuscular_load === 'number' ? String(initialData.target_neuromuscular_load) : '');
+      setTargetCLoad(typeof initialData.target_cardiovascular_load === 'number' ? String(initialData.target_cardiovascular_load) : '');
+      setTargetMLoad(typeof initialData.target_metabolic_load === 'number' ? String(initialData.target_metabolic_load) : '');
       setNotes(initialData.notes ?? '');
       setValidationError(null);
     }
@@ -101,14 +103,18 @@ export function EditMicrocycleModal({
     }
     setValidationError(null);
 
-    const tssNum = targetTss !== '' ? Number(targetTss) : undefined;
+    const nNum = targetNLoad !== '' ? Number(targetNLoad) : undefined;
+    const cNum = targetCLoad !== '' ? Number(targetCLoad) : undefined;
+    const mNum = targetMLoad !== '' ? Number(targetMLoad) : undefined;
 
     const patch: UpdateMicrocycleRequest = {
       name: trimmedName,
       focus,
       ...(startDate ? { start_date: startDate } : {}),
       ...(endDate ? { end_date: endDate } : {}),
-      ...(typeof tssNum === 'number' && !Number.isNaN(tssNum) ? { target_tss: tssNum } : {}),
+      ...(typeof nNum === 'number' && !Number.isNaN(nNum) ? { target_neuromuscular_load: nNum } : {}),
+      ...(typeof cNum === 'number' && !Number.isNaN(cNum) ? { target_cardiovascular_load: cNum } : {}),
+      ...(typeof mNum === 'number' && !Number.isNaN(mNum) ? { target_metabolic_load: mNum } : {}),
       notes: notes.trim(),
     };
 
@@ -197,19 +203,44 @@ export function EditMicrocycleModal({
               </div>
             </div>
 
-            {/* TSS objetivo */}
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel htmlFor="edit-micro-tss">{tm.target_tss_label}</FieldLabel>
-              <input
-                id="edit-micro-tss"
-                type="number"
-                min={0}
-                max={9999}
-                step={1}
-                value={targetTss}
-                onChange={(e) => setTargetTss(e.target.value)}
-                className={fieldClass}
-              />
+            {/* Tridimensional Load objetivos */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel htmlFor="edit-micro-nload">N. Load</FieldLabel>
+                <input
+                  id="edit-micro-nload"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={targetNLoad}
+                  onChange={(e) => setTargetNLoad(e.target.value)}
+                  className={fieldClass}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel htmlFor="edit-micro-cload">C. Load</FieldLabel>
+                <input
+                  id="edit-micro-cload"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={targetCLoad}
+                  onChange={(e) => setTargetCLoad(e.target.value)}
+                  className={fieldClass}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <FieldLabel htmlFor="edit-micro-mload">M. Load</FieldLabel>
+                <input
+                  id="edit-micro-mload"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={targetMLoad}
+                  onChange={(e) => setTargetMLoad(e.target.value)}
+                  className={fieldClass}
+                />
+              </div>
             </div>
 
             {/* Notas */}

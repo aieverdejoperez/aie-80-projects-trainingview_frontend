@@ -1,206 +1,90 @@
 'use client';
 
-// intensity-zones-panel.tsx — «Configuración de zonas de intensidad» (Figma 19742:38).
-//
-// Vive en `components/` (capa de composición) y no dentro de `features/performance`
-// porque cablea OTRA feature: los datos son de `features/user-profile`.
-//
-// Refactorizado con arquitectura SDD:
-//  - Lógica de modelo y pivote extraída a `intensity-zones-helpers.ts`
-//  - Gestión de estado y mutaciones extraídas a `use-intensity-zones-controller.ts`
-//  - Renderizado matricial delegado a `IntensityZonesMatrixTable` (@shared/ui/patterns)
+import { usePerformanceZonesProfileQuery } from '@/features/performance/api/queries';
+import type { SportCode } from '@/features/onboarding/api/contracts';
+import { Alert, Spinner } from '@/shared/ui';
 
-import type { UserSportProfile } from '@/features/user-profile';
-import { PERFORMANCE_DICTIONARIES } from '@/lib/i18n/dictionaries/performance';
-import { useDict } from '@/lib/i18n/provider';
-import { cn } from '@/lib/utils/cn';
-import { Alert, Button, IntensityZonesMatrixTable, type MatrixSubzoneRow } from '@/shared/ui';
-import { type ZonesDict, errorMessage, sportProfileLabel } from './intensity-zones-helpers';
-import { useIntensityZonesController } from './use-intensity-zones-controller';
+export function IntensityZonesPanel({
+  sport,
+  availableSports,
+}: { sport: SportCode; availableSports: SportCode[] }) {
+  const { data, isLoading, isError, refetch } = usePerformanceZonesProfileQuery('me', sport);
 
-export {
-  pivotZones,
-  formatRange,
-  hasRangeWarnings,
-} from './intensity-zones-helpers';
-
-export type {
-  SubzoneRowModel,
-  ZoneGroupModel,
-  PivotedZones,
-} from './intensity-zones-helpers';
-
-export function IntensityZonesPanel() {
-  const dict = useDict(PERFORMANCE_DICTIONARIES);
-
-  return (
-    <section
-      data-component-id="CMP-R016-IntensityZonesPanel"
-      className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)]"
-    >
-      <PanelBody dict={dict} />
-    </section>
-  );
-}
-
-function PanelBody({ dict }: { dict: ZonesDict }) {
-  const controller = useIntensityZonesController({ dict });
-
-  if (controller.sportsQuery.isError) {
+  if (isLoading) {
     return (
-      <LoadFailure
-        title={dict.zones_load_error_title}
-        message={errorMessage(controller.sportsQuery.error, dict.zones_load_error_title)}
-        retryLabel={dict.zones_retry}
-        onRetry={() => void controller.sportsQuery.refetch()}
-      />
+      <div className="flex h-40 items-center justify-center">
+        <Spinner />
+      </div>
     );
   }
 
-  if (controller.zonesQuery.isError) {
+  if (isError || !data) {
     return (
-      <LoadFailure
-        title={dict.zones_load_error_title}
-        message={errorMessage(controller.zonesQuery.error, dict.zones_load_error_title)}
-        retryLabel={dict.zones_retry}
-        onRetry={() => void controller.zonesQuery.refetch()}
-      />
+      <Alert tone="danger" title="Error al cargar zonas">
+        <span className="flex flex-wrap items-center gap-3">
+          <span>No se pudo cargar el perfil de zonas SIKU.</span>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="rounded-md border border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/10 px-3 py-1.5 text-xs font-semibold text-[color:var(--color-danger)] hover:bg-[color:var(--color-danger)] hover:text-[color:var(--color-surface)]"
+          >
+            Reintentar
+          </button>
+        </span>
+      </Alert>
     );
   }
 
-  return (
-    <IntensityZonesMatrixTable
-      metrics={controller.mappedMetrics}
-      groups={controller.mappedGroups}
-      subzoneCount={controller.subzoneCount}
-      dirtyCount={controller.dirtyCount}
-      collapsed={controller.collapsed}
-      drafts={controller.liveDrafts}
-      editingCellId={controller.editingCellId}
-      editValue={controller.editValue}
-      cellError={controller.cellError}
-      actionError={controller.actionError}
-      saved={controller.saved}
-      warn={controller.warn}
-      busy={controller.busy}
-      loading={controller.loading}
-      titleOverride={dict.zones_panel_title}
-      subtitleOverride={controller.activeProfile ? sportProfileLabel(controller.activeProfile) : ''}
-      headerControls={
-        controller.sports.length > 1 ? (
-          <SportSwitch
-            sports={controller.sports}
-            activeId={controller.sportProfileId}
-            dict={dict}
-            onPick={(id) => {
-              controller.setPickedProfileId(id);
-              controller.resetEditingState();
-            }}
-          />
-        ) : null
-      }
-      onToggleGroup={(num: number) =>
-        controller.setCollapsed((prev) =>
-          prev.includes(num) ? prev.filter((z) => z !== num) : [...prev, num],
-        )
-      }
-      onAddZone={controller.handleAddZone}
-      onAddSubzone={(num: number) => controller.handleAddSubzone(num)}
-      onDeleteRow={(mRow: MatrixSubzoneRow) => {
-        const fullRow = controller.groups
-          .flatMap((g) => g.rows)
-          .find((r) => r.zone.zoneId === mRow.id);
-        if (fullRow) controller.handleDeleteRow(fullRow);
-      }}
-      onCellChange={(rowId, metricCode, value) =>
-        controller.updateCellDraft(rowId, metricCode, value)
-      }
-      onOpenCell={(rowId: string, metricCode: string) => {
-        const fullZone = controller.zones.find((z) => z.zoneId === rowId);
-        if (fullZone) controller.openCell(fullZone, metricCode);
-      }}
-      onEditValue={controller.setEditValue}
-      onCommitCell={(rowId: string, metricCode: string) => {
-        const fullZone = controller.zones.find((z) => z.zoneId === rowId);
-        if (fullZone) controller.commitCell(fullZone, metricCode);
-      }}
-      onCancelCell={() => {
-        controller.resetEditingState();
-      }}
-      onSaveAll={() => void controller.saveAll()}
-      onDiscardAll={controller.resetEditingState}
-      getCellId={controller.getCellId}
-    />
-  );
-}
+  const bands = data.topological_bands;
 
-function SportSwitch({
-  sports,
-  activeId,
-  dict,
-  onPick,
-}: {
-  sports: readonly UserSportProfile[];
-  activeId: string | null;
-  dict: ZonesDict;
-  onPick: (sportProfileId: string) => void;
-}) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-[10px] font-bold uppercase tracking-wide text-[color:var(--color-label)]">
-        {dict.zones_sport_profile_label}
-      </span>
-      <ul className="flex flex-wrap gap-1.5">
-        {sports.map((sport) => {
-          const isActive = sport.sportProfileId === activeId;
-          return (
-            <li key={sport.sportProfileId}>
-              <button
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => onPick(sport.sportProfileId)}
-                className={cn(
-                  'inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-bold transition-colors',
-                  isActive
-                    ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                    : 'border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
-                )}
+    <section className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
+      <header className="border-b border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/40 px-4 py-3">
+        <h3 className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+          Zonas Fisiológicas SIKU
+        </h3>
+        <p className="text-xs text-[color:var(--color-text-muted)]">
+          Modelo de {bands.length} fases derivadas de tus hitos fisiológicos
+        </p>
+      </header>
+      {bands.length === 0 ? (
+        <div className="p-8 text-center text-sm text-[color:var(--color-text-muted)]">
+          No hay bandas topológicas calculadas.
+        </div>
+      ) : (
+        <div className="flex flex-col">
+          {bands.map((band) => (
+            <div
+              key={band.id}
+              className="flex items-center gap-4 border-b border-[color:var(--color-border-soft)] px-4 py-3 last:border-0"
+            >
+              <span
+                className="inline-flex w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] py-1 text-xs font-black text-[color:var(--color-on-zone)]"
+                style={{ backgroundColor: band.color_token }}
               >
-                {sportProfileLabel(sport)}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function LoadFailure({
-  title,
-  message,
-  retryLabel,
-  onRetry,
-}: {
-  title: string;
-  message: string;
-  retryLabel: string;
-  onRetry: () => void;
-}) {
-  return (
-    <Alert tone="danger" title={title}>
-      <span className="flex flex-wrap items-center gap-3">
-        <span>{message}</span>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          onClick={onRetry}
-          eventId="performance.zones.retry"
-        >
-          {retryLabel}
-        </Button>
-      </span>
-    </Alert>
+                {band.id}
+              </span>
+              <div className="flex flex-1 flex-col">
+                <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+                  {band.label}
+                </span>
+                {band.description && (
+                  <span className="text-xs text-[color:var(--color-text-muted)]">
+                    {band.description}
+                  </span>
+                )}
+              </div>
+              <div className="text-right font-mono text-sm font-bold tabular-nums text-[color:var(--color-text-strong)]">
+                {band.value_min !== null ? band.value_min : '0'} -{' '}
+                {band.value_max !== null ? band.value_max : '∞'}
+                <span className="ml-1 text-xs font-normal text-[color:var(--color-text-muted)]">
+                  {band.unit}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

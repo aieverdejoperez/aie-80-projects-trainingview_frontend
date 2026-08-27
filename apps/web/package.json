@@ -10,6 +10,7 @@
     "railway:status": "node ../../../skills/skills/railway-operations/scripts/check-railway.js",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
+    "lint:mdx": "node scripts/validate-mdx.mjs",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -77,15 +78,19 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
+    "gray-matter": "^4.0.3",
     "ky": "^1.7.2",
     "lucide-react": "^0.460.0",
     "next": "^15.5.21",
+    "next-mdx-remote": "^6.0.0",
     "nuqs": "^2.2.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.53.2",
     "react-markdown": "^10.1.0",
+    "rehype-pretty-code": "^0.14.5",
     "remark-gfm": "^4.0.1",
+    "shiki": "^4.4.3",
     "sonner": "^2.0.8",
     "tailwind-merge": "^2.5.4",
     "zod": "^3.23.8",
@@ -136,13 +141,17 @@
     "node": ">=20.0.0"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": ["biome check --write --no-errors-on-unmatched"],
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}": [
+      "biome check --write --no-errors-on-unmatched"
+    ],
     "{features,shared}/**/*.{ts,tsx,jsx}": [
       "node scripts/audit-theme-tokens.mjs --scope=new",
       "node scripts/audit-boundaries.mjs --scope=new"
     ]
   },
   "msw": {
-    "workerDirectory": ["public"]
+    "workerDirectory": [
+      "public"
+    ]
   }
 }

@@ -40,7 +40,7 @@ import { useState } from 'react';
 import type { Achievement } from '@/features/performance/api/contracts/performance.contract';
 import type {
   Adherence,
-  PmcPoint,
+  ReadinessPoint,
 } from '@/features/performance/api/contracts/performance.contract';
 import type {
   EvolutionPoint,
@@ -134,7 +134,13 @@ export function PerformanceView(props: PerformanceViewProps) {
             onCompareChange={onCompareChange}
           />
         )}
-        {tab === 'zones' && <ZonesTab sport={sport} onSportChange={onSportChange} />}
+        {tab === 'zones' && (
+          <ZonesTab
+            sport={sport}
+            availableSports={SPORTS_WITH_DATA}
+            onSportChange={onSportChange}
+          />
+        )}
         {tab === 'goals' && <GoalsTab goals={props.data?.goals || []} />}
         {tab === 'achievements' && (
           <AchievementsTab
@@ -387,7 +393,7 @@ export function PerformanceTab({
   onCompareChange: (v: boolean) => void;
 }) {
   const weekly = data.weeklySeries;
-  const pmc = data.pmc;
+  const readiness = data.readiness;
   const kpis = data.kpis;
   const zones = data.zoneDistribution;
   const efforts = data.bestEfforts;
@@ -438,11 +444,13 @@ export function PerformanceTab({
         </Card>
       </div>
 
-      {/* En cristiano: la jerga «Performance Management Chart» era el único título en
-          inglés de toda la pantalla. Los términos técnicos (CTL/ATL/TSB) se quedan en el
-          subtítulo, entre paréntesis, que es donde un rótulo enseña sin exigir. */}
-      <Card title="Forma y fatiga" subtitle="Fitness (CTL) · Fatiga (ATL) · Forma (TSB) · 90 días">
-        <PMCChart points={pmc} />
+      {/* READINESS MULTIDIMENSIONAL: Banister (Impulso-Respuesta) desacoplado de TSS.
+          La forma no es un único número monolítico, es tridimensional por heterocronía. */}
+      <Card
+        title="Readiness Tridimensional"
+        subtitle="Neuromuscular · Cardiovascular · Metabólico · 90 días"
+      >
+        <ReadinessChart points={readiness} />
       </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -875,26 +883,23 @@ function Stat({
   );
 }
 
-// ─── PMC Chart ──────────────────────────────────────────────────────────────
+// ─── Tridimensional Readiness Chart (Banister desacoplado) ──────────────────
 
-function PMCChart({
+function ReadinessChart({
   points,
 }: {
-  points: PmcPoint[];
+  points: ReadinessPoint[];
 }) {
   const W = 900;
   const H = 220;
   const padL = 36;
-  // Margen derecho ancho: cada línea termina con su VALOR DE HOY escrito al lado del
-  // punto. Es la pregunta con la que se abre esta tarjeta —¿cómo estoy hoy?— y estaba
-  // contestada solo en la leyenda de abajo, a un viaje de vista de distancia del dato.
   const padR = 56;
   const padT = 12;
   const padB = 24;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
 
-  const allValues = points.flatMap((p) => [p.ctl, p.atl, p.tsb]);
+  const allValues = points.flatMap((p) => [p.neuromuscular, p.cardiovascular, p.metabolic]);
   const min = Math.min(...allValues, 0);
   const max = Math.max(...allValues, 0) + 5;
   const range = max - min;
@@ -902,21 +907,31 @@ function PMCChart({
   const x = (i: number) => padL + (i / (points.length - 1)) * innerW;
   const y = (v: number) => padT + innerH - ((v - min) / range) * innerH;
 
-  const series: { key: 'ctl' | 'atl' | 'tsb'; color: string; label: string }[] = [
-    // CTL es la línea de fondo, la que se lee primero: va en la tinta de la marca, no en
-    // el lima del CTA. ATL en ámbar sí dice algo —la fatiga avisa—.
-    //
-    // Y TSB DEJA DE SER VERDE. La forma no es "buena" cuanto más alta: un TSB muy positivo
-    // significa que llevas semanas sin cargar, que es exactamente lo que un entrenador no
-    // quiere ver antes de una competición. Pintarla de verde afirmaba que subir es mejor,
-    // que es falso en las dos direcciones. En azul es un dato, no una nota.
-    { key: 'ctl', color: 'var(--color-text-strong)', label: 'CTL · Fitness' },
-    { key: 'atl', color: 'var(--color-warn)', label: 'ATL · Fatiga' },
-    { key: 'tsb', color: 'var(--color-info)', label: 'TSB · Forma' },
+  const series: {
+    key: 'neuromuscular' | 'cardiovascular' | 'metabolic';
+    color: string;
+    label: string;
+    dasharray?: string;
+  }[] = [
+    {
+      key: 'neuromuscular',
+      color: 'var(--color-primary)',
+      label: 'Neuromuscular (Velocidad/Mecánica)',
+    },
+    {
+      key: 'cardiovascular',
+      color: 'var(--color-warn)',
+      label: 'Cardiovascular (Autonómico/TRIMP)',
+      dasharray: '6 4',
+    },
+    {
+      key: 'metabolic',
+      color: 'var(--color-info)',
+      label: 'Metabólico (Sustratos)',
+      dasharray: '2 2',
+    },
   ];
 
-  // Etiquetas de cierre sin pisarse: si dos valores de hoy caen cerca (fitness y fatiga
-  // suelen), se separan a un mínimo de 13px manteniendo el orden vertical.
   const finales = series
     .map((s) => ({ ...s, vy: y(points[points.length - 1]![s.key]) }))
     .sort((a, b) => a.vy - b.vy);
@@ -932,17 +947,11 @@ function PMCChart({
     <div className="flex flex-col gap-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-[220px] w-full">
         <defs>
-          {/* El suelo bajo el fitness se DESVANECE. La versión anterior era un bloque
-              plano hasta el fondo del lienzo: con el mínimo en negativo, media tarjeta
-              quedaba pintada de gris — un muro, no una sombra. El mismo degradado que ya
-              usa Evolución: una familia, un truco. */}
-          <linearGradient id="pmc-suelo" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-text-strong)" stopOpacity="0.1" />
+          <linearGradient id="readiness-suelo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-text-strong)" stopOpacity="0.05" />
             <stop offset="100%" stopColor="var(--color-text-strong)" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {/* Tres referencias y basta: el CERO (la única línea con significado — encima
-            hay forma, debajo fatiga), y el techo/suelo escritos en voz baja. */}
         <line
           x1={padL}
           x2={W - padR}
@@ -974,30 +983,24 @@ function PMCChart({
           0
         </text>
         <path
-          d={`${points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p.ctl)}`).join(' ')} L ${x(points.length - 1)} ${y(min)} L ${x(0)} ${y(min)} Z`}
-          fill="url(#pmc-suelo)"
+          d={`${points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p.neuromuscular)}`).join(' ')} L ${x(points.length - 1)} ${y(min)} L ${x(0)} ${y(min)} Z`}
+          fill="url(#readiness-suelo)"
         />
         {series.map((s) => {
           const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(p[s.key])}`).join(' ');
           return (
             <g key={s.key}>
-              {/* La fatiga va PUNTEADA: tres líneas que solo se distinguen por el color
-                  dejan fuera a quien no distingue ese color, y ésta es la que avisa. */}
               <path
                 d={d}
                 fill="none"
                 stroke={s.color}
                 strokeWidth={2}
-                strokeDasharray={s.key === 'atl' ? '6 4' : undefined}
+                strokeDasharray={s.dasharray}
               />
               <circle cx={x(points.length - 1)} cy={y(hoy[s.key])} r={3.5} fill={s.color} />
             </g>
           );
         })}
-        {/* El valor de HOY, escrito donde termina cada línea. Es la pregunta con la que
-            se abre la tarjeta y estaba contestada solo en la leyenda, a un viaje de vista
-            del dato. La tinta va en onyx —el color ya lo pone el punto de al lado— y las
-            etiquetas se separan si dos valores caen juntos. */}
         {finales.map((s) => (
           <text
             key={s.key}
@@ -1266,20 +1269,17 @@ function PRWidget({
 // ─── Tab 2: Zones & profile ─────────────────────────────────────────────────
 
 function IntensityProfileHeader({
-  profileId,
-  onProfileChange,
+  availableSports,
   currentSport,
   onSportChange,
   children,
 }: {
-  profileId: string;
-  onProfileChange: (id: string) => void;
+  availableSports: SportCode[];
   currentSport: SportCode;
   onSportChange: (s: SportCode) => void;
   children?: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const active = INTENSITY_PROFILES.find((p) => p.id === profileId) ?? INTENSITY_PROFILES[0]!;
+  const dict = useDict(PERFORMANCE_DICTIONARIES);
 
   return (
     <section
@@ -1291,24 +1291,14 @@ function IntensityProfileHeader({
           <Icon name="heart" size={16} />
         </span>
 
-        {/* `basis-[220px]` y NO `min-w-0`: con base 0 este bloque decía medir nada, la fila
-            nunca se partía y el selector de perfil —que no baja de 212 px— se salía 48 px
-            por la derecha a 390 px. Con la base puesta en lo que mide de verdad, es el botón
-            «Nuevo perfil» el que baja de línea. */}
         <div className="flex flex-1 basis-[220px] flex-col gap-0.5">
           <span className="text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]">
             Perfil de intensidad activo
           </span>
           <div className="flex items-center gap-2">
-            <ProfileDropdown
-              profileId={profileId}
-              onProfileChange={(id) => {
-                onProfileChange(id);
-                setOpen(false);
-              }}
-              open={open}
-              setOpen={setOpen}
-            />
+            <span className="text-sm font-semibold text-[color:var(--color-text-strong)]">
+              Perfil Principal (Temporada Actual)
+            </span>
           </div>
         </div>
 
@@ -1324,7 +1314,7 @@ function IntensityProfileHeader({
           Deporte
         </span>
         <ul className="flex flex-wrap gap-1.5">
-          {active.sportsConfigured.map((s) => {
+          {availableSports.map((s) => {
             const isActive = s === currentSport;
             return (
               <li key={s}>
@@ -1356,146 +1346,24 @@ function IntensityProfileHeader({
   );
 }
 
-function ProfileDropdown({
-  profileId,
-  onProfileChange,
-  open,
-  setOpen,
-}: {
-  profileId: string;
-  onProfileChange: (id: string) => void;
-  open: boolean;
-  setOpen: (v: boolean) => void;
-}) {
-  const dict = useDict(PERFORMANCE_DICTIONARIES);
-  const active = INTENSITY_PROFILES.find((p) => p.id === profileId) ?? INTENSITY_PROFILES[0]!;
-  return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className="group/profile inline-flex h-9 min-w-[220px] items-center justify-between gap-2 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 text-sm font-semibold text-[color:var(--color-text-strong)] outline-none transition-colors hover:border-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] data-[state=open]:border-[color:var(--color-primary)]"
-        data-state={open ? 'open' : 'closed'}
-      >
-        <span className="truncate">{active.name}</span>
-        <Icon
-          name="chevron-down"
-          size={14}
-          className={cn(
-            'text-[color:var(--color-text-muted)] transition-transform duration-150',
-            open && 'rotate-180',
-          )}
-        />
-      </button>
-      {open && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden />
-          <ul
-            aria-label={dict.intensity_profiles_aria}
-            className="absolute left-0 top-[calc(100%+4px)] z-50 flex w-[320px] flex-col gap-0.5 rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
-          >
-            <li
-              role="presentation"
-              className="px-2.5 pt-1.5 pb-1 text-2xs font-semibold uppercase tracking-widest text-[color:var(--color-text-muted)]"
-            >
-              Perfiles de intensidad
-            </li>
-            {INTENSITY_PROFILES.map((p) => {
-              const isActive = p.id === profileId;
-              return (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    onClick={() => onProfileChange(p.id)}
-                    className={cn(
-                      'flex w-full flex-col gap-0.5 rounded-sm px-2.5 py-2 text-left transition-colors',
-                      isActive
-                        ? 'bg-[color:var(--color-primary-soft)]'
-                        : 'hover:bg-[color:var(--color-surface-muted)]',
-                    )}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <Icon
-                        name="check-circle"
-                        size={14}
-                        className={
-                          isActive ? 'text-[color:var(--color-text-strong)]' : 'text-transparent'
-                        }
-                      />
-                      <span
-                        className={cn(
-                          'flex-1 text-xs font-semibold',
-                          isActive
-                            ? 'text-[color:var(--color-text-strong)]'
-                            : 'text-[color:var(--color-text-strong)]',
-                        )}
-                      >
-                        {p.name}
-                      </span>
-                      {p.isDefault && (
-                        <Pill variant="outline" tone="neutral">
-                          {dict.profile_default_badge}
-                        </Pill>
-                      )}
-                    </div>
-                    {p.description && (
-                      <span className="ml-5 text-2xs text-[color:var(--color-text-muted)]">
-                        {p.description}
-                      </span>
-                    )}
-                    <span className="ml-5 text-2xs font-mono tabular-nums text-[color:var(--color-text-faint)]">
-                      {p.sportsConfigured.length} deporte
-                      {p.sportsConfigured.length !== 1 ? 's' : ''} · editado {p.updatedAt}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-            <li className="mt-1 border-t border-[color:var(--color-border-soft)] pt-1">
-              <button
-                type="button"
-                className="flex w-full items-center gap-1.5 rounded-sm px-2.5 py-2 text-left text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-primary-soft)]"
-              >
-                <Icon name="plus" size={14} />
-                Nuevo perfil de intensidad
-              </button>
-            </li>
-          </ul>
-        </>
-      )}
-    </div>
-  );
-}
-
 export function ZonesTab({
   sport,
+  availableSports,
   onSportChange,
-}: { sport: SportCode; onSportChange: (s: SportCode) => void }) {
+}: {
+  sport: SportCode;
+  availableSports: SportCode[];
+  onSportChange: (s: SportCode) => void;
+}) {
   const dict = useDict(PERFORMANCE_DICTIONARIES);
   const profile = SPORT_PROFILE_BY_SPORT[sport] ?? [];
-  const [profileId, setProfileId] = useState<string>(
-    INTENSITY_PROFILES.find((p) => p.isDefault)?.id ?? INTENSITY_PROFILES[0]?.id ?? '',
-  );
-  const activeProfile =
-    INTENSITY_PROFILES.find((p) => p.id === profileId) ?? INTENSITY_PROFILES[0]!;
-  const profileSports = activeProfile.sportsConfigured;
-  // Si el deporte actual no está configurado en este perfil, salta al primero del perfil.
-  const effectiveSport = profileSports.includes(sport) ? sport : (profileSports[0] ?? sport);
+
+  // Si el deporte actual no está configurado en este perfil, salta al primero
+  const effectiveSport = availableSports.includes(sport) ? sport : (availableSports[0] ?? sport);
 
   return (
     <IntensityProfileHeader
-      profileId={profileId}
-      onProfileChange={(id) => {
-        setProfileId(id);
-        // si el deporte activo no está en el nuevo perfil, sincroniza
-        const target = INTENSITY_PROFILES.find((p) => p.id === id);
-        if (target && !target.sportsConfigured.includes(sport)) {
-          const fallback = target.sportsConfigured[0];
-          if (fallback) onSportChange(fallback);
-        }
-      }}
+      availableSports={availableSports}
       currentSport={effectiveSport}
       onSportChange={onSportChange}
     >
@@ -1505,7 +1373,7 @@ export function ZonesTab({
           cabecera, su regla y su pie, no como una tarjeta más de esta pestaña: aquí
           solo queda su disparador. Incrustarlo obligaba a duplicar el título y dejaba
           una tabla de 32 filas empujando hacia abajo todo lo demás. */}
-      <IntensityZonesPanel />
+      <IntensityZonesPanel sport={effectiveSport} availableSports={availableSports} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
         <Card
@@ -1548,9 +1416,9 @@ export function ZonesTab({
           )}
         </Card>
 
-        <Card title="Tests recientes" subtitle="Cooper · FTP · CSS · 1RM">
+        <Card title="Tests recientes" subtitle="Cooper · CP / LT2 · CSS · 1RM">
           <ul className="flex flex-col gap-1.5">
-            <TestRow icon="zap" title="FTP test 20’" date="2026-04-04" value="282 W" delta="+4 W" />
+            <TestRow icon="zap" title="Test CP 20’" date="2026-04-04" value="282 W" delta="+4 W" />
             <TestRow
               icon="perf"
               title="Cooper 12’"
