@@ -175,9 +175,22 @@ export function HomeView(props: HomeViewProps) {
               // «Esta semana», que esta justo encima. La bandera dice mejor lo que es:
               // una temporada es la carrera hacia una meta.
               icono="flag"
-              que="Tu año, organizado por bloques"
-              como="Una temporada reparte la carga en fases hasta tu objetivo. Crea la tuya y aquí verás en qué fase estás y cuánto falta."
-              accion="Crear temporada"
+              que="Aquí va tu temporada ACTIVA"
+              // POR QUE ESTE TEXTO Y NO «CREA LA TUYA».
+              //
+              // Este hueco NO significa «no tienes temporadas». El home solo pinta la
+              // temporada en estado `activa` —el backend filtra por esa cadena exacta,
+              // `GetTrainingOverview.cs:34,160`— y una temporada recien creada NACE EN
+              // `borrador` (`TrainingEfModels.cs:44`; el dominio admite `activa`,
+              // `borrador`, `completada` y `archivada`).
+              //
+              // O sea: se pueden tener tres temporadas hechas y ver este hueco igual.
+              // Decir ahi «crea la tuya» manda a crear una CUARTA, que es lo contrario
+              // de lo que hace falta. El DTO del home no trae cuantas hay —solo
+              // `activeSeason`— y el guard B1 impide que el home consulte planning, asi
+              // que el texto cubre LOS DOS casos y el boton lleva donde se resuelven.
+              como="Solo se muestra la temporada que esté ACTIVA. Si ya has creado alguna y no la ves aquí, es que sigue en borrador: ábrela y actívala."
+              accion="Ver mis temporadas"
               href={ROUTES.app.season.seasons()}
             />
           )}
