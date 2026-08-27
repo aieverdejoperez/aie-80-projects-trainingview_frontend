@@ -145,7 +145,7 @@ export function ProgrammingView(props: ProgrammingViewProps) {
         ) : (
           <div
             className={cn(
-              'grid items-start w-full transition-all duration-300',
+              'grid w-full transition-all duration-300',
               showSidebar ? 'grid-cols-1 lg:grid-cols-[1fr_380px] gap-6' : 'grid-cols-1 gap-0',
             )}
           >
