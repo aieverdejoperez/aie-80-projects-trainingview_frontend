@@ -50,6 +50,7 @@ export {
   sportColor,
   sportColorFromHex,
   sportGlyphForCode,
+  sportLabelForCode,
 } from './sport-presentation';
 
 // Secciones del selector de deporte (Resistencia · Agua · Fuerza y fitness · …). El

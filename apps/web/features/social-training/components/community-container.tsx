@@ -55,11 +55,26 @@ export function CommunityContainer() {
     groupsQuery.isPending ||
     eventsQuery.isPending ||
     gamificationQuery.isPending;
+  // «Lo social fallo» NO es «la pantalla fallo». El Figma lo separa en su cuarto estado
+  // vacio (5m): «Las reacciones y la clasificacion no han cargado. El resto de la
+  // actividad se ve con normalidad».
+  //
+  // Estaba escrito con `||`, asi que si UNA sola de las cuatro consultas fallaba se
+  // tumbaba el hub entero y las otras tres —que habian cargado bien— no se veian. Con
+  // `&&` el error ocupa la pantalla solo cuando no ha llegado NADA; si cargan tres de
+  // cuatro, se ven las tres y la que falta cae en su estado vacio.
   const isError =
-    challengesQuery.isError ||
-    groupsQuery.isError ||
-    eventsQuery.isError ||
+    challengesQuery.isError &&
+    groupsQuery.isError &&
+    eventsQuery.isError &&
     gamificationQuery.isError;
+
+  const reintentar = () => {
+    challengesQuery.refetch();
+    groupsQuery.refetch();
+    eventsQuery.refetch();
+    gamificationQuery.refetch();
+  };
 
   return (
     <CommunityView
@@ -72,6 +87,7 @@ export function CommunityContainer() {
       onJoinChallenge={(id) => joinChallenge.mutate(id)}
       onToggleGroup={(id, isMember) => (isMember ? leaveGroup.mutate(id) : joinGroup.mutate(id))}
       onRsvpEvent={(id) => rsvpEvent.mutate(id)}
+      onRetry={reintentar}
     />
   );
 }
