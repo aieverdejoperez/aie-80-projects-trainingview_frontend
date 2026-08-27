@@ -128,7 +128,13 @@ function WeekDayColumn({
         }}
         onDragOver={(e) => {
           e.preventDefault();
-          e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === 'move' ? 'move' : 'copy';
+          const types = Array.from(e.dataTransfer.types);
+          if (types.includes('text/plain')) {
+            e.dataTransfer.dropEffect =
+              e.dataTransfer.effectAllowed === 'copy' || e.dataTransfer.effectAllowed === 'copyMove'
+                ? 'copy'
+                : 'move';
+          }
         }}
         onDragEnter={(e) => {
           e.preventDefault();
