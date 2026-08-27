@@ -9,7 +9,8 @@ export function PwaSetup() {
         // Los dos manejadores estaban vacíos. Si el registro fallaba —fichero no servido,
         // ámbito equivocado, navegador con el almacenamiento bloqueado— la app se quedaba
         // sin PWA y sin notificaciones, y no había NADA en ningún sitio que lo dijera.
-        navigator.serviceWorker.register('/sw.js').then(
+        const isOffline = localStorage.getItem('tv_offline_mode') === 'true';
+        navigator.serviceWorker.register(`/sw.js?offline=${isOffline}`).then(
           () => {
             // El registro correcto no se anuncia: `noConsole` solo admite warn y error, y
             // un exito no es ninguna de las dos. Lo que hacia falta era enterarse del

@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 const FALLBACK_VERSION = process.env.NODE_ENV === 'development' ? 'dev' : Date.now().toString();
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const isOffline = searchParams.get('offline') === 'true';
   const version = process.env.RAILWAY_GIT_COMMIT_SHA || FALLBACK_VERSION;
   const isMswEnabled = process.env.NEXT_PUBLIC_MOCK_API === 'true';
 
@@ -22,7 +24,7 @@ self.addEventListener("activate", (event) => {
 		caches.keys().then((cacheNames) => {
 			return Promise.all(
 				cacheNames.map((cache) => {
-					if (cache !== CACHE_NAME && cache.startsWith("tv-pwa-cache-")) {
+					if (!isOffline || (cache !== CACHE_NAME && cache.startsWith("tv-pwa-cache-"))) {
 						return caches.delete(cache);
 					}
 				})
@@ -32,6 +34,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+	if (!isOffline) return;
 	const requestUrl = new URL(event.request.url);
 
 	// Excluir MSW y API

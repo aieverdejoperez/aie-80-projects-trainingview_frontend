@@ -28,6 +28,7 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
   const { isSubscribed, subscribe, loading: pushLoading } = usePushNotifications();
   const [isStandalone, setIsStandalone] = useState(false);
   const [pushSupported, setPushSupported] = useState(false);
+  const [offlineMode, setOfflineMode] = useState(false);
 
   // TV-142: notifica al backend para revocar el refresh-token. Es idempotente:
   // si la red falla o el token ya estaba revocado, igualmente continuamos con el
@@ -58,6 +59,7 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
   useEffect(() => {
     setIsStandalone(detectIsStandalone());
     setPushSupported('serviceWorker' in navigator && 'PushManager' in window);
+    setOfflineMode(localStorage.getItem('tv_offline_mode') === 'true');
   }, []);
 
   useEffect(() => {
@@ -182,6 +184,38 @@ export function AvatarMenu({ authUser, profile, anchor, onClose }: AvatarMenuPro
           onClick={() => go(ROUTES.app.settings.subscription())}
         />
         <MenuRow icon="help" label="Centro de ayuda" onClick={() => go(ROUTES.landing.support())} />
+        <MenuRow
+          icon="wifi"
+          label={
+            <div className="flex w-full items-center justify-between">
+              <span>Modo offline (Caché PWA)</span>
+              <div
+                className={cn(
+                  'h-5 w-8 rounded-full border-2 transition-colors relative',
+                  offlineMode ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary)]' : 'border-[color:var(--color-border)] bg-[color:var(--color-surface)]'
+                )}
+              >
+                <div className={cn('absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all', offlineMode ? 'left-4' : 'left-0.5 bg-[color:var(--color-border)]')} />
+              </div>
+            </div>
+          }
+          onClick={() => {
+            const newValue = !offlineMode;
+            setOfflineMode(newValue);
+            if (newValue) {
+              localStorage.setItem('tv_offline_mode', 'true');
+            } else {
+              localStorage.removeItem('tv_offline_mode');
+            }
+            if ('serviceWorker' in navigator) {
+              navigator.serviceWorker.register(`/sw.js?offline=${newValue}`).then(() => {
+                window.location.reload();
+              });
+            } else {
+              window.location.reload();
+            }
+          }}
+        />
         {isStandalone && pushSupported && (
           <MenuRow
             icon={isSubscribed ? 'check' : 'bell'}
