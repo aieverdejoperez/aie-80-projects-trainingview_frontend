@@ -172,7 +172,10 @@ export function HomeView(props: HomeViewProps) {
           ) : (
             <TarjetaVacia
               titulo="Temporada"
-              icono="seasons"
+              // `seasons` es CalendarRange y a 20px se confunde con el `calendar` de
+              // «Esta semana», que esta justo encima. La bandera dice mejor lo que es:
+              // una temporada es la carrera hacia una meta.
+              icono="flag"
               que="Tu año, organizado por bloques"
               como="Una temporada reparte la carga en fases hasta tu objetivo. Crea la tuya y aquí verás en qué fase estás y cuánto falta."
               accion="Crear temporada"
@@ -196,7 +199,7 @@ export function HomeView(props: HomeViewProps) {
         ) : (
           <TarjetaVacia
             titulo="Objetivos"
-            icono="flag"
+            icono="trophy"
             que="Lo que te has propuesto este mes"
             como="Ponte una meta de volumen o de constancia y aquí verás cuánto llevas de ella."
             accion="Añadir un objetivo"

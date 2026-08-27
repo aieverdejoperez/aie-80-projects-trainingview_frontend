@@ -82,7 +82,7 @@ export function WidgetVacio({
 
   return (
     <div
-      className={cn('flex flex-col items-center gap-3 px-2 py-6 text-center', className)}
+      className={cn('flex flex-col items-center gap-2.5 px-2 py-4 text-center', className)}
       data-component-id="CMP-HOME-WidgetVacio"
     >
       {/* Tesela suave, no lima maciza: esto es un estado de reposo, no una llamada a la
