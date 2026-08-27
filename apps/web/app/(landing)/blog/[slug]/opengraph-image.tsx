@@ -1,8 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { getPostBySlug } from '@/lib/data/mdx';
 
-export const runtime = 'edge';
-
 // Image metadata
 export const alt = 'Blog TrainingView';
 export const size = {
