@@ -83,6 +83,7 @@
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
+import { CabeceraPanel } from '@/shared/ui';
 import { AutoSkeleton, Button, Card, CardBody, Icon, SportTile, Text } from '@/shared/ui';
 import { cn } from '@/shared/utils/cn';
 import Link from 'next/link';
@@ -178,20 +179,34 @@ export function MyTeamView({
 
   return (
     <div data-page-id="PAGE-R015-MyTeam" data-figma-frame="R015" className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <Text as="h2" family="display" size="3xl" weight="semibold" tone="strong">
-            {teamName ?? t.title_default}
-          </Text>
-          {/* El recuento real sustituye a la frase de manual en cuanto hay equipo. */}
-          <Text as="p" size="sm" tone="muted">
-            {summary || t.subtitle}
-          </Text>
-        </div>
-        <Button eventId="planning.team.invite" size="sm" onClick={onInvite}>
-          {t.invite}
-        </Button>
-      </header>
+      {/* Los recuentos van como CIFRAS y no como una linea gris de 11 px: «2 atletas ·
+          3 en el cuerpo tecnico · 2 invitaciones pendientes» era texto que nadie lee. Y la
+          tesela lima con el icono `team` es lo que distingue este lado del de coaches sin
+          tener que leer nada — que era el problema de fondo de esta pantalla. */}
+      <CabeceraPanel
+        icono="team"
+        titulo={teamName ?? t.title_default}
+        direccion={t.panel_direction}
+        tono="primario"
+        cifras={[
+          { valor: athletes.length, rotulo: t.count_athlete, rotuloPlural: t.count_athlete_plural },
+          {
+            valor: assistants.length + staff.length,
+            rotulo: t.count_technical_label,
+            rotuloPlural: t.count_technical_label,
+          },
+          {
+            valor: pending.length,
+            rotulo: t.count_pending_label,
+            rotuloPlural: t.count_pending_label_plural,
+          },
+        ]}
+        accion={
+          <Button eventId="planning.team.invite" size="sm" onClick={onInvite}>
+            {t.invite}
+          </Button>
+        }
+      />
 
       {loading ? (
         <AutoSkeleton variant="list" items={4} />

@@ -185,6 +185,15 @@ export type PlanningDict = {
     summary_active: string;
     summary_pending: string;
     summary_past: string;
+    /** La direccion de la relacion, dicha EN PANTALLA: es lo que distingue este lado
+     *  del otro. Hasta ahora solo estaba escrito en un comentario de codigo. */
+    panel_direction: string;
+    count_active: string;
+    count_active_plural: string;
+    count_pending_label: string;
+    count_pending_label_plural: string;
+    count_past: string;
+    count_past_plural: string;
     summary_active_one: string;
     summary_pending_one: string;
     summary_past_one: string;
@@ -440,6 +449,13 @@ export type PlanningDict = {
     summary_athletes: string;
     summary_athletes_one: string;
     summary_technical: string;
+    /** La direccion de la relacion, dicha en pantalla. */
+    panel_direction: string;
+    count_athlete: string;
+    count_athlete_plural: string;
+    count_technical_label: string;
+    count_pending_label: string;
+    count_pending_label_plural: string;
     summary_pending: string;
     summary_pending_one: string;
     section_athletes: string;
@@ -1019,6 +1035,13 @@ const es: PlanningDict = {
     summary_active_one: '{count} activo',
     summary_pending_one: '{count} pendiente',
     summary_past_one: '{count} anterior',
+    panel_direction: 'Quién te entrena a ti, y qué ve de ti.',
+    count_active: 'activo',
+    count_active_plural: 'activos',
+    count_pending_label: 'pendiente',
+    count_pending_label_plural: 'pendientes',
+    count_past: 'anterior',
+    count_past_plural: 'anteriores',
     section_requests: 'Pendiente de mí',
     section_active: 'Coaches activos',
     section_invited: 'Invitaciones enviadas',
@@ -1217,6 +1240,12 @@ const es: PlanningDict = {
     summary_technical: '{count} en el cuerpo técnico',
     summary_pending: '{count} invitaciones pendientes',
     summary_pending_one: '{count} invitación pendiente',
+    panel_direction: 'A quién entrenas tú.',
+    count_athlete: 'atleta',
+    count_athlete_plural: 'atletas',
+    count_technical_label: 'en el cuerpo técnico',
+    count_pending_label: 'invitación pendiente',
+    count_pending_label_plural: 'invitaciones pendientes',
     section_athletes: 'Atletas',
     section_assistants: 'Coaches asistentes',
     section_staff: 'Staff',
