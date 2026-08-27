@@ -1,6 +1,8 @@
 'use client';
 
-import { Button, Card, CardBody, Icon, Text } from '@/shared/ui';
+import type { IconName } from '@/components/ui/icon';
+import { ROUTES } from '@/lib/routes/gen';
+import { Button, Card, CardBody, Icon, Text, WidgetVacio } from '@/shared/ui';
 import type { TrainingChallenge } from '../challenges/api/contracts/challenges.contract';
 import type { TrainingEvent } from '../events/api/contracts/events.contract';
 import type { GamificationSummaryResponse } from '../gamification/api/contracts/gamification.contract';
@@ -18,6 +20,8 @@ interface CommunityViewProps {
   onJoinChallenge: (id: string) => void;
   onToggleGroup: (id: string, isMember: boolean) => void;
   onRsvpEvent: (id: string) => void;
+  /** Reintenta la carga tras una averia. Antes el error no tenia salida ninguna. */
+  onRetry: () => void;
 }
 
 export function CommunityView({
@@ -30,15 +34,24 @@ export function CommunityView({
   onJoinChallenge,
   onToggleGroup,
   onRsvpEvent,
+  onRetry,
 }: CommunityViewProps) {
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <Text as="h2" size="2xl" weight="semibold" tone="strong" className="tracking-tight">
-          Mi Tribu
+        <Text
+          as="h1"
+          size="2xl"
+          weight="bold"
+          tone="strong"
+          family="display"
+          className="tracking-tight"
+        >
+          Social
         </Text>
         <Text as="p" size="sm" tone="muted">
-          Retos, grupos y leaderboards de tu comunidad.
+          Retos, grupos y quedadas. Competir es opcional: puedes salir de un reto cuando quieras y
+          tu plan de entrenamiento no cambia.
         </Text>
       </header>
 
@@ -48,16 +61,22 @@ export function CommunityView({
           <div className="h-32 animate-pulse rounded-xl bg-[color:var(--color-surface-muted)]" />
         </div>
       ) : error ? (
-        <Text as="p" tone="muted">
-          No se pudieron cargar los datos de la comunidad.
-        </Text>
+        <div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
+          <WidgetVacio
+            icono="alert-triangle"
+            titulo="Esto no ha cargado"
+            instruccion="No hemos podido traer los retos, los grupos ni las quedadas. No se ha perdido nada: vuelve a intentarlo."
+            accion="Reintentar"
+            onClick={onRetry}
+          />
+        </div>
       ) : (
         <>
           {/* SECCIÓN: GAMIFICACIÓN Y PERFIL */}
-          {gamification && (
+          {gamification && gamification.badges.length > 0 && (
             <section className="flex flex-col gap-4">
               <Text as="h3" size="lg" weight="semibold" tone="strong">
-                Mi Progreso Nivel {gamification.level}
+                Tu progreso · nivel {gamification.level}
               </Text>
               <div className="flex gap-4 overflow-x-auto pb-4 snap-x">
                 {gamification.badges.map((badge) => (
@@ -65,11 +84,7 @@ export function CommunityView({
                     key={badge.id}
                     className="snap-start shrink-0 flex flex-col items-center gap-2"
                   >
-                    <BadgeIcon
-                      iconName="star"
-                      level={((gamification.level % 5) + 1) as 1 | 2 | 3 | 4 | 5}
-                      size="md"
-                    />
+                    <BadgeIcon iconUrl={badge.iconUrl} nombre={badge.name} size="md" />
                     <Text as="span" size="xs" weight="medium" tone="strong">
                       {badge.name}
                     </Text>
@@ -80,10 +95,19 @@ export function CommunityView({
           )}
 
           {/* SECCIÓN: RETOS */}
-          {challenges.length > 0 && (
+          {challenges.length === 0 ? (
+            <SeccionVacia
+              icono="trophy"
+              rotulo="Retos activos"
+              titulo="No hay ningun reto en marcha"
+              instruccion="Un reto es una meta medible con fecha de fin: kilometros en un mes, desnivel acumulado, dias seguidos. Cuando haya alguno abierto aparecera aqui."
+              accion="Ver todos los retos"
+              href={ROUTES.app.socialTraining.challenges()}
+            />
+          ) : (
             <section>
               <Text as="h3" size="lg" weight="semibold" tone="strong" className="mb-4">
-                Retos Activos
+                Retos activos
               </Text>
               {challenges.map((challenge) => {
                 const end = new Date(challenge.endAtUtc);
@@ -92,17 +116,18 @@ export function CommunityView({
                   0,
                   Math.ceil((end.getTime() - now.getTime()) / (1000 * 3600 * 24)),
                 );
-                const progressPct =
-                  challenge.joined && challenge.progress
-                    ? Math.min(100, Math.round((challenge.progress / challenge.goal) * 100))
-                    : 0;
-
                 return (
                   <ChallengeHeroCard
                     key={challenge.id}
                     title={challenge.name}
-                    description={`Completa ${challenge.goal} ${challenge.unit} para ganar la insignia.`}
-                    progressPercentage={progressPct}
+                    metric={challenge.metric}
+                    goal={challenge.goal}
+                    // `progress` viaja como `null` cuando el reto no lo informa. Antes se
+                    // convertia en 0 con `challenge.joined && challenge.progress`, que
+                    // ademas mentia dos veces: «0 %» no es «no se sabe», y un reto al que
+                    // NO estas unido puede tener avance igualmente.
+                    progress={challenge.progress ?? null}
+                    unit={challenge.unit}
                     daysLeft={daysLeft}
                     participantsCount={challenge.participantCount}
                     joined={challenge.joined}
@@ -114,10 +139,19 @@ export function CommunityView({
           )}
 
           {/* SECCIÓN: GRUPOS */}
-          {groups.length > 0 && (
+          {groups.length === 0 ? (
+            <SeccionVacia
+              icono="group"
+              rotulo="Grupos"
+              titulo="Todavia no estas en ningun grupo"
+              instruccion="Un grupo es gente que entrena parecido a ti: se comparten salidas, rutas y quedadas. Es la via mas rapida para que tu muro deje de estar en silencio."
+              accion="Buscar grupos"
+              href={ROUTES.app.socialTraining.groups()}
+            />
+          ) : (
             <section className="flex flex-col gap-4">
               <Text as="h3" size="lg" weight="semibold" tone="strong">
-                Grupos y Locker Rooms
+                Grupos
               </Text>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {groups.map((group) => (
@@ -168,10 +202,19 @@ export function CommunityView({
           )}
 
           {/* SECCIÓN: EVENTOS */}
-          {events.length > 0 && (
+          {events.length === 0 ? (
+            <SeccionVacia
+              icono="calendar"
+              rotulo="Quedadas"
+              instruccion="Cuando alguien organice una salida, una carrera o un entreno en grupo, lo veras aqui con su fecha y quien se ha apuntado."
+              titulo="No hay ninguna quedada prevista"
+              accion="Ver quedadas"
+              href={ROUTES.app.socialTraining.events()}
+            />
+          ) : (
             <section className="flex flex-col gap-4">
               <Text as="h3" size="lg" weight="semibold" tone="strong">
-                Próximos Eventos
+                Próximas quedadas
               </Text>
               <div className="flex flex-col gap-3">
                 {events.map((event) => (
@@ -204,5 +247,44 @@ export function CommunityView({
         </>
       )}
     </div>
+  );
+}
+
+// ── Seccion vacia ────────────────────────────────────────────────────────────
+//
+// El rotulo se MANTIENE aunque no haya nada dentro: es lo que hace que alguien que entra
+// el primer dia se entere de que existen retos, grupos y quedadas. Antes las tres
+// secciones se evaporaban y la pagina quedaba en blanco.
+
+function SeccionVacia({
+  icono,
+  rotulo,
+  titulo,
+  instruccion,
+  accion,
+  href,
+}: {
+  icono: IconName;
+  rotulo: string;
+  titulo: string;
+  instruccion: string;
+  accion: string;
+  href: string;
+}) {
+  return (
+    <section className="flex flex-col gap-4">
+      <Text as="h3" size="lg" weight="semibold" tone="strong">
+        {rotulo}
+      </Text>
+      <div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
+        <WidgetVacio
+          icono={icono}
+          titulo={titulo}
+          instruccion={instruccion}
+          accion={accion}
+          href={href}
+        />
+      </div>
+    </section>
   );
 }

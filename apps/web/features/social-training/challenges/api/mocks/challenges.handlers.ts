@@ -3,7 +3,7 @@
 // ⚠️ FRONTEND-FIRST · GAP BACKEND ⚠️ El AppApi NO expone hoy estos endpoints.
 // Estos handlers son la spec ejecutable que permite desarrollar la pantalla de
 // retos sin backend. Contrato: challenges/api/contracts/challenges.contract.ts.
-//   GET  social-training/challenges            → { challenges }
+//   GET  social-training/challenges            → { items, totalCount, hasMore }
 //   POST social-training/challenges/{id}/join  → { challenge } (joined=true, progress=0)
 
 import { getApiBaseUrl } from '@/lib/api/base-url';
@@ -12,7 +12,7 @@ import challengesFx from './fixtures/challenges.json';
 
 const API = getApiBaseUrl();
 
-type ChallengeFixture = (typeof challengesFx.challenges)[number];
+type ChallengeFixture = (typeof challengesFx.items)[number];
 
 export const challengesHandlers = [
   // GET social-training/challenges → { items, totalCount, hasMore }
@@ -21,18 +21,18 @@ export const challengesHandlers = [
     const limit = Number.parseInt(url.searchParams.get('limit') || '100', 10);
     const offset = Number.parseInt(url.searchParams.get('offset') || '0', 10);
 
-    const items = challengesFx.challenges.slice(offset, offset + limit);
+    const items = challengesFx.items.slice(offset, offset + limit);
     return HttpResponse.json({
       items,
-      totalCount: challengesFx.challenges.length,
-      hasMore: offset + limit < challengesFx.challenges.length,
+      totalCount: challengesFx.items.length,
+      hasMore: offset + limit < challengesFx.items.length,
     });
   }),
 
   // POST social-training/challenges/:challengeId/join → { challenge }
   http.post(`${API}/social-training/challenges/:challengeId/join`, ({ params }) => {
     const id = String(params.challengeId);
-    const found = challengesFx.challenges.find((c) => c.id === id) as ChallengeFixture | undefined;
+    const found = challengesFx.items.find((c) => c.id === id) as ChallengeFixture | undefined;
     const base: ChallengeFixture =
       found ??
       ({

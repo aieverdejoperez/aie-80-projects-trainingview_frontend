@@ -86,14 +86,7 @@ export function ProgrammingSidebar({
   }, []);
 
   return (
-    <div
-      className="flex flex-col gap-4 w-full"
-      style={{
-        height: 'calc(100dvh - 11rem)',
-        position: 'sticky',
-        top: '1.5rem',
-      }}
-    >
+    <div className="flex flex-col gap-4 w-full h-full">
       {!openedSessionId && !showResumen && (
         <div className="flex w-full rounded-lg bg-[color:var(--color-surface-muted)] p-1 text-xs font-bold text-[color:var(--color-text-soft)]">
           <button

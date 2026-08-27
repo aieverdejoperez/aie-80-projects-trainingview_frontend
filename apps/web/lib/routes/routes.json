@@ -123,6 +123,11 @@
     "landing.contact": "/contact",
     "landing.support": "/support",
     "landing.blog": "/blog",
+    "landing.blog.bySlug": "/blog/[slug]",
+    "landing.blog.category": "/blog/category",
+    "landing.blog.category.bySlug": "/blog/category/[categorySlug]",
+    "landing.blog.author": "/blog/author",
+    "landing.blog.author.bySlug": "/blog/author/[authorSlug]",
     "landing.cases": "/cases",
     "landing.press": "/press",
     "landing.careers": "/careers",
@@ -967,6 +972,31 @@
     {
       "key": "landing.blog",
       "path": "/blog",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.blog.bySlug",
+      "path": "/blog/[slug]",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.blog.category",
+      "path": "/blog/category",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.blog.category.bySlug",
+      "path": "/blog/category/[categorySlug]",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.blog.author",
+      "path": "/blog/author",
+      "kind": "marketing"
+    },
+    {
+      "key": "landing.blog.author.bySlug",
+      "path": "/blog/author/[authorSlug]",
       "kind": "marketing"
     },
     {

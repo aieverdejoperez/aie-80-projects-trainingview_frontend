@@ -5,3 +5,8 @@ export type { TabBarProps, TabItem } from './tab-bar';
 export { KpiStrip } from './kpi-strip';
 export type { KpiStripProps, KpiItem } from './kpi-strip';
 
+export { WidgetVacio } from './widget-vacio';
+export type { WidgetVacioProps } from './widget-vacio';
+
+export { CabeceraPanel } from './cabecera-panel';
+export type { CabeceraPanelProps, CifraPanel } from './cabecera-panel';

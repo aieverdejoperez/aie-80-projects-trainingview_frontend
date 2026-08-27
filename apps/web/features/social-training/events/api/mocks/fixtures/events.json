@@ -1,5 +1,5 @@
 {
-  "events": [
+  "items": [
     {
       "id": "evt-marato-bcn",
       "name": "Marató Barcelona 2026",
@@ -49,5 +49,7 @@
       "attending": false,
       "type": "group_session"
     }
-  ]
+  ],
+  "totalCount": 5,
+  "hasMore": false
 }

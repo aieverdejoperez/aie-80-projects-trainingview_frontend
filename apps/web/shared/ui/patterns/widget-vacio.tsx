@@ -2,11 +2,18 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Icon, type IconName } from '@/components/ui/icon';
-import { cn } from '@/lib/utils/cn';
-import type { EventId } from '@/shared/analytics/events';
-import { Button, Text } from '@/shared/ui';
+import type { EventId } from '@/shared/analytics';
+import { cn } from '@/shared/utils/cn';
+import { Button } from '../primitives/button';
+import { Text } from '../primitives/text';
 
-// Estado vacío de un widget del home.
+// Estado vacío de una tarjeta — el mismo en el home y en social.
+//
+// Vive en `shared/ui/patterns/` y no dentro de una feature porque lo usan DOS: el panel
+// de inicio y el muro. El guard B1 prohíbe que una feature importe de otra, así que la
+// alternativa era escribirlo dos veces — y dos copias del mismo vacío se separan a la
+// primera corrección. El Figma lo confirma: los cuatro estados vacíos de social (5m)
+// tienen exactamente esta anatomía.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 // EL PROBLEMA QUE RESUELVE, MEDIDO EN EL CÓDIGO
@@ -48,11 +55,20 @@ export interface WidgetVacioProps {
   titulo: string;
   /** Qué tiene que hacer el usuario para que se llene. Instrucción, no lamento. */
   instruccion: string;
-  /** Rótulo del único botón. Si no hay acción posible, se omite. */
+  /** Rótulo del botón principal. Si no hay acción posible, se omite. */
   accion?: string;
   href?: string;
   onClick?: () => void;
   eventId?: EventId;
+  /**
+   * Segunda acción, de contorno. El Figma de los estados vacíos de social (5m) la usa en
+   * dos de sus cuatro tarjetas: «Compartir actividad + Invitar a rodar» y «Cambiar
+   * visibilidad + Saber más». Es opcional a propósito: dos botones solo cuando de verdad
+   * hay dos caminos, nunca para rellenar.
+   */
+  accionSecundaria?: string;
+  hrefSecundario?: string;
+  onClickSecundario?: () => void;
   /** Contenido extra opcional (una lista de dos pistas, por ejemplo). Se usa poco. */
   children?: ReactNode;
   className?: string;
@@ -65,6 +81,9 @@ export function WidgetVacio({
   accion,
   href,
   onClick,
+  accionSecundaria,
+  hrefSecundario,
+  onClickSecundario,
   eventId = 'home.widget.action',
   children,
   className,
@@ -77,6 +96,14 @@ export function WidgetVacio({
     <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-[color:var(--color-on-primary)] transition-opacity duration-150 ease-out hover:opacity-90">
       {accion}
       <Icon name="chevron" size={12} />
+    </span>
+  ) : null;
+
+  // La secundaria va de contorno: en el Figma la principal es la que resuelve el vacío y
+  // la segunda es una salida alternativa, nunca dos llamadas compitiendo por la atención.
+  const botonSecundario = accionSecundaria ? (
+    <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] px-3.5 py-2 text-xs font-semibold text-[color:var(--color-text-strong)] transition-colors duration-150 ease-out hover:bg-[color:var(--color-surface-inset)]">
+      {accionSecundaria}
     </span>
   ) : null;
 
@@ -105,16 +132,30 @@ export function WidgetVacio({
 
       {children}
 
-      {boton &&
-        (href ? (
-          <Link href={href} data-event-id={eventId}>
-            {boton}
-          </Link>
-        ) : (
-          <Button variant="link" size="sm" eventId={eventId} onClick={onClick}>
-            {boton}
-          </Button>
-        ))}
+      {(boton || botonSecundario) && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {boton &&
+            (href ? (
+              <Link href={href} data-event-id={eventId}>
+                {boton}
+              </Link>
+            ) : (
+              <Button variant="link" size="sm" eventId={eventId} onClick={onClick}>
+                {boton}
+              </Button>
+            ))}
+          {botonSecundario &&
+            (hrefSecundario ? (
+              <Link href={hrefSecundario} data-event-id={eventId}>
+                {botonSecundario}
+              </Link>
+            ) : (
+              <Button variant="link" size="sm" eventId={eventId} onClick={onClickSecundario}>
+                {botonSecundario}
+              </Button>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

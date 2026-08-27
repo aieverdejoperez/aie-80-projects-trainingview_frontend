@@ -271,6 +271,39 @@ export function useProgrammingBoardActions({
       const sportDisciplineId =
         match?.id || disciplines[0]?.id || '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01';
 
+      const tempEventId = crypto.randomUUID();
+      const newEvent = {
+        eventId: tempEventId,
+        sessionId: tempEventId,
+        title: foundName || 'Nueva sesión',
+        date: dateISO,
+        startAtUtc: `${dateISO}T09:00:00Z`,
+        durationMin: Math.max(1, Math.round(foundDuration)),
+        sportDisciplineId,
+        sport: match?.code || foundSport || 'running',
+        scheduled: true,
+        status: 'planned',
+      } as unknown as ProgrammingEvent;
+
+      queryClient.setQueriesData(
+        {
+          predicate: (query) => {
+            const key = query.queryKey;
+            return (
+              key.length === 3 &&
+              key[0] === 'planning' &&
+              key[1] === 'programming' &&
+              typeof key[2] === 'object' &&
+              key[2] !== null
+            );
+          },
+        },
+        (old: unknown) => {
+          if (!Array.isArray(old)) return old;
+          return [...old, newEvent];
+        },
+      );
+
       createActivityMutation.mutate(
         {
           startAtUtc: `${dateISO}T09:00:00Z`,
@@ -286,6 +319,8 @@ export function useProgrammingBoardActions({
         },
         {
           onError: (err: unknown) => {
+            // Revert optimistic update
+            queryClient.invalidateQueries({ queryKey: ['planning', 'programming'] });
             console.error('ProgrammingContainer: createActivity error', err);
             fetch('/api/telemetry', {
               method: 'POST',

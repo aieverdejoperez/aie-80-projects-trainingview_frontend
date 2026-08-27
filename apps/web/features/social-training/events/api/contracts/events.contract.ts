@@ -22,6 +22,15 @@ import { apiClient } from '@/lib/api/client';
 import fixture from '../mocks/fixtures/events.json';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
+// EL BACKEND MANDA `null` Y `.optional()` LO RECHAZA.
+//
+// `Program.cs:72-75` configura camelCase pero no `DefaultIgnoreCondition = WhenWritingNull`,
+// asi que System.Text.Json escribe los nulls en la respuesta. En Zod `.optional()` acepta
+// que la clave FALTE, no que valga `null`: son cosas distintas y aqui se notaba.
+//
+// Por eso los campos que el backend puede dejar vacios van con `.nullish()`, que es
+// `.nullable().optional()`. Cuando el backend deje de mandar nulls esto sigue valiendo; al
+// reves no. La cura de verdad es esa linea del backend; esto es el cinturon.
 export const EventSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming', 'triathlon']);
 export type EventSport = z.infer<typeof EventSportSchema>;
 
@@ -35,7 +44,7 @@ export const TrainingEventSchema = z
     name: z.string().min(1),
     sport: EventSportSchema,
     startAtUtc: z.string().datetime({ offset: true }),
-    location: z.string().optional(),
+    location: z.string().nullish(),
     attendeeCount: z.number().int().min(0),
     attending: z.boolean(),
     type: EventTypeSchema,
@@ -66,7 +75,7 @@ export async function getTrainingEvents(
     // Fallback al fixture. El fixture crudo NO es la respuesta: el handler MSW la
     // construye envolviendo el array. Devolverlo tal cual dejaba `items` en undefined
     // y la pantalla vacia sin un solo error en consola.
-    const items = fixture.events as TrainingEventsResponse['items'];
+    const items = fixture.items as TrainingEventsResponse['items'];
     return { items, totalCount: items.length, hasMore: false };
   }
 }
@@ -86,7 +95,7 @@ export async function rsvpTrainingEvent(eventId: string): Promise<EventRsvpRespo
     return EventRsvpResponseSchema.parse(response);
   } catch (error) {
     // Fallback al fixture: se devuelve el evento pedido con la asistencia marcada.
-    const base = fixture.events.find((e) => e.id === eventId) ?? fixture.events[0];
+    const base = fixture.items.find((e) => e.id === eventId) ?? fixture.items[0];
     return { event: { ...base, attending: true } } as EventRsvpResponse;
   }
 }

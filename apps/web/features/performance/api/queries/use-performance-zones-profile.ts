@@ -1,3 +1,4 @@
+import type { SportCode } from '@/shared/sports-catalog';
 import { useQuery } from '@tanstack/react-query';
 import { getPerformanceZonesProfile } from '../contracts/physiological-profile.contract';
 import type { AthleteZonesProfile } from '../contracts/physiological-profile.contract';

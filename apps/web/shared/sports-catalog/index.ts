@@ -20,6 +20,8 @@ export {
   getSports,
 } from './sports.contract';
 export type { Sport, SportsResponse } from './sports.contract';
+export { SportCodeSchema } from './sports.contract';
+export type { SportCode } from './sports.contract';
 
 export {
   SportDisciplineSchema,
@@ -50,6 +52,7 @@ export {
   sportColor,
   sportColorFromHex,
   sportGlyphForCode,
+  sportLabelForCode,
 } from './sport-presentation';
 
 // Secciones del selector de deporte (Resistencia · Agua · Fuerza y fitness · …). El
