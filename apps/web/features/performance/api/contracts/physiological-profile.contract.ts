@@ -1,6 +1,13 @@
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
-import { SportCodeSchema } from '@/features/onboarding/api/contracts';
+
+export const SportCodeSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[a-z0-9-]+$/, {
+    message: 'Formato de code inválido (slugify: a-z, 0-9, guiones)',
+  });
 
 export const MilestoneMethodSchema = z.enum([
   'measured',

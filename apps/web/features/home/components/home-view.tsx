@@ -990,9 +990,9 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
         eventId="home.widget.action"
       />
       <div className="flex items-center gap-4">
-        <LegendDot color="#8ca61a" label="Neuromuscular" />
-        <LegendDot color="#d97706" label="Cardiovascular" />
-        <LegendDot color="#3b82f6" label="Metabólico" />
+        <LegendDot color="var(--color-lime-500)" label="Neuromuscular" />
+        <LegendDot color="var(--color-amber-600)" label="Cardiovascular" />
+        <LegendDot color="var(--color-blue-500)" label="Metabólico" />
       </div>
       <div className="mt-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] px-4 py-3">
         <TridimensionalLoadChart
@@ -1964,7 +1964,7 @@ function TridimensionalLoadChart({
       <polyline
         points={map(neuromuscular)}
         fill="none"
-        stroke="#8ca61a"
+        stroke="var(--color-lime-500)"
         strokeWidth="2"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
@@ -1973,7 +1973,7 @@ function TridimensionalLoadChart({
       <polyline
         points={map(cardiovascular)}
         fill="none"
-        stroke="#d97706"
+        stroke="var(--color-amber-600)"
         strokeWidth="2"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
@@ -1982,7 +1982,7 @@ function TridimensionalLoadChart({
       <polyline
         points={map(metabolic)}
         fill="none"
-        stroke="#3b82f6"
+        stroke="var(--color-blue-500)"
         strokeWidth="2"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"

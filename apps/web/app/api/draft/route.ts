@@ -1,7 +1,8 @@
+import { getPostBySlug } from '@/lib/data/mdx';
+import { ROUTES } from '@/lib/routes/gen';
 import { draftMode } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { NextResponse } from 'next/server';
-import { getPostBySlug } from '@/lib/data/mdx';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -30,5 +31,5 @@ export async function GET(request: Request) {
   draft.enable();
 
   // Redirect to the path from the fetched post
-  redirect(`/blog/${post.slug}`);
+  redirect(`${ROUTES.landing.blog()}/${post.slug}`);
 }

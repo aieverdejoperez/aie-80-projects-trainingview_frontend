@@ -1,15 +1,15 @@
 import { ArticleCover } from '@/components/marketing/article-cover';
 import { ArticleShare } from '@/components/marketing/article-share';
+import { mdxComponents } from '@/components/mdx/mdx-components';
+import { BlogSchema } from '@/components/seo/BlogSchema';
 import { Icon } from '@/components/ui/icon';
+import { getAllPosts, getPostBySlug } from '@/lib/data/mdx';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
-import { getAllPosts, getPostBySlug } from '@/lib/data/mdx';
-import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
-import { BlogSchema } from '@/components/seo/BlogSchema';
-import { mdxComponents } from '@/components/mdx/mdx-components';
-import remarkGfm from 'remark-gfm';
+import { notFound } from 'next/navigation';
 import rehypePrettyCode from 'rehype-pretty-code';
+import remarkGfm from 'remark-gfm';
 
 export async function generateStaticParams() {
   const posts = await getAllPosts();
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       type: 'article',
       publishedTime: post.date,
       authors: [post.author],
-      url: `/blog/${post.slug}`,
+      url: `${ROUTES.landing.blog()}/${post.slug}`,
       images: post.coverSrc ? [{ url: post.coverSrc }] : [],
     },
     twitter: {
@@ -40,8 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       images: post.coverSrc ? [post.coverSrc] : [],
     },
     alternates: {
-      canonical: `/blog/${post.slug}`,
-    }
+      canonical: `${ROUTES.landing.blog()}/${post.slug}`,
+    },
   };
 }
 

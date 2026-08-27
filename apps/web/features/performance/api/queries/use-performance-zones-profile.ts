@@ -1,9 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { getPerformanceZonesProfile } from '../contracts/physiological-profile.contract';
 import type { AthleteZonesProfile } from '../contracts/physiological-profile.contract';
-import type { SportCode } from '@/features/onboarding/api/contracts';
 
-export function usePerformanceZonesProfileQuery(athleteId: string, sportId: SportCode) {
+export function usePerformanceZonesProfileQuery(athleteId: string, sportId: string) {
   return useQuery<AthleteZonesProfile>({
     queryKey: ['performance', 'zones-profile', athleteId, sportId],
     queryFn: () => getPerformanceZonesProfile(athleteId, sportId),

@@ -1,5 +1,5 @@
 import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from '@/lib/i18n/locales';
-import { withLocale } from '@/lib/routes/gen';
+import { ROUTES, withLocale } from '@/lib/routes/gen';
 import { SITEMAP_ENTRIES } from '@/lib/routes/sitemap.gen';
 import type { MetadataRoute } from 'next';
 
@@ -23,8 +23,8 @@ function absUrl(path: string, locale: Locale): string {
   return `${BASE}${withLocale(path, locale)}`;
 }
 
-import { getAllPosts } from '@/lib/data/mdx';
 import { BLOG_CATEGORIES } from '@/lib/data/blog';
+import { getAllPosts } from '@/lib/data/mdx';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
@@ -46,9 +46,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   const posts = await getAllPosts();
-  
+
   const mdxPostEntries: MetadataRoute.Sitemap = posts.map((post) => {
-    const path = `/blog/${post.slug}`;
+    const path = `${ROUTES.landing.blog()}/${post.slug}`;
     const languages: Record<string, string> = {};
     for (const locale of SUPPORTED_LOCALES) {
       languages[locale] = absUrl(path, locale);
@@ -66,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categoryEntries: MetadataRoute.Sitemap = BLOG_CATEGORIES.filter((c) => c.id !== 'all').map(
     (category) => {
-      const path = `/blog/category/${category.id}`;
+      const path = `${ROUTES.landing.blog()}/category/${category.id}`;
       const languages: Record<string, string> = {};
       for (const locale of SUPPORTED_LOCALES) {
         languages[locale] = absUrl(path, locale);
@@ -80,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.7,
         alternates: { languages },
       };
-    }
+    },
   );
 
   return [...staticEntries, ...mdxPostEntries, ...categoryEntries];
