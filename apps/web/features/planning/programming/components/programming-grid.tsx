@@ -130,7 +130,10 @@ function WeekDayColumn({
           e.preventDefault();
           e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed === 'move' ? 'move' : 'copy';
         }}
-        onDragEnter={() => setIsDragOver(true)}
+        onDragEnter={(e) => {
+          e.preventDefault();
+          setIsDragOver(true);
+        }}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) {
             setIsDragOver(false);
