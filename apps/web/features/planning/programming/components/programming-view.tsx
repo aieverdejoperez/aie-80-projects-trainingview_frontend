@@ -192,7 +192,12 @@ export function ProgrammingView(props: ProgrammingViewProps) {
             </div>
 
             {/* Sidebar column */}
-            <div className={cn('h-full', showSidebar ? 'block' : 'hidden')}>
+            <div
+              className={cn(
+                'sticky top-6 self-start h-[calc(100dvh-11rem)]',
+                showSidebar ? 'block' : 'hidden',
+              )}
+            >
               <ProgrammingSidebar
                 dayDetail={dayDetail}
                 dayLoading={dayLoading}

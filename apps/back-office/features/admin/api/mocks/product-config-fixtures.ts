@@ -1,4 +1,4 @@
-﻿// Mock fixtures · Themes admin + i18n entries.
+// Mock fixtures · Themes admin + i18n entries.
 
 import type {
   I18nResponse,

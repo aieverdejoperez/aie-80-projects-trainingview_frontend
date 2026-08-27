@@ -168,7 +168,7 @@ export const MOCK_SIKU_TURN_DETAILS: SikuAdminTurnDetail[] = [
     tool_calls: [{ name: 'daily.recommend', ts: isoAt(0, 7) }],
     kb_version: 'kb-2026-07-05',
     prompt_hash: 'ph_daily_51bb02',
-    context_bucket: 'daily|tsb-negative',
+    context_bucket: 'daily|readiness-negative',
     feedback: [
       {
         kind: 'accepted',
@@ -269,7 +269,7 @@ export const MOCK_SIKU_TURN_DETAILS: SikuAdminTurnDetail[] = [
     tool_calls: [{ name: 'monitoring.get_load_metrics', ts: isoAt(3, 20) }],
     kb_version: 'kb-2026-07-05',
     prompt_hash: 'ph_mon_11aa22',
-    context_bucket: 'monitoring|tsb-query',
+    context_bucket: 'monitoring|readiness-query',
     feedback: [],
   },
 ];
@@ -356,10 +356,10 @@ export const MOCK_SIKU_PATTERNS: SikuAdminPattern[] = [
     notation_preview: 'C: 300 variado · S1: 6x50 Tec PB · S2: 4x100 Prog',
   },
   {
-    pattern_key: 'daily|tsb-negative|kb-2026-07-01',
+    pattern_key: 'daily|readiness-negative|kb-2026-07-01',
     sport: 'swimming',
     request_kind: 'daily',
-    context_bucket: 'daily|tsb-negative',
+    context_bucket: 'daily|readiness-negative',
     status: 'retired',
     distinct_accepting_users: 6,
     hit_count: 41,

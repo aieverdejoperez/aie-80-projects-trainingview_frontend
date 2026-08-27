@@ -188,7 +188,7 @@ export const MOCK_EXERCISES: Exercise[] = [
   {
     id: EX_FTP_TEST,
     sportId: SPORT_CYCLING,
-    name: 'FTP Test',
+    name: 'aerobic_power Test',
     requiredFactorIds: [FACTOR_POWER],
   },
   {
@@ -528,7 +528,7 @@ export const MOCK_FAQS = [
     category: 'siku-ai',
     question: '¿Qué es SIKU AI y cómo ayuda a mi entrenamiento?',
     answer:
-      'SIKU AI es nuestro asistente de inteligencia artificial especializado en ciencias del deporte y periodización del entrenamiento. Analiza tu historial de carga, fatiga acumulada (ATL), estado de forma (CTL) y equilibrio (TSB) para recomendarte ajustes en tus sesiones diarias o estructurar bloques completos de entrenamiento.',
+      'SIKU AI es nuestro asistente de inteligencia artificial especializado en ciencias del deporte y periodización del entrenamiento. Analiza tu historial de carga, fatiga acumulada (readiness), estado de forma (readiness) y equilibrio (readiness) para recomendarte ajustes en tus sesiones diarias o estructurar bloques completos de entrenamiento.',
     locale: 'es',
     sortOrder: 7,
     isActive: true,

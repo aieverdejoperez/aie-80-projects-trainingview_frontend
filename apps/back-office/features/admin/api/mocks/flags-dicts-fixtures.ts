@@ -365,7 +365,7 @@ const METRICS = [
   'Distance',
   'Elevation',
   'VO2max',
-  'TSS',
+  'readiness',
 ];
 const INTENSITY_ZONES = [
   'Z1 Recovery',
@@ -375,7 +375,13 @@ const INTENSITY_ZONES = [
   'Z5 VO2max',
   'Z6 Anaerobic',
 ];
-const TEST_PROTOCOLS = ['FTP 20-min', 'Cooper test', 'Bruce protocol', 'YoYo IR1', 'RAMP test'];
+const TEST_PROTOCOLS = [
+  'aerobic_power 20-min',
+  'Cooper test',
+  'Bruce protocol',
+  'YoYo IR1',
+  'RAMP test',
+];
 const CHIPS = [
   'Sin equipamiento',
   'En casa',

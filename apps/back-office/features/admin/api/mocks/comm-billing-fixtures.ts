@@ -75,14 +75,14 @@ export const MOCK_NOTIFICATIONS_ADMIN: NotificationsAdmin = {
           channel: 'email',
           locale: 'es',
           subject: '📊 Tu resumen semanal SIKU',
-          body: 'Hola {{user.first_name}},\n\nEsta semana completaste {{metrics.sessions_count}} sesiones (TSS total {{metrics.tss_total}}).\n\nSIKU detecta: {{siku.insights}}',
+          body: 'Hola {{user.first_name}},\n\nEsta semana completaste {{metrics.sessions_count}} sesiones (readiness total {{metrics.tss_total}}).\n\nSIKU detecta: {{siku.insights}}',
           abVariantId: 'sum-A',
         },
         {
           channel: 'email',
           locale: 'es',
           subject: 'Tu progreso esta semana ({{metrics.sessions_count}} sesiones)',
-          body: '{{user.first_name}}, tu semana en cifras:\n• Sesiones: {{metrics.sessions_count}}\n• Carga total (TSS): {{metrics.tss_total}}\n\nQué dice SIKU: {{siku.insights}}',
+          body: '{{user.first_name}}, tu semana en cifras:\n• Sesiones: {{metrics.sessions_count}}\n• Carga total (readiness): {{metrics.tss_total}}\n\nQué dice SIKU: {{siku.insights}}',
           abVariantId: 'sum-B',
         },
       ],
@@ -440,7 +440,7 @@ export const MOCK_SUBSCRIPTION_PLANS: SubscriptionPlanCatalogItem[] = [
     features: [
       'Diario de entrenamiento',
       'Sincronización con Strava/Garmin',
-      'Métricas básicas TSS/IF',
+      'Métricas básicas readiness/IF',
     ],
   },
   {
@@ -460,7 +460,7 @@ export const MOCK_SUBSCRIPTION_PLANS: SubscriptionPlanCatalogItem[] = [
     maxClients: null,
     features: [
       'Todo lo de Free',
-      'Análisis avanzado TSS y PMC',
+      'Análisis avanzado readiness y PMC',
       'Exportación de datos RGPD/CSV',
       'Alertas de sobreentrenamiento',
     ],

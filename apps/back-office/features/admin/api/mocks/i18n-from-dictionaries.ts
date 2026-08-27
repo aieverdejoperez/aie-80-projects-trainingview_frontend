@@ -1,4 +1,4 @@
-﻿// Aplanador de los diccionarios i18n REALES del producto → entries del editor admin.
+// Aplanador de los diccionarios i18n REALES del producto → entries del editor admin.
 //
 // Fuente de verdad (solo lectura, NUNCA se mutan):
 //   - Locales: apps/web/lib/i18n/locales.ts (`SUPPORTED_LOCALES`, 7 idiomas con `ca`).

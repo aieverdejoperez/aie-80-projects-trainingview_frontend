@@ -489,7 +489,7 @@ function ReorderablePanelsStack({
             actions={index === 0 ? actions : undefined}
           >
             <div className="rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)]">
-              <SeasonRoadmap />
+              <SeasonRoadmap persistence={persistence} />
             </div>
           </ReorderablePanel>
         );

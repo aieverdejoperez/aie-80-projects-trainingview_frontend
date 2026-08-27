@@ -25,6 +25,7 @@ import {
   microColor as microPaletteColor,
 } from '../lib/planning-colors';
 import { usePlanningCreatorStore } from '../store';
+import type { PlanningPersistence } from '../use-planning-persistence';
 import { getNextMacroDates, getNextMesoDates, getNextMicroDates } from '../utils/cycle-dates';
 
 const MESO_TYPE_LABEL: Record<MesoType, string> = {
@@ -61,11 +62,11 @@ const ZOOM_LABELS: Record<ZoomLevel, string> = {
   '2y': '2 años',
 };
 
-export function SeasonRoadmap() {
+export function SeasonRoadmap({ persistence }: { persistence: PlanningPersistence }) {
   const planning = usePlanningCreatorStore((s) => s.active);
-  const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
-  const addMesocycle = usePlanningCreatorStore((s) => s.addMesocycle);
-  const addMicrocycle = usePlanningCreatorStore((s) => s.addMicrocycle);
+  const addMacrocycle = persistence.createMacrocycle;
+  const addMesocycle = persistence.createMesocycle;
+  const addMicrocycle = persistence.createMicrocycle;
 
   const seasonStart = useMemo(
     () => parseISO(planning.start_date ?? new Date().toISOString()),
@@ -243,6 +244,7 @@ export function SeasonRoadmap() {
               seasonDays={seasonDays}
               onClick={() => addMacrocycle()}
               title="Añadir macrociclo"
+              isSmall={planning.macrocycles.length > 0}
             />
           </div>
 
@@ -274,6 +276,7 @@ export function SeasonRoadmap() {
                 seasonDays={seasonDays}
                 onClick={() => addMesocycle(lastMacro.id)}
                 title="Añadir mesociclo al último macrociclo"
+                isSmall={nextMesoDates.end > parseISO(lastMacro.end_date)}
               />
             )}
           </div>
@@ -308,6 +311,7 @@ export function SeasonRoadmap() {
                 seasonDays={seasonDays}
                 onClick={() => addMicrocycle(lastMacro.id, lastMeso.id)}
                 title="Añadir microciclo al último mesociclo"
+                isSmall={nextMicroDates.end > parseISO(lastMeso.end_date)}
               />
             )}
           </div>
@@ -516,7 +520,8 @@ function MesoBar({
         <span className="truncate">{meso.name}</span>
         {hasLoad && (
           <span className="hidden shrink-0 whitespace-nowrap text-[8px] font-bold opacity-80 sm:inline-block">
-            N:{meso.target_neuromuscular_pct}% C:{meso.target_cardiovascular_pct}% M:{meso.target_metabolic_pct}%
+            N:{meso.target_neuromuscular_pct}% C:{meso.target_cardiovascular_pct}% M:
+            {meso.target_metabolic_pct}%
           </span>
         )}
       </div>
@@ -685,6 +690,7 @@ function AddCycleButton({
   seasonDays,
   onClick,
   title,
+  isSmall,
 }: {
   startISO: string;
   endISO: string;
@@ -692,6 +698,7 @@ function AddCycleButton({
   seasonDays: number;
   onClick: () => void;
   title: string;
+  isSmall?: boolean;
 }) {
   const { offsetPct, widthPct } = positionInSeason(startISO, endISO, seasonStart, seasonDays, 0);
   return (
@@ -701,7 +708,7 @@ function AddCycleButton({
       className="absolute top-0 flex h-full cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] hover:border-[color:var(--color-text-strong)] transition-all z-10 opacity-70 hover:opacity-100 group"
       style={{
         left: `calc(${offsetPct}% + 4px)`,
-        width: `calc(${widthPct}% - 8px)`,
+        width: isSmall ? '28px' : `calc(${widthPct}% - 8px)`,
         minWidth: '28px',
       }}
       title={title}
