@@ -284,7 +284,11 @@ describe('WeekCard · icono de deporte por día', () => {
 
   it('una disciplina que no está en el catálogo no pinta un icono cualquiera', () => {
     const dias: DiaDeSemana[] = [
-      { minutos: 45, completadas: 1, disciplinas: ['99999999-9999-9999-9999-999999999999'] },
+      {
+        minutos: 45,
+        completadas: 1,
+        disciplinas: ['99999999-9999-9999-9999-999999999999'],
+      },
       {},
       {},
       {},
@@ -296,5 +300,38 @@ describe('WeekCard · icono de deporte por día', () => {
 
     // Sin pictograma reconocido no se dibuja NADA: nunca el glifo de otro deporte.
     expect(celdasDeDia(container)[0]?.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('«Esta semana» · la tira contra el Figma 19681:28509', () => {
+  it('el icono de un dia HECHO va oscuro y el de uno pendiente, apagado', () => {
+    // En el Figma el sabado lleva el corredor en GRIS y el lunes la mancuerna en negro:
+    // la sesion planificada y la ya hecha no se pintan igual. Con los dos al mismo tono,
+    // la tira no distingue lo hecho de lo pendiente — que es para lo que se mira.
+    //
+    // Se mira DENTRO de las celdas del strip, no en todo el contenedor: en la pagina hay
+    // otros iconos con `--color-label` y buscando por todo el DOM este test pasaba
+    // tambien SIN el arreglo (comprobado). Un verde asi no prueba nada.
+    const dias: DiaDeSemana[] = [
+      { disciplinas: [DISCIPLINA_RUNNING], completadas: 1, minutos: 45 }, // hecho
+      { disciplinas: [DISCIPLINA_NATACION], completadas: 0, minutos: 40 }, // pendiente
+      {},
+      {},
+      {},
+      {},
+      {},
+    ];
+    const celdas = celdasDeDia(pintarHome(semanaDto(dias, 50)).container);
+
+    const claseDelGlifo = (celda: HTMLElement) =>
+      celda.querySelector('svg')?.getAttribute('class') ?? '';
+
+    // CONTROL: las dos primeras celdas TIENEN que llevar glifo. Sin esto, dos celdas
+    // vacias darian dos cadenas vacias y las comparaciones de abajo pasarian solas.
+    expect(claseDelGlifo(celdas[0])).not.toBe('');
+    expect(claseDelGlifo(celdas[1])).not.toBe('');
+
+    expect(claseDelGlifo(celdas[0])).toContain('--color-text-strong)]');
+    expect(claseDelGlifo(celdas[1])).toContain('--color-label)]');
   });
 });

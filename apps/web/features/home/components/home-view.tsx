@@ -1416,10 +1416,19 @@ function WeekCard({ week }: { week: HomeWeek }) {
             >
               <span className="flex h-4 items-center" aria-hidden="true">
                 {iconName ? (
+                  // EL ICONO DICE SI YA LO HICISTE. En el Figma (19681:28509) el sabado
+                  // lleva el corredor en GRIS y el lunes la mancuerna en negro: la sesion
+                  // planificada y la ya hecha no se pintan igual. Con los dos al mismo
+                  // tono, la tira no distingue lo hecho de lo pendiente — que es
+                  // literalmente para lo que se mira.
                   <SportGlyph
                     name={iconName}
                     size={15}
-                    className="text-[color:var(--color-text-strong)]"
+                    className={
+                      d.done
+                        ? 'text-[color:var(--color-text-strong)]'
+                        : 'text-[color:var(--color-label)]'
+                    }
                   />
                 ) : null}
               </span>
