@@ -180,11 +180,59 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     };
   }
 
+  /**
+   * Icono de cada integración, POR NOMBRE QUE EXISTE DE VERDAD EN `ICON_MAP`.
+   *
+   * Aquí había `'watch'` y `'share-2'`, y NINGUNO DE LOS DOS está en el mapa de
+   * `components/ui/icon.tsx`. `Icon` cae entonces a su reserva —un `Square` vacío— así que
+   * la fila de dispositivos salía con cuadraditos grises en lugar de iconos. Comprobados
+   * los 107 nombres del mapa uno a uno: `watch`, `scale`, `heart-rate`, `activity` y
+   * `target` no existen; `device`, `heart`, `share` y `plug` sí.
+   *
+   * Se elige por proveedor y no por marca: dibujar el logotipo de Garmin o Strava en la
+   * interfaz es meter una marca registrada ajena, y además el diseño de Figma usa una
+   * silueta de dispositivo genérica, no logotipos.
+   */
+  // SOLO DOS ENTRADAS, a proposito. `ProviderCatalog.cs` declara exactamente `garmin` y
+  // `strava`, y su propio comentario explica que `apple_health`, `google_fit`, `polar` y
+  // `wahoo` se quedan fuera porque no tienen adaptador ni credenciales, y «ofrecerlos como
+  // conectables seria mentir». El Figma dibuja ademas una banda de pulso y una bascula: no
+  // existen en el dominio, asi que preparar aqui su icono seria escribir codigo para un
+  // dato que nadie va a emitir. Lo que no este en el catalogo cae al generico `plug`.
+  const ICONO_POR_PROVEEDOR: Record<string, string> = { garmin: 'device', strava: 'share' };
+  const iconoDeIntegracion = (proveedor: string | null | undefined): string =>
+    ICONO_POR_PROVEEDOR[(proveedor ?? '').toLowerCase()] ?? 'plug';
+
+  /**
+   * Instante ISO de la sincronizacion mas reciente, o `undefined` si no hay ninguna.
+   *
+   * `devicesSyncLabel` esta en el contrato (`dashboard.contract.ts:527`) y la tira lo pinta
+   * (`home-view.tsx:146` y `:1740`), pero el mapper NO LO DEVOLVIA: no aparecia en su
+   * `return`, asi que llegaba `undefined` y el `{syncLabel && …}` no renderizaba nunca.
+   * Por eso «Ultima sincronizacion» no se ha visto jamas en pantalla.
+   *
+   * Va el instante crudo y no la frase ya formateada: el contrato del backend dice que el
+   * idioma y el formato son del cliente, y una cadena «hace 8 min» cocinada aqui seria
+   * intraducible. Quien la pinta decide como se lee.
+   */
+  const ultimaSync = (dto.devices || [])
+    .map((d) => d.lastSyncAtUtc)
+    .filter((x): x is string => typeof x === 'string' && x.length > 0)
+    .sort()
+    .at(-1);
+
   const devices = (dto.devices || []).map((d) => ({
     id: d.provider || 'unknown',
-    icon: d.provider?.toLowerCase().includes('garmin') ? 'watch' : 'share-2',
+    icon: iconoDeIntegracion(d.provider),
     name: d.provider || 'Dispositivo',
-    detail: d.lastSyncAtUtc ? 'Sincronizado' : 'Conectado',
+    // El rótulo tiene que decir la verdad de los TRES estados, no dos. Antes ponía
+    // «Conectado» incluso cuando `connected` era false, así que un dispositivo caído se
+    // anunciaba como si estuviera al día.
+    detail: !d.connected
+      ? 'Sin conectar'
+      : d.lastSyncAtUtc
+        ? 'Sincronizado'
+        : 'Conectado · sin sincronizar',
     connected: !!d.connected,
   }));
 
@@ -259,6 +307,7 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     challenge: null,
     achievements: [],
     devices,
+    ...(ultimaSync ? { devicesSyncLabel: ultimaSync } : {}),
     performance: null,
     coachAthletes: null,
     business: null,
