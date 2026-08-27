@@ -27,7 +27,7 @@ import {
   useSportsQuery,
 } from '@/shared/sports-catalog/use-sports-catalog';
 import { Button, Text, KpiStrip as UiKpiStrip, WidgetVacio } from '@/shared/ui';
-import { SportGlyph } from '@/shared/ui/primitives/sport-glyph';
+import { SportGlyph, type SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
 import { type ReactNode, useState } from 'react';
 import type {
   HomeAthleteAlert,
@@ -1353,8 +1353,34 @@ function Sparkbars({ values, className }: { values: number[]; className?: string
 function WeekCard({ week }: { week: HomeWeek }) {
   const t = useDict(HOME_DICTIONARIES);
   const { data: sports } = useSportsQuery();
+  const { data: disciplines } = useSportDisciplinesQuery();
   const todayIndex = week.days.findIndex((d) => d.today);
-  const maxVolume = Math.max(...week.volume, 1);
+
+  /**
+   * GUID de disciplina → pictograma del deporte, encadenando por el CATÁLOGO:
+   * disciplina.sportId → deporte.code → `sportGlyphForCode(code)`.
+   *
+   * El mapeo va SIEMPRE por `code`, nunca por GUID: el catálogo de beta se cargó por CSV
+   * y los GUID no son predecibles. Si el catálogo aún no ha llegado, o la disciplina no
+   * está en él, o el FE no reconoce ese deporte, se devuelve `undefined` y NO se pinta
+   * icono — nunca el glifo de otro deporte (`sport-presentation.ts:105-112`).
+   */
+  const glyphForDiscipline = (disciplineId: string): SportGlyphName | undefined => {
+    const discipline = disciplines?.find((di) => di.id === disciplineId);
+    if (!discipline) return undefined;
+    const sport = sports?.find((sp) => sp.id === discipline.sportId);
+    return sport ? sportGlyphForCode(sport.code) : undefined;
+  };
+
+  /**
+   * Altura de barra = minutos del día sobre el PICO de la semana.
+   *
+   * Aquí había `Math.max(10, (v / Math.max(...volume, 1)) * 100)` sobre unos "minutos"
+   * ya topados a 100 en el mapper. Ese suelo de 10 y ese `1` de denominador fabricaban
+   * siete barras al 10 % en una semana entera sin entrenar. Sin datos no se pinta nada:
+   * una barra que no representa ningún minuto no debe existir.
+   */
+  const peakMinutes = Math.max(0, ...week.volumeMinutes);
 
   return (
     <Card>
@@ -1373,26 +1399,25 @@ function WeekCard({ week }: { week: HomeWeek }) {
           izquierda, alineada con el título de la tarjeta. */}
       <div className="grid max-w-[420px] grid-cols-7 gap-1">
         {week.days.map((d) => {
-          const realSport = sports?.find((sp) => sp.code === d.sportIcon || sp.id === d.sportIcon);
-          const iconName = realSport ? sportGlyphForCode(realSport.code) : undefined;
+          // Un día sin disciplinas es un día SIN sesión: ni icono, ni caja gris, ni
+          // número resaltado. Antes la condición era `d.sportIcon`, que el mapper
+          // rellenaba siempre, así que "tiene sesión" era verdad los siete días.
+          const hasSession = d.sportDisciplineIds.length > 0;
+          const iconName = d.sportDisciplineIds
+            .map(glyphForDiscipline)
+            .find((name): name is SportGlyphName => name !== undefined);
           return (
             <div
               key={d.num}
               className={cn(
                 'flex flex-col items-center gap-1.5 rounded-[var(--radius-icon)] py-2',
-                d.done && d.sportIcon && 'bg-[color:var(--color-surface-inset)]',
+                d.done && hasSession && 'bg-[color:var(--color-surface-inset)]',
               )}
             >
               <span className="flex h-4 items-center" aria-hidden="true">
                 {iconName ? (
                   <SportGlyph
                     name={iconName}
-                    size={15}
-                    className="text-[color:var(--color-text-strong)]"
-                  />
-                ) : d.sportIcon ? (
-                  <Icon
-                    name={d.sportIcon}
                     size={15}
                     className="text-[color:var(--color-text-strong)]"
                   />
@@ -1404,7 +1429,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
                   'flex size-7 items-center justify-center rounded-full font-display text-sm font-bold',
                   d.today
                     ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
-                    : d.sportIcon
+                    : hasSession
                       ? 'text-[color:var(--color-text-strong)]'
                       : 'text-[color:var(--color-label)]',
                 )}
@@ -1435,17 +1460,19 @@ function WeekCard({ week }: { week: HomeWeek }) {
 
       <Micro className="mt-4 block">{t.week_volume_label}</Micro>
       <div className="mt-2 grid h-[58px] grid-cols-7 items-end gap-1.5" aria-hidden="true">
-        {week.volume.map((v, i) => (
+        {week.volumeMinutes.map((v, i) => (
           <span key={String(i)} className="flex h-full items-end justify-center">
-            <span
-              className={cn(
-                'w-[18px] rounded-[var(--radius-sm)]',
-                i === todayIndex
-                  ? 'bg-[color:var(--color-primary)]'
-                  : 'bg-[color:var(--color-border)]',
-              )}
-              style={{ height: `${Math.max(10, (v / maxVolume) * 100)}%` }}
-            />
+            {peakMinutes > 0 && v > 0 ? (
+              <span
+                className={cn(
+                  'w-[18px] rounded-[var(--radius-sm)]',
+                  i === todayIndex
+                    ? 'bg-[color:var(--color-primary)]'
+                    : 'bg-[color:var(--color-border)]',
+                )}
+                style={{ height: `${(v / peakMinutes) * 100}%` }}
+              />
+            ) : null}
           </span>
         ))}
       </div>
@@ -1471,12 +1498,16 @@ function WeekCard({ week }: { week: HomeWeek }) {
         ))}
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-2 border-t border-[color:var(--color-card-border)] pt-4">
-        <ProgressRing pct={week.planPct} />
-        <Text as="span" size="sm" weight="bold" tone="strong">
-          {week.planPct}% {t.week_plan_suffix}
-        </Text>
-      </div>
+      {/* `planPct === null` = no había NADA planificado esa semana. No es un 0 %: pintar
+          el anillo vacío y «0 % del plan» acusa de incumplir un plan que no existía. */}
+      {week.planPct !== null && (
+        <div className="mt-4 flex items-center justify-center gap-2 border-t border-[color:var(--color-card-border)] pt-4">
+          <ProgressRing pct={week.planPct} />
+          <Text as="span" size="sm" weight="bold" tone="strong">
+            {week.planPct}% {t.week_plan_suffix}
+          </Text>
+        </div>
+      )}
     </Card>
   );
 }

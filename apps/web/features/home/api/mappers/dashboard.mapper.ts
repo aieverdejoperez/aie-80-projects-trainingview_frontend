@@ -164,18 +164,43 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
         num: date.getDate(),
         today: date.toDateString() === referenceDate.toDateString(),
         done: (d.completedActivities || 0) > 0,
-        sportIcon: 'session',
+        // El dato CRUDO del backend, sin inventar nada. Aquí ponía `sportIcon: 'session'`
+        // fijo, y `icon.tsx` mapea `session → Dumbbell`: de ahí la misma mancuerna en los
+        // siete días, también en los que no hay sesión. El deporte del día viaja en el DTO
+        // como GUID de disciplina; traducirlo a pictograma necesita el catálogo (hooks), y
+        // eso vive en la vista, no en un mapper puro.
+        sportDisciplineIds: d.sportDisciplineIds ?? [],
       };
     });
+
+    /**
+     * Cumplimiento semanal: se redondea, y `null` se PROPAGA.
+     *
+     * Dos cosas que tumbaban o falseaban la tarjeta:
+     *   · El backend manda un decimal de 1 decimal (1 de 3 sesiones → `33.3`) y el
+     *     contrato exige entero. Sin `Math.round` el `.parse()` lanza y CAE EL HOME.
+     *     Se redondea igual que el `adherencePct` del periodo (línea 35).
+     *   · El `|| 0` de antes convertía el `null` del backend en «0% de cumplimiento».
+     *     Ese `null` es deliberado y significa «no había nada planificado»
+     *     (`GetTrainingOverview.cs:143-150`), que no es lo mismo que fallar el plan.
+     */
+    const rawWeekPct = dto.week.adherencePct;
+    const planPct =
+      rawWeekPct === null || rawWeekPct === undefined
+        ? null
+        : Math.min(100, Math.max(0, Math.round(rawWeekPct)));
+
     week = {
       days,
       nextLabel: 'Próxima',
       nextTitle: 'Sesión',
-      volume: dto.week.days.map((d) => Math.min(100, d.durationMinutes || 0)),
+      // MINUTOS, no porcentaje. Antes iba `Math.min(100, durationMinutes)`, así que 90 y
+      // 100 minutos daban exactamente la misma barra. La altura la normaliza quien pinta.
+      volumeMinutes: dto.week.days.map((d) => Math.max(0, d.durationMinutes || 0)),
       sessions: `${dto.week.completedActivities || 0} / ${dto.week.plannedActivities || 0}`,
       time: `${Math.floor((dto.week.durationMinutes || 0) / 60)}h ${(dto.week.durationMinutes || 0) % 60}m`,
       load: '-',
-      planPct: dto.week.adherencePct || 0,
+      planPct,
       trend: null,
     };
   }
