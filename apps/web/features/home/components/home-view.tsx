@@ -990,9 +990,9 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
         eventId="home.widget.action"
       />
       <div className="flex items-center gap-4">
-        <LegendDot color="var(--color-lime-500)" label="Neuromuscular" />
-        <LegendDot color="var(--color-amber-600)" label="Cardiovascular" />
-        <LegendDot color="var(--color-blue-500)" label="Metabólico" />
+        <LegendDot color="var(--color-lime-500)" label={t.load_neuromuscular} />
+        <LegendDot color="var(--color-amber-600)" label={t.load_cardiovascular} />
+        <LegendDot color="var(--color-blue-500)" label={t.load_metabolic} />
       </div>
       <div className="mt-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] px-4 py-3">
         <TridimensionalLoadChart

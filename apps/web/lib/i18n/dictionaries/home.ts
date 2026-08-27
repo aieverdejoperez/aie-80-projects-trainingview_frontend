@@ -2,6 +2,8 @@ import type { Locale } from '@/lib/i18n/locales';
 
 // Copy del dashboard de inicio del entrenador (Figma 19681:28040).
 export interface HomeDict {
+  blog_filter_category: string;
+  blog_read_article: string;
   // Cabecera + SIKU
   siku_basis_prefix: string;
   siku_why_short: string;
@@ -17,6 +19,9 @@ export interface HomeDict {
   load_fatiga: string;
   load_estado: string;
   load_ratio: string;
+  load_neuromuscular: string;
+  load_cardiovascular: string;
+  load_metabolic: string;
   // Rendimiento
   performance_title: string;
   action_view_performance: string;
@@ -72,6 +77,8 @@ export interface HomeDict {
 }
 
 const es: HomeDict = {
+  blog_filter_category: 'Filtrar por categoría',
+  blog_read_article: 'Leer artículo',
   siku_basis_prefix: 'Basado en:',
   siku_why_short: 'Revisar',
   today_title: 'Sesión de hoy',
@@ -84,6 +91,9 @@ const es: HomeDict = {
   load_fatiga: 'Fatiga (ATL)',
   load_estado: 'Estado (TSB)',
   load_ratio: 'Ratio agudo/crónico',
+  load_neuromuscular: 'Neuromuscular',
+  load_cardiovascular: 'Cardiovascular',
+  load_metabolic: 'Metabólico',
   performance_title: 'Tu rendimiento',
   action_view_performance: 'Ver Performance',
   feed_title: 'Feed de entrenamiento',

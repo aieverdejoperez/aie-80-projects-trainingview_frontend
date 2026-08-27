@@ -1,10 +1,12 @@
 import { ArticleCover } from '@/components/marketing/article-cover';
-import { Icon } from '@/components/ui/icon';
-import { BLOG_CATEGORIES, type BlogCategory, type BlogPost } from '@/lib/data/blog';
-import { Link } from '@/lib/i18n/link';
-import { ROUTES } from '@/lib/routes/gen';
 import { BlogHubSchema } from '@/components/seo/BlogHubSchema';
+import { Icon } from '@/components/ui/icon';
 import { AUTHORS } from '@/lib/data/authors';
+import { BLOG_CATEGORIES, type BlogCategory, type BlogPost } from '@/lib/data/blog';
+import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
+import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
+import { ROUTES } from '@/lib/routes/gen';
 
 export function BlogHubView({
   posts,
@@ -17,12 +19,11 @@ export function BlogHubView({
   currentCategory: BlogCategory;
   authorSlug?: string;
 }) {
+  const t = useDict(HOME_DICTIONARIES);
   const author = authorSlug ? AUTHORS.find((a) => a.slug === authorSlug) : null;
   const filtered =
-    currentCategory === 'all'
-      ? posts
-      : posts.filter((p) => p.category === currentCategory);
-      
+    currentCategory === 'all' ? posts : posts.filter((p) => p.category === currentCategory);
+
   const categoryLabel = BLOG_CATEGORIES.find((c) => c.id === currentCategory)?.label || 'Todos';
 
   return (
@@ -36,12 +37,14 @@ export function BlogHubView({
           {author ? author.name : 'Conocimiento deportivo aplicado'}
         </h1>
         <p className="max-w-[80ch] text-center text-[15px] leading-normal text-[var(--color-text)] sm:text-md">
-          {author ? author.bio : 'Plantillas, casos, periodización, producto e industria. Sin paja.'}
+          {author
+            ? author.bio
+            : 'Plantillas, casos, periodización, producto e industria. Sin paja.'}
         </p>
       </section>
 
       <section className="flex flex-col items-center bg-[var(--color-surface)] px-5 py-6 sm:px-8 md:px-12 lg:px-20">
-        <nav aria-label="Filtrar por categoría">
+        <nav aria-label={t.blog_filter_category}>
           <ul className="flex flex-wrap items-center justify-center gap-2">
             {BLOG_CATEGORIES.map((c) => {
               const isActive = c.id === currentCategory;
@@ -104,8 +107,10 @@ export function BlogHubView({
                 {featuredPost.author} · {featuredPost.date}
               </p>
               <span className="mt-auto flex items-center gap-1.5 text-[15px] font-semibold text-[color:var(--color-text-strong)] sm:text-base">
-                <span aria-hidden="true">Leer artículo</span>
-                <span className="sr-only">Leer artículo destacado: {featuredPost.title}</span>
+                <span aria-hidden="true">{t.blog_read_article}</span>
+                <span className="sr-only">
+                  {t.blog_read_article}: {featuredPost.title}
+                </span>
                 <Icon
                   name="arrow-right"
                   size={18}
@@ -124,7 +129,7 @@ export function BlogHubView({
             ? 'Últimos artículos'
             : `Artículos en ${BLOG_CATEGORIES.find((c) => c.id === currentCategory)?.label}`}
         </h2>
-        
+
         {filtered.length === 0 ? (
           <p className="text-center text-sm text-[var(--color-text-muted)]">
             No hay artículos publicados en esta categoría todavía.
@@ -161,7 +166,9 @@ export function BlogHubView({
                     </span>
                     <span className="flex items-center gap-1.5 text-xs font-semibold text-[color:var(--color-text-strong)]">
                       <span aria-hidden="true">{p.readMin} min</span>
-                      <span className="sr-only">Leer artículo: {p.title} ({p.readMin} minutos de lectura)</span>
+                      <span className="sr-only">
+                        {t.blog_read_article}: {p.title} ({p.readMin} minutos de lectura)
+                      </span>
                       <Icon
                         name="arrow-right"
                         size={14}
