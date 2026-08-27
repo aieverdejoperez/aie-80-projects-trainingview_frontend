@@ -829,10 +829,22 @@ export const routesConfig = {
         },
         socialTraining: {
           path: 'social-training',
-          // Nodo de agrupación: sin view propia.
+          // LA RAIZ DE SOCIAL ES EL MURO. Era un nodo de agrupacion sin vista, y
+          // antes de eso un redirect a Grupos. Ahora monta el muro del usuario
+          // (Figma S1, 19135:7401), que es lo que la navegacion promete al poner
+          // «Social» — hasta hoy ese sitio lo ocupaba «Descubrir».
           kind: 'app-screen',
           analytics: 'app.social-training.view',
           children: {
+            discover: {
+              path: 'discover',
+              // «Descubrir» (Figma S5, 19147:10106) baja de la raiz a su propia
+              // ruta. Se DECLARA aqui y no se deja como pagina sin registrar: el
+              // registro es el SSoT del routing y una ruta sin declarar se queda
+              // fuera de `routes.json`, que es lo que consume el backend.
+              kind: 'app-screen',
+              analytics: 'app.social-training.view',
+            },
             events: {
               path: 'events',
               kind: 'app-screen',

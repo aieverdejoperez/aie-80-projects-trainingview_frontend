@@ -72,6 +72,23 @@ export const TOP_NAV: TopNavSection[] = [
     roles: ['deportista'],
     sub: [
       {
+        // EL MURO ES LA RAIZ, y aun asi lleva entrada propia en el sub-menu: sin
+        // ella no hay forma de VOLVER al muro desde Grupos o Retos salvo pulsando
+        // «Social» arriba, que no se lee como «volver al muro».
+        id: 'soc-muro',
+        label: 'Mi muro',
+        route: ROUTES.app.socialTraining(),
+        icon: 'users',
+      },
+      {
+        // «Descubrir» baja de la raiz: es una accion puntual, no lo que se mira a
+        // diario. Sin esta entrada quedaria inalcanzable desde la interfaz.
+        id: 'soc-descubrir',
+        label: 'Descubrir',
+        route: ROUTES.app.socialTraining.discover(),
+        icon: 'search',
+      },
+      {
         id: 'soc-grupos',
         label: 'Grupos',
         route: ROUTES.app.socialTraining.groups(),

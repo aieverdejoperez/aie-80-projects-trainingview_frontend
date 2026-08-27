@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { respaldoDeDesarrollo } from '../../../api/respaldo-de-desarrollo';
 // API contract — SOCIAL TRAINING · GAMIFICACIÓN (R027).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -38,7 +39,16 @@ export const GamificationSummaryResponseSchema = z
   .object({
     level: z.number().int().min(0),
     xp: z.number().int().min(0),
-    xpToNext: z.number().int().min(0),
+    /**
+     * XP que falta para el siguiente nivel.
+     *
+     * `.nullish()` y no requerido porque el backend NO LO MANDA: su respuesta
+     * (`SocialTrainingEndpoints.cs:26-34`) trae `level, xp, badges, streakDays, rank` y
+     * nada mas. Exigirlo hacia que el `.parse()` lanzara SIEMPRE, y con el respaldo
+     * silencioso que habia, esta pantalla llevaba desde el primer dia sirviendo el
+     * fixture — en beta tambien, sin que saltara nada.
+     */
+    xpToNext: z.number().int().min(0).nullish(),
     badges: z.array(GamificationBadgeSchema),
     streakDays: z.number().int().min(0),
     /** Posición en el ranking social; opcional si no está calculada. */
@@ -52,7 +62,6 @@ export async function getGamificationSummary(): Promise<GamificationSummaryRespo
     const response = await apiClient.get('social-training/gamification').json();
     return GamificationSummaryResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture
-    return fixture as any;
+    return respaldoDeDesarrollo(error, fixture as GamificationSummaryResponse, 'gamification');
   }
 }

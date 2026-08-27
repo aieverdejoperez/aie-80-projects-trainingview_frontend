@@ -18,6 +18,7 @@
 
 import { apiClient } from '@/lib/api/client';
 import { z } from 'zod';
+import { respaldoDeDesarrollo } from '../../../api/respaldo-de-desarrollo';
 
 import fixture from '../mocks/fixtures/challenges.json';
 
@@ -76,7 +77,11 @@ export async function getTrainingChallenges(
     // construye envolviendo el array. Devolverlo tal cual dejaba `items` en undefined
     // y la pantalla vacia sin un solo error en consola.
     const items = fixture.items as TrainingChallengesResponse['items'];
-    return { items, totalCount: items.length, hasMore: false };
+    return respaldoDeDesarrollo(
+      error,
+      { items, totalCount: items.length, hasMore: false },
+      'challenges',
+    );
   }
 }
 

@@ -12,7 +12,17 @@ import { Pill } from '@/shared/ui';
 import type { GamificationViewProps } from './gamification-view-props';
 
 /** % de avance hacia el siguiente nivel, acotado a [0, 100]. */
-function levelPct(xp: number, xpToNext: number): number {
+/**
+ * Avance dentro del nivel, o `null` cuando NO SE SABE.
+ *
+ * `xpToNext` es opcional porque el backend NO LO MANDA: su respuesta trae `level`,
+ * `xp`, `badges`, `streakDays` y `rank`, y nada mas
+ * (`SocialTrainingEndpoints.cs:26-34`). Sin el no hay denominador, y pintar «0 %»
+ * ahi seria decir «no has avanzado nada» cuando lo cierto es «no se cuanto falta».
+ * Devolver `null` obliga a quien lo use a decidir que ensena en ese caso.
+ */
+function levelPct(xp: number, xpToNext: number | null | undefined): number | null {
+  if (typeof xpToNext !== 'number') return null;
   const total = xp + xpToNext;
   if (total <= 0) return 0;
   return Math.min(100, Math.max(0, Math.round((xp / total) * 100)));
@@ -63,20 +73,27 @@ export function GamificationView({ summary, loading, error }: GamificationViewPr
                 </div>
               </div>
               <div className="flex flex-col gap-1">
-                <div
-                  className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]"
-                  role="progressbar"
-                  aria-valuenow={levelPct(summary.xp, summary.xpToNext)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
+                {levelPct(summary.xp, summary.xpToNext) === null ? (
+                  // Sin `xpToNext` no hay denominador y no hay barra que pintar. Una
+                  // barra al 0 % diria «no has avanzado nada», y lo cierto es que no
+                  // se sabe cuanto falta.
+                  <span className="text-xs text-[color:var(--color-text-muted)]">
+                    {summary.xp} XP · no sabemos cuánto falta para el siguiente nivel
+                  </span>
+                ) : (
                   <div
-                    className="h-full rounded-full bg-[color:var(--color-primary)]"
-                    style={{
-                      width: `${levelPct(summary.xp, summary.xpToNext)}%`,
-                    }}
-                  />
-                </div>
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]"
+                    role="progressbar"
+                    aria-valuenow={levelPct(summary.xp, summary.xpToNext) ?? 0}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      className="h-full rounded-full bg-[color:var(--color-primary)]"
+                      style={{ width: `${levelPct(summary.xp, summary.xpToNext) ?? 0}%` }}
+                    />
+                  </div>
+                )}
               </div>
             </CardBody>
           </Card>

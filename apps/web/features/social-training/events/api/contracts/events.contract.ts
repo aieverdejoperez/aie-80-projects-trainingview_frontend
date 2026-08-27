@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { respaldoDeDesarrollo } from '../../../api/respaldo-de-desarrollo';
 // API contract — SOCIAL TRAINING · EVENTOS (R026).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -76,7 +77,11 @@ export async function getTrainingEvents(
     // construye envolviendo el array. Devolverlo tal cual dejaba `items` en undefined
     // y la pantalla vacia sin un solo error en consola.
     const items = fixture.items as TrainingEventsResponse['items'];
-    return { items, totalCount: items.length, hasMore: false };
+    return respaldoDeDesarrollo(
+      error,
+      { items, totalCount: items.length, hasMore: false },
+      'events',
+    );
   }
 }
 

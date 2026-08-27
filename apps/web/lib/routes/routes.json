@@ -102,6 +102,7 @@
     "app.business.reports": "/business/reports",
     "app.business.services": "/business/services",
     "app.socialTraining": "/social-training",
+    "app.socialTraining.discover": "/social-training/discover",
     "app.socialTraining.events": "/social-training/events",
     "app.socialTraining.gamification": "/social-training/gamification",
     "app.socialTraining.groups": "/social-training/groups",
@@ -820,6 +821,11 @@
     {
       "key": "app.socialTraining",
       "path": "/social-training",
+      "kind": "app-screen"
+    },
+    {
+      "key": "app.socialTraining.discover",
+      "path": "/social-training/discover",
       "kind": "app-screen"
     },
     {
