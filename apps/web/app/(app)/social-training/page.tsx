@@ -1,3 +1,4 @@
+import { ColumnaDelMuro } from '@/components/social/columna-del-muro';
 import { FeedContainer } from '@/features/feed';
 
 // PAGE-R023 — LA RAÍZ DE SOCIAL ES EL MURO. Figma S1 (19135:7401).
@@ -27,5 +28,17 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <FeedContainer />;
+  // LAS DOS COLUMNAS DEL S1. La composicion vive AQUI, en la pagina, y no dentro de
+  // `features/feed`: la columna derecha lee de `features/social-training` y el guard B1
+  // prohibe que una feature importe de otra — con razon, son dos dominios. El sitio donde
+  // dos features se juntan es la capa de composicion.
+  //
+  // En pantalla estrecha se apila, y el ORDEN importa: primero el muro, despues la barra.
+  // Quien entra viene a leer el muro, no a mirar sus retos.
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-7">
+      <FeedContainer />
+      <ColumnaDelMuro />
+    </div>
+  );
 }
