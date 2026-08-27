@@ -252,7 +252,7 @@ function formatDurationHMS(min: number): string {
 // La zona se muestra como pill aparte, no se incluye aquí.
 function formatLoadMetric(session: CalendarSession): string | null {
   const m = session.metrics;
-  if (m.tss != null && m.tss > 0) return `${Math.round(m.tss)} Uds`;
+  if (m.load?.cardiovascular != null && m.load.cardiovascular > 0) return `${Math.round(m.load!.cardiovascular)} Uds`;
   if (m.rpe != null) return `RPE ${m.rpe}`;
   if (m.calories != null) return `${m.calories} kcal`;
   return null;

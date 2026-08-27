@@ -225,8 +225,9 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     const tl = dto.trainingLoad as any;
     trainingLoad = {
       rangeLabel: tl.rangeLabel || 'Últimos 30 días',
-      ctl: tl.ctl || [],
-      atl: tl.atl || [],
+      neuromuscular: tl.neuromuscular || [],
+      cardiovascular: tl.cardiovascular || [],
+      metabolic: tl.metabolic || [],
       forma: tl.forma || '0',
       fatiga: tl.fatiga || '0',
       estado: tl.estado || '0',

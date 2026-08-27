@@ -307,7 +307,7 @@ function MockSiku() {
               <Icon name="bot" size={20} />
             </span>
             <p className="flex-1 rounded-[var(--radius-lg)] rounded-tl-[2px] bg-[var(--color-surface-muted)] px-3.5 py-3 text-sm leading-[1.5] text-[color:var(--color-text)]">
-              Tu fatiga está alta (TSB +18 bajando). Hoy mejor un rodaje suave en Z2 — ya ajusté tu
+              Tu fatiga está alta (Carga MET 18 bajando). Hoy mejor un rodaje suave en Z2 — ya ajusté tu
               plan.
             </p>
           </div>
@@ -356,7 +356,7 @@ function MockSiku() {
             +5%
           </span>
           <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
-            Forma prevista (7d)
+            Carga prevista (7d)
           </span>
         </span>
       </FloatCard>
@@ -367,9 +367,9 @@ function MockSiku() {
 // ── Mockup: Dashboard ──
 function MockDashboard() {
   const kpis = [
-    { value: '82', label: 'Forma (CTL)' },
-    { value: '64', label: 'Fatiga (ATL)' },
-    { value: '+18', label: 'Estado (TSB)', tag: 'óptimo' },
+    { value: '82', label: 'Carga NM' },
+    { value: '64', label: 'Carga CV' },
+    { value: '+18', label: 'Carga MET', tag: 'óptimo' },
   ];
   return (
     <>
@@ -394,14 +394,14 @@ function MockDashboard() {
                   className="h-[7px] w-[7px] rounded-full bg-[var(--color-primary)]"
                   aria-hidden="true"
                 />
-                CTL
+                Carga NM
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
                   className="h-[7px] w-[7px] rounded-full bg-[var(--color-text-muted)]"
                   aria-hidden="true"
                 />
-                ATL
+                Carga CV
               </span>
             </span>
           </div>
@@ -523,7 +523,7 @@ const ROWS: {
       bullets: [
         'Recomendaciones diarias explicadas',
         'Ajuste automático de tu plan',
-        'Predicción de forma y fatiga',
+        'Predicción de carga',
       ],
       ctaLabel: 'Descubrir SIKU AI',
       ctaHref: ROUTES.auth.signUp(),
@@ -537,9 +537,9 @@ const ROWS: {
       eyebrow: 'Análisis',
       iconName: 'dashboard',
       title: 'Entiende tu rendimiento de verdad',
-      body: 'Forma, fatiga, curvas de potencia y PMC. Convierte tus datos en decisiones con gráficos claros que cualquiera entiende.',
+      body: 'Carga Tridimensional y curvas de potencia. Convierte tus datos en decisiones con gráficos claros que cualquiera entiende.',
       bullets: [
-        'Curva de forma (CTL) y fatiga (ATL)',
+        'Curva de Carga NM y Carga CV',
         'Curvas de potencia y zonas',
         'Tendencias por deporte y periodo',
       ],

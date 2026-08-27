@@ -21,28 +21,23 @@ export const AthleteLastSessionSchema = z
 		date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 		/** Deporte (code estable, p.ej. "swimming"). */
 		sport: z.string().min(1),
-		/** Training Stress Score de la sesión, si se calculó. */
-		tss: z.number().min(0).nullable(),
+		/** Carga tridimensional de la sesión, si se calculó. */
+		neuromuscular: z.number().min(0).nullable(),
+		cardiovascular: z.number().min(0).nullable(),
+		metabolic: z.number().min(0).nullable(),
 		duration_min: z.number().min(0).nullable(),
 	})
 	.strict();
 export type AthleteLastSession = z.infer<typeof AthleteLastSessionSchema>;
 
-/** Estado de carga del atleta "a día de hoy" — el modelo mental PMC (form/fitness/fatigue). */
+/** Estado de carga del atleta "a día de hoy". */
 export const AthleteLoadSchema = z
 	.object({
-		/** Training Stress Balance (forma) = CTL − ATL. Negativo = fatiga acumulada. */
-		tsb: z.number().nullable(),
-		/** Chronic Training Load (forma física de fondo, media ~42d). */
-		ctl: z.number().min(0).nullable(),
-		/** Acute Training Load (fatiga reciente, media ~7d). */
-		atl: z.number().min(0).nullable(),
-		/** Cambio semanal de CTL (ramp rate) — señal de "subiendo carga demasiado rápido". */
-		ramp_rate: z.number().nullable(),
+		neuromuscular: z.number().min(0).nullable(),
+		cardiovascular: z.number().min(0).nullable(),
+		metabolic: z.number().min(0).nullable(),
 		/** Sesiones completadas en los últimos 7 días. */
 		sessions_7d: z.number().int().min(0).nullable(),
-		/** TSS acumulado en los últimos 7 días. */
-		tss_7d: z.number().min(0).nullable(),
 		/** La sesión completada más reciente. */
 		last_session: AthleteLastSessionSchema.nullable(),
 	})
@@ -57,11 +52,10 @@ export type AthleteLoad = z.infer<typeof AthleteLoadSchema>;
  */
 export const AthleteLoadIngestSchema = AthleteLoadSchema.refine(
 	(load: any) =>
-		load.tsb !== null ||
-		load.ctl !== null ||
-		load.atl !== null ||
+		load.neuromuscular !== null ||
+		load.cardiovascular !== null ||
+		load.metabolic !== null ||
 		load.sessions_7d !== null ||
-		load.tss_7d !== null ||
 		load.last_session !== null,
 	{ message: "El snapshot de carga no puede venir completamente vacío" },
 );

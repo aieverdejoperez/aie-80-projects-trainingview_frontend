@@ -61,7 +61,9 @@ export const MicrocycleCreatorSchema = z.object({
   start_date: isoDate,
   end_date: isoDate,
   days: z.array(DaySchema).default([]),
-  target_tss: z.number().int().min(0).optional(),
+  target_neuromuscular_load: z.number().int().min(0).optional(),
+  target_cardiovascular_load: z.number().int().min(0).optional(),
+  target_metabolic_load: z.number().int().min(0).optional(),
   sessions_count: z.number().int().min(0).optional(),
   total_minutes: z.number().int().min(0).optional(),
   zone_minutes: z
@@ -85,6 +87,9 @@ export const MesocycleCreatorSchema = z.object({
   objectives: z.array(z.string().max(120)).default([]),
   microcycles: z.array(MicrocycleCreatorSchema).default([]),
   focus_label: z.string().max(40).optional(),
+  target_neuromuscular_pct: z.number().min(0).max(100).optional(),
+  target_cardiovascular_pct: z.number().min(0).max(100).optional(),
+  target_metabolic_pct: z.number().min(0).max(100).optional(),
 });
 export type MesocycleCreator = z.infer<typeof MesocycleCreatorSchema>;
 

@@ -33,7 +33,7 @@ import type {
 
 // Sólo se importan los fixtures de la BIBLIOTECA de plantillas (catálogo de sesiones tipo,
 // que es contenido editorial, no datos del atleta). `DEFAULT_FIGMA_SESSIONS` y
-// `DEFAULT_DAY_TSS` ya no se usan: la semana no se rellena con maqueta.
+// `DEFAULT_DAY_Load` ya no se usan: la semana no se rellena con maqueta.
 import { LIBRARY_ITEMS_BY_SPORT } from '../api/mocks/weekly-planner-fixtures';
 
 interface WeeklyPlannerContainerProps {
@@ -177,7 +177,7 @@ function WeeklyPlannerBoard({
           dayIndex: isoToDayIndex(dateForNew),
           time: '09:00',
           statusLabel: 'Confirmada',
-          tss: 45,
+          load: 45,
         };
         setCreatedSessions((prev) => [...prev, newSess]);
         // Disparamos la persistencia real en background
@@ -379,7 +379,7 @@ function WeeklyPlannerBoard({
       // CARGA DE LA SEMANA — todo calculado sobre las sesiones reales de la semana visible.
       // Antes era literal: "12h 32m 15s", "420 Uds", 93%, 12/14 y "zona óptima". Eso en
       // producción son datos falsos en pantalla. La unidad es el MINUTO porque es lo único
-      // que trae el contrato (`durationMin`): no hay TSS ni "Uds" que mostrar.
+      // que trae el contrato (`durationMin`): no hay Load ni "Uds" que mostrar.
       const totalMinutes = weekSessions.reduce((acc, s) => acc + (s.durationMin ?? 0), 0);
       const completedSessions = weekSessions.filter((s) => s.status === 'finished');
       const completedMinutes = completedSessions.reduce((acc, s) => acc + (s.durationMin ?? 0), 0);
@@ -413,11 +413,11 @@ function WeeklyPlannerBoard({
         // sincronizadas la vista de semana y la de mes.
         dayIndex: isoToDayIndex(effectiveDate(s)),
         sportId: s.sportId,
-        // Carga del día = MINUTOS reales de `durationMin`. Antes aquí se inventaba un TSS
+        // Carga del día = MINUTOS reales de `durationMin`. Antes aquí se inventaba un Load
         // (`durationMin * 0.8`) que no existe en el contrato y que acababa pintado en las
         // barras y en las pastillas de cada día. Ver `docs/BACKEND_GAPS.md` § G1: cuando el
         // backend exponga carga real, se cambia ESTA línea y la unidad que rotula la UI.
-        tss: s.durationMin,
+        load: s.durationMin,
       });
       const apiMapped: WeeklyPlannerSessionItemVM[] = weekSessions.map(toItem);
       const monthMapped: WeeklyPlannerSessionItemVM[] = monthSessionsRaw.map(toItem);
@@ -450,20 +450,20 @@ function WeeklyPlannerBoard({
         ...created.filter((s) => s.date && s.date >= monthStartISO && s.date <= monthEndISO),
       ].filter(notDiscarded);
 
-      // Build weekDays array with day numbers and TSS recalculated for new day positions
+      // Build weekDays array with day numbers and Load recalculated for new day positions
       const days: WeeklyPlannerDayVM[] = Array.from({ length: 7 }, (_, i) => {
         const d = new Date(monday);
         d.setDate(d.getDate() + i);
 
         const daySessions = list.filter((s) => s.dayIndex === i);
         // `?? 0` y no `?? 45`: una sesión sin duración suma 0, no 45 minutos inventados.
-        const dayMinutes = daySessions.reduce((acc, s) => acc + (s.tss ?? 0), 0);
+        const dayMinutes = daySessions.reduce((acc, s) => acc + (s.load ?? 0), 0);
 
         return {
           dayNumber: d.getDate(),
           // Carga real del día en minutos. Sin sesiones no hay dato: `undefined`, y la
           // pastilla del día enseña "—" en vez de un número de relleno.
-          tss: dayMinutes > 0 ? dayMinutes : undefined,
+          load: dayMinutes > 0 ? dayMinutes : undefined,
         };
       });
 

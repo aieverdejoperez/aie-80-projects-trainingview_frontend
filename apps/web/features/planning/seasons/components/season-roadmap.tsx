@@ -10,7 +10,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type {
   MesoType,
@@ -25,6 +25,7 @@ import {
   microColor as microPaletteColor,
 } from '../lib/planning-colors';
 import { usePlanningCreatorStore } from '../store';
+import { getNextMacroDates, getNextMesoDates, getNextMicroDates } from '../utils/cycle-dates';
 
 const MESO_TYPE_LABEL: Record<MesoType, string> = {
   preparation_general: 'Prep. general',
@@ -62,6 +63,9 @@ const ZOOM_LABELS: Record<ZoomLevel, string> = {
 
 export function SeasonRoadmap() {
   const planning = usePlanningCreatorStore((s) => s.active);
+  const addMacrocycle = usePlanningCreatorStore((s) => s.addMacrocycle);
+  const addMesocycle = usePlanningCreatorStore((s) => s.addMesocycle);
+  const addMicrocycle = usePlanningCreatorStore((s) => s.addMicrocycle);
 
   const seasonStart = useMemo(
     () => parseISO(planning.start_date ?? new Date().toISOString()),
@@ -141,6 +145,24 @@ export function SeasonRoadmap() {
   );
   const allGaps = [...macroGaps, ...mesoGaps, ...microGaps];
 
+  const lastMacro = planning.macrocycles[planning.macrocycles.length - 1];
+  const nextMacroDates = useMemo(
+    () => getNextMacroDates(planning.start_date, lastMacro?.end_date),
+    [planning.start_date, lastMacro?.end_date],
+  );
+
+  const lastMeso = lastMacro?.mesocycles[lastMacro.mesocycles.length - 1];
+  const nextMesoDates = useMemo(
+    () => (lastMacro ? getNextMesoDates(lastMacro.start_date, lastMeso?.end_date) : null),
+    [lastMacro?.start_date, lastMeso?.end_date],
+  );
+
+  const lastMicro = lastMeso?.microcycles[lastMeso.microcycles.length - 1];
+  const nextMicroDates = useMemo(
+    () => (lastMeso ? getNextMicroDates(lastMeso.start_date, lastMicro?.end_date) : null),
+    [lastMeso?.start_date, lastMicro?.end_date],
+  );
+
   const todayOffsetPct = useMemo(() => {
     const activeWeek = weekMarkers.find((w) => w.isCurrentWeek);
     if (activeWeek) {
@@ -214,6 +236,14 @@ export function SeasonRoadmap() {
                 />
               ))
             )}
+            <AddCycleButton
+              startISO={nextMacroDates.start.toISOString()}
+              endISO={nextMacroDates.end.toISOString()}
+              seasonStart={seasonStart}
+              seasonDays={seasonDays}
+              onClick={() => addMacrocycle()}
+              title="Añadir macrociclo"
+            />
           </div>
 
           {/* ── MESOCICLOS ── */}
@@ -235,6 +265,16 @@ export function SeasonRoadmap() {
                   delay={idx * 30}
                 />
               ))
+            )}
+            {lastMacro && nextMesoDates && (
+              <AddCycleButton
+                startISO={nextMesoDates.start.toISOString()}
+                endISO={nextMesoDates.end.toISOString()}
+                seasonStart={seasonStart}
+                seasonDays={seasonDays}
+                onClick={() => addMesocycle(lastMacro.id)}
+                title="Añadir mesociclo al último macrociclo"
+              />
             )}
           </div>
 
@@ -259,6 +299,16 @@ export function SeasonRoadmap() {
                   delay={idx * 20}
                 />
               ))
+            )}
+            {lastMacro && lastMeso && nextMicroDates && (
+              <AddCycleButton
+                startISO={nextMicroDates.start.toISOString()}
+                endISO={nextMicroDates.end.toISOString()}
+                seasonStart={seasonStart}
+                seasonDays={seasonDays}
+                onClick={() => addMicrocycle(lastMacro.id, lastMeso.id)}
+                title="Añadir microciclo al último mesociclo"
+              />
             )}
           </div>
 
@@ -439,6 +489,11 @@ function MesoBar({
     1,
   );
 
+  const hasLoad =
+    meso.target_neuromuscular_pct !== undefined &&
+    meso.target_cardiovascular_pct !== undefined &&
+    meso.target_metabolic_pct !== undefined;
+
   return (
     <button
       type="button"
@@ -457,7 +512,14 @@ function MesoBar({
       title={`${meso.name} · ${MESO_TYPE_LABEL[meso.type]}`}
       aria-pressed={isSelected}
     >
-      <span className="truncate">{meso.name}</span>
+      <div className="flex w-full items-center justify-between gap-1.5">
+        <span className="truncate">{meso.name}</span>
+        {hasLoad && (
+          <span className="hidden shrink-0 whitespace-nowrap text-[8px] font-bold opacity-80 sm:inline-block">
+            N:{meso.target_neuromuscular_pct}% C:{meso.target_cardiovascular_pct}% M:{meso.target_metabolic_pct}%
+          </span>
+        )}
+      </div>
     </button>
   );
 }
@@ -614,4 +676,37 @@ function buildMonthBands(start: Date, end: Date, totalDays: number): MonthBand[]
     cursor.setMonth(cursor.getMonth() + 1);
   }
   return bands;
+}
+
+function AddCycleButton({
+  startISO,
+  endISO,
+  seasonStart,
+  seasonDays,
+  onClick,
+  title,
+}: {
+  startISO: string;
+  endISO: string;
+  seasonStart: Date;
+  seasonDays: number;
+  onClick: () => void;
+  title: string;
+}) {
+  const { offsetPct, widthPct } = positionInSeason(startISO, endISO, seasonStart, seasonDays, 0);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="absolute top-0 flex h-full cursor-pointer items-center justify-center overflow-hidden rounded-md border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)] hover:border-[color:var(--color-text-strong)] transition-all z-10 opacity-70 hover:opacity-100 group"
+      style={{
+        left: `calc(${offsetPct}% + 4px)`,
+        width: `calc(${widthPct}% - 8px)`,
+        minWidth: '28px',
+      }}
+      title={title}
+    >
+      <Plus className="h-4 w-4 transition-transform group-hover:scale-125" />
+    </button>
+  );
 }

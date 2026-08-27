@@ -150,8 +150,14 @@ function DrawerInner({ session, onClose, onRemove, onUpdate }: DrawerInnerProps)
                 }
               />
             )}
-            {session.metrics.tss != null && (
-              <Stat label="TSS" value={String(session.metrics.tss)} />
+            {session.metrics.load?.cardiovascular != null && (
+              <Stat label="Carga CV" value={String(session.metrics.load?.cardiovascular)} />
+            )}
+            {session.metrics.load?.neuromuscular != null && (
+              <Stat label="Carga NM" value={String(session.metrics.load?.neuromuscular)} />
+            )}
+            {session.metrics.load?.metabolic != null && (
+              <Stat label="Carga MET" value={String(session.metrics.load?.metabolic)} />
             )}
             {session.metrics.rpe != null && (
               <Stat label="RPE" value={`${session.metrics.rpe}/10`} />

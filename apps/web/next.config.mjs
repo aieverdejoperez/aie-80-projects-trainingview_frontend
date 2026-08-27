@@ -100,17 +100,10 @@ const nextConfig = {
   },
   async rewrites() {
     // Determinar la URL interna basada en el entorno de Railway para maximizar seguridad (evitar proxy público)
-    // Siku service (Hono) expone el puerto 3005 internamente.
-    let internalSikuUrl = process.env.SIKU_INTERNAL_URL || '';
-    if (!internalSikuUrl && process.env.RAILWAY_ENVIRONMENT_NAME) {
-      const isBeta = process.env.RAILWAY_ENVIRONMENT_NAME.toLowerCase().includes('beta');
-      internalSikuUrl = isBeta
-        ? 'http://beta-siku.railway.internal:3005'
-        : 'http://siku.railway.internal:3005';
-    }
+    let internalSikuUrl = process.env.SIKU_INTERNAL_URL || 'http://siku-api.railway.internal:8080';
 
     const destSiku =
-      internalSikuUrl || process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || 'http://localhost:3300';
+      process.env.NEXT_PUBLIC_SIKU_SERVICE_URL || internalSikuUrl || 'http://localhost:3300';
 
     return [
       {

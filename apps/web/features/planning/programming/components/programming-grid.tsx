@@ -47,7 +47,7 @@ function WeekDayColumn({
   } | null>(null);
   const isSelected = cell.isSelected;
   const isRest = cell.chips.length === 0;
-  const dayTss = cell.chips.reduce((sum, c) => sum + (c.durationMin || 0), 0);
+  const dayLoad = cell.chips.reduce((sum, c) => sum + (c.durationMin || 0), 0);
 
   return (
     <>
@@ -190,9 +190,9 @@ function WeekDayColumn({
               </span>
             )}
           </div>
-          {dayTss > 0 ? (
+          {dayLoad > 0 ? (
             <span className="rounded-full bg-[color:var(--color-surface)] px-2 py-[3px] text-2xs font-semibold text-[color:var(--color-label)]">
-              {dayTss} TSS
+              {dayLoad}
             </span>
           ) : (
             <span className="text-2xs font-medium text-[color:var(--color-label)]">—</span>

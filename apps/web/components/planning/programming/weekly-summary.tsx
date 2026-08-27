@@ -84,7 +84,7 @@ export function WeeklySummaryStack({ collapsed = false, onToggle }: WeeklySummar
 
 function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
   const summary = getWeekSummary(weekStart);
-  const maxTss = Math.max(...summary.distribution.map((d) => d.tss), 1);
+  const maxTss = Math.max(...summary.distribution.map((d) => d.load.cardiovascular), 1);
 
   return (
     <article
@@ -127,7 +127,7 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
           {
             key: 'tss',
             label: 'Carga',
-            value: String(summary.totals.tss),
+            value: String(summary.totals.load.cardiovascular),
             unit: 'TSS',
           },
           {
@@ -144,7 +144,7 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
         </div>
         <div className="flex h-[80px] items-end gap-1.5">
           {summary.distribution.map((d) => {
-            const h = Math.max(8, (d.tss / maxTss) * 70);
+            const h = Math.max(8, (d.load.cardiovascular / maxTss) * 70);
             return (
               <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
                 <div
@@ -153,9 +153,9 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
                     height: `${h}px`,
                     background:
                       'linear-gradient(180deg, var(--color-primary), var(--color-primary-light))',
-                    opacity: d.tss === 0 ? 0.18 : 0.92,
+                    opacity: d.load.cardiovascular === 0 ? 0.18 : 0.92,
                   }}
-                  title={`${d.tss} TSS`}
+                  title={`${d.load.cardiovascular} TSS`}
                 />
                 <span className="font-mono text-3xs uppercase text-[color:var(--color-text-faint)]">
                   {d.day}

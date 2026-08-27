@@ -91,14 +91,14 @@ export function DayBarsChart({
   const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
   const perDay = (weekDays ?? []).map((d) => {
-    const tss = d.chips.reduce(
+    const load = d.chips.reduce(
       (acc: number, c: ProgrammingDayChip) => acc + (c.durationMin || 0),
       0,
     );
-    return { tss, count: d.chips.length, isToday: d.isToday };
+    return { load, count: d.chips.length, isToday: d.isToday };
   });
 
-  const weekMaxTss = perDay.reduce((max, d) => Math.max(max, d.tss), 0);
+  const weekMaxLoad = perDay.reduce((max, d) => Math.max(max, d.load), 0);
 
   return (
     <div className="flex items-center gap-3 shrink-0">
@@ -117,10 +117,10 @@ export function DayBarsChart({
         {/* Bars */}
         <div className="flex items-end gap-2 h-[34px]">
           {WEEKDAY_SHORT.map((label, i) => {
-            const dayData = perDay[i] ?? { tss: 0, count: 0, isToday: false };
-            const hasLoad = dayData.tss > 0 && weekMaxTss > 0;
+            const dayData = perDay[i] ?? { load: 0, count: 0, isToday: false };
+            const hasLoad = dayData.load > 0 && weekMaxLoad > 0;
             const h = hasLoad
-              ? Math.max(Math.round((dayData.tss / weekMaxTss) * BAR_MAX_PX), BAR_MIN_PX)
+              ? Math.max(Math.round((dayData.load / weekMaxLoad) * BAR_MAX_PX), BAR_MIN_PX)
               : dayData.count > 0
                 ? BAR_MIN_PX
                 : BAR_EMPTY_PX;
@@ -128,7 +128,7 @@ export function DayBarsChart({
             return (
               <div
                 key={label}
-                title={`${label}: ${dayData.tss} TSS`}
+                title={`${label}: ${dayData.load}`}
                 className={cn(
                   'w-[18px] rounded-[3px] transition-all duration-300 origin-bottom',
                   dayData.isToday

@@ -29,8 +29,8 @@ export interface WeeklyPlannerLoadVM {
 export interface WeeklyPlannerDayVM {
   /** Número del día del mes (1-31). */
   dayNumber: number;
-  /** Carga total TSS del día. */
-  tss?: number;
+  /** Carga total Carga del día. */
+  load?: number;
 }
 
 export interface WeeklyPlannerSessionItemVM {
@@ -49,10 +49,14 @@ export interface WeeklyPlannerSessionItemVM {
   date?: string;
   /** Sport ID para icono y color. */
   sportId?: string;
-  /** Carga del día en minutos (el contrato aún no expone TSS · docs/BACKEND_GAPS.md § G1). */
-  tss?: number;
+  /** Carga del día en minutos (el contrato aún no expone Carga · docs/BACKEND_GAPS.md § G1). */
+  load?: number;
   /** Si true, la sesión muestra un botón "Play" indicando que se puede iniciar/programar. */
   isPlayable?: boolean;
+  /** Tridimensional Load Breakdown (SIKU) */
+  neuromuscularLoad?: number;
+  cardiovascularLoad?: number;
+  metabolicLoad?: number;
 }
 
 export interface WeeklyPlannerLibraryItemVM {

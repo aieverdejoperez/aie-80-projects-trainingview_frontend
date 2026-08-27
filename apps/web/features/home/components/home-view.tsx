@@ -880,11 +880,16 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
         eventId="home.widget.action"
       />
       <div className="flex items-center gap-4">
-        <LegendDot color="var(--color-primary)" label={t.load_forma} />
-        <LegendDot color="var(--color-border)" label={t.load_fatiga} />
+        <LegendDot color="#8ca61a" label="Neuromuscular" />
+        <LegendDot color="#d97706" label="Cardiovascular" />
+        <LegendDot color="#3b82f6" label="Metabólico" />
       </div>
       <div className="mt-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] px-4 py-3">
-        <DualLineChart ctl={load.ctl} atl={load.atl} />
+        <TridimensionalLoadChart
+          neuromuscular={load.neuromuscular}
+          cardiovascular={load.cardiovascular}
+          metabolic={load.metabolic}
+        />
       </div>
       <div
         className={cn(
@@ -1819,8 +1824,16 @@ function ProgressRing({ pct, size = 30 }: { pct: number; size?: number }) {
   );
 }
 
-function DualLineChart({ ctl, atl }: { ctl: number[]; atl: number[] }) {
-  const all = [...ctl, ...atl];
+function TridimensionalLoadChart({
+  neuromuscular,
+  cardiovascular,
+  metabolic,
+}: {
+  neuromuscular: number[];
+  cardiovascular: number[];
+  metabolic: number[];
+}) {
+  const all = [...neuromuscular, ...cardiovascular, ...metabolic];
   const min = Math.min(...all);
   const max = Math.max(...all, min + 1);
   const map = (vals: number[]) =>
@@ -1839,18 +1852,27 @@ function DualLineChart({ ctl, atl }: { ctl: number[]; atl: number[] }) {
       aria-hidden="true"
     >
       <polyline
-        points={map(atl)}
+        points={map(neuromuscular)}
         fill="none"
-        stroke="var(--color-border)"
-        strokeWidth="1.5"
-        strokeDasharray="3 3"
+        stroke="#8ca61a"
+        strokeWidth="2"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"
+        strokeLinecap="round"
       />
       <polyline
-        points={map(ctl)}
+        points={map(cardiovascular)}
         fill="none"
-        stroke="var(--color-primary)"
+        stroke="#d97706"
+        strokeWidth="2"
+        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <polyline
+        points={map(metabolic)}
+        fill="none"
+        stroke="#3b82f6"
         strokeWidth="2"
         vectorEffect="non-scaling-stroke"
         strokeLinejoin="round"

@@ -23,12 +23,18 @@ export type SessionSource = 'manual' | 'siku' | 'coach' | 'plan';
 
 export type IntensityZone = 'Z1' | 'Z2' | 'Z3' | 'Z4' | 'Z5';
 
+export interface TridimensionalLoad {
+  neuromuscular: number;
+  cardiovascular: number;
+  metabolic: number;
+}
+
 export interface SessionMetrics {
   distanceKm?: number;
   durationMin?: number;
   elevationM?: number;
   intensityZone?: IntensityZone;
-  tss?: number;
+  load?: TridimensionalLoad;
   rpe?: number;
   calories?: number;
   laps?: string;
@@ -59,12 +65,12 @@ export interface CalendarWeekSummary {
     durationMin: number;
     distanceKm: number;
     sessions: number;
-    tss: number;
+    load: TridimensionalLoad;
   };
   sikuFeedback?: string;
   distribution: ReadonlyArray<{
     day: 'L' | 'M' | 'X' | 'J' | 'V' | 'S' | 'D';
-    tss: number;
+    load: TridimensionalLoad;
   }>;
 }
 
@@ -106,7 +112,7 @@ export interface SeasonGoalProgress {
 export interface MetricsTrendPoint {
   weekNumber: number;
   weekLabel: string;
-  tss: number;
+  load: TridimensionalLoad;
   distanceKm: number;
   hours: number;
 }
@@ -120,7 +126,7 @@ export interface ZoneDistribution {
 
 export interface SportLoadByDay {
   day: 'L' | 'M' | 'X' | 'J' | 'V' | 'S' | 'D';
-  tss: number;
+  load: TridimensionalLoad;
   bySport: Partial<Record<ActivityType, number>>;
 }
 

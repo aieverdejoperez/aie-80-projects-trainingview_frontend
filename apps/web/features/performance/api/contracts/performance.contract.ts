@@ -1,7 +1,7 @@
 // API contract — GET performance/summary
 //
 // Analítica de rendimiento (R016 Performance): KPIs por deporte, series temporales
-// (volumen/carga semanal, PMC, evolución por distancia), distribución por zonas,
+// (volumen/carga semanal, Readiness Tridimensional, evolución por distancia), distribución por zonas,
 // adherencia, récords personales, objetivos y logros del usuario.
 //
 // ⚠️ FRONTEND-FIRST (gap backend): AppApi NO expone todavía ningún endpoint de
@@ -77,16 +77,16 @@ export const ZoneSliceSchema = z
   .strict();
 export type ZoneSlice = z.infer<typeof ZoneSliceSchema>;
 
-/** Punto del Performance Management Chart (CTL/ATL/TSB). */
-export const PmcPointSchema = z
+/** Punto de Readiness Multidimensional (Banister desacoplado, 3 Ejes). */
+export const ReadinessPointSchema = z
   .object({
     date: isoDate,
-    ctl: z.number(),
-    atl: z.number(),
-    tsb: z.number(),
+    neuromuscular: z.number(),
+    cardiovascular: z.number(),
+    metabolic: z.number(),
   })
   .strict();
-export type PmcPoint = z.infer<typeof PmcPointSchema>;
+export type ReadinessPoint = z.infer<typeof ReadinessPointSchema>;
 
 /** Punto de la serie de evolución por distancia. */
 export const EvolutionPointSchema = z
@@ -182,7 +182,7 @@ export const PerformanceSummaryResponseSchema = z
     kpis: z.array(PerformanceKpiSchema),
     weeklySeries: z.array(WeeklyBucketSchema),
     zoneDistribution: z.array(ZoneSliceSchema),
-    pmc: z.array(PmcPointSchema),
+    readiness: z.array(ReadinessPointSchema),
     bestEfforts: z.array(BestEffortSchema),
     evolution: z.array(EvolutionPointSchema),
     adherence: AdherenceSchema,

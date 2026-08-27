@@ -11,10 +11,10 @@ export function SessionDetailPerformanceTab() {
     >
       {/* 1. TOP HEADER KPIS */}
       <div className="flex items-center justify-center gap-6 sm:gap-10 border-b border-[color:var(--color-border)] pb-6 pt-1 w-full flex-wrap">
-        {/* Col 1: FTP ESTIMADO */}
+        {/* Col 1: CP ESTIMADO */}
         <div className="flex flex-col items-center justify-center text-center">
           <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[color:var(--color-text-faint)]">
-            FTP ESTIMADO
+            CP ESTIMADO
           </span>
           <span className="text-3xl font-black tracking-tight leading-none mt-1 text-[color:var(--color-text-strong)]">
             245{' '}
@@ -41,14 +41,25 @@ export function SessionDetailPerformanceTab() {
         {/* Divider 2 */}
         <div className="hidden sm:block h-9 w-[1px] bg-[color:var(--color-border)]" />
 
-        {/* Col 3: CARGA · TSS */}
+        {/* Col 3: CARGA · Ejes Biológicos (SIKU) */}
         <div className="flex flex-col items-center justify-center text-center">
           <span className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[color:var(--color-text-faint)]">
-            CARGA · TSS
+            CARGA · EJES (SIKU)
           </span>
-          <span className="text-3xl font-black text-[color:var(--color-text-strong)] tracking-tight leading-none mt-1">
-            158
-          </span>
+          <div className="flex items-center gap-3 mt-1.5">
+            <div className="flex flex-col items-center gap-0.5" title="Neuromuscular">
+              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Neuro</span>
+              <span className="text-base font-black text-purple-500 tracking-tight leading-none">62</span>
+            </div>
+            <div className="flex flex-col items-center gap-0.5" title="Cardiovascular / Autonómico">
+              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Cardio</span>
+              <span className="text-base font-black text-rose-500 tracking-tight leading-none">45</span>
+            </div>
+            <div className="flex flex-col items-center gap-0.5" title="Metabólico">
+              <span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">Metab</span>
+              <span className="text-base font-black text-amber-500 tracking-tight leading-none">51</span>
+            </div>
+          </div>
         </div>
 
         {/* Divider 3 */}
@@ -351,7 +362,7 @@ export function SessionDetailPerformanceTab() {
 
       {/* FOOTER SUBTEXT */}
       <span className="text-center text-[11px] font-semibold pt-2 text-[color:var(--color-text-faint)]">
-        FTP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con
+        CP estimado con tus mejores 20 min · datos sobre 2:40:13 de actividad · sincronizado con
         Garmin Edge 530
       </span>
     </div>

@@ -78,13 +78,11 @@ export function ProgrammingSidebarSummary({
           Distribución por zonas
         </Text>
         <div className="flex flex-col gap-3">
-          {[
-            { label: 'Z1', percent: 0, colorVar: '--color-zone-1' },
-            { label: 'Z2', percent: 0, colorVar: '--color-zone-2' },
-            { label: 'Z3', percent: 0, colorVar: '--color-zone-3' },
-            { label: 'Z4', percent: 0, colorVar: '--color-zone-4' },
-            { label: 'Z5', percent: 0, colorVar: '--color-zone-5' },
-          ].map((z) => (
+          {Array.from({ length: 13 }, (_, i) => ({
+            label: `Z${i + 1}`,
+            percent: 0,
+            colorVar: `--color-zone-${i + 1}`
+          })).map((z) => (
             <div key={z.label} className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold w-4">{z.label}</span>

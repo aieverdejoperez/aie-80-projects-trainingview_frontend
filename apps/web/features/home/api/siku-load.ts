@@ -54,10 +54,6 @@ export function sendSikuLoad(load: AthleteLoad): void {
   });
 }
 
-/** Último valor de una serie temporal (CTL/ATL); null si la serie viene vacía. */
-function lastOf(series: number[]): number | null {
-  return series.length > 0 ? (series[series.length - 1] ?? null) : null;
-}
 
 /**
  * Parsea el estado de forma del dashboard (TSB de display, p.ej. "+18", "-5") a número.
@@ -79,41 +75,24 @@ function parseStatInt(value: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+const lastOf = (arr: number[] | undefined | null) => (arr && arr.length > 0 ? arr[arr.length - 1] : null);
+
 /**
  * Convierte lo que el dashboard YA tiene (HomeTrainingLoad + opcionalmente los stat cards)
- * al shape AthleteLoad que ingesta SIKU. Mapeo honesto — lo que el dashboard no expone
- * claramente se queda en null (SIKU prefiere "sin datos" a un número inventado):
- *
- *  - ctl/atl     = último punto de las series trainingLoad.ctl[] / atl[].
- *  - tsb         = trainingLoad.estado parseado ("+18" → 18); si no parsea, se deriva de
- *                  ctl − atl cuando ambos existen.
- *  - sessions_7d = stat 'sessions_week' ("4/6" → 4), proxy semanal si viene en stats.
- *  - tss_7d      = stat 'load_tss' ("420" → 420), proxy semanal si viene en stats.
- *  - ramp_rate   = null (el dashboard no expone el cambio semanal de CTL).
- *  - last_session = null (el dashboard no expone la última sesión COMPLETADA con su TSS).
- *
- * Cuando el backend real compute ramp_rate / last_session / rolling-7d exactos, se mapean
- * AQUÍ (un solo sitio) y SIKU recibe números reales sin cambiar nada más.
+ * al shape AthleteLoad que ingesta SIKU.
  */
 export function deriveAthleteLoad(trainingLoad: HomeTrainingLoad, stats?: HomeStat[]): AthleteLoad {
-  const ctl = lastOf(trainingLoad.ctl);
-  const atl = lastOf(trainingLoad.atl);
-
-  let tsb = parseEstado(trainingLoad.estado);
-  if (tsb === null && ctl !== null && atl !== null) {
-    tsb = ctl - atl;
-  }
+  const neuromuscular = lastOf(trainingLoad.neuromuscular) ?? null;
+  const cardiovascular = lastOf(trainingLoad.cardiovascular) ?? null;
+  const metabolic = lastOf(trainingLoad.metabolic) ?? null;
 
   const sessions_7d = parseStatInt(stats?.find((s) => s.key === 'sessions_week')?.value);
-  const tss_7d = parseStatInt(stats?.find((s) => s.key === 'load_tss')?.value);
 
   return {
-    tsb,
-    ctl,
-    atl,
-    ramp_rate: null,
+    neuromuscular,
+    cardiovascular,
+    metabolic,
     sessions_7d,
-    tss_7d,
     last_session: null,
   };
 }

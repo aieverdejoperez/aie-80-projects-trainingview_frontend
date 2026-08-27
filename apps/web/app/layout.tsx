@@ -38,6 +38,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://trainingview.es'),
   title: 'TrainingView',
   description: 'Plataforma SaaS global de entrenamiento deportivo',
   manifest: '/manifest.webmanifest',

@@ -54,6 +54,9 @@ export function EditMesocycleModal({
   const [endDate, setEndDate] = useState('');
   const [focusLabel, setFocusLabel] = useState('');
   const [objectives, setObjectives] = useState('');
+  const [targetNeuromuscularPct, setTargetNeuromuscularPct] = useState<number | ''>('');
+  const [targetCardiovascularPct, setTargetCardiovascularPct] = useState<number | ''>('');
+  const [targetMetabolicPct, setTargetMetabolicPct] = useState<number | ''>('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,6 +67,9 @@ export function EditMesocycleModal({
       setEndDate(initialData.end_date ?? '');
       setFocusLabel(initialData.focus_label ?? '');
       setObjectives(Array.isArray(initialData.objectives) ? initialData.objectives.join('\n') : '');
+      setTargetNeuromuscularPct(initialData.target_neuromuscular_pct ?? '');
+      setTargetCardiovascularPct(initialData.target_cardiovascular_pct ?? '');
+      setTargetMetabolicPct(initialData.target_metabolic_pct ?? '');
       setValidationError(null);
     }
   }, [open, initialData]);
@@ -98,6 +104,21 @@ export function EditMesocycleModal({
       setValidationError(tm.error_dates_order);
       return;
     }
+    
+    const neuro = Number(targetNeuromuscularPct) || 0;
+    const cardio = Number(targetCardiovascularPct) || 0;
+    const meta = Number(targetMetabolicPct) || 0;
+    if (
+      targetNeuromuscularPct !== '' ||
+      targetCardiovascularPct !== '' ||
+      targetMetabolicPct !== ''
+    ) {
+      if (neuro + cardio + meta !== 100) {
+        setValidationError('La suma de % de carga debe ser exactamente 100%');
+        return;
+      }
+    }
+
     setValidationError(null);
 
     const patch: UpdateMesocycleRequest = {
@@ -110,6 +131,9 @@ export function EditMesocycleModal({
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean),
+      target_neuromuscular_pct: targetNeuromuscularPct === '' ? undefined : neuro,
+      target_cardiovascular_pct: targetCardiovascularPct === '' ? undefined : cardio,
+      target_metabolic_pct: targetMetabolicPct === '' ? undefined : meta,
     };
 
     onSubmit(initialData.id, patch);
@@ -219,6 +243,49 @@ export function EditMesocycleModal({
                 rows={3}
                 className={cn(fieldClass, 'resize-none')}
               />
+            </div>
+
+            {/* Reparto de Carga Tridimensional */}
+            <div className="flex flex-col gap-1.5 border-t border-[color:var(--color-border-soft)] pt-4 mt-2">
+              <FieldLabel>Reparto de Carga (%)</FieldLabel>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="flex flex-col gap-1">
+                  <span className="text-3xs text-[color:var(--color-text-muted)] uppercase tracking-wider">Neuromuscular</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={targetNeuromuscularPct}
+                    onChange={(e) => setTargetNeuromuscularPct(e.target.value === '' ? '' : Number(e.target.value))}
+                    className={fieldClass}
+                    placeholder="0"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-3xs text-[color:var(--color-text-muted)] uppercase tracking-wider">Cardiovascular</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={targetCardiovascularPct}
+                    onChange={(e) => setTargetCardiovascularPct(e.target.value === '' ? '' : Number(e.target.value))}
+                    className={fieldClass}
+                    placeholder="0"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-3xs text-[color:var(--color-text-muted)] uppercase tracking-wider">Metabólica</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={targetMetabolicPct}
+                    onChange={(e) => setTargetMetabolicPct(e.target.value === '' ? '' : Number(e.target.value))}
+                    className={fieldClass}
+                    placeholder="0"
+                  />
+                </div>
+              </div>
             </div>
 
             {errorMessage ? (

@@ -87,7 +87,9 @@ export const BlockKindSchema = z.enum([
 
 // Matches lib/data/session-editor-types.ts IntensityZone (re-declared here to avoid
 // packages/siku depending on apps/web app code — see note in siku-context.schema.ts).
-export const IntensityZoneSchema = z.enum(["Z1", "Z2", "Z3", "Z4", "Z5"]);
+export const IntensityZoneSchema = z.enum([
+	"Z1", "Z2", "Z3", "Z4", "Z5", "Z6", "Z7", "Z8", "Z9", "Z10", "Z11", "Z12", "Z13"
+]);
 
 // `nodes`/etc. declared ReadonlyArray, same reason as V6ExerciseNodeShape above: the
 // real app's SessionBlock (lib/data/session-editor-types.ts) uses ReadonlyArray, and a
@@ -99,7 +101,7 @@ export type SessionBlock = {
 	nodes?: ReadonlyArray<V6ExerciseNodeShape>;
 	duration_min?: number;
 	distance_m?: number;
-	intensity?: "Z1" | "Z2" | "Z3" | "Z4" | "Z5";
+	intensity?: "Z1" | "Z2" | "Z3" | "Z4" | "Z5" | "Z6" | "Z7" | "Z8" | "Z9" | "Z10" | "Z11" | "Z12" | "Z13";
 	expanded?: boolean;
 	selected?: boolean;
 };

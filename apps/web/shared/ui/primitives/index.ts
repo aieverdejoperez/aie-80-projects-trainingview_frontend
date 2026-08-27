@@ -50,17 +50,11 @@ export type { AccentLineProps } from './accent-line';
 export { Pill } from './pill';
 export type { PillProps } from './pill';
 
-export { BrandBadge } from './brand-badge';
-export type { BrandBadgeProps } from './brand-badge';
-
 export { BrandLogo } from './brand-logo';
 export type { BrandLogoProps } from './brand-logo';
 
 export { BrandLockup } from './brand-lockup';
 export type { BrandLockupProps } from './brand-lockup';
-
-export { ProgressHint } from './progress-hint';
-export type { ProgressHintProps } from './progress-hint';
 
 export { SectionShell, Eyebrow, SectionHeader } from './section';
 export type {
@@ -87,6 +81,6 @@ export type {
 export { SessionDayColumn } from './session-day-column';
 export type { SessionDayColumnProps } from './session-day-column';
 
-export { ZoneBadge, getZoneColorInfo } from './zone-badge';
+export { getZoneColorInfo } from './zone-badge';
 export type { ZoneCode, ZoneColorInfo } from './zone-badge';
 export * from './sport-tile';

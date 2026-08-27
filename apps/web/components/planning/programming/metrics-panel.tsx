@@ -2,7 +2,7 @@
 
 // R011 Calendar — panel "Métricas generales" inferior. Replica Figma:
 // - Tabs Semana/Mes/Temporada/Personalizado
-// - Training Load (TSS por día, barras stacked por deporte)
+// - Training Load (Carga por día, barras stacked por deporte)
 // - Calorías quemadas (sparkline + total)
 // - Zonas de intensidad (Z1-Z5 horizontales)
 // - Tendencia 6 semanas (TSS|Distancia|Horas)
@@ -46,7 +46,7 @@ export function MetricsPanel() {
   const zones = useMemo(() => getZoneDistribution(), []);
   const trend = useMemo(() => getTrend6Weeks(weekStart), [weekStart]);
   const progress = useMemo(() => getSeasonProgress(), []);
-  const totalTss = sportLoad.reduce((acc, d) => acc + d.tss, 0);
+  const totalTss = sportLoad.reduce((acc, d) => acc + d.load?.cardiovascular, 0);
   const totalKcal = calories.reduce((acc, d) => acc + d.kcal, 0);
   const seasonGoal = getSeasons().find((s) => s.id === seasonId)?.goal;
 
@@ -87,11 +87,11 @@ export function MetricsPanel() {
               Training Load
             </span>
             <span className="font-mono text-xs font-semibold text-[color:var(--color-text-strong)]">
-              {totalTss} TSS
+              {totalTss} Carga
             </span>
           </header>
           <p className="mb-3 text-2xs text-[color:var(--color-text-muted)]">
-            TSS por día · Últimos 7 días (apilado por deporte)
+            Carga por día · Últimos 7 días (apilado por deporte)
           </p>
           <SportStackedChart data={sportLoad} />
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -188,9 +188,9 @@ export function MetricsPanel() {
           <TrendBars data={trend} />
           <div className="mt-3 grid grid-cols-4 gap-2">
             <KpiPill label="Ramp 4W" value="+12%" tone="up" />
-            <KpiPill label="Fitness (CTL)" value="68" tone="up" hint="↗ +4" />
-            <KpiPill label="Fatiga (ATL)" value="82" tone="warn" hint="↗ +6" />
-            <KpiPill label="Form (TSB)" value="-14" tone="warn" hint="en carga" />
+            <KpiPill label="Carga NM" value="68" tone="up" hint="↗ +4" />
+            <KpiPill label="Carga CV" value="82" tone="warn" hint="↗ +6" />
+            <KpiPill label="Carga MET" value="-14" tone="warn" hint="en carga" />
           </div>
         </article>
 
@@ -288,31 +288,31 @@ function SportStackedChart({
 }: {
   data: ReturnType<typeof getSportLoadByDay>;
 }) {
-  const max = Math.max(...data.map((d) => d.tss), 1);
+  const max = Math.max(...data.map((d) => d.load?.cardiovascular), 1);
   return (
     <div className="flex h-[110px] items-end gap-2">
       {data.map((d) => {
         const sportSegments = SPORT_STACK_ORDER.map((sport) => ({
           sport,
-          tss: d.bySport[sport] ?? 0,
-        })).filter((s) => s.tss > 0);
-        const totalH = (d.tss / max) * 90;
+          load: { cardiovascular: d.bySport[sport] ?? 0, neuromuscular: 0, metabolic: 0 },
+        })).filter((s) => s.load?.cardiovascular > 0);
+        const totalH = (d.load?.cardiovascular / max) * 90;
         return (
           <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
             <span className="font-mono text-3xs font-semibold text-[color:var(--color-text-strong)]">
-              {d.tss}
+              {d.load?.cardiovascular}
             </span>
             <div
               className="relative flex w-full flex-col-reverse overflow-hidden rounded-t-md tv-bar-grow"
               style={{
                 height: `${Math.max(8, totalH)}px`,
-                background: d.tss === 0 ? 'var(--color-surface-inset)' : undefined,
+                background: d.load?.cardiovascular === 0 ? 'var(--color-surface-inset)' : undefined,
               }}
-              title={`${d.tss} TSS`}
+              title={`${d.load?.cardiovascular} Carga`}
             >
               {sportSegments.map((seg) => {
                 const meta = getActivityMeta(seg.sport);
-                const segH = (seg.tss / d.tss) * 100;
+                const segH = (seg.load?.cardiovascular / d.load?.cardiovascular) * 100;
                 return (
                   <div
                     key={seg.sport}
@@ -391,18 +391,18 @@ function TrendBars({
 }: {
   data: ReturnType<typeof getTrend6Weeks>;
 }) {
-  const max = Math.max(...data.map((d) => d.tss), 1);
+  const max = Math.max(...data.map((d) => d.load?.cardiovascular), 1);
   return (
     <div className="flex h-[100px] items-end gap-2">
       {data.map((d, i) => (
         <div key={d.weekLabel} className="flex flex-1 flex-col items-center gap-1">
           <span className="font-mono text-2xs font-semibold text-[color:var(--color-text-strong)]">
-            {d.tss}
+            {d.load?.cardiovascular}
           </span>
           <div
             className="w-full rounded-t-md tv-bar-grow"
             style={{
-              height: `${Math.max(8, (d.tss / max) * 75)}px`,
+              height: `${Math.max(8, (d.load?.cardiovascular / max) * 75)}px`,
               background:
                 i === data.length - 1
                   ? 'linear-gradient(180deg, var(--color-primary), var(--color-primary-deep))'

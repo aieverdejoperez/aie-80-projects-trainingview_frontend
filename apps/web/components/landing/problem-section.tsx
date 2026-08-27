@@ -17,7 +17,7 @@ const PAINS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: 'dashboard',
     title: 'Datos que se acumulan sin decirte nada',
-    body: 'Tienes meses de métricas: TSS, CTL, ATL, HRV. Pero sigues sin saber si hoy debes entrenar duro o recuperar.',
+    body: 'Tienes meses de métricas: Carga Tridimensional, HRV. Pero sigues sin saber si hoy debes entrenar duro o recuperar.',
   },
   {
     icon: 'pay',

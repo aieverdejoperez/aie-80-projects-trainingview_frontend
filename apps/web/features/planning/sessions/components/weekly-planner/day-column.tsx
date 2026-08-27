@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui';
 import { Moon, Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { WeeklyPlannerViewProps } from '../weekly-planner-view-props';
-import { TssLabel } from './planner-atoms';
+import { LoadLabel } from './planner-atoms';
 import { SessionCard } from './session-card';
 
 export function DayColumn({
@@ -13,7 +13,7 @@ export function DayColumn({
   dayNumber,
   dayIndex,
   isToday,
-  tss,
+  load,
   sessions,
   selectedSessionId,
   onSelectSession,
@@ -26,7 +26,7 @@ export function DayColumn({
   dayNumber?: number;
   dayIndex: number;
   isToday?: boolean;
-  tss?: number;
+  load?: number;
   /** Se llama mientras el puntero arrastra POR ENCIMA de este día. */
   onDragOverDay?: () => void;
   onDragStateChange?: (
@@ -123,7 +123,7 @@ export function DayColumn({
             </span>
           )}
         </div>
-        <TssLabel tss={tss} />
+        <LoadLabel load={load} />
       </div>
 
       {/* Lista de sesiones: scrollea DENTRO de la columna (`min-h-0` + `overflow-y-auto`).

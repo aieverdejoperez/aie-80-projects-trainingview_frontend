@@ -1,5 +1,5 @@
 // El orden canónico sale de `ejemplos.txt` (20 sesiones reales). Este test lo clava:
-// si alguien reordena la tira o vuelve a meter FC/RPE/%TSS en la prescripción, salta.
+// si alguien reordena la tira o vuelve a meter FC/RPE/%Load en la prescripción, salta.
 
 import {
   EXECUTION_ONLY_METRICS,
@@ -54,7 +54,7 @@ describe('orden canónico de los campos de una serie', () => {
     expect(out.map((f) => f.field)).toEqual(['volume']);
   });
 
-  it('FC, RPE, %TSS y potencia no son campos de prescripción', () => {
+  it('FC, RPE, %Load y potencia no son campos de prescripción', () => {
     for (const metric of EXECUTION_ONLY_METRICS) {
       expect(SESSION_FIELD_ORDER).not.toContain(metric);
     }

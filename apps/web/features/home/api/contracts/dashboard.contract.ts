@@ -238,12 +238,13 @@ export const HomeSeasonSchema = z
   .strict();
 export type HomeSeason = z.infer<typeof HomeSeasonSchema>;
 
-/** Carga de entrenamiento — series CTL (forma) / ATL (fatiga). */
+/** Carga de entrenamiento - series tridimensionales (Neuromuscular, Cardiovascular, Metabólico). */
 export const HomeTrainingLoadSchema = z
   .object({
     rangeLabel: z.string(),
-    ctl: z.array(z.number()),
-    atl: z.array(z.number()),
+    neuromuscular: z.array(z.number()),
+    cardiovascular: z.array(z.number()),
+    metabolic: z.array(z.number()),
     forma: z.string(),
     fatiga: z.string(),
     estado: z.string(),

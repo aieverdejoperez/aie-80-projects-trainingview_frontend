@@ -135,7 +135,7 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
         return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
       });
       for (const s of sortedItems) lanes[getLane(s.type)]?.push(s);
-      const dayTss = dayItems.reduce((acc, s) => acc + (s.metrics.tss ?? 0), 0);
+      const dayTss = dayItems.reduce((acc, s) => acc + (s.metrics.load?.cardiovascular ?? 0), 0);
       const dayDuration = dayItems.reduce((acc, s) => acc + (s.metrics.durationMin ?? 0), 0);
       return { day, dateISO, lanes, dayTss, dayDuration };
     });
@@ -159,7 +159,7 @@ function WeekRow({ weekStart, sessionsByDate, display, onMove, onCreate }: WeekR
           <SummaryStat label="Duración" value={formatTotalsHours(summary.totals.durationMin)} />
           <SummaryStat label="Distancia" value={`${summary.totals.distanceKm} km`} />
           <SummaryStat label="Sesiones" value={String(summary.totals.sessions)} />
-          <SummaryStat label="TSS" value={String(summary.totals.tss)} />
+          <SummaryStat label="TSS" value={String(summary.totals.load.cardiovascular)} />
         </div>
       </header>
 
@@ -499,7 +499,7 @@ export function DayView({ onCreate }: { onCreate: (dateISO: string) => void }) {
           />
           <SummaryStat
             label="TSS"
-            value={String(items.reduce((s, x) => s + (x.metrics.tss ?? 0), 0))}
+            value={String(items.reduce((s, x) => s + (x.metrics.load?.cardiovascular ?? 0), 0))}
           />
         </div>
       </header>
@@ -715,9 +715,9 @@ export function ListView() {
                         {formatDuration(s.metrics.durationMin)}
                       </span>
                     )}
-                    {s.metrics.tss && (
+                    {s.metrics.load?.cardiovascular && (
                       <span className="w-12 shrink-0 text-right font-mono text-xs text-[color:var(--color-text-muted)]">
-                        {s.metrics.tss} TSS
+                        {s.metrics.load?.cardiovascular} TSS
                       </span>
                     )}
                   </button>

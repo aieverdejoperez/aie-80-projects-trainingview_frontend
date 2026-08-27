@@ -59,25 +59,3 @@ export function getZoneColorInfo(zone?: string): ZoneColorInfo {
   };
 }
 
-interface ZoneBadgeProps {
-  zone: ZoneCode;
-  className?: string;
-  showLabel?: boolean;
-}
-
-export function ZoneBadge({ zone, className, showLabel = false }: ZoneBadgeProps) {
-  const info = getZoneColorInfo(zone);
-
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center justify-center rounded-md px-2 py-0.5 text-xs font-black shadow-2xs select-none',
-        info.bgClass,
-        info.textClass,
-        className,
-      )}
-    >
-      {showLabel ? info.label : info.code}
-    </span>
-  );
-}

@@ -20,6 +20,17 @@ export const GenerateSessionRequestSchema = z.object({
   prompt: z.string().min(1),
   /** Temporada en cuyo contexto se genera la sesión. */
   seasonSlug: z.string().min(1),
+  /**
+   * Distribución de carga objetivo del mesociclo activo, si la hay.
+   * Se envía al asistente para que avise si la sesión pedida lo rompe.
+   */
+  targetLoadDistribution: z
+    .object({
+      n: z.number(),
+      c: z.number(),
+      m: z.number(),
+    })
+    .optional(),
 });
 
 export type GenerateSessionRequest = z.infer<typeof GenerateSessionRequestSchema>;

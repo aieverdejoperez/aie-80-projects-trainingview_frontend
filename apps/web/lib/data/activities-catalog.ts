@@ -579,7 +579,7 @@ export const CATALOG_ACTIVITIES: ReadonlyArray<CatalogActivity> = [
     id: 'pr-test-rend',
     category: 'professional',
     label: 'Test de rendimiento',
-    description: 'FTP, CSS, contrarreloj',
+    description: 'CP, CSS, contrarreloj',
     icon: Stethoscope,
     accent: 'oklch(0.50 0.15 290)',
     mapsTo: 'rest',

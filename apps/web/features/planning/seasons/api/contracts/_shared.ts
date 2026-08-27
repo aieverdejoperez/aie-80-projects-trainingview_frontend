@@ -57,7 +57,7 @@ export type PlanningSummary = z.infer<typeof PlanningSummarySchema>;
 
 // Punto semanal de la serie de CARGA (diseño Figma 16024:8108 / chart 16089:8303).
 // ── Campo ADITIVO opcional FRONTEND-FIRST (F1c · vista de carga en lectura) ──
-// El gráfico de carga del detalle (barras de carga semanal + curvas CTL/ATL/TSB)
+// El gráfico de carga del detalle (barras de carga semanal + curvas NM/CV/MET)
 // necesita una serie temporal que el contrato jerárquico NO modela hoy. Se añade
 // aquí ADITIVAMENTE (mismo patrón FE-first del resto del feature) como
 // `load_series?` opcional del Planning; el fixture lo refleja. Cuando el backend
@@ -69,12 +69,12 @@ export const PlanningLoadPointSchema = z
     week: z.number().int().min(1),
     // Etiqueta corta opcional para el eje (p.ej. "Jun") — agrupación por mes.
     label: z.string().max(12).optional(),
-    // Carga semanal (TSS/au) — altura de la barra.
+    // Carga semanal (carga/au) — altura de la barra.
     load: z.number().min(0),
-    // CTL (forma / fitness), ATL (fatiga), TSB (frescura) — curvas superpuestas.
-    ctl: z.number().min(0).optional(),
-    atl: z.number().min(0).optional(),
-    tsb: z.number().optional(),
+    // Neuromuscular, Cardiovascular, Metabólica — curvas superpuestas.
+    neuromuscular: z.number().min(0).optional(),
+    cardiovascular: z.number().min(0).optional(),
+    metabolic: z.number().optional(),
     // Desglose de tiempo (minutos) por zona para el gráfico apilado (Figma 17643-16863).
     // Opcional: si no viene, el chart cae en barras simples de `load`.
     zone_minutes: z
@@ -163,7 +163,9 @@ export const MicrocycleSchema = z
     end_date: isoDate,
     days: z.array(DaySchema).default([]),
     // ── Campos ADITIVOS opcionales (diseño Figma 16059-8602): KPIs de la fila microciclo.
-    target_tss: z.number().int().min(0).optional(),
+    target_neuromuscular_load: z.number().int().min(0).optional(),
+    target_cardiovascular_load: z.number().int().min(0).optional(),
+    target_metabolic_load: z.number().int().min(0).optional(),
     sessions_count: z.number().int().min(0).optional(),
     total_minutes: z.number().int().min(0).optional(),
     // Shortcut de desglose por zona para ZoneDistributionCard (Figma 17643:17757).
@@ -197,6 +199,9 @@ export const MesocycleSchema = z
     // (MesoTypeSchema, Bompa/Issurin) coexiste con `focus_label` (rótulo ATR del
     // diseño: Acumulación/Intensificación/Realización/Descarga). String libre por ahora.
     focus_label: z.string().max(40).optional(),
+    target_neuromuscular_pct: z.number().min(0).max(100).optional(),
+    target_cardiovascular_pct: z.number().min(0).max(100).optional(),
+    target_metabolic_pct: z.number().min(0).max(100).optional(),
   })
   .strict();
 export type Mesocycle = z.infer<typeof MesocycleSchema>;

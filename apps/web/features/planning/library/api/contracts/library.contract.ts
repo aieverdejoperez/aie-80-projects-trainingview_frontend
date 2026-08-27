@@ -108,7 +108,7 @@ const workLineFields = {
   /** Ritmo ya formateado por el backend, p. ej. "1'40/100m". */
   pace: z.string().optional(),
   hrRange: z.string().optional(),
-  tssShare: z.number().min(0).optional(),
+  loadShare: z.number().min(0).optional(),
   rpe: z.number().min(0).max(10).optional(),
 };
 
@@ -168,8 +168,8 @@ export const LibraryActivitySchema = z
     durationMin: z.number().min(0),
     pace: z.string().optional(),
     hrRange: z.string().optional(),
-    tss: z.number().min(0).optional(),
-    tssShare: z.number().min(0).optional(),
+    neuromuscular: z.number().min(0).optional(), cardiovascular: z.number().min(0).optional(), metabolic: z.number().min(0).optional(),
+    loadShare: z.number().min(0).optional(),
     series: z.string().optional(),
     rest: z.string().optional(),
     rpe: z.number().min(0).max(10).optional(),

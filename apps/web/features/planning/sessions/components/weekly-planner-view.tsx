@@ -18,12 +18,12 @@ const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
-function TssLabel({ tss }: { tss?: number }) {
-  if (!tss) return <span className="text-2xs font-medium text-[color:var(--color-label)]">—</span>;
+function LoadLabel({ load }: { load?: number }) {
+  if (!load) return <span className="text-2xs font-medium text-[color:var(--color-label)]">—</span>;
   return (
     // Figma 18869:31629 — pill 10px semibold, sin animación de hover (es un dato, no un control).
     <span className="rounded-full bg-[color:var(--color-surface)] px-2 py-[3px] text-2xs font-semibold text-[color:var(--color-label)]">
-      {tss} TSS
+      {load} Load
     </span>
   );
 }
@@ -121,7 +121,7 @@ function SessionCard({
           : undefined,
       }}
     >
-      {/* Chip de deporte · (título + duración·TSS) · grip, en UNA fila centrada
+      {/* Chip de deporte · (título + duración·Load) · grip, en UNA fila centrada
           verticalmente. El grip estaba metido dentro de la fila del título, así que
           `self-center` lo centraba respecto a esa fila de 22px y no respecto a la tarjeta:
           quedaba pegado arriba. Ahora es hermano del bloque de texto y sí queda centrado. */}
@@ -168,7 +168,7 @@ function DayColumn({
   dayNumber,
   dayIndex,
   isToday,
-  tss,
+  load,
   sessions,
   selectedSessionId,
   onSelectSession,
@@ -181,7 +181,7 @@ function DayColumn({
   dayNumber?: number;
   dayIndex: number;
   isToday?: boolean;
-  tss?: number;
+  load?: number;
   /** Se llama mientras el puntero arrastra POR ENCIMA de este día. */
   onDragOverDay?: () => void;
   onDragStateChange?: (
@@ -278,7 +278,7 @@ function DayColumn({
             </span>
           )}
         </div>
-        <TssLabel tss={tss} />
+        <LoadLabel load={load} />
       </div>
 
       {/* Lista de sesiones: scrollea DENTRO de la columna (`min-h-0` + `overflow-y-auto`).
@@ -814,23 +814,23 @@ function DayBarsChart({
   sessions,
   todayIndex,
 }: {
-  weekDays?: { dayNumber: number; tss?: number }[];
+  weekDays?: { dayNumber: number; load?: number }[];
   sessions?: WeeklyPlannerViewProps['sessions'];
   todayIndex: number;
 }) {
   /* CÁLCULO DE LAS BARRAS — qué estaba mal y cómo se calcula ahora.
    *
-   * Antes: `Math.min(Math.max(Math.round((tss / 120) * 38), 10), 42)`.
-   *   1) La referencia era FIJA (120 TSS): cualquier día por encima de ~133 saturaba, así
+   * Antes: `Math.min(Math.max(Math.round((load / 120) * 38), 10), 42)`.
+   *   1) La referencia era FIJA (120 Load): cualquier día por encima de ~133 saturaba, así
    *      que un día de 120 y otro de 155 se dibujaban igual de altos. El gráfico dejaba de
    *      informar justo en las semanas cargadas.
-   *   2) El suelo de 10px se aplicaba también con `tss = 0` si el día tenía alguna sesión
+   *   2) El suelo de 10px se aplicaba también con `load = 0` si el día tenía alguna sesión
    *      → barra bien visible en un día SIN carga. De ahí el "a veces está lleno y no hay
    *      nada".
    *
    * Ahora la escala es RELATIVA al día de más carga de la semana: el pico llena la barra y
-   * el resto se lee en proporción real. Y la altura sale de la carga (TSS), no de "tener
-   * algo": sin TSS no hay barra, sólo la marca de día vacío.
+   * el resto se lee en proporción real. Y la altura sale de la carga (Load), no de "tener
+   * algo": sin Load no hay barra, sólo la marca de día vacío.
    */
   const BAR_MAX_PX = 42; // tope dentro del contenedor de 44px
   const BAR_MIN_PX = 6; // día con carga muy baja: visible, pero claramente pequeño
@@ -840,26 +840,26 @@ function DayBarsChart({
     const daySessions = sessions?.filter((s) => s.dayIndex === i) ?? [];
     // La carga del día viene del ViewModel de la semana; si no la trae, se suma la de sus
     // sesiones. `?? ` y no `||`: un 0 real es un dato, no un "falta el dato".
-    const fromSessions = daySessions.reduce((acc, s) => acc + (s.tss ?? 0), 0);
-    const tss = weekDays?.[i]?.tss ?? fromSessions;
-    return { tss, sessionCount: daySessions.length };
+    const fromSessionsCardio = daySessions.reduce((acc, s) => acc + (s.load ?? 0), 0);
+    const load = weekDays?.[i]?.load ?? fromSessionsCardio;
+    return { load, sessionCount: daySessions.length };
   });
-  const weekMaxTss = perDay.reduce((max, day) => Math.max(max, day.tss), 0);
+  const weekMaxLoadCardio = perDay.reduce((max, day) => Math.max(max, day.load), 0);
 
   return (
     <div className="flex flex-col items-center gap-1.5">
       {/* Bars */}
       <div className="flex items-end gap-2.5 h-[44px]">
         {WEEKDAY_SHORT.map((label, i) => {
-          const { tss: dayTss, sessionCount } = perDay[i] ?? {
-            tss: 0,
+          const { load: dayLoadCardio, sessionCount } = perDay[i] ?? {
+            load: 0,
             sessionCount: 0,
           };
-          const hasLoad = dayTss > 0 && weekMaxTss > 0;
+          const hasLoad = dayLoadCardio > 0 && weekMaxLoadCardio > 0;
           const hasContent = hasLoad || sessionCount > 0;
           const h = hasLoad
-            ? Math.max(Math.round((dayTss / weekMaxTss) * BAR_MAX_PX), BAR_MIN_PX)
-            : // Hay sesiones pero sin TSS calculado: se marca con el mínimo, no con 10px.
+            ? Math.max(Math.round((dayLoadCardio / weekMaxLoadCardio) * BAR_MAX_PX), BAR_MIN_PX)
+            : // Hay sesiones pero sin Load calculado: se marca con el mínimo, no con 10px.
               sessionCount > 0
               ? BAR_MIN_PX
               : BAR_EMPTY_PX;
@@ -868,7 +868,7 @@ function DayBarsChart({
           return (
             <div
               key={label}
-              title={`${label}: ${dayTss} TSS`}
+              title={`${label}: ${dayLoadCardio} Load`}
               className={cn(
                 'w-[22px] rounded-[3px] transition-all duration-300 hover:scale-y-110 origin-bottom',
                 // Figma 18869:31568-31592 — la barra de hoy es onyx, el resto gris
@@ -1387,7 +1387,7 @@ export function WeeklyPlannerView({
                   dayNumber={dayData?.dayNumber}
                   dayIndex={i}
                   isToday={i === todayIndex}
-                  tss={dayData?.tss}
+                  load={dayData?.load}
                   sessions={daySessions}
                   selectedSessionId={selectedSessionId}
                   onSelectSession={onSelectSession}

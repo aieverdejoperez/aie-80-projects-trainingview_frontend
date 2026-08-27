@@ -15,8 +15,8 @@ const FAQS: { q: string; a: string }[] = [
     a: 'SIKU lee tus métricas de sueño, variabilidad cardíaca (HRV), frecuencia cardíaca en reposo y carga de entrenamiento de los últimos 90 días. Cada mañana genera la sesión óptima para ese día y reajusta el resto de la semana si detecta fatiga acumulada, enfermedad o cambios en tu calendario. No es solo análisis: actúa sobre tu plan.',
   },
   {
-    q: '¿Necesito saber qué es CTL, ATL, TSB o potencia funcional?',
-    a: 'No. TrainingView traduce todos los conceptos técnicos a lenguaje humano. "Tu forma está en el 82% de su pico — buen momento para una sesión de calidad" en vez de "CTL 82, ATL 64, TSB +18". Si quieres profundizar, las métricas avanzadas están disponibles con un solo clic.',
+    q: '¿Necesito saber qué es Carga NM, CV, MET o potencia funcional?',
+    a: 'No. TrainingView traduce todos los conceptos técnicos a lenguaje humano. "Tu forma está en el 82% de su pico — buen momento para una sesión de calidad" en vez de "Carga NM 82, CV 64, MET 18". Si quieres profundizar, las métricas avanzadas están disponibles con un solo clic.',
   },
   {
     q: '¿Puede SIKU reemplazar a mi entrenador personal?',
