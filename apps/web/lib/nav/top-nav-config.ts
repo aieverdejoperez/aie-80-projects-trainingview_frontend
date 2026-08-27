@@ -150,7 +150,16 @@ export const TOP_NAV: TopNavSection[] = [
     label: 'Temporada',
     icon: 'calendar',
     route: ROUTES.app.season.bySeason.programming(),
-    roles: ['deportista', 'empresa'],
+    // EL ENTRENADOR TAMBIEN VE TEMPORADA. Estaba en `['deportista', 'empresa']`, asi
+    // que en modo Entrenador la entrada DESAPARECIA del menu y no habia forma de llegar
+    // a `/season/<slug>/...` pulsando nada — justo la seccion donde un entrenador
+    // trabaja: programacion, plan, sesiones y rendimiento de sus atletas.
+    //
+    // No es una decision de producto que se tome aqui: el comentario de cabecera de
+    // este mismo fichero YA declara el orden de Figma R007 para el modo Entrenador como
+    // «Inicio · Atletas · Calendario · Mensajes · Negocio · Marketplace», y `calendario`
+    // es el `id` de esta seccion. El codigo contradecia a su propia especificacion.
+    roles: ALL_ROLES,
     // Sub-nav fiel a Figma (16884:10673): icono + etiqueta, grupos separados por
     // divisor — Calendario·Planificación·Sesión │ Teams·Personal │ Performance.
     //

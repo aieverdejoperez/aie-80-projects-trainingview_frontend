@@ -10,3 +10,6 @@ export type { WidgetVacioProps } from './widget-vacio';
 
 export { CabeceraPanel } from './cabecera-panel';
 export type { CabeceraPanelProps, CifraPanel } from './cabecera-panel';
+
+export { SelectorCatalogo } from './selector-catalogo';
+export type { SelectorCatalogoProps, EntradaCatalogo } from './selector-catalogo';

@@ -351,6 +351,10 @@ export type PlanningDict = {
       >;
       kind_no_sports_hint: string;
       sports_label: string;
+      /** Rotulos de los DOS grupos del catalogo: deportes y especialidades. El
+       *  catalogo los distingue con `type` y hasta ahora se listaban mezclados. */
+      group_sports: string;
+      group_specialties: string;
       /** A QUÉ se le invita: todo mi entrenamiento o una temporada concreta. */
       target_label: string;
       target_coaching: string;
@@ -551,6 +555,10 @@ export type PlanningDict = {
       email_placeholder: string;
       role_label: string;
       sports_label: string;
+      /** Rotulos de los DOS grupos del catalogo: deportes y especialidades. El
+       *  catalogo los distingue con `type` y hasta ahora se listaban mezclados. */
+      group_sports: string;
+      group_specialties: string;
       permission_label: string;
       specialty_label: string;
       specialty_placeholder: string;
@@ -1153,6 +1161,8 @@ const es: PlanningDict = {
       },
       kind_no_sports_hint: 'No entrena disciplinas, así que no hace falta elegir ninguna.',
       sports_label: 'Qué quieres que te entrene',
+      group_sports: 'Deportes',
+      group_specialties: 'Especialidades',
       target_label: 'A qué le invitas',
       target_coaching: 'Todo mi entrenamiento',
       target_coaching_hint: 'Tus temporadas de ahora y las que vengan.',
@@ -1323,7 +1333,9 @@ const es: PlanningDict = {
       email_label: 'Correo',
       email_placeholder: 'nombre@ejemplo.com',
       role_label: 'Entra como',
-      sports_label: 'Deportes que entrena',
+      sports_label: 'Qué cubre esta persona',
+      group_sports: 'Deportes',
+      group_specialties: 'Especialidades',
       permission_label: 'Qué podrá hacer con el plan',
       specialty_label: 'Función',
       specialty_placeholder: 'Fisioterapeuta, nutricionista…',
