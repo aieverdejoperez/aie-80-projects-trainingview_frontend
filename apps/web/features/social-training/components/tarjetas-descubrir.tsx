@@ -254,20 +254,47 @@ function cuando(iso: string): string {
   return `${dia} · ${hora}`;
 }
 
+const TIPO_QUEDADA: Record<string, string> = {
+  race: 'Carrera',
+  group_session: 'Salida de grupo',
+  clinic: 'Clínica',
+};
+
+/** La cápsula «DOM 8» del Figma: dice el día sin tener que leer la fecha entera. */
+function CapsulaDeFecha({ iso }: { iso: string }) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return (
+    <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-[var(--radius-lg)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)]">
+      <span className="text-[9px] font-semibold uppercase leading-none tracking-[0.06em]">
+        {d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '')}
+      </span>
+      <span className="font-display text-base font-bold leading-none">{d.getDate()}</span>
+    </span>
+  );
+}
+
 export function TarjetaQuedada({
   quedada,
   onApuntarse,
+  ocupado = false,
+  soloLectura = false,
 }: {
   quedada: TrainingEvent;
   onApuntarse: (id: string) => void;
+  /** `true` mientras la peticion de apuntarse esta en vuelo. */
+  ocupado?: boolean;
+  /**
+   * Sin accion. Se usa en las quedadas YA PASADAS: un «Me apunto» al lado de algo que ya
+   * ocurrio es una promesa falsa, y ademas el backend lo rechazaria.
+   */
+  soloLectura?: boolean;
 }) {
   return (
     <Card className="border-none shadow-sm ring-1 ring-[color:var(--color-border-soft)]">
       <CardBody className="gap-3 px-4 py-4">
         <div className="flex items-start gap-3">
-          <span className="shrink-0">
-            <SportTile sport={quedada.sport} nombre={quedada.sport} size={40} />
-          </span>
+          <CapsulaDeFecha iso={quedada.startAtUtc} />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <Text as="h3" size="base" weight="bold" tone="strong" family="display" truncate>
               {quedada.name}
@@ -275,14 +302,24 @@ export function TarjetaQuedada({
             <Text as="p" size="xs" tone="muted" truncate>
               {[cuando(quedada.startAtUtc), quedada.location].filter(Boolean).join(' · ')}
             </Text>
+            <Text as="p" size="xs" tone="muted">
+              {TIPO_QUEDADA[quedada.type] ?? quedada.type}
+            </Text>
           </div>
+          <span className="shrink-0">
+            <SportTile sport={quedada.sport} nombre={quedada.sport} size={28} />
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Chip>
             {miles(quedada.attendeeCount)} {quedada.attendeeCount === 1 ? 'apuntado' : 'apuntados'}
           </Chip>
-          {quedada.attending ? (
+          {soloLectura && !quedada.attending ? (
+            <Text as="span" size="xs" tone="muted">
+              Ya pasó
+            </Text>
+          ) : quedada.attending ? (
             <span className="inline-flex items-center gap-1.5 text-[color:var(--color-success-strong)]">
               <Icon name="check" size={14} />
               <Text
@@ -299,6 +336,7 @@ export function TarjetaQuedada({
               eventId="social.community.event.rsvp"
               size="sm"
               className="normal-case"
+              loading={ocupado}
               onClick={() => onApuntarse(quedada.id)}
             >
               Me apunto

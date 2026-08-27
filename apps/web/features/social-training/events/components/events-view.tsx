@@ -1,116 +1,148 @@
 'use client';
 
 // figma-frame: /social-training/events
-// events-view.tsx — visual PURO de social-training/events. Recibe EventsViewProps; NO
-// importa runtime de api/ (B8). v0 estructura-antes-de-mockup: Laurent refina contra
-// el contrato. Tipos del contrato permitidos vía `import type`.
+//
+// «Quedadas» — Figma S10 (19154:7922) y 5i «Salida grupal · detalle».
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// LO QUE ESTABA MAL
+//
+// · TODO CENTRADO, como en clubes y rutas: una lista centrada se lee como un cartel.
+// · EL MISMO MEGÁFONO para las cinco quedadas, cuando el contrato trae su `sport`.
+// · «APUNTARSE» en mayúsculas sostenidas.
+// · Las pasadas y las próximas MEZCLADAS en la misma lista, sin distinguirlas. Una
+//   quedada que ya ha ocurrido con un botón «Apuntarse» al lado es una promesa falsa.
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// LO QUE NO SE PINTA
+//
+// El 5i dibuja el detalle de una salida: descripción, organizador, ruta asociada, punto de
+// encuentro en un mapa y los avatares de quien va. El contrato es `.strict()` y trae
+// EXACTAMENTE `id, name, sport, startAtUtc, location, attendeeCount, attending, type`.
+// Nada de eso existe, así que nada de eso se dibuja.
 
-import { Button } from '@/shared/ui';
-import { Card, CardBody } from '@/shared/ui';
-import { Icon } from '@/shared/ui';
-import { Pill } from '@/shared/ui';
-import type { EventType } from '../api/contracts/events.contract';
+import { EncabezadoSeccion, Text, WidgetVacio } from '@/shared/ui';
+import { TarjetaQuedada } from '../../components/tarjetas-descubrir';
 import type { EventsViewProps } from './events-view-props';
 
-const TYPE_LABEL: Record<EventType, string> = {
-  race: 'Carrera',
-  group_session: 'Sesión de grupo',
-  clinic: 'Clínica',
-};
-
-// Formateo de fecha estable y legible (es-ES) sin depender del locale del runtime.
-const DATE_FORMATTER = new Intl.DateTimeFormat('es-ES', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-
-/** ISO UTC → fecha legible; devuelve el ISO crudo si no parsea. */
-function formatStartAt(startAtUtc: string): string {
-  const date = new Date(startAtUtc);
-  if (Number.isNaN(date.getTime())) return startAtUtc;
-  return DATE_FORMATTER.format(date);
+/** Nunca se llama: `soloLectura` no pinta accion. Existe para no dejar un bloque vacio. */
+function onRsvp2(): void {
+  throw new Error('una quedada ya pasada no admite apuntarse');
 }
 
 export function EventsView({ events, loading, error, pendingId, onRsvp }: EventsViewProps) {
+  // Las pasadas van aparte. El orden que llega no está garantizado, así que se ordena:
+  // las próximas de más cerca a más lejos, y las pasadas de más reciente a más antigua.
+  const ahora = Date.now();
+  const cuando = (e: EventsViewProps['events'][number]) => new Date(e.startAtUtc).getTime();
+  const proximas = events.filter((e) => cuando(e) >= ahora).sort((a, b) => cuando(a) - cuando(b));
+  const pasadas = events.filter((e) => cuando(e) < ahora).sort((a, b) => cuando(b) - cuando(a));
+
   return (
-    <div data-page-id="PAGE-R026-Events" data-figma-frame="R026" className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
-          Eventos
-        </h2>
-        <p className="text-base text-[color:var(--color-text-muted)]">
-          Carreras, sesiones de grupo y clínicas cercanas. Apúntate y nos vemos allí.
-        </p>
+    <div data-page-id="PAGE-R026-events" data-figma-frame="S10" className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <Text
+          as="h1"
+          size="3xl"
+          weight="bold"
+          tone="strong"
+          family="display"
+          className="tracking-tight"
+        >
+          Quedadas
+        </Text>
+        <Text as="p" size="sm" tone="muted" className="max-w-[70ch]">
+          Carreras, salidas de grupo y clínicas. Apuntarte no cambia tu plan de entrenamiento: es
+          sólo decir que vas.
+        </Text>
       </header>
 
       {loading ? (
-        <EventsSkeleton />
+        <Esqueleto />
       ) : error ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          No se pudieron cargar los eventos. Reintenta en unos segundos.
-        </div>
+        <Caja>
+          <WidgetVacio
+            icono="alert-triangle"
+            titulo="Las quedadas no han cargado"
+            instruccion="No se ha perdido nada. Vuelve a cargar la página y seguirán donde estaban."
+          />
+        </Caja>
       ) : events.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-          Aún no hay eventos próximos.
-        </div>
+        <Caja>
+          <WidgetVacio
+            icono="calendar"
+            titulo="No hay ninguna quedada prevista"
+            instruccion="Cuando alguien organice una salida, una carrera o un entreno en grupo lo verás aquí con su fecha, su sitio y quién se ha apuntado."
+          />
+        </Caja>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {events.map((event) => (
-            <li key={event.id}>
-              <Card>
-                <CardBody className="flex items-center gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]">
-                    <Icon name="event" size={20} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-base font-semibold text-[color:var(--color-text)]">
-                        {event.name}
-                      </span>
-                      <Pill tone={event.attending ? 'success' : 'neutral'} variant="outline">
-                        {TYPE_LABEL[event.type]}
-                      </Pill>
-                    </div>
-                    <div className="mt-0.5 truncate text-xs text-[color:var(--color-text-muted)]">
-                      {formatStartAt(event.startAtUtc)}
-                      {event.location ? ` · ${event.location}` : ''} · {event.attendeeCount}{' '}
-                      {event.attendeeCount === 1 ? 'asistente' : 'asistentes'}
-                    </div>
-                  </div>
-                  <Button
-                    eventId="social.events.rsvp"
-                    eventProps={{
-                      type: event.type,
-                      attending: !event.attending,
-                    }}
-                    variant={event.attending ? 'ghost' : 'primary'}
-                    size="sm"
-                    loading={pendingId === event.id}
-                    onClick={() => onRsvp(event)}
-                  >
-                    {event.attending ? 'Cancelar' : 'Apuntarse'}
-                  </Button>
-                </CardBody>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <>
+          <section className="flex flex-col gap-3">
+            <EncabezadoSeccion titulo="Próximas" />
+            {proximas.length === 0 ? (
+              <Caja>
+                <WidgetVacio
+                  icono="calendar"
+                  titulo="Ninguna por delante"
+                  instruccion="Todas las quedadas que hay ya han pasado. Cuando alguien organice una nueva aparecerá aquí."
+                />
+              </Caja>
+            ) : (
+              <Rejilla>
+                {proximas.map((e) => (
+                  <TarjetaQuedada
+                    key={e.id}
+                    quedada={e}
+                    ocupado={pendingId === e.id}
+                    onApuntarse={() => onRsvp(e)}
+                  />
+                ))}
+              </Rejilla>
+            )}
+          </section>
+
+          {pasadas.length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <EncabezadoSeccion titulo="Ya pasadas" />
+              {/* Apagadas y SIN botón: una quedada que ya ocurrió con un «Apuntarse» al
+                  lado es una promesa falsa. Se conservan porque saber a cuáles fuiste es
+                  parte de lo que se viene a mirar. */}
+              <div className="opacity-60">
+                <Rejilla>
+                  {pasadas.map((e) => (
+                    <TarjetaQuedada key={e.id} quedada={e} soloLectura onApuntarse={onRsvp2} />
+                  ))}
+                </Rejilla>
+              </div>
+            </section>
+          ) : null}
+        </>
       )}
     </div>
   );
 }
 
-function EventsSkeleton() {
+function Rejilla({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div>;
+}
+
+function Caja({ children }: { children: React.ReactNode }) {
   return (
-    <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      {[0, 1, 2, 3].map((i) => (
-        <li
+    <div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
+      {children}
+    </div>
+  );
+}
+
+function Esqueleto() {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <span
           key={i}
-          className="h-[84px] animate-pulse rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]"
+          className="h-40 animate-pulse rounded-[var(--radius-xl)] bg-[color:var(--color-surface-inset)]"
         />
       ))}
-    </ul>
+    </div>
   );
 }
