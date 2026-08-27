@@ -13,3 +13,6 @@ export type { CabeceraPanelProps, CifraPanel } from './cabecera-panel';
 
 export { SelectorCatalogo } from './selector-catalogo';
 export type { SelectorCatalogoProps, EntradaCatalogo } from './selector-catalogo';
+
+export { EncabezadoSeccion } from './encabezado-seccion';
+export type { EncabezadoSeccionProps } from './encabezado-seccion';

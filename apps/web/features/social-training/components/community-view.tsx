@@ -1,27 +1,57 @@
 'use client';
 
-import type { IconName } from '@/components/ui/icon';
-import { ROUTES } from '@/lib/routes/gen';
-import { Button, Card, CardBody, Icon, Text, WidgetVacio } from '@/shared/ui';
-import type { TrainingChallenge } from '../challenges/api/contracts/challenges.contract';
-import type { TrainingEvent } from '../events/api/contracts/events.contract';
-import type { GamificationSummaryResponse } from '../gamification/api/contracts/gamification.contract';
-import type { TrainingGroup } from '../groups/api/contracts/groups.contract';
-import { BadgeIcon } from './badge-icon';
-import { ChallengeHeroCard } from './challenge-hero-card';
+// figma-frame: /social-training
+//
+// «Descubrir» — Figma S5 (19147:10106).
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// QUÉ ERA ESTO ANTES
+//
+// Un listado plano titulado «Mi Tribu» con tres encabezados de tamaños distintos, las
+// secciones desapareciendo cuando venían vacías, «Grupos y Locker Rooms» medio en inglés y
+// las tarjetas de reto pintadas de AZUL —el color de planificación en este producto—.
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// QUÉ SE HA CONSTRUIDO DEL FIGMA, Y QUÉ NO
+//
+// El S5 tiene cuatro bloques: buscador con filtros, «Gente que entrena como tú», «Clubes y
+// grupetas cerca de ti» y «Retos abiertos que te pegan».
+//
+//   · BUSCADOR — SÍ, y filtra de verdad: sobre lo que ya está cargado, en el cliente. No
+//     hay endpoint de búsqueda, así que buscar en el servidor sería un campo que no busca.
+//     Lo que hace se dice en su propio texto de ayuda.
+//   · CLUBES — SÍ, con datos reales (`sport`, `memberCount`, `coverUrl`, `description`,
+//     `isMember`).
+//   · RETOS — SÍ, con datos reales.
+//   · QUEDADAS — SÍ. No está en el S5 pero sí en el 5i, y el dato existe.
+//   · GENTE QUE ENTRENA COMO TÚ — NO. No hay ningún endpoint de sugerencias de personas.
+//     Se declara el hueco con su estado vacío en vez de rellenarlo con gente inventada.
+//   · «Cambiar mi zona: Mallorca» y los filtros de deporte/distancia/nivel — NO. No hay
+//     zona, ni distancia, ni nivel en ningún contrato. Tres filtros que no filtran son
+//     tres mentiras.
+//
+// ─────────────────────────────────────────────────────────────────────────────
+// UN FALLO QUE SE ARREGLA AQUÍ
+//
+// El error tapaba el hub ENTERO en cuanto UNA de las cuatro consultas fallaba (`isError`
+// con `||`). Ahora hacen falta las cuatro; si cargan tres, se ven las tres y la que falta
+// cae en su propio vacío. Es lo que el Figma separa en el 5m: «lo social falló» no es «la
+// pantalla falló».
 
-interface CommunityViewProps {
-  challenges: TrainingChallenge[];
-  groups: TrainingGroup[];
-  events: TrainingEvent[];
-  gamification: GamificationSummaryResponse | null;
-  loading: boolean;
-  error: boolean;
-  onJoinChallenge: (id: string) => void;
-  onToggleGroup: (id: string, isMember: boolean) => void;
-  onRsvpEvent: (id: string) => void;
-  /** Reintenta la carga tras una averia. Antes el error no tenia salida ninguna. */
-  onRetry: () => void;
+import { useId, useMemo, useState } from 'react';
+
+import { Icon } from '@/components/ui/icon';
+import { ROUTES } from '@/lib/routes/gen';
+import { EncabezadoSeccion, Text, WidgetVacio } from '@/shared/ui';
+import type { CommunityViewProps } from './community-view-props';
+import { TarjetaClub, TarjetaQuedada, TarjetaReto } from './tarjetas-descubrir';
+
+/** Normaliza para buscar sin depender de tildes ni de mayúsculas. */
+function plano(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
 }
 
 export function CommunityView({
@@ -36,255 +66,279 @@ export function CommunityView({
   onRsvpEvent,
   onRetry,
 }: CommunityViewProps) {
+  const campoId = useId();
+  const [busqueda, setBusqueda] = useState('');
+
+  const q = plano(busqueda.trim());
+  const filtrados = useMemo(() => {
+    if (!q) return { groups, challenges, events };
+    const casa = (texto: string) => plano(texto).includes(q);
+    return {
+      groups: groups.filter((g) => casa(g.name) || casa(g.description ?? '') || casa(g.sport)),
+      challenges: challenges.filter((c) => casa(c.name) || casa(c.metric)),
+      events: events.filter((e) => casa(e.name) || casa(e.location ?? '') || casa(e.sport)),
+    };
+  }, [q, groups, challenges, events]);
+
+  const totalFiltrado =
+    filtrados.groups.length + filtrados.challenges.length + filtrados.events.length;
+
   return (
-    <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-2">
-        <Text
-          as="h1"
-          size="2xl"
-          weight="bold"
-          tone="strong"
-          family="display"
-          className="tracking-tight"
-        >
-          Social
-        </Text>
-        <Text as="p" size="sm" tone="muted">
-          Retos, grupos y quedadas. Competir es opcional: puedes salir de un reto cuando quieras y
-          tu plan de entrenamiento no cambia.
-        </Text>
-      </header>
+    <div
+      data-page-id="PAGE-R023-social-training"
+      data-figma-frame="S5"
+      className="flex flex-col gap-7"
+    >
+      <Cabecera nivel={gamification?.level ?? null} />
+
+      <Buscador
+        campoId={campoId}
+        valor={busqueda}
+        onChange={setBusqueda}
+        hayBusqueda={q.length > 0}
+        encontrados={totalFiltrado}
+      />
 
       {loading ? (
-        <div className="flex flex-col gap-4">
-          <div className="h-64 animate-pulse rounded-xl bg-[color:var(--color-surface-muted)]" />
-          <div className="h-32 animate-pulse rounded-xl bg-[color:var(--color-surface-muted)]" />
-        </div>
+        <Esqueleto />
       ) : error ? (
-        <div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
-          <WidgetVacio
-            icono="alert-triangle"
-            titulo="Esto no ha cargado"
-            instruccion="No hemos podido traer los retos, los grupos ni las quedadas. No se ha perdido nada: vuelve a intentarlo."
-            accion="Reintentar"
-            onClick={onRetry}
-          />
-        </div>
+        <Averia onRetry={onRetry} />
       ) : (
         <>
-          {/* SECCIÓN: GAMIFICACIÓN Y PERFIL */}
-          {gamification && gamification.badges.length > 0 && (
-            <section className="flex flex-col gap-4">
-              <Text as="h3" size="lg" weight="semibold" tone="strong">
-                Tu progreso · nivel {gamification.level}
-              </Text>
-              <div className="flex gap-4 overflow-x-auto pb-4 snap-x">
-                {gamification.badges.map((badge) => (
-                  <div
-                    key={badge.id}
-                    className="snap-start shrink-0 flex flex-col items-center gap-2"
-                  >
-                    <BadgeIcon iconUrl={badge.iconUrl} nombre={badge.name} size="md" />
-                    <Text as="span" size="xs" weight="medium" tone="strong">
-                      {badge.name}
-                    </Text>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+          <Seccion
+            titulo="Clubes y grupetas"
+            accionRotulo="Ver todos"
+            accionHref={ROUTES.app.socialTraining.groups()}
+            vacio={{
+              icono: 'group',
+              titulo: q ? 'Ningún club casa con lo que buscas' : 'Todavía no hay clubes',
+              instruccion: q
+                ? 'Prueba con otra palabra: se busca por nombre, deporte y descripción.'
+                : 'Un club es gente que entrena parecido a ti y comparte salidas y rutas. Cuando haya alguno abierto aparecerá aquí.',
+            }}
+            items={filtrados.groups}
+          >
+            {filtrados.groups.map((g) => (
+              <TarjetaClub key={g.id} grupo={g} onToggle={onToggleGroup} />
+            ))}
+          </Seccion>
 
-          {/* SECCIÓN: RETOS */}
-          {challenges.length === 0 ? (
-            <SeccionVacia
-              icono="trophy"
-              rotulo="Retos activos"
-              titulo="No hay ningun reto en marcha"
-              instruccion="Un reto es una meta medible con fecha de fin: kilometros en un mes, desnivel acumulado, dias seguidos. Cuando haya alguno abierto aparecera aqui."
-              accion="Ver todos los retos"
-              href={ROUTES.app.socialTraining.challenges()}
-            />
-          ) : (
-            <section>
-              <Text as="h3" size="lg" weight="semibold" tone="strong" className="mb-4">
-                Retos activos
-              </Text>
-              {challenges.map((challenge) => {
-                const end = new Date(challenge.endAtUtc);
-                const now = new Date();
-                const daysLeft = Math.max(
-                  0,
-                  Math.ceil((end.getTime() - now.getTime()) / (1000 * 3600 * 24)),
-                );
-                return (
-                  <ChallengeHeroCard
-                    key={challenge.id}
-                    title={challenge.name}
-                    metric={challenge.metric}
-                    goal={challenge.goal}
-                    // `progress` viaja como `null` cuando el reto no lo informa. Antes se
-                    // convertia en 0 con `challenge.joined && challenge.progress`, que
-                    // ademas mentia dos veces: «0 %» no es «no se sabe», y un reto al que
-                    // NO estas unido puede tener avance igualmente.
-                    progress={challenge.progress ?? null}
-                    unit={challenge.unit}
-                    daysLeft={daysLeft}
-                    participantsCount={challenge.participantCount}
-                    joined={challenge.joined}
-                    onJoin={() => onJoinChallenge(challenge.id)}
-                  />
-                );
-              })}
-            </section>
-          )}
+          <Seccion
+            titulo="Retos abiertos"
+            accionRotulo="Ver todos"
+            accionHref={ROUTES.app.socialTraining.challenges()}
+            vacio={{
+              icono: 'trophy',
+              titulo: q ? 'Ningún reto casa con lo que buscas' : 'No hay ningún reto en marcha',
+              instruccion: q
+                ? 'Prueba con otra palabra.'
+                : 'Un reto es una meta medible con fecha de fin: kilómetros en un mes, desnivel acumulado, días seguidos.',
+            }}
+            items={filtrados.challenges}
+          >
+            {filtrados.challenges.map((c) => (
+              <TarjetaReto key={c.id} reto={c} onUnirse={onJoinChallenge} />
+            ))}
+          </Seccion>
 
-          {/* SECCIÓN: GRUPOS */}
-          {groups.length === 0 ? (
-            <SeccionVacia
-              icono="group"
-              rotulo="Grupos"
-              titulo="Todavia no estas en ningun grupo"
-              instruccion="Un grupo es gente que entrena parecido a ti: se comparten salidas, rutas y quedadas. Es la via mas rapida para que tu muro deje de estar en silencio."
-              accion="Buscar grupos"
-              href={ROUTES.app.socialTraining.groups()}
-            />
-          ) : (
-            <section className="flex flex-col gap-4">
-              <Text as="h3" size="lg" weight="semibold" tone="strong">
-                Grupos
-              </Text>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {groups.map((group) => (
-                  <Card
-                    key={group.id}
-                    className="border-none shadow-sm ring-1 ring-[color:var(--color-border-soft)]"
-                  >
-                    <CardBody className="gap-3 p-4">
-                      <div className="flex justify-between items-start">
-                        <div className="flex items-center gap-3">
-                          <div className="h-12 w-12 rounded-lg bg-[color:var(--color-surface-muted)] overflow-hidden shrink-0">
-                            {group.coverUrl ? (
-                              <img
-                                src={group.coverUrl}
-                                alt={group.name}
-                                className="h-full w-full object-cover"
-                              />
-                            ) : (
-                              <div className="h-full w-full flex items-center justify-center text-[color:var(--color-text-muted)]">
-                                <Icon name="group" size={24} />
-                              </div>
-                            )}
-                          </div>
-                          <div>
-                            <Text as="h4" size="base" weight="semibold" tone="strong">
-                              {group.name}
-                            </Text>
-                            <Text as="p" size="xs" tone="muted">
-                              {group.memberCount} miembros
-                            </Text>
-                          </div>
-                        </div>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant={group.isMember ? 'secondary' : 'primary'}
-                        eventId="social.community.group.toggle"
-                        className="mt-2 w-full"
-                        onClick={() => onToggleGroup(group.id, group.isMember)}
-                      >
-                        {group.isMember ? 'Salir del grupo' : 'Unirse al grupo'}
-                      </Button>
-                    </CardBody>
-                  </Card>
-                ))}
-              </div>
-            </section>
-          )}
+          <Seccion
+            titulo="Próximas quedadas"
+            accionRotulo="Ver todas"
+            accionHref={ROUTES.app.socialTraining.events()}
+            vacio={{
+              icono: 'calendar',
+              titulo: q
+                ? 'Ninguna quedada casa con lo que buscas'
+                : 'No hay ninguna quedada prevista',
+              instruccion: q
+                ? 'Se busca por nombre, lugar y deporte.'
+                : 'Cuando alguien organice una salida, una carrera o un entreno en grupo lo verás aquí con su fecha y quién se ha apuntado.',
+            }}
+            items={filtrados.events}
+          >
+            {filtrados.events.map((e) => (
+              <TarjetaQuedada key={e.id} quedada={e} onApuntarse={onRsvpEvent} />
+            ))}
+          </Seccion>
 
-          {/* SECCIÓN: EVENTOS */}
-          {events.length === 0 ? (
-            <SeccionVacia
-              icono="calendar"
-              rotulo="Quedadas"
-              instruccion="Cuando alguien organice una salida, una carrera o un entreno en grupo, lo veras aqui con su fecha y quien se ha apuntado."
-              titulo="No hay ninguna quedada prevista"
-              accion="Ver quedadas"
-              href={ROUTES.app.socialTraining.events()}
-            />
-          ) : (
-            <section className="flex flex-col gap-4">
-              <Text as="h3" size="lg" weight="semibold" tone="strong">
-                Próximas quedadas
-              </Text>
-              <div className="flex flex-col gap-3">
-                {events.map((event) => (
-                  <div
-                    key={event.id}
-                    className="flex items-center justify-between p-4 rounded-xl bg-[color:var(--color-surface-muted)] border border-[color:var(--color-border-soft)]"
-                  >
-                    <div className="flex flex-col">
-                      <Text as="h4" size="sm" weight="semibold" tone="strong">
-                        {event.name}
-                      </Text>
-                      <Text as="span" size="xs" tone="muted">
-                        {new Date(event.startAtUtc).toLocaleDateString()} •{' '}
-                        {event.location || 'Online'}
-                      </Text>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant={event.attending ? 'primary' : 'secondary'}
-                      eventId="social.community.event.rsvp"
-                      onClick={() => onRsvpEvent(event.id)}
-                    >
-                      {event.attending ? 'Asistiré' : 'Apuntarse'}
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+          <GenteSugerida />
         </>
       )}
     </div>
   );
 }
 
-// ── Seccion vacia ────────────────────────────────────────────────────────────
-//
-// El rotulo se MANTIENE aunque no haya nada dentro: es lo que hace que alguien que entra
-// el primer dia se entere de que existen retos, grupos y quedadas. Antes las tres
-// secciones se evaporaban y la pagina quedaba en blanco.
+// ── Cabecera ─────────────────────────────────────────────────────────────────
 
-function SeccionVacia({
-  icono,
-  rotulo,
-  titulo,
-  instruccion,
-  accion,
-  href,
+function Cabecera({ nivel }: { nivel: number | null }) {
+  return (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-1">
+        <Text
+          as="h1"
+          size="3xl"
+          weight="bold"
+          tone="strong"
+          family="display"
+          className="tracking-tight"
+        >
+          Descubrir
+        </Text>
+        {/* La frase del Figma, literal, y es la más importante de la pantalla: dice lo que
+            esta sección NO hace. Competir es opcional y nada de esto toca tu plan. */}
+        <Text as="p" size="sm" tone="muted" className="max-w-[62ch]">
+          Gente que entrena como tú, clubes de tu zona y retos abiertos. Nada de esto ve tu plan de
+          entrenamiento, y salir de un reto no lo cambia.
+        </Text>
+      </div>
+      {nivel !== null ? (
+        <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] bg-[color:var(--color-primary-soft)] px-3 py-1.5 text-xs font-semibold text-[color:var(--color-on-primary)]">
+          <Icon name="trophy" size={14} />
+          Nivel {nivel}
+        </span>
+      ) : null}
+    </header>
+  );
+}
+
+// ── Buscador ─────────────────────────────────────────────────────────────────
+
+function Buscador({
+  campoId,
+  valor,
+  onChange,
+  hayBusqueda,
+  encontrados,
 }: {
-  icono: IconName;
-  rotulo: string;
-  titulo: string;
-  instruccion: string;
-  accion: string;
-  href: string;
+  campoId: string;
+  valor: string;
+  onChange: (v: string) => void;
+  hayBusqueda: boolean;
+  encontrados: number;
 }) {
   return (
-    <section className="flex flex-col gap-4">
-      <Text as="h3" size="lg" weight="semibold" tone="strong">
-        {rotulo}
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={campoId} className="sr-only">
+        Buscar clubes, retos y quedadas
+      </label>
+      <div className="flex items-center gap-2.5 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5 focus-within:border-[color:var(--color-primary)]">
+        <Icon name="search" size={16} className="shrink-0 text-[color:var(--color-label)]" />
+        <input
+          id={campoId}
+          type="search"
+          value={valor}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Busca un club, un reto o una quedada"
+          className="min-w-0 flex-1 bg-transparent text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)]"
+        />
+      </div>
+      {/* Se dice EXACTAMENTE qué busca. El Figma promete buscar personas, rutas y
+          etiquetas; de esas tres no hay endpoint de ninguna, y un campo que dice buscar
+          personas y no las busca es peor que uno que dice lo que hace. */}
+      <Text as="p" size="xs" tone="muted" className="px-4">
+        {hayBusqueda
+          ? `${encontrados} ${encontrados === 1 ? 'resultado' : 'resultados'} entre lo que hay cargado.`
+          : 'Filtra por nombre, deporte o lugar entre lo que ves en esta página.'}
       </Text>
-      <div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
+    </div>
+  );
+}
+
+// ── Sección con su vacío declarado ───────────────────────────────────────────
+
+function Seccion({
+  titulo,
+  accionRotulo,
+  accionHref,
+  items,
+  vacio,
+  children,
+}: {
+  titulo: string;
+  accionRotulo: string;
+  accionHref: string;
+  items: readonly unknown[];
+  vacio: { icono: 'group' | 'trophy' | 'calendar'; titulo: string; instruccion: string };
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <EncabezadoSeccion
+        titulo={titulo}
+        accion={
+          <a
+            href={accionHref}
+            className="text-xs font-semibold text-[color:var(--color-olive)] hover:underline"
+          >
+            {accionRotulo}
+          </a>
+        }
+      />
+      {items.length === 0 ? (
+        // El rótulo se QUEDA aunque no haya nada dentro: es lo que hace que alguien que
+        // entra el primer día se entere de que existen clubes, retos y quedadas. Antes las
+        // secciones se evaporaban y la página quedaba en blanco.
+        <div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
+          <WidgetVacio icono={vacio.icono} titulo={vacio.titulo} instruccion={vacio.instruccion} />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
+      )}
+    </section>
+  );
+}
+
+// ── Gente sugerida: el hueco declarado ───────────────────────────────────────
+
+function GenteSugerida() {
+  return (
+    <section className="flex flex-col gap-3">
+      <EncabezadoSeccion titulo="Gente que entrena como tú" />
+      <div className="rounded-[var(--radius-xl)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-6">
         <WidgetVacio
-          icono={icono}
-          titulo={titulo}
-          instruccion={instruccion}
-          accion={accion}
-          href={href}
+          icono="users"
+          titulo="Todavía no sugerimos gente"
+          instruccion="El Figma de esta sección propone atletas con tu ritmo, de tu zona y de tus rutas. Hoy no hay de dónde sacarlo, así que preferimos decirlo a inventarnos una lista. Mientras tanto, únete a un club: es la vía más rápida para encontrar a alguien que entrene como tú."
+          accion="Ver clubes"
+          href={ROUTES.app.socialTraining.groups()}
         />
       </div>
     </section>
+  );
+}
+
+// ── Estados ──────────────────────────────────────────────────────────────────
+
+function Averia({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
+      <WidgetVacio
+        icono="alert-triangle"
+        titulo="Esto no ha cargado"
+        instruccion="No hemos podido traer los clubes, los retos ni las quedadas. No se ha perdido nada: vuelve a intentarlo."
+        accion="Reintentar"
+        onClick={onRetry}
+      />
+    </div>
+  );
+}
+
+function Esqueleto() {
+  return (
+    <div className="flex flex-col gap-7" aria-hidden="true">
+      {[0, 1].map((s) => (
+        <div key={s} className="flex flex-col gap-3">
+          <span className="h-4 w-40 animate-pulse rounded-full bg-[color:var(--color-surface-inset)]" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className="h-40 animate-pulse rounded-[var(--radius-xl)] bg-[color:var(--color-surface-inset)]"
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
