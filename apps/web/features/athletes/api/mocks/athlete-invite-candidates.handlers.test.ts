@@ -10,9 +10,7 @@
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-type Contract = typeof import(
-	"../contracts/athlete-invite-candidates.contract",
-);
+type Contract = typeof import("../contracts/athlete-invite-candidates.contract");
 
 let server: ReturnType<typeof setupServer>;
 let contract: Contract;

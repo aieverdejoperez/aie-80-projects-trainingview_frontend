@@ -16,6 +16,7 @@ import {
 	type AthleteListResponse,
 	type AthleteRequestsResponse,
 	type RequestDecision,
+	crearGrupo,
 	decideAthleteRequest,
 	getAthleteDetail,
 	getAthleteGroupDetail,
@@ -49,6 +50,25 @@ export function useAthleteDetailQuery(athleteId: string | null) {
 		queryFn: () => getAthleteDetail(athleteId as string),
 		enabled: Boolean(athleteId),
 		staleTime: ROSTER_STALE_TIME,
+	});
+}
+
+/**
+ * Crear un grupo.
+ *
+ * Invalida la LISTA, no la parchea: el servidor decide el `id`, el `memberCount` y la
+ * fecha de actividad, y meter a mano en la cache el objeto que devuelve es la forma rapida
+ * de que la lista diga una cosa y el detalle otra en cuanto algo cambie por detras.
+ */
+export function useCrearGrupoMutation() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: crearGrupo,
+		onSuccess: () => {
+			queryClient.invalidateQueries({
+				queryKey: [...ATHLETES_QUERY_KEY, "groups"],
+			});
+		},
 	});
 }
 

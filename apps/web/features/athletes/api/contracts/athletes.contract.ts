@@ -512,6 +512,56 @@ export type AthleteGroupUpdate = z.infer<typeof AthleteGroupUpdateSchema>;
  * Códigos: 200 · 403 si no eres propietario · 404 si el grupo no existe ·
  * 409 si el nombre choca con otro grupo tuyo.
  */
+/**
+ * POST athletes/groups → crea un grupo y devuelve el que ha quedado.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * POR QUE EXISTE, Y POR QUE ES TAN CORTO
+ *
+ * «Crear grupo» era un boton SIN `onClick` y sin `disabled`: parecia pulsable y no hacia
+ * absolutamente nada. El comentario de al lado decia que faltaba el endpoint, pero el
+ * boton seguia pintado como si funcionara — que es la peor de las dos opciones.
+ *
+ * El backend NO tiene alta de grupos: `GetAthleteGroupsComposer.cs` los FABRICA a partir de
+ * `coachUserId.GetHashCode()` y no hay tabla que escribir (peticion abierta en
+ * `PLAN-Y-ENCARGOS.md` §3). Este contrato define la forma que tendra cuando exista y MSW lo
+ * sirve mientras tanto, que es como funciona el resto del repo: los mocks son la spec
+ * ejecutable.
+ *
+ * CUATRO CAMPOS, no mas. Nombre, deporte y visibilidad son lo minimo para que un grupo se
+ * pueda distinguir de otro en el selector; la descripcion es opcional. Invitar gente NO va
+ * aqui: eso ya tiene su propio camino (`athletes/invitations`) y meterlo en el alta obliga
+ * a elegir a quien invitas antes de que el grupo exista.
+ */
+export const CrearGrupoRequestSchema = z
+	.object({
+		name: z.string().trim().min(1).max(80),
+		/** `code` del catalogo deportivo, no el nombre traducido. */
+		sport: z.string().min(1),
+		description: z.string().trim().max(280).nullable().optional(),
+		visibility: GroupVisibilitySchema,
+	})
+	.strict();
+export type CrearGrupoRequest = z.infer<typeof CrearGrupoRequestSchema>;
+
+/**
+ * Devuelve el GRUPO YA CREADO, no un 201 vacio.
+ *
+ * Con el grupo de vuelta, la lista lo pone arriba sin recargar y sobre todo sin
+ * FABRICARLO en el cliente: un grupo inventado en el navegador lleva un `id` y un
+ * `lastActivityAtUtc` que el servidor no conoce, y el primer refresco lo desmiente.
+ *
+ * Codigos: 201 · 409 si ya tienes un grupo con ese nombre (dos grupos tuyos con el mismo
+ * nombre son indistinguibles en el selector de la invitacion, que es donde se acaba
+ * mandando gente al que no era).
+ */
+export async function crearGrupo(body: CrearGrupoRequest): Promise<AthleteGroup> {
+	const response = await apiClient
+		.post("athletes/groups", { json: CrearGrupoRequestSchema.parse(body) })
+		.json();
+	return AthleteGroupSchema.parse(response);
+}
+
 export async function updateAthleteGroup(
 	groupId: string,
 	patch: AthleteGroupUpdate,
