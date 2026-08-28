@@ -15,8 +15,8 @@
 //
 // Casing: camelCase. El host .NET serializa camelCase por defecto.
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
 // ─── Sub-esquemas ────────────────────────────────────────────────────────────
 
@@ -31,59 +31,59 @@ import { z } from "zod";
 // `.nullable().optional()`. Cuando el backend deje de mandar nulls esto sigue valiendo; al
 // reves no. La cura de verdad es esa linea del backend; esto es el cinturon.
 export const FeedAuthorSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		avatarUrl: z.string().url().nullable().optional(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    avatarUrl: z.string().url().nullable().optional(),
+  })
+  .strict();
 export type FeedAuthor = z.infer<typeof FeedAuthorSchema>;
 
 /** Tipo de item del feed. */
-export const FeedItemKindSchema = z.enum(["activity", "achievement", "post"]);
+export const FeedItemKindSchema = z.enum(['activity', 'achievement', 'post']);
 export type FeedItemKind = z.infer<typeof FeedItemKindSchema>;
 
 /** Resumen de actividad embebido en items `kind: 'activity'`. */
 export const FeedActivitySummarySchema = z
-	.object({
-		sport: z.string().min(1),
-		distanceM: z.number().min(0).nullish(),
-		durationMin: z.number().min(0).nullish(),
-		date: z.string().min(1).nullish(),
-	})
-	.strict();
+  .object({
+    sport: z.string().min(1),
+    distanceM: z.number().min(0).nullish(),
+    durationMin: z.number().min(0).nullish(),
+    date: z.string().min(1).nullish(),
+  })
+  .strict();
 export type FeedActivitySummary = z.infer<typeof FeedActivitySummarySchema>;
 
 /** Item individual del stream social. */
 export const FeedItemSchema = z
-	.object({
-		id: z.string().min(1),
-		author: FeedAuthorSchema,
-		kind: FeedItemKindSchema,
-		text: z.string().nullish(),
-		activitySummary: FeedActivitySummarySchema.nullish(),
-		createdAtUtc: z.string().min(1),
-		likeCount: z.number().int().min(0),
-		commentCount: z.number().int().min(0),
-		likedByMe: z.boolean(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    author: FeedAuthorSchema,
+    kind: FeedItemKindSchema,
+    text: z.string().nullish(),
+    activitySummary: FeedActivitySummarySchema.nullish(),
+    createdAtUtc: z.string().min(1),
+    likeCount: z.number().int().min(0),
+    commentCount: z.number().int().min(0),
+    likedByMe: z.boolean(),
+  })
+  .strict();
 export type FeedItem = z.infer<typeof FeedItemSchema>;
 
 // ─── Respuesta ───────────────────────────────────────────────────────────────
 
 /** Página del feed. `nextCursor` ausente ⇒ no hay más páginas. */
 export const FeedResponseSchema = z
-	.object({
-		items: z.array(FeedItemSchema),
-		nextCursor: z.string().nullish(),
-	})
-	.strict();
+  .object({
+    items: z.array(FeedItemSchema),
+    nextCursor: z.string().nullish(),
+  })
+  .strict();
 export type FeedResponse = z.infer<typeof FeedResponseSchema>;
 
 export interface FeedRequest {
-	/** Cursor de paginación opcional; ausente ⇒ primera página. */
-	cursor?: string;
+  /** Cursor de paginación opcional; ausente ⇒ primera página. */
+  cursor?: string;
 }
 
 /**
@@ -91,9 +91,9 @@ export interface FeedRequest {
  * Parsea la respuesta con el schema strict (un campo extra falla ruidoso).
  */
 export async function getFeed(params?: FeedRequest): Promise<FeedResponse> {
-	const searchParams: Record<string, string> = {};
-	if (params?.cursor) searchParams.cursor = params.cursor;
+  const searchParams: Record<string, string> = {};
+  if (params?.cursor) searchParams.cursor = params.cursor;
 
-	const response = await apiClient.get("feed", { searchParams }).json();
-	return FeedResponseSchema.parse(response);
+  const response = await apiClient.get('feed', { searchParams }).json();
+  return FeedResponseSchema.parse(response);
 }

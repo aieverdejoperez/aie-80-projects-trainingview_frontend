@@ -1404,6 +1404,14 @@ export const Events = {
 		category: "analytics",
 		description: "User commented on a feed item.",
 	},
+	"feed.item.share": {
+		category: "analytics",
+		description: "User shared a feed item (system share sheet or link copied).",
+	},
+	"feed.post.create": {
+		category: "analytics",
+		description: "User published a post on the wall.",
+	},
 
 	// ── Marketplace (R042) ──────────────────────────────────────────────
 	"marketplace.product.open": {
