@@ -81,7 +81,7 @@ export function NotifPanel({ open, onClose, items }: NotifPanelProps) {
       // en pantalla salían títulos que ponían literalmente «team_invitation».
       group: bloqueDeFecha(n.createdAt),
       // A DÓNDE LLEVA. Sale del tipo, que es quien lo sabe.
-      href: destinoDeNotificacion(n.group),
+      href: destinoDeNotificacion(n.group, n.entityId),
       sportCode: n.sportCode ?? undefined,
       icon: n.icon ?? undefined,
       unread: !n.isRead,
