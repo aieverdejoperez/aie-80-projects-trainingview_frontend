@@ -24,31 +24,43 @@
 // Todos los campos del DTO generado son `.nullish()` (`lib/api/generated/app-api/home/
 // home.zod.ts:9`), así que un objeto casi vacío es una respuesta válida y no una excusa.
 //
-// Para trabajar sobre el home LLENO, cambia `VACIO` por `false` aquí abajo.
+// ─────────────────────────────────────────────────────────────────────────────
+// EL INTERRUPTOR, Y POR QUÉ AHORA ARRANCA EN «CON DATOS»
+//
+// `VACIO` estaba en `true`, y el estado vacío es el que más cuesta diseñar, así que tenía
+// sentido. Lo que no tenía sentido es que la otra mitad NO FUNCIONARA: `CON_DATOS` heredaba
+// `week: null` de `PRIMER_DIA` por el spread, o sea que ni poniendo `false` se podía ver la
+// tarjeta «Esta semana». El interruptor tenía una sola posición útil.
+//
+// Ahora las dos posiciones sirven, y arranca en `false` porque el estado vacío ya está
+// diseñado, verificado y cubierto por `home-week-widget.test.tsx`, mientras que la pantalla
+// llena es la que hay que poder mirar para trabajar en ella.
+//
+// Cambia `VACIO` a `true` para volver al usuario del primer día.
 
-import { getApiBaseUrl } from "@/lib/api/base-url";
-import { http, HttpResponse } from "msw";
+import { getApiBaseUrl } from '@/lib/api/base-url';
+import { http, HttpResponse } from 'msw';
 
 const API = getApiBaseUrl();
 
 /** `true` = usuario del primer día · `false` = usuario con datos. */
-const VACIO = true;
+const VACIO = false;
 
 /** Lo que el backend manda a alguien que acaba de registrarse: casi nada. */
 const PRIMER_DIA = {
-	referenceDate: new Date().toISOString().slice(0, 10),
-	activeSeason: null,
-	coach: null,
-	devices: [],
-	achievements: [],
-	challenges: [],
-	objectives: [],
-	feed: [],
-	messages: [],
-	todaySession: null,
-	todaySchedule: [],
-	week: null,
-	trainingLoad: null,
+  referenceDate: new Date().toISOString().slice(0, 10),
+  activeSeason: null,
+  coach: null,
+  devices: [],
+  achievements: [],
+  challenges: [],
+  objectives: [],
+  feed: [],
+  messages: [],
+  todaySession: null,
+  todaySchedule: [],
+  week: null,
+  trainingLoad: null,
 };
 
 /**
@@ -57,19 +69,121 @@ const PRIMER_DIA = {
  * dato que el backend no puede emitir, y el mock dejaría de servir para diseñar.
  */
 const CON_DATOS = {
-	...PRIMER_DIA,
-	devices: [
-		{
-			provider: "garmin",
-			connected: true,
-			lastSyncAtUtc: new Date().toISOString(),
-		},
-		{ provider: "strava", connected: false, lastSyncAtUtc: null },
-	],
+  ...PRIMER_DIA,
+  // TEMPORADA ACTIVA. `PRIMER_DIA` la deja en `null`, asi que la tarjeta «Temporada»
+  // tampoco se podia mirar con `VACIO = false`. Las fechas se calculan sobre hoy —16
+  // semanas, empezada hace 8— para que la semana en curso y el porcentaje salgan de la
+  // misma cuenta que hara el mapper, y no caduquen.
+  activeSeason: (() => {
+    const hoy = new Date();
+    const inicio = new Date(hoy);
+    inicio.setDate(hoy.getDate() - 8 * 7);
+    const fin = new Date(inicio);
+    fin.setDate(inicio.getDate() + 16 * 7);
+    return {
+      seasonId: 'bbbbbbbb-0000-4000-8000-000000000001',
+      name: 'Travesia de Menorca',
+      status: 'activa',
+      startDate: inicio.toISOString().slice(0, 10),
+      endDateExclusive: fin.toISOString().slice(0, 10),
+      sportId: null,
+      activePlanningId: null,
+    };
+  })(),
+  devices: [
+    {
+      provider: 'garmin',
+      connected: true,
+      lastSyncAtUtc: new Date().toISOString(),
+    },
+    { provider: 'strava', connected: false, lastSyncAtUtc: null },
+  ],
+  // LA SEMANA, DE VERDAD.
+  //
+  // `CON_DATOS` heredaba `week: null` de `PRIMER_DIA` por el spread, asi que ni siquiera
+  // poniendo `VACIO = false` se podia ver la tarjeta «Esta semana»: la unica forma de
+  // mirarla era contra el backend real. Un mock que no sabe pintar su propia pantalla no
+  // sirve para diseñarla, que es justo para lo que existe.
+  //
+  // Los siete dias se calculan desde el lunes de la semana en curso, no se escriben a
+  // mano: un fixture con fechas fijas caduca en siete dias y a partir de ahi enseña una
+  // semana que no es la que el usuario esta mirando.
+  week: (() => {
+    // FECHAS LOCALES, no UTC. El mapper hace `new Date(d.date)` —que da medianoche UTC— y
+    // luego `getDate()` y `toDateString()` en hora LOCAL. Construir aqui en UTC hacia que
+    // en America/Bogota (UTC-5) la tira saliera corrida un dia entero y el punto de «hoy»
+    // cayera en la celda de mañana; y en UTC+13, entre las 00:00 y las 13:00 del lunes
+    // local, `getUTCDay()` seguia siendo domingo y el mock devolvia la semana ANTERIOR.
+    const hoy = new Date();
+    const aMedianoche = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const hoy0 = aMedianoche(hoy);
+    const lunes = new Date(hoy0);
+    // `getDay()` da 0 para domingo; se corrige para que la semana empiece en lunes.
+    lunes.setDate(hoy0.getDate() - ((hoy0.getDay() + 6) % 7));
+
+    const minutos = [45, 0, 60, 0, 75, 90, 0];
+    // Disciplinas REALES del catalogo (`shared/sports-catalog/fixtures/sports-disciplines
+    // .json`), no listas vacias: con `[]` la tira sale sin un solo icono, que es
+    // exactamente la mitad del arreglo que este mock existe para poder mirar.
+    const DISCIPLINAS = [
+      '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01', // natacion en piscina
+      '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03', // carrera a pie
+      '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c04', // trail running
+    ];
+
+    const dias = minutos.map((min, i) => {
+      const d = new Date(lunes);
+      d.setDate(lunes.getDate() + i);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+        d.getDate(),
+      ).padStart(2, '0')}`;
+      // Comparacion por DIA DE CALENDARIO, no por instante. `d < hoy` fallaba en los dos
+      // extremos: el lunes daba 0 de 4 completadas y el domingo 4 de 4, porque `lunes`
+      // arrastraba la hora actual.
+      const yaPasado = d.getTime() < hoy0.getTime();
+      return {
+        date: iso,
+        activities: min > 0 ? 1 : 0,
+        plannedActivities: min > 0 ? 1 : 0,
+        completedActivities: min > 0 && yaPasado ? 1 : 0,
+        durationMinutes: min,
+        distanceMeters: min * 200,
+        sportDisciplineIds: min > 0 ? [DISCIPLINAS[i % DISCIPLINAS.length] as string] : [],
+      };
+    });
+
+    const planificadas = dias.filter((d) => d.plannedActivities > 0).length;
+    const completadas = dias.filter((d) => d.completedActivities > 0).length;
+    return {
+      weekStart: dias[0]?.date ?? null,
+      weekEnd: dias[6]?.date ?? null,
+      activities: planificadas,
+      plannedActivities: planificadas,
+      completedActivities: completadas,
+      durationMinutes: minutos.reduce((a, b) => a + b, 0),
+      distanceMeters: minutos.reduce((a, b) => a + b, 0) * 200,
+      // CALCULADO, no clavado. Aqui ponia `66.7` fijo, que no cuadra con ningun dia de la
+      // semana: la tarjeta pintaba «2 / 4» y «67% del plan» a la vez. Un numero a mano
+      // junto a dos que se calculan siempre acaba contradiciendolos.
+      adherencePct: planificadas > 0 ? Math.round((completadas / planificadas) * 1000) / 10 : null,
+      days: dias,
+    };
+  })(),
+  // Y una sesion de hoy pendiente, para que la fila «Proxima» tenga de donde salir.
+  todayActivities: [
+    {
+      activityId: 'aaaaaaaa-0000-4000-8000-000000000001',
+      sessionId: 'aaaaaaaa-0000-4000-8000-000000000001',
+      title: 'Tecnica de brazada',
+      startAtUtc: `${new Date().toISOString().slice(0, 10)}T07:00:00Z`,
+      durationMinutes: 45,
+      status: 'scheduled',
+      scheduled: true,
+      sportDisciplineId: null,
+    },
+  ],
 };
 
 export const homeDashboardHandlers = [
-	http.get(`${API}/home/dashboard`, () =>
-		HttpResponse.json(VACIO ? PRIMER_DIA : CON_DATOS),
-	),
+  http.get(`${API}/home/dashboard`, () => HttpResponse.json(VACIO ? PRIMER_DIA : CON_DATOS)),
 ];

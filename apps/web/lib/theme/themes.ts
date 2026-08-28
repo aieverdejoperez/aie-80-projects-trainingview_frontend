@@ -903,6 +903,58 @@ export const TV_THEMES: TvTheme[] = [
 // ────────────────────────────── APPLY THEME ──────────────────────────────
 const STORAGE_KEY = "tv-theme";
 
+/**
+ * La tinta legible sobre un color de fondo: casi negro o blanco, la que mas contraste de.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * POR QUE EXISTE
+ *
+ * `--color-on-primary` estaba declarado UNA vez en `theme.css` con el casi negro que va
+ * sobre lima, y `applyTheme` reescribia `--color-primary` en cada tema SIN reescribir su
+ * tinta. Resultado medido: en 15 de los 20 temas se pintaba texto casi negro sobre azul
+ * marino, sobre morado o sobre negro. Ilegible.
+ *
+ * Y NO era solo la bolita del calendario: `var(--color-on-primary)` esta en el boton de
+ * crear sesion, en la rejilla del mes, en el avatar de la barra superior y en media docena
+ * de sitios mas. Todos rotos en los mismos 15 temas.
+ *
+ * Se elige la MEJOR de las dos midiendo el contraste real, no por un umbral de bulto: en
+ * los tonos medios (azul #0080FF, verde #228B22) el punto de cruce cae donde una regla
+ * aproximada se equivoca, y ahi es justo donde mas importa acertar.
+ *
+ * DOS TEMAS NO LLEGAN A 4,5:1 CON NINGUNA DE LAS DOS, y se dice en vez de esconderlo:
+ * `data-heatmap` (#0080FF, 3,80:1 con blanco) y `nature-trail` (#228B22, 4,39:1). Eso no
+ * se arregla aqui: se arregla oscureciendo esos dos primarios, que es una decision de
+ * paleta. `tinta-legible-en-los-temas.test.ts` los tiene declarados uno a uno, asi que si
+ * aparece un tercero sale rojo con su nombre.
+ */
+export function tintaSobre(colorHex: string): string {
+	const hex = colorHex.trim().replace("#", "");
+	const completo =
+		hex.length === 3
+			? hex
+					.split("")
+					.map((c) => c + c)
+					.join("")
+			: hex;
+	if (completo.length < 6) return "#1a1c1d";
+
+	// Luminancia relativa WCAG: hay que linealizar cada canal antes de pesarlo.
+	const canal = (i: number) => {
+		const v = Number.parseInt(completo.slice(i * 2, i * 2 + 2), 16) / 255;
+		return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	};
+	const luminancia = 0.2126 * canal(0) + 0.7152 * canal(1) + 0.0722 * canal(2);
+
+	// Contraste WCAG contra las dos tintas de marca: el casi negro de siempre (el que va
+	// sobre lima y no se toca) y el blanco. Gana la que mas contraste de.
+	const razon = (otra: number) =>
+		(Math.max(luminancia, otra) + 0.05) / (Math.min(luminancia, otra) + 0.05);
+	const LUM_CASI_NEGRO = 0.0119; // luminancia de #1a1c1d
+	const LUM_BLANCO = 1;
+	return razon(LUM_CASI_NEGRO) >= razon(LUM_BLANCO) ? "#1a1c1d" : "#ffffff";
+}
+
 export function applyTheme(theme: TvTheme): void {
 	if (typeof document === "undefined") return;
 	const r = document.documentElement.style;
@@ -913,6 +965,9 @@ export function applyTheme(theme: TvTheme): void {
 	r.setProperty("--color-primary-light", theme.primaryLight);
 	r.setProperty("--color-primary-soft", theme.primarySoft);
 	r.setProperty("--color-primary-accent", theme.accent);
+	// LA TINTA VIAJA CON SU FONDO. Faltaba esta linea, y por eso 15 de los 20 temas
+	// pintaban texto casi negro sobre azul marino o sobre negro.
+	r.setProperty("--color-on-primary", tintaSobre(theme.primary));
 	r.setProperty("--color-accent", theme.accent);
 	r.setProperty("--color-accent-soft", theme.accentSoft);
 

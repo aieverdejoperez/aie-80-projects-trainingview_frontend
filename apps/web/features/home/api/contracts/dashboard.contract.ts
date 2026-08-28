@@ -214,11 +214,9 @@ export const HomeSeasonSchema = z
 		 * Fases del macrociclo. `weight` da el ancho del segmento en el raíl: las fases
 		 * no duran lo mismo, así que repartirlas a partes iguales miente sobre el plan.
 		 */
-		phases: z
-			.array(
-				z.object({ label: z.string(), weight: z.number().positive() }).strict(),
-			)
-			.min(1),
+		phases: z.array(
+			z.object({ label: z.string(), weight: z.number().positive() }).strict(),
+		),
 		/** Índice 0-based de la fase actual dentro de `phases`. */
 		phaseIndex: z.number().int().min(0),
 		/** Semana del plan ("Semana 8 de 16"). */
@@ -451,8 +449,18 @@ export const HomeWeekSchema = z
 				})
 				.strict(),
 		),
-		nextLabel: z.string(),
-		nextTitle: z.string(),
+		/**
+		 * LA PROXIMA SESION PUEDE NO EXISTIR, y el contrato tiene que poder decirlo.
+		 *
+		 * Eran `z.string()` obligatorios, asi que el mapper no tenia mas remedio que
+		 * inventarse «Próxima» y «Sesión» para cualquier semana: la fila se pintaba siempre
+		 * y era pulsable aunque no hubiera nada detras. `null` es la unica forma de que la
+		 * tarjeta pueda NO pintar esa fila.
+		 */
+		nextLabel: z.string().nullable(),
+		nextTitle: z.string().nullable(),
+		/** Disciplina de esa sesion, para pintar su pictograma en vez de uno fijo. */
+		nextDisciplineId: z.string().nullable().optional(),
 		/**
 		 * MINUTOS entrenados por día, crudos. No es un porcentaje.
 		 *

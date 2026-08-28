@@ -156,12 +156,19 @@ function alturasDeBarra(container: HTMLElement): string[] {
 	).map((b) => (b as HTMLElement).style.height);
 }
 
-/** La rejilla de los siete días (la de arriba del todo, con techo de 420 px). */
+/**
+ * La tira de los siete días.
+ *
+ * Se busca por `data-component-id`, NO por una clase de maquetación. Estaba anclada en
+ * `max-w-[420px]`, y al ajustar la tira al Figma —que la quiere a ancho completo— esa
+ * clase desaparecio y los cuatro casos que la usan se cayeron con «no se ha encontrado la
+ * rejilla». Una prueba que se rompe al cambiar un `max-w` no estaba comprobando la tira:
+ * estaba comprobando una decision de estilo.
+ */
 function celdasDeDia(container: HTMLElement) {
-	const rejilla = container.querySelector('div[class*="max-w-[420px]"]');
-	if (!rejilla)
-		throw new Error("no se ha encontrado la rejilla de los siete días");
-	return Array.from(rejilla.children) as HTMLElement[];
+	const tira = container.querySelector('[data-component-id="CMP-HOME-TiraSemana"]');
+	if (!tira) throw new Error("no se ha encontrado la tira de los siete días");
+	return Array.from(tira.children) as HTMLElement[];
 }
 
 // ─── BUG 3 · adherencePct ────────────────────────────────────────────────────

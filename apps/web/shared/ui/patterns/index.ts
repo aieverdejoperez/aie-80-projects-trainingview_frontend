@@ -19,3 +19,6 @@ export type {
 
 export { EncabezadoSeccion } from "./encabezado-seccion";
 export type { EncabezadoSeccionProps } from "./encabezado-seccion";
+
+export { BloqueDeFormulario } from "./bloque-de-formulario";
+export type { BloqueDeFormularioProps } from "./bloque-de-formulario";
