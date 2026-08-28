@@ -26,6 +26,10 @@ export const Events = {
 		category: "analytics",
 		description: "User RSVPd to a community event.",
 	},
+	"social.community.scope": {
+		category: "analytics",
+		description: "User narrowed the community search by scope, reused or cleared a recent search.",
+	},
 	"app.pwa.install": {
 		category: "analytics",
 		description: "User clicked to install the PWA",
