@@ -480,6 +480,11 @@ export type PlanningDict = {
 		covers_all: string;
 		joined: string;
 		invited_on: string;
+		/** Ámbito de una invitación cuando NO es a una temporada concreta. */
+		scope_team: string;
+		/** Confirmacion y fallo del reenvio de una invitacion. */
+		resend_ok: string;
+		resend_error: string;
 		expires_in: string;
 		expires_today: string;
 		expired: string;
@@ -1287,6 +1292,9 @@ const es: PlanningDict = {
 		covers_all: "Cubre todo el equipo",
 		joined: "En el equipo desde {date}",
 		invited_on: "Enviada el {date}",
+		scope_team: "A todo el equipo",
+		resend_ok: "Invitación reenviada. La caducidad vuelve a contar desde hoy.",
+		resend_error: "No se ha podido reenviar. Vuelve a intentarlo.",
 		expires_in: "Caduca en {days} d",
 		expires_today: "Caduca hoy",
 		expired: "Caducada",

@@ -117,9 +117,30 @@ export function MyTeamContainer() {
 		});
 	}
 
+	/**
+	 * EL RESULTADO DEL REENVIO TIENE QUE LLEGAR A LA PANTALLA.
+	 *
+	 * Aqui solo se limpiaba el `pendingId` y `resend.isError` no se pasaba NUNCA a la
+	 * vista. Medido: si el reenvio falla, el boton gira, vuelve a su sitio y no pasa nada
+	 * mas — cero mensaje. Y si va bien, tampoco: lo unico que cambia es la fecha de
+	 * caducidad tras el `invalidate`, que hay que estar mirando para verla.
+	 *
+	 * Un boton que se comporta igual tanto si funciona como si no es peor que un boton
+	 * apagado: invita a pulsarlo otra vez.
+	 */
+	const [reenvio, setReenvio] = useState<{
+		memberId: string;
+		estado: "ok" | "error";
+	} | null>(null);
+
 	function handleResend(memberId: string) {
 		setPendingId(memberId);
-		resend.mutate(memberId, { onSettled: () => setPendingId(null) });
+		setReenvio(null);
+		resend.mutate(memberId, {
+			onSuccess: () => setReenvio({ memberId, estado: "ok" }),
+			onError: () => setReenvio({ memberId, estado: "error" }),
+			onSettled: () => setPendingId(null),
+		});
 	}
 
 	function handlePermissionSubmit(
@@ -155,6 +176,7 @@ export function MyTeamContainer() {
 				onRetry={() => refetch()}
 				onInvite={() => setInviteOpen(true)}
 				onResendInvite={handleResend}
+				reenvio={reenvio}
 				onOpenPermissions={setPermissionMemberId}
 				onRemove={setRemoveMemberId}
 			/>
