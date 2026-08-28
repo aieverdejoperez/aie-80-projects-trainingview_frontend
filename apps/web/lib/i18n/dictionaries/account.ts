@@ -222,6 +222,24 @@ export type AccountDict = {
 		stat_following: string;
 		stat_workouts: string;
 		badges_title: string;
+
+		/** Perfil público — Figma S4 (`19146:7559`). */
+		tab_posts: string;
+		tab_badges: string;
+		posts_title: string;
+		posts_empty: string;
+		posts_more: string;
+		posts_error: string;
+		badges_more: string;
+		privacy_title: string;
+		/** Qué ve quien mira, según la visibilidad del perfil. */
+		visibility_public: string;
+		visibility_followers: string;
+		visibility_private: string;
+		highlight_personal_record: string;
+		highlight_new_sport: string;
+		highlight_group: string;
+		joined: string;
 	};
 	security: {
 		card_title: string;
@@ -466,6 +484,24 @@ const es: AccountDict = {
 		load_error: "No se pudo cargar este perfil.",
 		following: "Siguiendo",
 		follow: "Seguir",
+		tab_posts: "Publicaciones",
+		tab_badges: "Insignias",
+		posts_title: "Últimas salidas",
+		posts_empty: "Todavía no ha publicado nada.",
+		posts_more: "Ver más publicaciones",
+		posts_error: "No se han podido cargar sus publicaciones.",
+		badges_more: "Ver {n}",
+		privacy_title: "Qué se ve de este perfil",
+		// EL S4 escribe «Solo ves lo que Laura comparte con sus seguidores». Aquí depende de
+		// `visibility`, que SÍ es un campo real del contrato: decirlo siempre igual sería
+		// afirmar una restricción que en un perfil público no existe.
+		visibility_public: "Este perfil es público: se ve todo lo que publica.",
+		visibility_followers: "Solo ves lo que comparte con quien le sigue.",
+		visibility_private: "Este perfil es privado: casi nada es visible desde fuera.",
+		highlight_personal_record: "Récord",
+		highlight_new_sport: "Nuevo deporte",
+		highlight_group: "Grupal",
+		joined: "En TrainingView desde {date}",
 		stat_followers: "Seguidores",
 		stat_following: "Siguiendo",
 		stat_workouts: "Entrenos",

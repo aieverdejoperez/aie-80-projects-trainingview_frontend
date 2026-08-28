@@ -15,6 +15,7 @@ import preferencesFx from "./fixtures/preferences.json";
 import privacyFx from "./fixtures/privacy.json";
 import profileExtrasFx from "./fixtures/profile-extras.json";
 import publicProfileFx from "./fixtures/public-profile.json";
+import publicProfilePostsFx from "./fixtures/public-profile-posts.json";
 import securityEventsFx from "./fixtures/security-events.json";
 import sessionsFx from "./fixtures/sessions.json";
 import subscriptionFx from "./fixtures/subscription.json";
@@ -501,6 +502,24 @@ export const accountHandlers = [
 			is_self: isSelf,
 		});
 	}),
+	// GET users/by-handle/{handle}/posts → las ultimas publicaciones de ese perfil.
+	//
+	// LA FECHA SE CALCULA, no viene clavada en el fixture. Un perfil cuya ultima salida es
+	// de hace tres meses no ejercita nada de lo que la pantalla hace con el tiempo, y
+	// ademas se lee como un perfil abandonado.
+	http.get(`${API}/users/by-handle/:handle/posts`, () =>
+		HttpResponse.json({
+			total: publicProfilePostsFx.total,
+			posts: publicProfilePostsFx.posts.map((post) => {
+				const { minutesAgo, ...resto } = post;
+				return {
+					...resto,
+					date: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+				};
+			}),
+		}),
+	),
+
 	http.post(`${API}/users/by-handle/:handle/follow`, () =>
 		HttpResponse.json({ ok: true, following: true }),
 	),
