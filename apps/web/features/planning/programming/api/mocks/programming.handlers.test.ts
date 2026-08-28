@@ -16,12 +16,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const server = setupServer();
 const API = "http://localhost/api/v1";
 
-type ProgrammingContract = typeof import(
-	"../contracts/programming-view.contract",
-);
-type SessionsStore = typeof import(
-	"../../../sessions/api/mocks/_sessions-store",
-);
+type ProgrammingContract = typeof import("../contracts/programming-view.contract");
+type SessionsStore = typeof import("../../../sessions/api/mocks/_sessions-store");
 let contract: ProgrammingContract;
 let store: SessionsStore;
 

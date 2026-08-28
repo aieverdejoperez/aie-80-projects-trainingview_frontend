@@ -5,6 +5,7 @@
 import { useMemo, useState } from "react";
 import { useAthleteGroupsQuery } from "../api/queries";
 import { AthleteGroupsView } from "./athlete-groups-view";
+import { CrearGrupoDialog } from "./crear-grupo-dialog";
 import type { GroupScope } from "./athlete-groups-view-props";
 
 export function AthleteGroupsContainer() {
@@ -21,7 +22,10 @@ export function AthleteGroupsContainer() {
 		[all],
 	);
 
+	const [creando, setCreando] = useState(false);
+
 	return (
+		<>
 		<AthleteGroupsView
 			groups={scope === "mine" ? mine : discover}
 			scope={scope}
@@ -32,6 +36,9 @@ export function AthleteGroupsContainer() {
 			now={now}
 			onChangeScope={setScope}
 			onRetry={() => void query.refetch()}
+			onCrearGrupo={() => setCreando(true)}
 		/>
+		<CrearGrupoDialog open={creando} onClose={() => setCreando(false)} />
+		</>
 	);
 }

@@ -7,6 +7,12 @@
 // en modo proxy MSW no intercepta si la base no coincide (ver CLAUDE.md §3).
 
 import { getApiBaseUrl } from "@/lib/api/base-url";
+// `msw` y el fixture de solicitudes desaparecieron de los imports cuando alguien comentó
+// el bloque de handlers: sin consumidores, el `noUnusedImports` de Biome los borró. Al
+// devolver los handlers hay que devolverlos también.
+import { http, HttpResponse } from "msw";
+import requestsFx from "./fixtures/athlete-requests.json";
+import sportsFx from "@/shared/sports-catalog/fixtures/sports.json";
 import groupsFx from "./fixtures/athlete-groups.json";
 import athletesFx from "./fixtures/athletes.json";
 
@@ -79,6 +85,16 @@ const groupOverrides: Record<
 	string,
 	{ name?: string; description?: string | null; visibility?: string }
 > = {};
+
+/**
+ * Grupos creados en esta sesion.
+ *
+ * En memoria a proposito: esto es un mock, no una base de datos. Lo que importa es que
+ * «Crear grupo» tenga un camino completo —se crea, vuelve el grupo, aparece arriba de la
+ * lista— y que la forma de la respuesta sea la del contrato. Al recargar desaparece, y eso
+ * es honesto: el backend todavia no guarda grupos (peticion abierta en el plan).
+ */
+const gruposCreados: Array<Record<string, unknown>> = [];
 
 const NOMBRES = [
 	"Laura Pons",
@@ -330,8 +346,24 @@ function groupDetail(groupId: string) {
 }
 
 export const athletesHandlers = [
+	// ─────────────────────────────────────────────────────────────────────────────
+	// ESTOS SIETE HANDLERS ESTUVIERON COMENTADOS EN BLOQUE, Y ES LA SEGUNDA VEZ.
+	//
+	// El array se exportaba con un `/*` justo detrás del corchete: compilaba, el barril los
+	// registraba, y `athletesHandlers` era una lista VACÍA. Resultado en pantalla: cada
+	// petición de `/es/athletes` y `/es/athletes/groups` se escapaba al backend real
+	// (`localhost:5174` en local, que no existe) y las cuatro pestañas caían en
+	// «No se pudo cargar». Es el fallo fantasma que describe `CLAUDE.md` §3.
+	//
+	// No lo caza nada: no hay error de tipos, no hay test que importe este array, y un
+	// `grep` de `http.get` los ENCUENTRA —porque las líneas comentadas casan igual—, así
+	// que hasta el instrumento con el que se comprueba dice que están.
+	//
+	// Y no había ninguna nota diciendo por qué se comentaron. Si vuelve a hacer falta
+	// apagarlos, se apagan uno a uno con su motivo escrito al lado.
+	// ─────────────────────────────────────────────────────────────────────────────
+
 	// GET athletes → { athletes, stats }
-	/*
   http.get(`${API}/athletes`, () =>
     HttpResponse.json({
       athletes: athletesFx.athletes.map(summaryOf),
@@ -342,10 +374,64 @@ export const athletesHandlers = [
   // GET athletes/groups → { groups, totalMembers }
   http.get(`${API}/athletes/groups`, () =>
     HttpResponse.json({
-      totalMembers: groupsFx.totalMembers,
-      groups: groupsFx.groups.map((g) => withDate(g, 'lastActivityAtUtc')),
+      // Los creados cuentan en el total: si no, creas un grupo, aparece en la lista y el
+      // contador de arriba sigue diciendo lo de antes.
+      totalMembers: groupsFx.totalMembers + gruposCreados.length,
+      // Y van DELANTE: lo que acabas de crear tiene que verse sin buscarlo.
+      groups: [
+        ...gruposCreados,
+        ...groupsFx.groups.map((g) => withDate(g, 'lastActivityAtUtc')),
+      ],
     }),
   ),
+
+  // POST athletes/groups → 201 con el grupo creado (ver el contrato).
+  http.post(`${API}/athletes/groups`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as {
+      name?: string;
+      sport?: string;
+      description?: string | null;
+      visibility?: string;
+    };
+
+    const nombre = (body.name ?? '').trim();
+    if (!nombre || !body.sport || !body.visibility) {
+      return HttpResponse.json({ code: 'invalid_body' }, { status: 400 });
+    }
+
+    // 409 por nombre repetido, la misma regla que el PATCH: dos grupos tuyos con el mismo
+    // nombre son indistinguibles en el selector de la invitacion, que es donde se acaba
+    // mandando gente al que no era. Se compara contra los del fixture Y contra los creados.
+    const yaExiste = [...gruposCreados, ...groupsFx.groups].some(
+      (g) => String((g as { name: string }).name).toLowerCase() === nombre.toLowerCase(),
+    );
+    if (yaExiste) return HttpResponse.json({ code: 'name_taken' }, { status: 409 });
+
+    const creado = {
+      id: `grp-${nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)}-${gruposCreados.length + 1}`,
+      name: nombre,
+      sport: body.sport,
+      // EL NOMBRE SALE DEL MISMO CATALOGO QUE SIRVE `GET sports-catalog/sports`, no del
+      // code. Repitiendo el code, la tarjeta recien creada salia con un chip que ponia
+      // «swimming» al lado de otras que ponen «Triatlón» — y el contrato dice, con estas
+      // palabras, que el code NO se enseña. Si el code no esta en el catalogo se cae al
+      // code en vez de inventar una traduccion, y se ve que falta.
+      sportLabel:
+        (sportsFx as Array<{ code: string; name: string }>).find(
+          (sp) => sp.code === body.sport,
+        )?.name ?? body.sport,
+      visibility: body.visibility,
+      // Quien lo crea es su propietario: es lo que decide si puede abrir «Ajustes».
+      membership: 'owner',
+      // UNO, no cero: el grupo nace contigo dentro. Un grupo recien creado con «0
+      // miembros» al lado de tu nombre como propietario se contradice a si mismo.
+      memberCount: 1,
+      lastActivityAtUtc: new Date().toISOString(),
+      previewInitials: [] as string[],
+    };
+    gruposCreados.unshift(creado);
+    return HttpResponse.json(creado, { status: 201 });
+  }),
 
   // GET athletes/requests → { incoming, sent }
   http.get(`${API}/athletes/requests`, () =>
@@ -426,5 +512,4 @@ export const athletesHandlers = [
       clientId: ATHLETE_CLIENT_ALIAS[summary.id] ?? null,
     });
   }),
-  */
 ];

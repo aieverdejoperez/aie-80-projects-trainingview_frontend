@@ -21,4 +21,6 @@ export interface AthleteGroupsViewProps {
 	now: Date;
 	onChangeScope: (scope: GroupScope) => void;
 	onRetry: () => void;
+	/** Abre el alta de grupo. Antes el boton no llamaba a nada. */
+	onCrearGrupo: () => void;
 }
