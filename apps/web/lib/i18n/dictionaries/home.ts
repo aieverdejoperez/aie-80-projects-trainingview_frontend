@@ -43,7 +43,7 @@ export interface HomeDict {
 	week_title: string;
 	week_sessions: string;
 	week_time: string;
-	week_load: string;
+	week_distance: string;
 	week_plan_suffix: string;
 	week_volume_label: string;
 	action_view_month: string;
@@ -108,7 +108,7 @@ const es: HomeDict = {
 	week_title: "Esta semana",
 	week_sessions: "Sesiones",
 	week_time: "Tiempo",
-	week_load: "Carga",
+	week_distance: "Distancia",
 	week_plan_suffix: "del plan",
 	week_volume_label: "Volumen por día (min)",
 	action_view_month: "Ver mes",

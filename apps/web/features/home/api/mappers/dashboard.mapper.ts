@@ -314,7 +314,10 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 			// dato, porque el endpoint del home no manda carga. El backend SI manda
 			// `week.distanceMeters`, asi que la columna dice la distancia de la semana.
 			// Cero es un dato legitimo y se enseña como «0,0 km».
-			load: `${((dto.week.distanceMeters || 0) / 1000).toFixed(1).replace(".", ",")} km`,
+			//
+			// El campo se llamaba `load` y el rotulo decia «Carga»: distancia disfrazada de
+			// carga. Ahora los dos dicen distancia, que es lo que hay.
+			distance: `${((dto.week.distanceMeters || 0) / 1000).toFixed(1).replace(".", ",")} km`,
 			planPct,
 			trend: null,
 		};
