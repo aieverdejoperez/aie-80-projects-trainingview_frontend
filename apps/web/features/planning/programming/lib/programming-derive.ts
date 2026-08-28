@@ -3,6 +3,7 @@ import type {
   ProgrammingDayChip,
   ProgrammingDayDetailVM,
   ProgrammingDaySessionVM,
+  ProgrammingDayZoneVM,
   ProgrammingLoadLevel,
 } from '../components/programming-view-props';
 import type { ProgrammingSportPresentation, SportPresentationResolver } from './sport-presentation';
@@ -353,9 +354,45 @@ export function buildDayDetail(
       { value: '0', label: 'CALORÍAS' },
       { value: '0 m', label: 'DESNIVEL' },
     ],
-    // Zonas de intensidad: el DTO real no las trae. Vacío = la barra no se pinta.
-    zones: [],
-    zonesTotalLabel: formatDurationLong(0),
+    zones: ((): ProgrammingDayZoneVM[] => {
+      const zoneMinutesMap = new Map<string, number>();
+      for (const event of dayEvents) {
+        if (!event.sessionPlan?.zones) continue;
+        for (const z of event.sessionPlan.zones) {
+          if (z.minutes && z.minutes > 0) {
+            const prev = zoneMinutesMap.get(z.zone) ?? 0;
+            zoneMinutesMap.set(z.zone, prev + z.minutes);
+          }
+        }
+      }
+
+      let totalZoneMinutes = 0;
+      for (const mins of zoneMinutesMap.values()) {
+        totalZoneMinutes += mins;
+      }
+
+      if (totalZoneMinutes === 0) return [];
+
+      return Array.from(zoneMinutesMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([code, mins]) => {
+          const match = code.match(/Z(\d+)/i);
+          const zoneNum = match ? match[1] : '1';
+          return {
+            label: code,
+            colorVar: `--color-zone-${zoneNum}`,
+            minutes: mins,
+            percent: (mins / totalZoneMinutes) * 100,
+          };
+        });
+    })(),
+    zonesTotalLabel: formatDurationLong(
+      dayEvents.reduce((acc, ev) => {
+        if (!ev.sessionPlan?.zones) return acc;
+        const evZoneMins = ev.sessionPlan.zones.reduce((sum, z) => sum + (z.minutes || 0), 0);
+        return acc + evZoneMins;
+      }, 0),
+    ),
     // Estado de forma (CTL/ATL/TSB): tampoco existe en backend todavía.
     form: {
       fitness: 0,

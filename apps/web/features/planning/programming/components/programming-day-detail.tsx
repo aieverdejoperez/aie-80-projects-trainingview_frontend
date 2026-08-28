@@ -164,17 +164,24 @@ export function DayDetail({
               <span className="h-full w-full bg-[color:var(--color-surface-muted)]" />
             )}
           </div>
-          <div className="mt-1.5 flex justify-between px-0.5">
-            {['Z1', 'Z2', 'Z3', 'Z4', 'Z5'].map((zLabel) => (
-              <Text
-                key={zLabel}
-                tone="faint"
-                className="text-xs font-bold text-[color:var(--color-text-faint)]"
-              >
-                {zLabel}
-              </Text>
-            ))}
-          </div>
+          {detail.zones.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 px-0.5">
+              {detail.zones.map((z) => (
+                <div key={z.label} className="flex items-center gap-1.5">
+                  <span
+                    className="size-2 rounded-full shrink-0"
+                    style={{ backgroundColor: `var(${z.colorVar})` }}
+                  />
+                  <Text
+                    tone="faint"
+                    className="text-[10px] font-bold uppercase text-[color:var(--color-text-faint)]"
+                  >
+                    {z.label}
+                  </Text>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
