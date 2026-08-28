@@ -14,8 +14,6 @@
 					"durationMin": 72,
 					"pace": "1'47/100m",
 					"hrRange": "140-165",
-					"tss": 95,
-					"tssShare": 95,
 					"series": "2×(2×100 + 300)",
 					"rpe": 6,
 					"progression": "Progresivo Z2→Z3",
@@ -46,7 +44,6 @@
 											"durationSec": 400,
 											"pace": "1'40/100m",
 											"hrRange": "140-150",
-											"tssShare": 12,
 											"rpe": 5,
 											"variants": [
 												{
@@ -87,7 +84,6 @@
 									"durationSec": 330,
 									"pace": "1'50/100m",
 									"hrRange": "145-155",
-									"tssShare": 9,
 									"variants": []
 								},
 								{
@@ -106,7 +102,6 @@
 											"durationSec": 330,
 											"pace": "1'50/100m",
 											"hrRange": "150-160",
-											"tssShare": 9,
 											"variants": []
 										}
 									]
@@ -122,8 +117,6 @@
 					"durationMin": 62,
 					"pace": "23,2 km/h",
 					"hrRange": "120-165",
-					"tss": 78,
-					"tssShare": 78,
 					"series": "3×8'",
 					"rpe": 7,
 					"progression": "Progresivo Z1→Z4→Z5",
@@ -156,7 +149,6 @@
 									"note": "Al umbral",
 									"durationSec": 480,
 									"hrRange": "155-168",
-									"tssShare": 18,
 									"rpe": 8,
 									"variants": [
 										{
@@ -196,8 +188,6 @@
 					"durationMin": 27,
 					"pace": "5'24/km",
 					"hrRange": "125-160",
-					"tss": 42,
-					"tssShare": 42,
 					"series": "2×5'",
 					"rpe": 6,
 					"progression": "Progresivo Z2→Z3",
@@ -281,8 +271,6 @@
 					"durationMin": 30,
 					"pace": "2'00/100m",
 					"hrRange": "120-168",
-					"tss": 35,
-					"tssShare": 35,
 					"series": "4×200",
 					"rpe": 7,
 					"zones": [
@@ -317,7 +305,6 @@
 									"durationSec": 240,
 									"pace": "2'00/100m",
 									"hrRange": "158-168",
-									"tssShare": 8,
 									"rpe": 8,
 									"variants": []
 								}
@@ -352,8 +339,6 @@
 					"durationMin": 56,
 					"pace": "4'05/km",
 					"hrRange": "155-172",
-					"tss": 72,
-					"tssShare": 72,
 					"series": "6×800",
 					"rest": "2'",
 					"rpe": 8,
@@ -390,7 +375,6 @@
 									"durationSec": 190,
 									"pace": "3'58/km",
 									"hrRange": "160-172",
-									"tssShare": 9,
 									"rpe": 8,
 									"variants": [
 										{
@@ -439,8 +423,6 @@
 					"distanceM": 45000,
 					"durationMin": 90,
 					"hrRange": "135-160",
-					"tss": 110,
-					"tssShare": 110,
 					"series": "4×8'",
 					"rest": "4'",
 					"rpe": 8,
@@ -473,7 +455,6 @@
 									"zone": "Z4",
 									"durationSec": 480,
 									"hrRange": "150-160",
-									"tssShare": 20,
 									"rpe": 8,
 									"variants": []
 								}
@@ -504,8 +485,6 @@
 					"id": "act-f1",
 					"sport": "strength",
 					"durationMin": 45,
-					"tss": 38,
-					"tssShare": 38,
 					"series": "5×5",
 					"rest": "3'",
 					"rpe": 7,
