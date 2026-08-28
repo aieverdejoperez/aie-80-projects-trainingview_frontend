@@ -1370,7 +1370,15 @@ function Sparkbars({ values, className }: { values: number[]; className?: string
 
 // ─── Esta semana (446×419) ────────────────────────────────────────────────
 
-function WeekCard({ week }: { week: HomeWeek }) {
+/**
+ * «Esta semana» — nodo 19681:28506.
+ *
+ * Se EXPORTA sólo para poder probarla. Es la pieza que más veces ha vuelto por estar mal, y
+ * sin exportarla la única forma de comprobarla era montar el home entero con sus consultas:
+ * una prueba que se rompe por cosas que no son esta tarjeta no protege esta tarjeta. No se
+ * usa desde ningún otro sitio.
+ */
+export function WeekCard({ week }: { week: HomeWeek }) {
   const t = useDict(HOME_DICTIONARIES);
   const { data: sports } = useSportsQuery();
   const { data: disciplines } = useSportDisciplinesQuery();
@@ -1428,12 +1436,22 @@ function WeekCard({ week }: { week: HomeWeek }) {
             <div
               key={d.num}
               className={cn(
-                'flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-[var(--radius-lg)] py-2',
+                // ALTURA FIJA. El nodo 19681:28509 da 88 px a las siete celdas, con el
+                // icono a 8, la letra a 32 y el numero a 52 — posiciones, no apilado
+                // elastico. Sin altura fija la tira medía 77 y las cajas quedaban
+                // apretadas contra el numero.
+                'flex h-[88px] min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-[var(--radius-lg)]',
                 // LA CAJA DICE «AQUI HAY ALGO», no «esto ya esta hecho». Estaba
                 // condicionada a `d.done`, asi que un dia planificado y un dia vacio se
                 // pintaban igual — y distinguir eso es justo para lo que se mira la tira.
                 // Que ya este hecho lo dice el icono, en negro en vez de gris.
-                hasSession && 'bg-[color:var(--color-surface-muted)]',
+                //
+                // Y HOY NO LA LLEVA. En el Figma la celda del dia actual tiene el fondo de
+                // la tarjeta —medido sobre el render: #FFFFFF, frente al #F6F6F7 de las
+                // demas— porque el dia ya va marcado con el circulo lima. Con caja Y
+                // circulo hay dos enfasis peleandose en la misma celda, que es la mancha
+                // que se veia en pantalla.
+                hasSession && !d.today && 'bg-[color:var(--color-surface-muted)]',
               )}
             >
               <span className="flex h-4 items-center" aria-hidden="true">
@@ -1511,15 +1529,25 @@ function WeekCard({ week }: { week: HomeWeek }) {
       <div className="mt-2 grid h-[58px] grid-cols-7 items-end gap-1.5" aria-hidden="true">
         {week.volumeMinutes.map((v, i) => (
           <span key={String(i)} className="flex h-full items-end justify-center">
-            {peakMinutes > 0 && v > 0 ? (
+            {peakMinutes > 0 ? (
               <span
                 className={cn(
                   'w-[18px] rounded-[var(--radius-sm)]',
-                  i === todayIndex
+                  i === todayIndex && v > 0
                     ? 'bg-[color:var(--color-primary)]'
                     : 'bg-[color:var(--color-border)]',
                 )}
-                style={{ height: `${(v / peakMinutes) * 100}%` }}
+                // UN DIA DE CERO MINUTOS DEJA SU MARCA, no un hueco.
+                //
+                // Antes no se pintaba nada, y el grafico perdia el eje: con cuatro dias
+                // vacios quedaban cuatro huecos y las barras flotando sin referencia de
+                // donde empiezan. El Figma (19681:28559) le da 6 px de 60 a los dos dias
+                // sin volumen — es la linea base del grafico, no un minuto inventado.
+                //
+                // El 6/60 del Figma se respeta como MINIMO en pixeles, no como
+                // porcentaje: en porcentaje, un dia de 1 minuto en una semana de 200 se
+                // pintaria igual que uno de cero.
+                style={{ height: v > 0 ? `max(6px, ${(v / peakMinutes) * 100}%)` : '6px' }}
               />
             ) : null}
           </span>
@@ -1530,7 +1558,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
         {[
           { v: week.sessions, l: t.week_sessions },
           { v: week.time, l: t.week_time },
-          { v: week.load, l: t.week_load },
+          { v: week.distance, l: t.week_distance },
         ].map((s, i) => (
           <div
             key={s.l}
@@ -1550,7 +1578,11 @@ function WeekCard({ week }: { week: HomeWeek }) {
       {/* `planPct === null` = no había NADA planificado esa semana. No es un 0 %: pintar
           el anillo vacío y «0 % del plan» acusa de incumplir un plan que no existía. */}
       {week.planPct !== null && (
-        <div className="mt-4 flex items-center justify-center gap-2 border-t border-[color:var(--color-card-border)] pt-4">
+        // SIN `border-t`. El nodo 19681:28584 no dibuja separador aqui: el anillo
+        // cierra la tarjeta y una raya mas la parte en dos mitades que no significan
+        // nada. Los separadores de esta tarjeta son los VERTICALES entre las tres
+        // cifras, y esos si estan.
+        <div className="mt-4 flex items-center justify-center gap-2 pt-1">
           <ProgressRing pct={week.planPct} />
           <Text as="span" size="sm" weight="bold" tone="strong">
             {week.planPct}% {t.week_plan_suffix}

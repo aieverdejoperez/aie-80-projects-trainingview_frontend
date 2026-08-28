@@ -475,7 +475,20 @@ export const HomeWeekSchema = z
 		volumeMinutes: z.array(z.number().min(0)),
 		sessions: z.string(),
 		time: z.string(),
-		load: z.string(),
+		/**
+		 * TERCERA CIFRA DEL RESUMEN, y se llama por lo que ES.
+		 *
+		 * Se llamaba `load` y contenia `distanceMeters / 1000` con un « km» detras, o sea
+		 * DISTANCIA rotulada como «Carga». El dato era correcto; el nombre y el rotulo
+		 * mentian, y en una tarjeta cuya razon de ser es leerse de un vistazo eso es peor
+		 * que no poner nada.
+		 *
+		 * La carga semanal NO viaja en el DTO del home: `week` trae `activities`,
+		 * `plannedActivities`, `completedActivities`, `durationMinutes`, `distanceMeters`
+		 * y `sportDisciplineIds`, y nada mas. Anotado en §3 del plan. Mientras no exista,
+		 * la columna dice la distancia, que es el dato que si esta.
+		 */
+		distance: z.string(),
 		/**
 		 * Cumplimiento del plan semanal en %, o `null` cuando NO HABÍA NADA PLANIFICADO.
 		 *

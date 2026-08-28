@@ -217,7 +217,7 @@ export function conDatos() {
       {
         activityId: 'aaaaaaaa-0000-4000-8000-000000000001',
         sessionId: 'aaaaaaaa-0000-4000-8000-000000000001',
-        title: 'Tecnica de brazada',
+        title: 'Técnica de brazada',
         startAtUtc: `${new Date().toISOString().slice(0, 10)}T07:00:00Z`,
         durationMinutes: 45,
         status: 'scheduled',
