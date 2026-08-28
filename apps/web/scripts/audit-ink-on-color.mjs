@@ -33,11 +33,11 @@
 // la regla vive escrita en el propio componente. Aquí se cubre lo que SÍ es estático, que
 // es de donde salían casi todos.
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /**
  * LAS DOS APPS, no solo esta.
@@ -47,11 +47,11 @@ const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  * el guard en verde. Un guard que no mira media plataforma no protege media plataforma.
  */
 const RAICES = [
-  { raiz: APP_ROOT, dirs: ['features', 'components', 'shared/ui', 'app'] },
-  {
-    raiz: resolve(APP_ROOT, '..', 'back-office'),
-    dirs: ['features', 'components', 'app'],
-  },
+	{ raiz: APP_ROOT, dirs: ["features", "components", "shared/ui", "app"] },
+	{
+		raiz: resolve(APP_ROOT, "..", "back-office"),
+		dirs: ["features", "components", "app"],
+	},
 ];
 
 /**
@@ -148,10 +148,10 @@ const OK_INK = String.raw`text-\[(?:color:)?var\(--color-on-(?:primary|zone)\)\]
  * hover; si no la declara, hereda la de reposo y ahí está el fallo.
  */
 function stripHover(classes) {
-  return classes.replace(/hover:[^\s"']+/g, ' ');
+	return classes.replace(/hover:[^\s"']+/g, " ");
 }
 function onlyHover(classes) {
-  return (classes.match(/hover:[^\s"']+/g) ?? []).join(' ');
+	return (classes.match(/hover:[^\s"']+/g) ?? []).join(" ");
 }
 
 /**
@@ -171,146 +171,159 @@ const STYLE_BG = String.raw`(?:background|backgroundColor): *['"\`]var\(--color-
 const STYLE_INK = String.raw`color: *['"\`]var\(--color-(?:text[a-z-]*|surface)\)`;
 
 const RULES = [
-  {
-    id: 'tinta-del-tema-sobre-color-por-style-inline',
-    fix: 'El fondo va por `style` pero la tinta también cuenta: usa `--color-on-primary`, `--color-on-zone` o el `-strong` de la familia. `--color-text-*` y `--color-surface` se INVIERTEN con el tema.',
-    // Esta regla necesita ver el bloque entero, no una cadena entrecomillada suelta, así
-    // que se marca para que el recorrido la evalúe sobre la línea completa y sus vecinas.
-    multilinea: true,
-    test: (bloque) =>
-      new RegExp(`${STYLE_BG}[\\s\\S]{0,200}?${STYLE_INK}`).test(bloque) ||
-      new RegExp(`${STYLE_INK}[\\s\\S]{0,200}?${STYLE_BG}`).test(bloque),
-  },
-  {
-    id: 'tinta-del-tema-sobre-color',
-    fix: 'Usa `text-[color:var(--color-on-primary)]` (o `--color-on-zone`): la tinta del tema se vuelve blanca en los temas oscuros.',
-    test: (classes) => {
-      const base = stripHover(classes);
-      return new RegExp(COLOR_BG).test(base) && new RegExp(THEME_INK).test(base);
-    },
-  },
-  {
-    id: 'tinta-del-mismo-color-que-el-fondo',
-    fix: 'El color va en el FONDO; la tinta, negra (`--color-on-primary` / `--color-on-zone`).',
-    test: (classes) => {
-      const base = stripHover(classes);
-      return (
-        (new RegExp(COLOR_BG).test(base) || new RegExp(TINT_BG).test(base)) &&
-        new RegExp(BRAND_INK).test(base)
-      );
-    },
-  },
-  {
-    id: 'tinta-del-tema-sobre-fondo-semantico',
-    fix: 'Sobre `--color-danger-soft` (y warn/success/info) escribe con su `-strong`: los cuatro fondos son invariantes y la tinta del tema se vuelve blanca en los temas oscuros.',
-    test: (classes) => {
-      const base = stripHover(classes);
-      return new RegExp(SEMANTIC_BG).test(base) && new RegExp(THEME_INK).test(base);
-    },
-  },
-  {
-    id: 'hover-que-se-tiñe-sin-declarar-su-tinta',
-    fix: 'Añade `hover:text-[color:var(--color-on-primary)]`: al teñirse el fondo, la tinta de reposo se queda y desaparece.',
-    /**
-     * LA TINTA DE REPOSO TAMBIÉN CUENTA, y no contarla producía falsos positivos.
-     *
-     * La regla exige la tinta buena para el estado hover. Pero si la tinta de REPOSO ya es
-     * la negra invariante —porque el botón ya tenía fondo lima en reposo y el hover sólo
-     * lo repite o lo oscurece—, entonces al pasar por encima se hereda esa negra y el
-     * texto se lee perfectamente. Denunciarlo obligaba a escribir un `hover:text-...`
-     * redundante en nueve CTA de acceso y de onboarding, y un guard que pide ruido acaba
-     * desactivado, que es la única manera de que deje de proteger del todo.
-     *
-     * Se sigue denunciando el caso real: fondo que se tiñe de marca al pasar por encima
-     * mientras la tinta de reposo es una del tema, que se invierte y desaparece.
-     */
-    test: (classes) => {
-      const hover = onlyHover(classes);
-      if (!new RegExp(`hover:${COLOR_BG}`).test(hover)) return false;
-      if (new RegExp(`hover:${OK_INK}`).test(hover)) return false;
-      return !new RegExp(OK_INK).test(stripHover(classes));
-    },
-  },
+	{
+		id: "tinta-del-tema-sobre-color-por-style-inline",
+		fix: "El fondo va por `style` pero la tinta también cuenta: usa `--color-on-primary`, `--color-on-zone` o el `-strong` de la familia. `--color-text-*` y `--color-surface` se INVIERTEN con el tema.",
+		// Esta regla necesita ver el bloque entero, no una cadena entrecomillada suelta, así
+		// que se marca para que el recorrido la evalúe sobre la línea completa y sus vecinas.
+		multilinea: true,
+		test: (bloque) =>
+			new RegExp(`${STYLE_BG}[\\s\\S]{0,200}?${STYLE_INK}`).test(bloque) ||
+			new RegExp(`${STYLE_INK}[\\s\\S]{0,200}?${STYLE_BG}`).test(bloque),
+	},
+	{
+		id: "tinta-del-tema-sobre-color",
+		fix: "Usa `text-[color:var(--color-on-primary)]` (o `--color-on-zone`): la tinta del tema se vuelve blanca en los temas oscuros.",
+		test: (classes) => {
+			const base = stripHover(classes);
+			return (
+				new RegExp(COLOR_BG).test(base) && new RegExp(THEME_INK).test(base)
+			);
+		},
+	},
+	{
+		id: "tinta-del-mismo-color-que-el-fondo",
+		fix: "El color va en el FONDO; la tinta, negra (`--color-on-primary` / `--color-on-zone`).",
+		test: (classes) => {
+			const base = stripHover(classes);
+			return (
+				(new RegExp(COLOR_BG).test(base) || new RegExp(TINT_BG).test(base)) &&
+				new RegExp(BRAND_INK).test(base)
+			);
+		},
+	},
+	{
+		id: "tinta-del-tema-sobre-fondo-semantico",
+		fix: "Sobre `--color-danger-soft` (y warn/success/info) escribe con su `-strong`: los cuatro fondos son invariantes y la tinta del tema se vuelve blanca en los temas oscuros.",
+		test: (classes) => {
+			const base = stripHover(classes);
+			return (
+				new RegExp(SEMANTIC_BG).test(base) && new RegExp(THEME_INK).test(base)
+			);
+		},
+	},
+	{
+		id: "hover-que-se-tiñe-sin-declarar-su-tinta",
+		fix: "Añade `hover:text-[color:var(--color-on-primary)]`: al teñirse el fondo, la tinta de reposo se queda y desaparece.",
+		/**
+		 * LA TINTA DE REPOSO TAMBIÉN CUENTA, y no contarla producía falsos positivos.
+		 *
+		 * La regla exige la tinta buena para el estado hover. Pero si la tinta de REPOSO ya es
+		 * la negra invariante —porque el botón ya tenía fondo lima en reposo y el hover sólo
+		 * lo repite o lo oscurece—, entonces al pasar por encima se hereda esa negra y el
+		 * texto se lee perfectamente. Denunciarlo obligaba a escribir un `hover:text-...`
+		 * redundante en nueve CTA de acceso y de onboarding, y un guard que pide ruido acaba
+		 * desactivado, que es la única manera de que deje de proteger del todo.
+		 *
+		 * Se sigue denunciando el caso real: fondo que se tiñe de marca al pasar por encima
+		 * mientras la tinta de reposo es una del tema, que se invierte y desaparece.
+		 */
+		test: (classes) => {
+			const hover = onlyHover(classes);
+			if (!new RegExp(`hover:${COLOR_BG}`).test(hover)) return false;
+			if (new RegExp(`hover:${OK_INK}`).test(hover)) return false;
+			return !new RegExp(OK_INK).test(stripHover(classes));
+		},
+	},
 ];
 
 function walk(dir, out = []) {
-  let entries;
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    if (entry === 'node_modules' || entry.startsWith('.')) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (/\.tsx$/.test(full) && !/\.(test|spec)\.tsx$/.test(full)) out.push(full);
-  }
-  return out;
+	let entries;
+	try {
+		entries = readdirSync(dir);
+	} catch {
+		return out;
+	}
+	for (const entry of entries) {
+		if (entry === "node_modules" || entry.startsWith(".")) continue;
+		const full = join(dir, entry);
+		if (statSync(full).isDirectory()) walk(full, out);
+		else if (/\.tsx$/.test(full) && !/\.(test|spec)\.tsx$/.test(full))
+			out.push(full);
+	}
+	return out;
 }
 
 const findings = [];
 for (const { raiz, dirs } of RAICES) {
-  for (const scanDir of dirs) {
-    for (const file of walk(join(raiz, scanDir))) {
-      const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        // Los comentarios explican la regla y citan los tokens: no son código.
-        if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
-        // Cada cadena entrecomillada se mira POR SEPARADO. Una línea con un ternario
-        // —`activo ? 'bg-primary text-on-primary' : 'text-text-muted'`— tiene dos juegos de
-        // clases que nunca conviven, y leerlos juntos denuncia una pareja que no existe.
-        // Sólo comillas simples y dobles: dentro de una plantilla (backtick) las ramas del
-        // ternario van a su vez entrecomilladas, así que salen bien por aquí. Coger el
-        // backtick entero devolvería las dos ramas pegadas, que es el falso positivo.
-        const segments = line.match(/(['"])(?:(?!\1)[^\\]|\\.)*\1/g) ?? [line];
-        // Un `style={{ … }}` ocupa varias líneas, así que esa regla mira una VENTANA: la
-        // línea y las ocho siguientes. Las de clases siguen mirando cadena a cadena, que es
-        // lo que evita emparejar las dos ramas de un ternario.
-        //
-        // SE QUITAN LOS COMENTARIOS de la ventana, y no es cosmético: al probar la regla en
-        // rojo NO se puso roja, porque el comentario que explicaba el arreglo —tres líneas,
-        // 240 caracteres— se metía entre el fondo y la tinta y rompía la distancia. Un
-        // fichero bien documentado se saltaba el guard, que es el peor sesgo posible.
-        const ventana = lines
-          .slice(i, i + 9)
-          .map((l) => l.replace(/\/\/.*$/, ''))
-          .join('\n');
-        for (const rule of RULES) {
-          if (rule.multilinea ? rule.test(ventana) : segments.some((s) => rule.test(s))) {
-            findings.push({
-              file: relative(resolve(APP_ROOT, '..', '..'), file)
-                .split('\\')
-                .join('/'),
-              line: i + 1,
-              rule,
-            });
-            break;
-          }
-        }
-      }
-    }
-  }
+	for (const scanDir of dirs) {
+		for (const file of walk(join(raiz, scanDir))) {
+			const lines = readFileSync(file, "utf8").split(/\r?\n/);
+			for (let i = 0; i < lines.length; i++) {
+				const line = lines[i];
+				// Los comentarios explican la regla y citan los tokens: no son código.
+				if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
+				// Cada cadena entrecomillada se mira POR SEPARADO. Una línea con un ternario
+				// —`activo ? 'bg-primary text-on-primary' : 'text-text-muted'`— tiene dos juegos de
+				// clases que nunca conviven, y leerlos juntos denuncia una pareja que no existe.
+				// Sólo comillas simples y dobles: dentro de una plantilla (backtick) las ramas del
+				// ternario van a su vez entrecomilladas, así que salen bien por aquí. Coger el
+				// backtick entero devolvería las dos ramas pegadas, que es el falso positivo.
+				const segments = line.match(/(['"])(?:(?!\1)[^\\]|\\.)*\1/g) ?? [line];
+				// Un `style={{ … }}` ocupa varias líneas, así que esa regla mira una VENTANA: la
+				// línea y las ocho siguientes. Las de clases siguen mirando cadena a cadena, que es
+				// lo que evita emparejar las dos ramas de un ternario.
+				//
+				// SE QUITAN LOS COMENTARIOS de la ventana, y no es cosmético: al probar la regla en
+				// rojo NO se puso roja, porque el comentario que explicaba el arreglo —tres líneas,
+				// 240 caracteres— se metía entre el fondo y la tinta y rompía la distancia. Un
+				// fichero bien documentado se saltaba el guard, que es el peor sesgo posible.
+				const ventana = lines
+					.slice(i, i + 9)
+					.map((l) => l.replace(/\/\/.*$/, ""))
+					.join("\n");
+				for (const rule of RULES) {
+					if (
+						rule.multilinea
+							? rule.test(ventana)
+							: segments.some((s) => rule.test(s))
+					) {
+						findings.push({
+							file: relative(resolve(APP_ROOT, "..", ".."), file)
+								.split("\\")
+								.join("/"),
+							line: i + 1,
+							rule,
+						});
+						break;
+					}
+				}
+			}
+		}
+	}
 }
 
-const quiet = process.argv.includes('--quiet');
+const quiet = process.argv.includes("--quiet");
 
 if (findings.length === 0) {
-  process.exit(0);
+	process.exit(0);
 }
 
-console.error(`\n❌ ${findings.length} sitio(s) con tinta ilegible sobre un fondo de color:\n`);
+console.error(
+	`\n❌ ${findings.length} sitio(s) con tinta ilegible sobre un fondo de color:\n`,
+);
 if (!quiet) {
-  let lastRule = '';
-  for (const { file, line, rule } of findings) {
-    if (rule.id !== lastRule) {
-      console.error(`  ── ${rule.id}`);
-      console.error(`     ${rule.fix}\n`);
-      lastRule = rule.id;
-    }
-    console.error(`     ${file}:${line}`);
-  }
+	let lastRule = "";
+	for (const { file, line, rule } of findings) {
+		if (rule.id !== lastRule) {
+			console.error(`  ── ${rule.id}`);
+			console.error(`     ${rule.fix}\n`);
+			lastRule = rule.id;
+		}
+		console.error(`     ${file}:${line}`);
+	}
 }
-console.error('\nLa regla completa y el porqué, en `app/theme.css` (busca `--color-on-zone`).\n');
+console.error(
+	"\nLa regla completa y el porqué, en `app/theme.css` (busca `--color-on-zone`).\n",
+);
 process.exit(1);

@@ -1,405 +1,470 @@
 {
-  "sport": "running",
-  "period": "90d",
-  "kpis": [
-    {
-      "label": "Distancia",
-      "value": "142",
-      "unit": "km",
-      "delta": 12,
-      "trend": "up"
-    },
-    {
-      "label": "Tiempo",
-      "value": "14:12",
-      "unit": "h",
-      "delta": 9,
-      "trend": "up",
-      "hint": "tiempo en movimiento"
-    },
-    {
-      "label": "Carga (Load)",
-      "value": "912",
-      "delta": -4,
-      "trend": "down",
-      "hint": "sRPE × min"
-    },
-    {
-      "label": "ACWR",
-      "value": "1.10",
-      "delta": 6,
-      "trend": "up",
-      "hint": "agudo:crónico"
-    },
-    {
-      "label": "Adherencia",
-      "value": "92",
-      "unit": "%",
-      "delta": 3,
-      "trend": "up"
-    }
-  ],
-  "weeklySeries": [
-    {
-      "weekStartIso": "2026-03-16",
-      "weekLabel": "16/03",
-      "distanceKm": 28,
-      "durationMin": 168,
-      "sessions": 4,
-      "loadScore": 286,
-      "acwr": 1
-    },
-    {
-      "weekStartIso": "2026-03-23",
-      "weekLabel": "23/03",
-      "distanceKm": 33.6,
-      "durationMin": 202,
-      "sessions": 3,
-      "loadScore": 343,
-      "acwr": 1.1
-    },
-    {
-      "weekStartIso": "2026-03-30",
-      "weekLabel": "30/03",
-      "distanceKm": 37.6,
-      "durationMin": 226,
-      "sessions": 3,
-      "loadScore": 384,
-      "acwr": 1.1
-    },
-    {
-      "weekStartIso": "2026-04-06",
-      "weekLabel": "06/04",
-      "distanceKm": 38.9,
-      "durationMin": 233,
-      "sessions": 4,
-      "loadScore": 397,
-      "acwr": 1.1
-    },
-    {
-      "weekStartIso": "2026-04-13",
-      "weekLabel": "13/04",
-      "distanceKm": 37.3,
-      "durationMin": 224,
-      "sessions": 3,
-      "loadScore": 380,
-      "acwr": 1
-    },
-    {
-      "weekStartIso": "2026-04-20",
-      "weekLabel": "20/04",
-      "distanceKm": 33.7,
-      "durationMin": 202,
-      "sessions": 3,
-      "loadScore": 344,
-      "acwr": 0.9
-    },
-    {
-      "weekStartIso": "2026-04-27",
-      "weekLabel": "27/04",
-      "distanceKm": 29.7,
-      "durationMin": 178,
-      "sessions": 4,
-      "loadScore": 303,
-      "acwr": 0.9
-    },
-    {
-      "weekStartIso": "2026-05-04",
-      "weekLabel": "04/05",
-      "distanceKm": 27,
-      "durationMin": 162,
-      "sessions": 3,
-      "loadScore": 275,
-      "acwr": 0.8
-    },
-    {
-      "weekStartIso": "2026-05-11",
-      "weekLabel": "11/05",
-      "distanceKm": 26.8,
-      "durationMin": 161,
-      "sessions": 3,
-      "loadScore": 274,
-      "acwr": 0.9
-    },
-    {
-      "weekStartIso": "2026-05-18",
-      "weekLabel": "18/05",
-      "distanceKm": 24.3,
-      "durationMin": 146,
-      "sessions": 4,
-      "loadScore": 248,
-      "acwr": 0.9
-    },
-    {
-      "weekStartIso": "2026-05-25",
-      "weekLabel": "25/05",
-      "distanceKm": 27.1,
-      "durationMin": 162,
-      "sessions": 3,
-      "loadScore": 276,
-      "acwr": 1
-    },
-    {
-      "weekStartIso": "2026-06-01",
-      "weekLabel": "01/06",
-      "distanceKm": 30.6,
-      "durationMin": 184,
-      "sessions": 3,
-      "loadScore": 312,
-      "acwr": 1.1
-    }
-  ],
-  "zoneDistribution": [
-    {
-      "id": "z1",
-      "label": "Z1 · Easy",
-      "pct": 38,
-      "colorVar": "var(--color-zone-1)"
-    },
-    {
-      "id": "z2",
-      "label": "Z2 · Endurance",
-      "pct": 32,
-      "colorVar": "var(--color-zone-2)"
-    },
-    {
-      "id": "z3",
-      "label": "Z3 · Tempo",
-      "pct": 18,
-      "colorVar": "var(--color-zone-3)"
-    },
-    {
-      "id": "z4",
-      "label": "Z4 · Threshold",
-      "pct": 9,
-      "colorVar": "var(--color-zone-4)"
-    },
-    {
-      "id": "z5",
-      "label": "Z5 · VO2max",
-      "pct": 3,
-      "colorVar": "var(--color-zone-5)"
-    }
-  ],
-  "readiness": [
-    { "date": "2026-03-09", "neuromuscular": -11.2, "cardiovascular": 4.5, "metabolic": -2.1 },
-    { "date": "2026-03-16", "neuromuscular": -27.2, "cardiovascular": 1.2, "metabolic": -8.4 },
-    { "date": "2026-03-23", "neuromuscular": -18.2, "cardiovascular": -2.4, "metabolic": -6.1 },
-    { "date": "2026-03-30", "neuromuscular": 7.2, "cardiovascular": -5.1, "metabolic": -1.2 },
-    { "date": "2026-04-06", "neuromuscular": 18, "cardiovascular": -8.5, "metabolic": 3.4 },
-    { "date": "2026-04-13", "neuromuscular": 3, "cardiovascular": -10.2, "metabolic": 5.1 },
-    { "date": "2026-04-20", "neuromuscular": -14.3, "cardiovascular": -12.1, "metabolic": 2.2 },
-    { "date": "2026-04-27", "neuromuscular": -8.9, "cardiovascular": -14.5, "metabolic": -1.1 },
-    { "date": "2026-05-04", "neuromuscular": 11.1, "cardiovascular": -10.2, "metabolic": -3.4 },
-    { "date": "2026-05-11", "neuromuscular": 15.9, "cardiovascular": -5.1, "metabolic": -5.5 },
-    { "date": "2026-05-18", "neuromuscular": -3.9, "cardiovascular": 2.2, "metabolic": -2.1 },
-    { "date": "2026-05-25", "neuromuscular": -23.6, "cardiovascular": 8.1, "metabolic": 1.2 },
-    { "date": "2026-06-01", "neuromuscular": -17.9, "cardiovascular": 12.5, "metabolic": 4.4 }
-  ],
-  "bestEfforts": [
-    {
-      "id": "r-1k",
-      "distance": "1K",
-      "bestTime": "3:08",
-      "bestPace": "3:08 /km",
-      "date": "2026-04-12",
-      "sessionId": "sess-run-track-0412",
-      "source": "activity",
-      "delta": -3
-    },
-    {
-      "id": "r-5k",
-      "distance": "5K",
-      "bestTime": "17:42",
-      "bestPace": "3:32 /km",
-      "date": "2026-03-21",
-      "sessionId": "sess-run-5k-0321",
-      "source": "activity",
-      "delta": -8
-    },
-    {
-      "id": "r-10k",
-      "distance": "10K",
-      "bestTime": "37:08",
-      "bestPace": "3:43 /km",
-      "date": "2026-02-08",
-      "sessionId": "sess-run-10k-0208",
-      "source": "activity",
-      "delta": -14
-    },
-    {
-      "id": "r-21k",
-      "distance": "Media maratón",
-      "bestTime": "1:23:56",
-      "bestPace": "3:58 /km",
-      "date": "2025-11-09",
-      "source": "manual"
-    },
-    {
-      "id": "r-42k",
-      "distance": "Maratón",
-      "bestTime": "2:58:31",
-      "bestPace": "4:14 /km",
-      "date": "2025-04-21",
-      "source": "manual",
-      "delta": -127
-    }
-  ],
-  "evolution": [
-    { "date": "2025-12-07", "value": 221.1 },
-    { "date": "2025-12-21", "value": 222.5 },
-    { "date": "2026-01-04", "value": 225 },
-    { "date": "2026-01-18", "value": 227.1 },
-    { "date": "2026-02-01", "value": 227.4 },
-    { "date": "2026-02-15", "value": 225.3 },
-    { "date": "2026-03-01", "value": 221.3 },
-    { "date": "2026-03-15", "value": 217 },
-    { "date": "2026-03-29", "value": 213.9 },
-    { "date": "2026-04-12", "value": 213, "isPr": true },
-    { "date": "2026-04-26", "value": 214.4 },
-    { "date": "2026-05-10", "value": 217 }
-  ],
-  "adherence": {
-    "adherencePct": 92,
-    "consistencyPct": 78,
-    "plannedSessions": 26,
-    "completedSessions": 24,
-    "missedSessions": 2,
-    "daysActive": 22,
-    "daysTotal": 28
-  },
-  "goals": [
-    {
-      "id": "g-1",
-      "type": "volume",
-      "sport": "running",
-      "title": "600 km en 2026",
-      "description": "Volumen anual de carrera",
-      "targetValue": "600 km",
-      "currentValue": "142 km",
-      "progressPct": 24,
-      "deadline": "2026-12-31",
-      "status": "active",
-      "source": "self"
-    },
-    {
-      "id": "g-2",
-      "type": "personalRecord",
-      "sport": "running",
-      "title": "Bajar de 36:00 en 10K",
-      "description": "PR objetivo competición Aldea Marathon",
-      "targetValue": "35:59",
-      "currentValue": "37:08",
-      "progressPct": 62,
-      "deadline": "2026-06-15",
-      "status": "active",
-      "source": "self"
-    },
-    {
-      "id": "g-3",
-      "type": "frequency",
-      "sport": "running",
-      "title": "4 sesiones por semana",
-      "description": "Mantener consistencia semanal de entrenamiento",
-      "targetValue": "4 /sem",
-      "currentValue": "3.4 /sem",
-      "progressPct": 85,
-      "deadline": "2026-07-31",
-      "status": "active",
-      "source": "coach"
-    },
-    {
-      "id": "g-4",
-      "type": "eventCompletion",
-      "sport": "running",
-      "title": "Maratón de Valencia",
-      "description": "Completar el maratón objetivo de la temporada",
-      "targetValue": "Finisher sub-3h",
-      "currentValue": "Inscrito",
-      "progressPct": 40,
-      "deadline": "2026-12-06",
-      "status": "active",
-      "source": "platform"
-    },
-    {
-      "id": "g-5",
-      "type": "intensity",
-      "sport": "running",
-      "title": "80/20 polarizado",
-      "description": "Mantener 80% del volumen en baja intensidad",
-      "targetValue": "≥ 80% Z1-Z2",
-      "currentValue": "70% Z1-Z2",
-      "progressPct": 88,
-      "deadline": "2026-08-31",
-      "status": "paused",
-      "source": "self"
-    }
-  ],
-  "achievements": [
-    {
-      "id": "a1",
-      "category": "onboarding",
-      "title": "Primeros pasos",
-      "description": "Completa tu perfil y tu primera actividad",
-      "tier": "unique",
-      "unlocked": true,
-      "unlockedAt": "2024-09-02"
-    },
-    {
-      "id": "a2",
-      "category": "training",
-      "title": "Maratoniano",
-      "description": "Completa 42.2 km en una sesión",
-      "tier": "gold",
-      "unlocked": true,
-      "unlockedAt": "2025-04-21"
-    },
-    {
-      "id": "a3",
-      "category": "training",
-      "title": "Madrugador",
-      "description": "Entrena 10 veces antes de las 7:00",
-      "tier": "silver",
-      "unlocked": true,
-      "unlockedAt": "2025-12-18"
-    },
-    {
-      "id": "a4",
-      "category": "training",
-      "title": "Streak 30 días",
-      "description": "Entrena 30 días consecutivos",
-      "tier": "gold",
-      "unlocked": false,
-      "progressPct": 76
-    },
-    {
-      "id": "a5",
-      "category": "integration",
-      "title": "Conectado",
-      "description": "Vincula un dispositivo o plataforma externa",
-      "tier": "bronze",
-      "unlocked": true,
-      "unlockedAt": "2025-01-14"
-    },
-    {
-      "id": "a6",
-      "category": "social",
-      "title": "Compañero de equipo",
-      "description": "Únete a un equipo y comparte una sesión",
-      "tier": "bronze",
-      "unlocked": false,
-      "progressPct": 50
-    },
-    {
-      "id": "a7",
-      "category": "competition",
-      "title": "Podio",
-      "description": "Termina en el top 3 de tu categoría en un evento",
-      "tier": "diamond",
-      "unlocked": false,
-      "progressPct": 0
-    }
-  ],
-  "streakDays": 23,
-  "streakBest": 47
+	"sport": "running",
+	"period": "90d",
+	"kpis": [
+		{
+			"label": "Distancia",
+			"value": "142",
+			"unit": "km",
+			"delta": 12,
+			"trend": "up"
+		},
+		{
+			"label": "Tiempo",
+			"value": "14:12",
+			"unit": "h",
+			"delta": 9,
+			"trend": "up",
+			"hint": "tiempo en movimiento"
+		},
+		{
+			"label": "Carga (Load)",
+			"value": "912",
+			"delta": -4,
+			"trend": "down",
+			"hint": "sRPE × min"
+		},
+		{
+			"label": "ACWR",
+			"value": "1.10",
+			"delta": 6,
+			"trend": "up",
+			"hint": "agudo:crónico"
+		},
+		{
+			"label": "Adherencia",
+			"value": "92",
+			"unit": "%",
+			"delta": 3,
+			"trend": "up"
+		}
+	],
+	"weeklySeries": [
+		{
+			"weekStartIso": "2026-03-16",
+			"weekLabel": "16/03",
+			"distanceKm": 28,
+			"durationMin": 168,
+			"sessions": 4,
+			"loadScore": 286,
+			"acwr": 1
+		},
+		{
+			"weekStartIso": "2026-03-23",
+			"weekLabel": "23/03",
+			"distanceKm": 33.6,
+			"durationMin": 202,
+			"sessions": 3,
+			"loadScore": 343,
+			"acwr": 1.1
+		},
+		{
+			"weekStartIso": "2026-03-30",
+			"weekLabel": "30/03",
+			"distanceKm": 37.6,
+			"durationMin": 226,
+			"sessions": 3,
+			"loadScore": 384,
+			"acwr": 1.1
+		},
+		{
+			"weekStartIso": "2026-04-06",
+			"weekLabel": "06/04",
+			"distanceKm": 38.9,
+			"durationMin": 233,
+			"sessions": 4,
+			"loadScore": 397,
+			"acwr": 1.1
+		},
+		{
+			"weekStartIso": "2026-04-13",
+			"weekLabel": "13/04",
+			"distanceKm": 37.3,
+			"durationMin": 224,
+			"sessions": 3,
+			"loadScore": 380,
+			"acwr": 1
+		},
+		{
+			"weekStartIso": "2026-04-20",
+			"weekLabel": "20/04",
+			"distanceKm": 33.7,
+			"durationMin": 202,
+			"sessions": 3,
+			"loadScore": 344,
+			"acwr": 0.9
+		},
+		{
+			"weekStartIso": "2026-04-27",
+			"weekLabel": "27/04",
+			"distanceKm": 29.7,
+			"durationMin": 178,
+			"sessions": 4,
+			"loadScore": 303,
+			"acwr": 0.9
+		},
+		{
+			"weekStartIso": "2026-05-04",
+			"weekLabel": "04/05",
+			"distanceKm": 27,
+			"durationMin": 162,
+			"sessions": 3,
+			"loadScore": 275,
+			"acwr": 0.8
+		},
+		{
+			"weekStartIso": "2026-05-11",
+			"weekLabel": "11/05",
+			"distanceKm": 26.8,
+			"durationMin": 161,
+			"sessions": 3,
+			"loadScore": 274,
+			"acwr": 0.9
+		},
+		{
+			"weekStartIso": "2026-05-18",
+			"weekLabel": "18/05",
+			"distanceKm": 24.3,
+			"durationMin": 146,
+			"sessions": 4,
+			"loadScore": 248,
+			"acwr": 0.9
+		},
+		{
+			"weekStartIso": "2026-05-25",
+			"weekLabel": "25/05",
+			"distanceKm": 27.1,
+			"durationMin": 162,
+			"sessions": 3,
+			"loadScore": 276,
+			"acwr": 1
+		},
+		{
+			"weekStartIso": "2026-06-01",
+			"weekLabel": "01/06",
+			"distanceKm": 30.6,
+			"durationMin": 184,
+			"sessions": 3,
+			"loadScore": 312,
+			"acwr": 1.1
+		}
+	],
+	"zoneDistribution": [
+		{
+			"id": "z1",
+			"label": "Z1 · Easy",
+			"pct": 38,
+			"colorVar": "var(--color-zone-1)"
+		},
+		{
+			"id": "z2",
+			"label": "Z2 · Endurance",
+			"pct": 32,
+			"colorVar": "var(--color-zone-2)"
+		},
+		{
+			"id": "z3",
+			"label": "Z3 · Tempo",
+			"pct": 18,
+			"colorVar": "var(--color-zone-3)"
+		},
+		{
+			"id": "z4",
+			"label": "Z4 · Threshold",
+			"pct": 9,
+			"colorVar": "var(--color-zone-4)"
+		},
+		{
+			"id": "z5",
+			"label": "Z5 · VO2max",
+			"pct": 3,
+			"colorVar": "var(--color-zone-5)"
+		}
+	],
+	"readiness": [
+		{
+			"date": "2026-03-09",
+			"neuromuscular": -11.2,
+			"cardiovascular": 4.5,
+			"metabolic": -2.1
+		},
+		{
+			"date": "2026-03-16",
+			"neuromuscular": -27.2,
+			"cardiovascular": 1.2,
+			"metabolic": -8.4
+		},
+		{
+			"date": "2026-03-23",
+			"neuromuscular": -18.2,
+			"cardiovascular": -2.4,
+			"metabolic": -6.1
+		},
+		{
+			"date": "2026-03-30",
+			"neuromuscular": 7.2,
+			"cardiovascular": -5.1,
+			"metabolic": -1.2
+		},
+		{
+			"date": "2026-04-06",
+			"neuromuscular": 18,
+			"cardiovascular": -8.5,
+			"metabolic": 3.4
+		},
+		{
+			"date": "2026-04-13",
+			"neuromuscular": 3,
+			"cardiovascular": -10.2,
+			"metabolic": 5.1
+		},
+		{
+			"date": "2026-04-20",
+			"neuromuscular": -14.3,
+			"cardiovascular": -12.1,
+			"metabolic": 2.2
+		},
+		{
+			"date": "2026-04-27",
+			"neuromuscular": -8.9,
+			"cardiovascular": -14.5,
+			"metabolic": -1.1
+		},
+		{
+			"date": "2026-05-04",
+			"neuromuscular": 11.1,
+			"cardiovascular": -10.2,
+			"metabolic": -3.4
+		},
+		{
+			"date": "2026-05-11",
+			"neuromuscular": 15.9,
+			"cardiovascular": -5.1,
+			"metabolic": -5.5
+		},
+		{
+			"date": "2026-05-18",
+			"neuromuscular": -3.9,
+			"cardiovascular": 2.2,
+			"metabolic": -2.1
+		},
+		{
+			"date": "2026-05-25",
+			"neuromuscular": -23.6,
+			"cardiovascular": 8.1,
+			"metabolic": 1.2
+		},
+		{
+			"date": "2026-06-01",
+			"neuromuscular": -17.9,
+			"cardiovascular": 12.5,
+			"metabolic": 4.4
+		}
+	],
+	"bestEfforts": [
+		{
+			"id": "r-1k",
+			"distance": "1K",
+			"bestTime": "3:08",
+			"bestPace": "3:08 /km",
+			"date": "2026-04-12",
+			"sessionId": "sess-run-track-0412",
+			"source": "activity",
+			"delta": -3
+		},
+		{
+			"id": "r-5k",
+			"distance": "5K",
+			"bestTime": "17:42",
+			"bestPace": "3:32 /km",
+			"date": "2026-03-21",
+			"sessionId": "sess-run-5k-0321",
+			"source": "activity",
+			"delta": -8
+		},
+		{
+			"id": "r-10k",
+			"distance": "10K",
+			"bestTime": "37:08",
+			"bestPace": "3:43 /km",
+			"date": "2026-02-08",
+			"sessionId": "sess-run-10k-0208",
+			"source": "activity",
+			"delta": -14
+		},
+		{
+			"id": "r-21k",
+			"distance": "Media maratón",
+			"bestTime": "1:23:56",
+			"bestPace": "3:58 /km",
+			"date": "2025-11-09",
+			"source": "manual"
+		},
+		{
+			"id": "r-42k",
+			"distance": "Maratón",
+			"bestTime": "2:58:31",
+			"bestPace": "4:14 /km",
+			"date": "2025-04-21",
+			"source": "manual",
+			"delta": -127
+		}
+	],
+	"evolution": [
+		{ "date": "2025-12-07", "value": 221.1 },
+		{ "date": "2025-12-21", "value": 222.5 },
+		{ "date": "2026-01-04", "value": 225 },
+		{ "date": "2026-01-18", "value": 227.1 },
+		{ "date": "2026-02-01", "value": 227.4 },
+		{ "date": "2026-02-15", "value": 225.3 },
+		{ "date": "2026-03-01", "value": 221.3 },
+		{ "date": "2026-03-15", "value": 217 },
+		{ "date": "2026-03-29", "value": 213.9 },
+		{ "date": "2026-04-12", "value": 213, "isPr": true },
+		{ "date": "2026-04-26", "value": 214.4 },
+		{ "date": "2026-05-10", "value": 217 }
+	],
+	"adherence": {
+		"adherencePct": 92,
+		"consistencyPct": 78,
+		"plannedSessions": 26,
+		"completedSessions": 24,
+		"missedSessions": 2,
+		"daysActive": 22,
+		"daysTotal": 28
+	},
+	"goals": [
+		{
+			"id": "g-1",
+			"type": "volume",
+			"sport": "running",
+			"title": "600 km en 2026",
+			"description": "Volumen anual de carrera",
+			"targetValue": "600 km",
+			"currentValue": "142 km",
+			"progressPct": 24,
+			"deadline": "2026-12-31",
+			"status": "active",
+			"source": "self"
+		},
+		{
+			"id": "g-2",
+			"type": "personalRecord",
+			"sport": "running",
+			"title": "Bajar de 36:00 en 10K",
+			"description": "PR objetivo competición Aldea Marathon",
+			"targetValue": "35:59",
+			"currentValue": "37:08",
+			"progressPct": 62,
+			"deadline": "2026-06-15",
+			"status": "active",
+			"source": "self"
+		},
+		{
+			"id": "g-3",
+			"type": "frequency",
+			"sport": "running",
+			"title": "4 sesiones por semana",
+			"description": "Mantener consistencia semanal de entrenamiento",
+			"targetValue": "4 /sem",
+			"currentValue": "3.4 /sem",
+			"progressPct": 85,
+			"deadline": "2026-07-31",
+			"status": "active",
+			"source": "coach"
+		},
+		{
+			"id": "g-4",
+			"type": "eventCompletion",
+			"sport": "running",
+			"title": "Maratón de Valencia",
+			"description": "Completar el maratón objetivo de la temporada",
+			"targetValue": "Finisher sub-3h",
+			"currentValue": "Inscrito",
+			"progressPct": 40,
+			"deadline": "2026-12-06",
+			"status": "active",
+			"source": "platform"
+		},
+		{
+			"id": "g-5",
+			"type": "intensity",
+			"sport": "running",
+			"title": "80/20 polarizado",
+			"description": "Mantener 80% del volumen en baja intensidad",
+			"targetValue": "≥ 80% Z1-Z2",
+			"currentValue": "70% Z1-Z2",
+			"progressPct": 88,
+			"deadline": "2026-08-31",
+			"status": "paused",
+			"source": "self"
+		}
+	],
+	"achievements": [
+		{
+			"id": "a1",
+			"category": "onboarding",
+			"title": "Primeros pasos",
+			"description": "Completa tu perfil y tu primera actividad",
+			"tier": "unique",
+			"unlocked": true,
+			"unlockedAt": "2024-09-02"
+		},
+		{
+			"id": "a2",
+			"category": "training",
+			"title": "Maratoniano",
+			"description": "Completa 42.2 km en una sesión",
+			"tier": "gold",
+			"unlocked": true,
+			"unlockedAt": "2025-04-21"
+		},
+		{
+			"id": "a3",
+			"category": "training",
+			"title": "Madrugador",
+			"description": "Entrena 10 veces antes de las 7:00",
+			"tier": "silver",
+			"unlocked": true,
+			"unlockedAt": "2025-12-18"
+		},
+		{
+			"id": "a4",
+			"category": "training",
+			"title": "Streak 30 días",
+			"description": "Entrena 30 días consecutivos",
+			"tier": "gold",
+			"unlocked": false,
+			"progressPct": 76
+		},
+		{
+			"id": "a5",
+			"category": "integration",
+			"title": "Conectado",
+			"description": "Vincula un dispositivo o plataforma externa",
+			"tier": "bronze",
+			"unlocked": true,
+			"unlockedAt": "2025-01-14"
+		},
+		{
+			"id": "a6",
+			"category": "social",
+			"title": "Compañero de equipo",
+			"description": "Únete a un equipo y comparte una sesión",
+			"tier": "bronze",
+			"unlocked": false,
+			"progressPct": 50
+		},
+		{
+			"id": "a7",
+			"category": "competition",
+			"title": "Podio",
+			"description": "Termina en el top 3 de tu categoría en un evento",
+			"tier": "diamond",
+			"unlocked": false,
+			"progressPct": 0
+		}
+	],
+	"streakDays": 23,
+	"streakBest": 47
 }

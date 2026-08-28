@@ -999,7 +999,7 @@ function ProfileTab({
 				</div>
 			)}
 
-			{profile && profile.sports && profile.sports.length > 0 && (
+			{profile?.sports && profile.sports.length > 0 && (
 				<div className="rounded-md border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)] px-3 py-3">
 					<div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--color-text-faint)]">
 						Deportes

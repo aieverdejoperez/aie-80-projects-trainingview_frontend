@@ -1,21 +1,21 @@
 {
-  "extends": "../web/tsconfig.json",
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./*", "../web/*"],
-      "@shared/*": ["../web/shared/*"]
-    }
-  },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": [
-    "node_modules",
-    ".next",
-    "out",
-    "build",
-    "vitest.config.ts",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "**/*.spec.ts",
-    "**/*.spec.tsx"
-  ]
+	"extends": "../web/tsconfig.json",
+	"compilerOptions": {
+		"paths": {
+			"@/*": ["./*", "../web/*"],
+			"@shared/*": ["../web/shared/*"]
+		}
+	},
+	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+	"exclude": [
+		"node_modules",
+		".next",
+		"out",
+		"build",
+		"vitest.config.ts",
+		"**/*.test.ts",
+		"**/*.test.tsx",
+		"**/*.spec.ts",
+		"**/*.spec.tsx"
+	]
 }

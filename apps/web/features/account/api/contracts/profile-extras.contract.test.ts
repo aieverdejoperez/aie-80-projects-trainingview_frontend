@@ -6,22 +6,25 @@
 //  · strict — una clave extra lanza (`.strict()`).
 // LEAN, sin red/MSW.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 
-import profileExtrasFixture from '../mocks/fixtures/profile-extras.json';
-import { ProfileExtrasSchema, defaultProfileExtras } from './profile-extras.contract';
+import profileExtrasFixture from "../mocks/fixtures/profile-extras.json";
+import {
+	ProfileExtrasSchema,
+	defaultProfileExtras,
+} from "./profile-extras.contract";
 
-describe('contrato account/profile-extras', () => {
-  it('golden: profile-extras.json parsea ProfileExtrasSchema sin lanzar', () => {
-    expect(() => ProfileExtrasSchema.parse(profileExtrasFixture)).not.toThrow();
-  });
+describe("contrato account/profile-extras", () => {
+	it("golden: profile-extras.json parsea ProfileExtrasSchema sin lanzar", () => {
+		expect(() => ProfileExtrasSchema.parse(profileExtrasFixture)).not.toThrow();
+	});
 
-  it('golden: defaultProfileExtras (fallback) parsea ProfileExtrasSchema', () => {
-    expect(() => ProfileExtrasSchema.parse(defaultProfileExtras)).not.toThrow();
-  });
+	it("golden: defaultProfileExtras (fallback) parsea ProfileExtrasSchema", () => {
+		expect(() => ProfileExtrasSchema.parse(defaultProfileExtras)).not.toThrow();
+	});
 
-  it('strict: una clave extra lanza', () => {
-    const valid = ProfileExtrasSchema.parse(profileExtrasFixture);
-    expect(() => ProfileExtrasSchema.parse({ ...valid, __extra: 1 })).toThrow();
-  });
+	it("strict: una clave extra lanza", () => {
+		const valid = ProfileExtrasSchema.parse(profileExtrasFixture);
+		expect(() => ProfileExtrasSchema.parse({ ...valid, __extra: 1 })).toThrow();
+	});
 });

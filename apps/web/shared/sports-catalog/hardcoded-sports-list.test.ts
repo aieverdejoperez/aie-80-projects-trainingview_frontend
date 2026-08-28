@@ -27,18 +27,24 @@
 //
 // Decisión: `handbook/decisions/2026-07-006-dato-real-en-cuanto-el-endpoint-existe.md`.
 
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { spawnSync } from "node:child_process";
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 
 /** Raíz de la app: este archivo vive en `apps/web/shared/sports-catalog/`. */
-const APP_ROOT = join(__dirname, '..', '..');
-const AUDIT_SCRIPT = join(APP_ROOT, 'scripts', 'audit-catalog-literals.mjs');
+const APP_ROOT = join(__dirname, "..", "..");
+const AUDIT_SCRIPT = join(APP_ROOT, "scripts", "audit-catalog-literals.mjs");
 
 /** Carpeta de la sonda: se crea y se borra dentro del propio test. */
-const PROBE_DIR = join(APP_ROOT, 'features', '__catalog-guard-probe__');
-const PROBE_FILE = join(PROBE_DIR, 'probe.ts');
+const PROBE_DIR = join(APP_ROOT, "features", "__catalog-guard-probe__");
+const PROBE_FILE = join(PROBE_DIR, "probe.ts");
 
 /**
  * Margen amplio a propósito: estas dos pruebas lanzan un PROCESO node aparte que recorre
@@ -48,69 +54,75 @@ const PROBE_FILE = join(PROBE_DIR, 'probe.ts');
  */
 const AUDIT_TIMEOUT_MS = 120_000;
 
-function runAudit(scope: 'new' | 'all') {
-  return spawnSync(process.execPath, [AUDIT_SCRIPT, `--scope=${scope}`], {
-    cwd: APP_ROOT,
-    encoding: 'utf8',
-  });
+function runAudit(scope: "new" | "all") {
+	return spawnSync(process.execPath, [AUDIT_SCRIPT, `--scope=${scope}`], {
+		cwd: APP_ROOT,
+		encoding: "utf8",
+	});
 }
 
 afterEach(() => {
-  rmSync(PROBE_DIR, { recursive: true, force: true });
+	rmSync(PROBE_DIR, { recursive: true, force: true });
 });
 
-describe('apps/web no tiene una lista de deportes escrita a mano', () => {
-  it(
-    'el guard pasa sobre features/ y shared/, donde vive el onboarding',
-    () => {
-      const result = runAudit('new');
-      expect(`${result.stdout}${result.stderr}`).toContain(
-        'Sin listas de catálogo escritas a mano',
-      );
-      expect(result.status).toBe(0);
-    },
-    AUDIT_TIMEOUT_MS,
-  );
+describe("apps/web no tiene una lista de deportes escrita a mano", () => {
+	it(
+		"el guard pasa sobre features/ y shared/, donde vive el onboarding",
+		() => {
+			const result = runAudit("new");
+			expect(`${result.stdout}${result.stderr}`).toContain(
+				"Sin listas de catálogo escritas a mano",
+			);
+			expect(result.status).toBe(0);
+		},
+		AUDIT_TIMEOUT_MS,
+	);
 
-  it('el onboarding no puede volver a la lista cableada, ni por la puerta de atrás', () => {
-    const audit = readFileSync(AUDIT_SCRIPT, 'utf8');
-    // La lista de excepciones heredadas SOLO puede encoger (lo dice su propia cabecera).
-    // Que ninguna ruta del onboarding aparezca ahí es lo que impide reintroducir la lista
-    // acompañada de la línea que la perdona.
-    const excepciones = audit.slice(
-      audit.indexOf('const EXCEPCIONES_HEREDADAS = ['),
-      audit.indexOf('// ─────────────── VOCABULARIO DEL CATÁLOGO'),
-    );
-    for (const ruta of [
-      'features/onboarding/',
-      'lib/onboarding/',
-      'lib/i18n/dictionaries/onboarding.ts',
-    ]) {
-      expect(excepciones).not.toContain(`'${ruta}`);
-    }
-  });
+	it("el onboarding no puede volver a la lista cableada, ni por la puerta de atrás", () => {
+		const audit = readFileSync(AUDIT_SCRIPT, "utf8");
+		// La lista de excepciones heredadas SOLO puede encoger (lo dice su propia cabecera).
+		// Que ninguna ruta del onboarding aparezca ahí es lo que impide reintroducir la lista
+		// acompañada de la línea que la perdona.
+		const excepciones = audit.slice(
+			audit.indexOf("const EXCEPCIONES_HEREDADAS = ["),
+			audit.indexOf("// ─────────────── VOCABULARIO DEL CATÁLOGO"),
+		);
+		for (const ruta of [
+			"features/onboarding/",
+			"lib/onboarding/",
+			"lib/i18n/dictionaries/onboarding.ts",
+		]) {
+			expect(excepciones).not.toContain(`'${ruta}`);
+		}
+	});
 
-  it('el catálogo cableado del onboarding sigue borrado', () => {
-    expect(existsSync(join(APP_ROOT, 'lib', 'onboarding', 'sports-catalog.ts'))).toBe(false);
-    // El registry de ilustraciones sí sobrevive, pero fuera de `lib/onboarding/` y con un
-    // nombre que dice lo que es: assets de icono, no deportes.
-    expect(existsSync(join(APP_ROOT, 'lib', 'sport-icons', 'custom-icon-assets.ts'))).toBe(true);
-  });
+	it("el catálogo cableado del onboarding sigue borrado", () => {
+		expect(
+			existsSync(join(APP_ROOT, "lib", "onboarding", "sports-catalog.ts")),
+		).toBe(false);
+		// El registry de ilustraciones sí sobrevive, pero fuera de `lib/onboarding/` y con un
+		// nombre que dice lo que es: assets de icono, no deportes.
+		expect(
+			existsSync(join(APP_ROOT, "lib", "sport-icons", "custom-icon-assets.ts")),
+		).toBe(true);
+	});
 
-  it(
-    'el guard sí caza una lista de deportes reintroducida en una feature',
-    () => {
-      mkdirSync(PROBE_DIR, { recursive: true });
-      writeFileSync(
-        PROBE_FILE,
-        "export const SPORTS = ['swimming', 'cycling', 'running', 'trail'] as const;\n",
-        'utf8',
-      );
+	it(
+		"el guard sí caza una lista de deportes reintroducida en una feature",
+		() => {
+			mkdirSync(PROBE_DIR, { recursive: true });
+			writeFileSync(
+				PROBE_FILE,
+				"export const SPORTS = ['swimming', 'cycling', 'running', 'trail'] as const;\n",
+				"utf8",
+			);
 
-      const result = runAudit('new');
-      expect(result.status).toBe(1);
-      expect(`${result.stdout}${result.stderr}`).toContain('__catalog-guard-probe__/probe.ts');
-    },
-    AUDIT_TIMEOUT_MS,
-  );
+			const result = runAudit("new");
+			expect(result.status).toBe(1);
+			expect(`${result.stdout}${result.stderr}`).toContain(
+				"__catalog-guard-probe__/probe.ts",
+			);
+		},
+		AUDIT_TIMEOUT_MS,
+	);
 });

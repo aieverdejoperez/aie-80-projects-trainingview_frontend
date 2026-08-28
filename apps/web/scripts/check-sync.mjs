@@ -14,14 +14,14 @@
 //   node scripts/check-sync.mjs           # sale 1 si queda algo por subir
 //   node scripts/check-sync.mjs --quiet   # sólo el veredicto
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from "node:child_process";
 
 /** git sin tubería: el código de salida se lee del propio comando, no del último tramo. */
 function git(...args) {
-  return execFileSync('git', args, { encoding: 'utf8' }).trim();
+	return execFileSync("git", args, { encoding: "utf8" }).trim();
 }
 
-const rama = git('rev-parse', '--abbrev-ref', 'HEAD');
+const rama = git("rev-parse", "--abbrev-ref", "HEAD");
 const problemas = [];
 
 // 1 · Trabajo sin commitear.
@@ -34,61 +34,68 @@ const problemas = [];
 //
 // Así que entran, en su propio apartado: puede que alguno sea de otro, pero eso lo decide
 // quien lo lee. Callarlos no.
-const modificado = git('status', '--porcelain', '--untracked-files=no');
+const modificado = git("status", "--porcelain", "--untracked-files=no");
 if (modificado) {
-  problemas.push({
-    que: 'Hay cambios SIN COMMITEAR',
-    detalle: modificado.split('\n').slice(0, 15).join('\n'),
-  });
+	problemas.push({
+		que: "Hay cambios SIN COMMITEAR",
+		detalle: modificado.split("\n").slice(0, 15).join("\n"),
+	});
 }
 
-const nuevos = git('status', '--porcelain', '--untracked-files=all')
-  .split('\n')
-  .filter((l) => l.startsWith('??'));
+const nuevos = git("status", "--porcelain", "--untracked-files=all")
+	.split("\n")
+	.filter((l) => l.startsWith("??"));
 if (nuevos.length > 0) {
-  problemas.push({
-    que: `Hay ${nuevos.length} fichero(s) NUEVOS sin añadir (revisa cuáles son tuyos)`,
-    detalle: nuevos.slice(0, 15).join('\n'),
-  });
+	problemas.push({
+		que: `Hay ${nuevos.length} fichero(s) NUEVOS sin añadir (revisa cuáles son tuyos)`,
+		detalle: nuevos.slice(0, 15).join("\n"),
+	});
 }
 
 // 2 · Commits sin pushear. Se compara contra el remoto RECIÉN traído: comparar contra una
 //     referencia vieja da un falso verde, que es justo el fallo que esto persigue.
 try {
-  git('fetch', '--quiet', 'origin', rama);
-  const [detras, delante] = git('rev-list', '--left-right', '--count', `origin/${rama}...${rama}`)
-    .split(/\s+/)
-    .map(Number);
-  if (delante > 0) {
-    problemas.push({
-      que: `Hay ${delante} commit(s) SIN PUSHEAR a origin/${rama}`,
-      detalle: git('log', '--oneline', `origin/${rama}..${rama}`),
-    });
-  }
-  if (detras > 0) {
-    problemas.push({
-      que: `origin/${rama} tiene ${detras} commit(s) que este árbol NO tiene`,
-      detalle: 'Alguien más ha pusheado a la rama. Trae eso antes de seguir.',
-    });
-  }
+	git("fetch", "--quiet", "origin", rama);
+	const [detras, delante] = git(
+		"rev-list",
+		"--left-right",
+		"--count",
+		`origin/${rama}...${rama}`,
+	)
+		.split(/\s+/)
+		.map(Number);
+	if (delante > 0) {
+		problemas.push({
+			que: `Hay ${delante} commit(s) SIN PUSHEAR a origin/${rama}`,
+			detalle: git("log", "--oneline", `origin/${rama}..${rama}`),
+		});
+	}
+	if (detras > 0) {
+		problemas.push({
+			que: `origin/${rama} tiene ${detras} commit(s) que este árbol NO tiene`,
+			detalle: "Alguien más ha pusheado a la rama. Trae eso antes de seguir.",
+		});
+	}
 } catch (error) {
-  problemas.push({
-    que: 'No se pudo comparar con el remoto',
-    detalle: error instanceof Error ? error.message : String(error),
-  });
+	problemas.push({
+		que: "No se pudo comparar con el remoto",
+		detalle: error instanceof Error ? error.message : String(error),
+	});
 }
 
 if (problemas.length === 0) {
-  process.exit(0);
+	process.exit(0);
 }
 
 console.error(`\n❌ ${rama}: queda trabajo sin llegar a GitHub\n`);
-if (!process.argv.includes('--quiet')) {
-  for (const p of problemas) {
-    console.error(`  ── ${p.que}`);
-    for (const linea of p.detalle.split('\n')) console.error(`     ${linea}`);
-    console.error('');
-  }
+if (!process.argv.includes("--quiet")) {
+	for (const p of problemas) {
+		console.error(`  ── ${p.que}`);
+		for (const linea of p.detalle.split("\n")) console.error(`     ${linea}`);
+		console.error("");
+	}
 }
-console.error('Carles coge el diseño de `laurent`: lo que no esté ahí, para él no existe.\n');
+console.error(
+	"Carles coge el diseño de `laurent`: lo que no esté ahí, para él no existe.\n",
+);
 process.exit(1);

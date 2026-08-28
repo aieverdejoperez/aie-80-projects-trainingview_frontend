@@ -128,7 +128,7 @@ app.post("/api/siku/stream", async (c) => {
 			const chunks = text.split(" ");
 			for (const chunk of chunks) {
 				await streamWriter.write(
-					`data: ${JSON.stringify({ type: "text_delta", delta: chunk + " " })}\n\n`,
+					`data: ${JSON.stringify({ type: "text_delta", delta: `${chunk} ` })}\n\n`,
 				);
 				await streamWriter.sleep(20);
 			}

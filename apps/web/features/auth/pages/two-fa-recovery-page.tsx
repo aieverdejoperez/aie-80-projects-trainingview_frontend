@@ -2,13 +2,13 @@
 //
 // Solo wraps el container en un layout centrado. Sin lógica.
 
-import { TwoFaRecoveryContainer } from '../components/two-fa-recovery-container';
+import { TwoFaRecoveryContainer } from "../components/two-fa-recovery-container";
 
 export const metadata = {
-  title: 'Código de recuperación · TrainingView',
+	title: "Código de recuperación · TrainingView",
 };
 
 export function TwoFaRecoveryPage() {
-  // El view es split-screen full-bleed; sin wrapper centrado (hacía tarjeta).
-  return <TwoFaRecoveryContainer />;
+	// El view es split-screen full-bleed; sin wrapper centrado (hacía tarjeta).
+	return <TwoFaRecoveryContainer />;
 }

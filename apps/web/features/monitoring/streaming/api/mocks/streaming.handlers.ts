@@ -5,13 +5,15 @@
 // mock SON la spec ejecutable. Fixture con streaming disponible (para el caso no
 // disponible bastaría devolver { available: false }).
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
-import streamingConfigFx from './fixtures/streaming-config.json';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
+import streamingConfigFx from "./fixtures/streaming-config.json";
 
 const API = getApiBaseUrl();
 
 export const streamingHandlers = [
-  // GET monitoring/streaming/config → StreamingConfigResponse
-  http.get(`${API}/monitoring/streaming/config`, () => HttpResponse.json(streamingConfigFx)),
+	// GET monitoring/streaming/config → StreamingConfigResponse
+	http.get(`${API}/monitoring/streaming/config`, () =>
+		HttpResponse.json(streamingConfigFx),
+	),
 ];

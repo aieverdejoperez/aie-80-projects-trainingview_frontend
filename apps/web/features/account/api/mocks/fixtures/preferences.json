@@ -1,14 +1,14 @@
 {
-  "_mock_id": "MOCK-users-me-preferences",
-  "theme": "tv-default",
-  "units_distance": "metric",
-  "units_weight": "kg",
-  "units_temperature": "celsius",
-  "week_starts_on": "monday",
-  "timezone": "Europe/Madrid",
-  "locale": "es",
-  "use_simplified_vocabulary": false,
-  "date_format": "DD/MM/YYYY",
-  "reduce_motion": false,
-  "high_contrast": false
+	"_mock_id": "MOCK-users-me-preferences",
+	"theme": "tv-default",
+	"units_distance": "metric",
+	"units_weight": "kg",
+	"units_temperature": "celsius",
+	"week_starts_on": "monday",
+	"timezone": "Europe/Madrid",
+	"locale": "es",
+	"use_simplified_vocabulary": false,
+	"date_format": "DD/MM/YYYY",
+	"reduce_motion": false,
+	"high_contrast": false
 }

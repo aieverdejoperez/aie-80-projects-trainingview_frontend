@@ -1,29 +1,29 @@
-'use client';
+"use client";
 
-import { cn } from '@/lib/utils/cn';
-import { type InputHTMLAttributes, forwardRef } from 'react';
+import { cn } from "@/lib/utils/cn";
+import { type InputHTMLAttributes, forwardRef } from "react";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  invalid?: boolean;
+	invalid?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { className, invalid, ...props },
-  ref,
+	{ className, invalid, ...props },
+	ref,
 ) {
-  return (
-    <input
-      ref={ref}
-      className={cn(
-        'h-11 w-full rounded-lg border bg-[color:var(--color-surface)] px-3.5 text-base outline-none transition',
-        'border-[color:var(--color-border)] focus:border-[color:var(--color-label)]',
-        'disabled:cursor-not-allowed disabled:bg-[color:var(--color-surface-muted)]',
-        invalid &&
-          'border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[rgb(255,220,220)]',
-        className,
-      )}
-      aria-invalid={invalid || undefined}
-      {...props}
-    />
-  );
+	return (
+		<input
+			ref={ref}
+			className={cn(
+				"h-11 w-full rounded-lg border bg-[color:var(--color-surface)] px-3.5 text-base outline-none transition",
+				"border-[color:var(--color-border)] focus:border-[color:var(--color-label)]",
+				"disabled:cursor-not-allowed disabled:bg-[color:var(--color-surface-muted)]",
+				invalid &&
+					"border-[color:var(--color-danger)] focus:border-[color:var(--color-danger)] focus:ring-[rgb(255,220,220)]",
+				className,
+			)}
+			aria-invalid={invalid || undefined}
+			{...props}
+		/>
+	);
 });

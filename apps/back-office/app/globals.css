@@ -10,12 +10,12 @@
  * por sus componentes admin); sus fuentes + colores apuntan a los canónicos. */
 
 @layer base {
-  :root {
-    /* Sobrescribir primary color en el backoffice para usar negro/gris oscuro 
+	:root {
+		/* Sobrescribir primary color en el backoffice para usar negro/gris oscuro 
        y asegurar legibilidad sobre el fondo gris surface, evitando los botones verdes. */
-    --color-primary: #171717;
-    --color-on-primary: #ffffff;
-    --color-primary-soft: #f3f4f6;
-    --color-primary-deep: #000000;
-  }
+		--color-primary: #171717;
+		--color-on-primary: #ffffff;
+		--color-primary-soft: #f3f4f6;
+		--color-primary-deep: #000000;
+	}
 }

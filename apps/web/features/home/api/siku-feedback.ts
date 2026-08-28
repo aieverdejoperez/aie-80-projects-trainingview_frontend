@@ -6,13 +6,16 @@
 // /daily vive aquí y no allí), así que el emisor se duplica deliberadamente en este
 // bounded context. El shape del evento sigue siendo el compartido @tv/siku/schemas.
 
-import { getAccessToken } from '@/lib/auth/session';
-import { type FeedbackEvent, FeedbackEventSchema } from '@tv/siku-contracts';
+import { getAccessToken } from "@/lib/auth/session";
+import { type FeedbackEvent, FeedbackEventSchema } from "@tv/siku-contracts";
 
 // Mismo fallback que siku-daily.contract.ts (puerto dev 3300 del servicio).
-const SIKU_SERVICE_URL = '';
+const SIKU_SERVICE_URL = "";
 
-export type SikuDailyFeedbackDraft = Omit<FeedbackEvent, 'client_ts' | 'surface'>;
+export type SikuDailyFeedbackDraft = Omit<
+	FeedbackEvent,
+	"client_ts" | "surface"
+>;
 
 /**
  * Emite un evento de feedback sobre el turno diario S2 sin bloquear jamás al caller.
@@ -20,29 +23,32 @@ export type SikuDailyFeedbackDraft = Omit<FeedbackEvent, 'client_ts' | 'surface'
  * del pattern cache (F5); un evento inválido se descarta con warning en dev.
  */
 export function sendSikuDailyFeedback(draft: SikuDailyFeedbackDraft): void {
-  const event = FeedbackEventSchema.safeParse({
-    ...draft,
-    surface: 'daily_recommender',
-    client_ts: new Date().toISOString(),
-  });
-  if (!event.success) {
-    console.warn('[siku] feedback del widget descartado — evento inválido:', event.error.issues);
-    return;
-  }
+	const event = FeedbackEventSchema.safeParse({
+		...draft,
+		surface: "daily_recommender",
+		client_ts: new Date().toISOString(),
+	});
+	if (!event.success) {
+		console.warn(
+			"[siku] feedback del widget descartado — evento inválido:",
+			event.error.issues,
+		);
+		return;
+	}
 
-  const token = getAccessToken();
+	const token = getAccessToken();
 
-  void fetch(`${SIKU_SERVICE_URL}/api/siku/feedback`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify(event.data),
-    // El evento sobrevive a una navegación inmediata (p.ej. aplicar CTA y saltar a
-    // planning) — mismo efecto que sendBeacon pero con header Authorization.
-    keepalive: true,
-  }).catch((err) => {
-    console.warn('[siku] feedback del widget no enviado (ignorado):', err);
-  });
+	void fetch(`${SIKU_SERVICE_URL}/api/siku/feedback`, {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+			...(token ? { Authorization: `Bearer ${token}` } : {}),
+		},
+		body: JSON.stringify(event.data),
+		// El evento sobrevive a una navegación inmediata (p.ej. aplicar CTA y saltar a
+		// planning) — mismo efecto que sendBeacon pero con header Authorization.
+		keepalive: true,
+	}).catch((err) => {
+		console.warn("[siku] feedback del widget no enviado (ignorado):", err);
+	});
 }

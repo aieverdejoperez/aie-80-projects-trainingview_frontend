@@ -1,38 +1,38 @@
 {
-  "coaches": [
-    {
-      "id": "coach-ana-ruiz",
-      "name": "Ana Ruiz",
-      "avatarUrl": "https://i.pravatar.cc/160?u=coach-ana-ruiz",
-      "sports": ["running", "trail"],
-      "rating": 4.8,
-      "reviewCount": 42,
-      "hourlyRateCents": 4500,
-      "currency": "EUR",
-      "verified": true,
-      "bio": "Entrenadora de fondo y trail. Especialista en maratón y ultra."
-    },
-    {
-      "id": "coach-marc-vidal",
-      "name": "Marc Vidal",
-      "avatarUrl": "https://i.pravatar.cc/160?u=coach-marc-vidal",
-      "sports": ["cycling", "triathlon"],
-      "rating": 4.6,
-      "reviewCount": 28,
-      "hourlyRateCents": 5500,
-      "currency": "EUR",
-      "verified": true,
-      "bio": "Triatleta y coach de ciclismo orientado a potencia y FTP."
-    },
-    {
-      "id": "coach-lucia-gomez",
-      "name": "Lucía Gómez",
-      "sports": ["swimming"],
-      "rating": 4.9,
-      "reviewCount": 15,
-      "hourlyRateCents": 4000,
-      "currency": "EUR",
-      "verified": false
-    }
-  ]
+	"coaches": [
+		{
+			"id": "coach-ana-ruiz",
+			"name": "Ana Ruiz",
+			"avatarUrl": "https://i.pravatar.cc/160?u=coach-ana-ruiz",
+			"sports": ["running", "trail"],
+			"rating": 4.8,
+			"reviewCount": 42,
+			"hourlyRateCents": 4500,
+			"currency": "EUR",
+			"verified": true,
+			"bio": "Entrenadora de fondo y trail. Especialista en maratón y ultra."
+		},
+		{
+			"id": "coach-marc-vidal",
+			"name": "Marc Vidal",
+			"avatarUrl": "https://i.pravatar.cc/160?u=coach-marc-vidal",
+			"sports": ["cycling", "triathlon"],
+			"rating": 4.6,
+			"reviewCount": 28,
+			"hourlyRateCents": 5500,
+			"currency": "EUR",
+			"verified": true,
+			"bio": "Triatleta y coach de ciclismo orientado a potencia y FTP."
+		},
+		{
+			"id": "coach-lucia-gomez",
+			"name": "Lucía Gómez",
+			"sports": ["swimming"],
+			"rating": 4.9,
+			"reviewCount": 15,
+			"hourlyRateCents": 4000,
+			"currency": "EUR",
+			"verified": false
+		}
+	]
 }

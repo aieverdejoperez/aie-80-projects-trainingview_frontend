@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // invitations-inbox-container.tsx — wiring de la bandeja de invitaciones recibidas.
 //
@@ -15,51 +15,54 @@
 // Laurent hizo— se queda sin contestar. Si el servidor no manda destino, no se navega: es
 // mejor quedarse que llevar a alguien a una lista vacía.
 
-import { useLocalizedRouter } from '@/lib/i18n/navigation';
-import { useMemo, useState } from 'react';
+import { useLocalizedRouter } from "@/lib/i18n/navigation";
+import { useMemo, useState } from "react";
 
-import type { InvitationDecision } from '../api/contracts/received-invitations.contract';
-import { useDecideInvitationMutation, useReceivedInvitationsQuery } from '../api/queries';
-import { InvitationsInboxView } from './invitations-inbox-view';
+import type { InvitationDecision } from "../api/contracts/received-invitations.contract";
+import {
+	useDecideInvitationMutation,
+	useReceivedInvitationsQuery,
+} from "../api/queries";
+import { InvitationsInboxView } from "./invitations-inbox-view";
 
 export function InvitationsInboxContainer() {
-  const router = useLocalizedRouter();
-  const { data, isPending, isError, refetch } = useReceivedInvitationsQuery();
-  const decide = useDecideInvitationMutation();
+	const router = useLocalizedRouter();
+	const { data, isPending, isError, refetch } = useReceivedInvitationsQuery();
+	const decide = useDecideInvitationMutation();
 
-  // Un instante por render que baja a todas las tarjetas (ver invitation-dates.ts).
-  const now = useMemo(() => new Date(), []);
+	// Un instante por render que baja a todas las tarjetas (ver invitation-dates.ts).
+	const now = useMemo(() => new Date(), []);
 
-  const [pendingId, setPendingId] = useState<string | null>(null);
-  const [failedId, setFailedId] = useState<string | null>(null);
+	const [pendingId, setPendingId] = useState<string | null>(null);
+	const [failedId, setFailedId] = useState<string | null>(null);
 
-  function handleDecide(invitationId: string, decision: InvitationDecision) {
-    setPendingId(invitationId);
-    setFailedId(null);
-    decide.mutate(
-      { invitationId, decision },
-      {
-        onSuccess: (result) => {
-          if (result.status === 'accepted' && result.landingHref) {
-            router.push(result.landingHref);
-          }
-        },
-        onError: () => setFailedId(invitationId),
-        onSettled: () => setPendingId(null),
-      },
-    );
-  }
+	function handleDecide(invitationId: string, decision: InvitationDecision) {
+		setPendingId(invitationId);
+		setFailedId(null);
+		decide.mutate(
+			{ invitationId, decision },
+			{
+				onSuccess: (result) => {
+					if (result.status === "accepted" && result.landingHref) {
+						router.push(result.landingHref);
+					}
+				},
+				onError: () => setFailedId(invitationId),
+				onSettled: () => setPendingId(null),
+			},
+		);
+	}
 
-  return (
-    <InvitationsInboxView
-      invitations={data?.invitations ?? []}
-      loading={isPending}
-      error={isError}
-      now={now}
-      pendingId={pendingId}
-      failedId={failedId}
-      onRetry={() => refetch()}
-      onDecide={handleDecide}
-    />
-  );
+	return (
+		<InvitationsInboxView
+			invitations={data?.invitations ?? []}
+			loading={isPending}
+			error={isError}
+			now={now}
+			pendingId={pendingId}
+			failedId={failedId}
+			onRetry={() => refetch()}
+			onDecide={handleDecide}
+		/>
+	);
 }

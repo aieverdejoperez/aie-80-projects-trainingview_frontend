@@ -8,19 +8,19 @@
 //
 // AppApi y el mock MSW implementan el mismo contrato de TrainingPlanning.
 
-import { apiClient } from '@/lib/api/client';
-import type { z } from 'zod';
+import { apiClient } from "@/lib/api/client";
+import type { z } from "zod";
 
-import { SeasonSchema } from './_shared';
+import { SeasonSchema } from "./_shared";
 
 // Alta: identidad de la temporada sin campos de servidor. `status`/`objectives`
 // tienen default en el schema → opcionales en el body (alta mínima del modal).
 export const SeasonCreateRequestSchema = SeasonSchema.omit({
-  id: true,
-  updated_at: true,
-  active_planning_id: true,
-  periodization_model: true,
-  summary: true,
+	id: true,
+	updated_at: true,
+	active_planning_id: true,
+	periodization_model: true,
+	summary: true,
 });
 export type SeasonCreateRequest = z.input<typeof SeasonCreateRequestSchema>;
 
@@ -31,8 +31,12 @@ export type SeasonCreateRequest = z.input<typeof SeasonCreateRequestSchema>;
 export const SeasonCreateResponseSchema = SeasonSchema;
 export type SeasonCreateResponse = z.infer<typeof SeasonCreateResponseSchema>;
 
-export async function createSeason(body: SeasonCreateRequest): Promise<SeasonCreateResponse> {
-  const parsed = SeasonCreateRequestSchema.parse(body);
-  const response = await apiClient.post('season/create', { json: parsed }).json();
-  return SeasonCreateResponseSchema.parse(response);
+export async function createSeason(
+	body: SeasonCreateRequest,
+): Promise<SeasonCreateResponse> {
+	const parsed = SeasonCreateRequestSchema.parse(body);
+	const response = await apiClient
+		.post("season/create", { json: parsed })
+		.json();
+	return SeasonCreateResponseSchema.parse(response);
 }

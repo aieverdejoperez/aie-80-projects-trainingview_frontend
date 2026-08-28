@@ -35,18 +35,18 @@
 // Sale 1 si encuentra sospechosos, para poder encadenarlo. No bloquea ningún hook: es
 // una herramienta de lectura, no un guard — el que decide qué se queda es una persona.
 
-import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { execFileSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 /** La capa de DISEÑO: lo que se rehace mirando el Figma. */
 const DESIGN_GLOBS = [
-  'apps/web/features/*/components',
-  'apps/web/features/*/*/components',
-  'apps/web/components',
-  'apps/web/shared/ui',
+	"apps/web/features/*/components",
+	"apps/web/features/*/*/components",
+	"apps/web/components",
+	"apps/web/shared/ui",
 ];
 
 /**
@@ -56,48 +56,59 @@ const DESIGN_GLOBS = [
 const DEFAULT_THRESHOLD = 20;
 
 const args = process.argv.slice(2);
-const thresholdArg = args.find((a) => a.startsWith('--threshold='));
-const threshold = thresholdArg ? Number(thresholdArg.split('=')[1]) : DEFAULT_THRESHOLD;
-const refs = args.filter((a) => !a.startsWith('--'));
-const compare = refs[1] ?? 'origin/beta';
-const base = refs[0] ?? 'HEAD';
+const thresholdArg = args.find((a) => a.startsWith("--threshold="));
+const threshold = thresholdArg
+	? Number(thresholdArg.split("=")[1])
+	: DEFAULT_THRESHOLD;
+const refs = args.filter((a) => !a.startsWith("--"));
+const compare = refs[1] ?? "origin/beta";
+const base = refs[0] ?? "HEAD";
 
 function git(...gitArgs) {
-  return execFileSync('git', gitArgs, {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
+	return execFileSync("git", gitArgs, {
+		cwd: ROOT,
+		encoding: "utf8",
+		maxBuffer: 64 * 1024 * 1024,
+	});
 }
 
 let mergeBase;
 try {
-  mergeBase = git('merge-base', base, compare).trim();
+	mergeBase = git("merge-base", base, compare).trim();
 } catch {
-  console.error(`No se puede comparar ${base} con ${compare}: ¿has hecho fetch?`);
-  process.exit(2);
+	console.error(
+		`No se puede comparar ${base} con ${compare}: ¿has hecho fetch?`,
+	);
+	process.exit(2);
 }
 
-const numstat = git('diff', '--numstat', mergeBase, compare, '--', ...DESIGN_GLOBS);
+const numstat = git(
+	"diff",
+	"--numstat",
+	mergeBase,
+	compare,
+	"--",
+	...DESIGN_GLOBS,
+);
 
 const suspects = numstat
-  .split('\n')
-  .filter(Boolean)
-  .map((line) => {
-    const [added, removed, file] = line.split('\t');
-    // Los binarios llegan como '-': no tienen líneas que contar.
-    if (added === '-' || removed === '-') return null;
-    return {
-      file,
-      net: Number(added) - Number(removed),
-      removed: Number(removed),
-    };
-  })
-  .filter((entry) => entry && entry.net <= -threshold)
-  .sort((a, b) => a.net - b.net);
+	.split("\n")
+	.filter(Boolean)
+	.map((line) => {
+		const [added, removed, file] = line.split("\t");
+		// Los binarios llegan como '-': no tienen líneas que contar.
+		if (added === "-" || removed === "-") return null;
+		return {
+			file,
+			net: Number(added) - Number(removed),
+			removed: Number(removed),
+		};
+	})
+	.filter((entry) => entry && entry.net <= -threshold)
+	.sort((a, b) => a.net - b.net);
 
 if (suspects.length === 0) {
-  process.exit(0);
+	process.exit(0);
 }
 for (const { file, net } of suspects) {
 }

@@ -15,14 +15,14 @@
 // La base sale de `getApiBaseUrl()` y nunca de `process.env`: en modo proxy, si la base no
 // coincide MSW no intercepta (CLAUDE.md §3).
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
-import { MOCK_ROSTER } from './coach-roster.mock';
-import { MOCK_TEMPLATES } from './coach-templates.mock';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
+import { MOCK_ROSTER } from "./coach-roster.mock";
+import { MOCK_TEMPLATES } from "./coach-templates.mock";
 
 const API = getApiBaseUrl();
 
 export const coachHandlers = [
-  http.get(`${API}/coach/roster`, () => HttpResponse.json(MOCK_ROSTER)),
-  http.get(`${API}/coach/templates`, () => HttpResponse.json(MOCK_TEMPLATES)),
+	http.get(`${API}/coach/roster`, () => HttpResponse.json(MOCK_ROSTER)),
+	http.get(`${API}/coach/templates`, () => HttpResponse.json(MOCK_TEMPLATES)),
 ];

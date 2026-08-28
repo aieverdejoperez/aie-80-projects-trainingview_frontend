@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // Query hooks del sub-feature train-link/proposals — GET listado (query) +
 // crear/responder (mutations).
@@ -7,48 +7,56 @@
 // effects de UI (invalidación de cache, router, tracking) viven en el container
 // vía las opciones `onSuccess` / `onError`.
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 import {
-  type CreateProposalRequest,
-  type CreateProposalResponse,
-  type UpdateProposalRequest,
-  type UpdateProposalResponse,
-  getProposals,
-  patchProposal,
-  postProposal,
-} from '../contracts/proposals.contract';
+	type CreateProposalRequest,
+	type CreateProposalResponse,
+	type UpdateProposalRequest,
+	type UpdateProposalResponse,
+	getProposals,
+	patchProposal,
+	postProposal,
+} from "../contracts/proposals.contract";
 
 export function useProposalsQuery() {
-  return useQuery({
-    queryKey: ['train-link', 'proposals'],
-    queryFn: () => getProposals(),
-    staleTime: 60 * 1000,
-  });
+	return useQuery({
+		queryKey: ["train-link", "proposals"],
+		queryFn: () => getProposals(),
+		staleTime: 60 * 1000,
+	});
 }
 
 export interface UseCreateProposalMutationOptions {
-  onSuccess?: (data: CreateProposalResponse) => void;
-  onError?: (error: unknown) => void;
+	onSuccess?: (data: CreateProposalResponse) => void;
+	onError?: (error: unknown) => void;
 }
 
-export function useCreateProposalMutation(options: UseCreateProposalMutationOptions = {}) {
-  return useMutation<CreateProposalResponse, unknown, CreateProposalRequest>({
-    mutationFn: (input) => postProposal(input),
-    onSuccess: options.onSuccess,
-    onError: options.onError,
-  });
+export function useCreateProposalMutation(
+	options: UseCreateProposalMutationOptions = {},
+) {
+	return useMutation<CreateProposalResponse, unknown, CreateProposalRequest>({
+		mutationFn: (input) => postProposal(input),
+		onSuccess: options.onSuccess,
+		onError: options.onError,
+	});
 }
 
 export interface UseUpdateProposalMutationOptions {
-  onSuccess?: (data: UpdateProposalResponse) => void;
-  onError?: (error: unknown) => void;
+	onSuccess?: (data: UpdateProposalResponse) => void;
+	onError?: (error: unknown) => void;
 }
 
-export function useUpdateProposalMutation(options: UseUpdateProposalMutationOptions = {}) {
-  return useMutation<UpdateProposalResponse, unknown, { id: string; body: UpdateProposalRequest }>({
-    mutationFn: ({ id, body }) => patchProposal(id, body),
-    onSuccess: options.onSuccess,
-    onError: options.onError,
-  });
+export function useUpdateProposalMutation(
+	options: UseUpdateProposalMutationOptions = {},
+) {
+	return useMutation<
+		UpdateProposalResponse,
+		unknown,
+		{ id: string; body: UpdateProposalRequest }
+	>({
+		mutationFn: ({ id, body }) => patchProposal(id, body),
+		onSuccess: options.onSuccess,
+		onError: options.onError,
+	});
 }

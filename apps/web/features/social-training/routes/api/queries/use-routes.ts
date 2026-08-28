@@ -4,48 +4,52 @@
 // funciones tipadas del contrato routes. Los side effects viven en el container vía
 // onSuccess/onError.
 
-'use client';
+"use client";
 
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 import {
-  type RouteSaveResponse,
-  type SharedRoutesResponse,
-  getSharedRoutes,
-  saveRoute,
-  unsaveRoute,
-} from '../contracts/routes.contract';
+	type RouteSaveResponse,
+	type SharedRoutesResponse,
+	getSharedRoutes,
+	saveRoute,
+	unsaveRoute,
+} from "../contracts/routes.contract";
 
 export function useSharedRoutesQuery() {
-  return useQuery<SharedRoutesResponse>({
-    queryKey: ['social-training', 'routes'],
-    queryFn: () => getSharedRoutes(),
-    staleTime: 60 * 1000,
-  });
+	return useQuery<SharedRoutesResponse>({
+		queryKey: ["social-training", "routes"],
+		queryFn: () => getSharedRoutes(),
+		staleTime: 60 * 1000,
+	});
 }
 
 export interface UseSaveRouteMutationOptions {
-  onSuccess?: (data: RouteSaveResponse) => void;
-  onError?: (error: unknown) => void;
+	onSuccess?: (data: RouteSaveResponse) => void;
+	onError?: (error: unknown) => void;
 }
 
-export function useSaveRouteMutation(options: UseSaveRouteMutationOptions = {}) {
-  return useMutation<RouteSaveResponse, unknown, string>({
-    mutationFn: (routeId) => saveRoute(routeId),
-    onSuccess: options.onSuccess,
-    onError: options.onError,
-  });
+export function useSaveRouteMutation(
+	options: UseSaveRouteMutationOptions = {},
+) {
+	return useMutation<RouteSaveResponse, unknown, string>({
+		mutationFn: (routeId) => saveRoute(routeId),
+		onSuccess: options.onSuccess,
+		onError: options.onError,
+	});
 }
 
 export interface UseUnsaveRouteMutationOptions {
-  onSuccess?: (data: RouteSaveResponse) => void;
-  onError?: (error: unknown) => void;
+	onSuccess?: (data: RouteSaveResponse) => void;
+	onError?: (error: unknown) => void;
 }
 
-export function useUnsaveRouteMutation(options: UseUnsaveRouteMutationOptions = {}) {
-  return useMutation<RouteSaveResponse, unknown, string>({
-    mutationFn: (routeId) => unsaveRoute(routeId),
-    onSuccess: options.onSuccess,
-    onError: options.onError,
-  });
+export function useUnsaveRouteMutation(
+	options: UseUnsaveRouteMutationOptions = {},
+) {
+	return useMutation<RouteSaveResponse, unknown, string>({
+		mutationFn: (routeId) => unsaveRoute(routeId),
+		onSuccess: options.onSuccess,
+		onError: options.onError,
+	});
 }

@@ -26,8 +26,8 @@
 //
 // Para trabajar sobre el home LLENO, cambia `VACIO` por `false` aquí abajo.
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
 
 const API = getApiBaseUrl();
 
@@ -36,19 +36,19 @@ const VACIO = true;
 
 /** Lo que el backend manda a alguien que acaba de registrarse: casi nada. */
 const PRIMER_DIA = {
-  referenceDate: new Date().toISOString().slice(0, 10),
-  activeSeason: null,
-  coach: null,
-  devices: [],
-  achievements: [],
-  challenges: [],
-  objectives: [],
-  feed: [],
-  messages: [],
-  todaySession: null,
-  todaySchedule: [],
-  week: null,
-  trainingLoad: null,
+	referenceDate: new Date().toISOString().slice(0, 10),
+	activeSeason: null,
+	coach: null,
+	devices: [],
+	achievements: [],
+	challenges: [],
+	objectives: [],
+	feed: [],
+	messages: [],
+	todaySession: null,
+	todaySchedule: [],
+	week: null,
+	trainingLoad: null,
 };
 
 /**
@@ -57,13 +57,19 @@ const PRIMER_DIA = {
  * dato que el backend no puede emitir, y el mock dejaría de servir para diseñar.
  */
 const CON_DATOS = {
-  ...PRIMER_DIA,
-  devices: [
-    { provider: 'garmin', connected: true, lastSyncAtUtc: new Date().toISOString() },
-    { provider: 'strava', connected: false, lastSyncAtUtc: null },
-  ],
+	...PRIMER_DIA,
+	devices: [
+		{
+			provider: "garmin",
+			connected: true,
+			lastSyncAtUtc: new Date().toISOString(),
+		},
+		{ provider: "strava", connected: false, lastSyncAtUtc: null },
+	],
 };
 
 export const homeDashboardHandlers = [
-  http.get(`${API}/home/dashboard`, () => HttpResponse.json(VACIO ? PRIMER_DIA : CON_DATOS)),
+	http.get(`${API}/home/dashboard`, () =>
+		HttpResponse.json(VACIO ? PRIMER_DIA : CON_DATOS),
+	),
 ];

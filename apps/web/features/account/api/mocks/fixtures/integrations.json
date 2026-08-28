@@ -1,54 +1,54 @@
 {
-  "_mockId": "r050-integrations",
-  "_contract": "IntegrationsListSchema",
-  "integrations": [
-    {
-      "provider": "garmin",
-      "connected": true,
-      "available": true,
-      "connectedAt": "2024-03-01T10:00:00Z",
-      "lastSyncAt": "2024-05-15T08:30:00Z",
-      "scopes": ["activity:read", "profile:read"]
-    },
-    {
-      "provider": "strava",
-      "connected": false,
-      "available": true,
-      "connectedAt": null,
-      "lastSyncAt": null,
-      "scopes": []
-    },
-    {
-      "provider": "apple_health",
-      "connected": false,
-      "available": false,
-      "connectedAt": null,
-      "lastSyncAt": null,
-      "scopes": []
-    },
-    {
-      "provider": "google_fit",
-      "connected": false,
-      "available": false,
-      "connectedAt": null,
-      "lastSyncAt": null,
-      "scopes": []
-    },
-    {
-      "provider": "polar",
-      "connected": false,
-      "available": false,
-      "connectedAt": null,
-      "lastSyncAt": null,
-      "scopes": []
-    },
-    {
-      "provider": "wahoo",
-      "connected": false,
-      "available": false,
-      "connectedAt": null,
-      "lastSyncAt": null,
-      "scopes": []
-    }
-  ]
+	"_mockId": "r050-integrations",
+	"_contract": "IntegrationsListSchema",
+	"integrations": [
+		{
+			"provider": "garmin",
+			"connected": true,
+			"available": true,
+			"connectedAt": "2024-03-01T10:00:00Z",
+			"lastSyncAt": "2024-05-15T08:30:00Z",
+			"scopes": ["activity:read", "profile:read"]
+		},
+		{
+			"provider": "strava",
+			"connected": false,
+			"available": true,
+			"connectedAt": null,
+			"lastSyncAt": null,
+			"scopes": []
+		},
+		{
+			"provider": "apple_health",
+			"connected": false,
+			"available": false,
+			"connectedAt": null,
+			"lastSyncAt": null,
+			"scopes": []
+		},
+		{
+			"provider": "google_fit",
+			"connected": false,
+			"available": false,
+			"connectedAt": null,
+			"lastSyncAt": null,
+			"scopes": []
+		},
+		{
+			"provider": "polar",
+			"connected": false,
+			"available": false,
+			"connectedAt": null,
+			"lastSyncAt": null,
+			"scopes": []
+		},
+		{
+			"provider": "wahoo",
+			"connected": false,
+			"available": false,
+			"connectedAt": null,
+			"lastSyncAt": null,
+			"scopes": []
+		}
+	]
 }

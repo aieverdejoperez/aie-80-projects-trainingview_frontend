@@ -15,14 +15,17 @@
 // NUNCA emite ese shape → eliminado. El contrato Zod ES la spec ejecutable: si el
 // backend omite o renombra un campo, el parse falla ruidoso (no silencioso).
 
-import { apiClient } from '@/lib/api/client';
+import { apiClient } from "@/lib/api/client";
 
-import { type OnboardingProgressView, OnboardingProgressViewSchema } from './_shared';
+import {
+	type OnboardingProgressView,
+	OnboardingProgressViewSchema,
+} from "./_shared";
 
 export const OnboardingProgressResponseSchema = OnboardingProgressViewSchema;
 export type OnboardingProgressResponse = OnboardingProgressView;
 
 export async function getOnboardingProgress(): Promise<OnboardingProgressResponse> {
-  const response = await apiClient.get('onboarding/progress').json();
-  return OnboardingProgressResponseSchema.parse(response);
+	const response = await apiClient.get("onboarding/progress").json();
+	return OnboardingProgressResponseSchema.parse(response);
 }

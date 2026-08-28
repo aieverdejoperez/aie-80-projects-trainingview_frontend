@@ -16,66 +16,68 @@
 // hot reload + sin tree-shaking). Comparar siempre run-a-run, no contra
 // los thresholds de producción.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { cwd, exit } from 'node:process';
-import { launch } from 'chrome-launcher';
-import lighthouse from 'lighthouse';
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { cwd, exit } from "node:process";
+import { launch } from "chrome-launcher";
+import lighthouse from "lighthouse";
 
-const BASE = 'http://localhost:3100';
-const arg = process.argv[2] ?? '/inicio';
-const url = arg.startsWith('http') ? arg : `${BASE}${arg.startsWith('/') ? '' : '/'}${arg}`;
+const BASE = "http://localhost:3100";
+const arg = process.argv[2] ?? "/inicio";
+const url = arg.startsWith("http")
+	? arg
+	: `${BASE}${arg.startsWith("/") ? "" : "/"}${arg}`;
 
 const slug = url
-  .replace(/^https?:\/\//, '')
-  .replace(/[^a-z0-9]+/gi, '-')
-  .replace(/^-+|-+$/g, '');
-const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-const outDir = join(cwd(), 'tmp');
+	.replace(/^https?:\/\//, "")
+	.replace(/[^a-z0-9]+/gi, "-")
+	.replace(/^-+|-+$/g, "");
+const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+const outDir = join(cwd(), "tmp");
 mkdirSync(outDir, { recursive: true });
 const htmlPath = join(outDir, `lighthouse-${slug}-${stamp}.html`);
 const jsonPath = join(outDir, `lighthouse-${slug}-${stamp}.json`);
 
 const chrome = await launch({
-  chromeFlags: ['--headless=new', '--disable-gpu', '--no-sandbox'],
+	chromeFlags: ["--headless=new", "--disable-gpu", "--no-sandbox"],
 });
 
 try {
-  const runnerResult = await lighthouse(url, {
-    port: chrome.port,
-    output: ['html', 'json'],
-    logLevel: 'error',
-    onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
-  });
+	const runnerResult = await lighthouse(url, {
+		port: chrome.port,
+		output: ["html", "json"],
+		logLevel: "error",
+		onlyCategories: ["performance", "accessibility", "best-practices", "seo"],
+	});
 
-  if (!runnerResult) throw new Error('Lighthouse no devolvió resultado');
+	if (!runnerResult) throw new Error("Lighthouse no devolvió resultado");
 
-  const [htmlReport, jsonReport] = runnerResult.report;
-  writeFileSync(htmlPath, htmlReport);
-  writeFileSync(jsonPath, jsonReport);
+	const [htmlReport, jsonReport] = runnerResult.report;
+	writeFileSync(htmlPath, htmlReport);
+	writeFileSync(jsonPath, jsonReport);
 
-  const cats = runnerResult.lhr.categories;
+	const cats = runnerResult.lhr.categories;
 
-  const audits = runnerResult.lhr.audits;
-  const metrics = [
-    ['First Contentful Paint', 'first-contentful-paint'],
-    ['Largest Contentful Paint', 'largest-contentful-paint'],
-    ['Total Blocking Time', 'total-blocking-time'],
-    ['Cumulative Layout Shift', 'cumulative-layout-shift'],
-    ['Speed Index', 'speed-index'],
-    ['Time to Interactive', 'interactive'],
-  ];
-  for (const [label, key] of metrics) {
-    const a = audits[key];
-  }
-  const opps = Object.values(audits)
-    .filter((a) => a.details?.type === 'opportunity' && a.numericValue > 0)
-    .sort((a, b) => b.numericValue - a.numericValue)
-    .slice(0, 5);
-  for (const o of opps) {
-  }
+	const audits = runnerResult.lhr.audits;
+	const metrics = [
+		["First Contentful Paint", "first-contentful-paint"],
+		["Largest Contentful Paint", "largest-contentful-paint"],
+		["Total Blocking Time", "total-blocking-time"],
+		["Cumulative Layout Shift", "cumulative-layout-shift"],
+		["Speed Index", "speed-index"],
+		["Time to Interactive", "interactive"],
+	];
+	for (const [label, key] of metrics) {
+		const a = audits[key];
+	}
+	const opps = Object.values(audits)
+		.filter((a) => a.details?.type === "opportunity" && a.numericValue > 0)
+		.sort((a, b) => b.numericValue - a.numericValue)
+		.slice(0, 5);
+	for (const o of opps) {
+	}
 } finally {
-  await chrome.kill();
+	await chrome.kill();
 }
 
 exit(0);

@@ -1,18 +1,18 @@
 {
-  "items": [
-    {
-      "productId": "prod-nutri-gel-001",
-      "name": "Gel energético Endurance (caja 12)",
-      "priceCents": 2490,
-      "quantity": 2
-    },
-    {
-      "productId": "prod-acc-strap-009",
-      "name": "Banda de frecuencia cardíaca HR-Pro",
-      "priceCents": 5490,
-      "quantity": 1
-    }
-  ],
-  "subtotalCents": 10470,
-  "currency": "EUR"
+	"items": [
+		{
+			"productId": "prod-nutri-gel-001",
+			"name": "Gel energético Endurance (caja 12)",
+			"priceCents": 2490,
+			"quantity": 2
+		},
+		{
+			"productId": "prod-acc-strap-009",
+			"name": "Banda de frecuencia cardíaca HR-Pro",
+			"priceCents": 5490,
+			"quantity": 1
+		}
+	],
+	"subtotalCents": 10470,
+	"currency": "EUR"
 }

@@ -1,5 +1,5 @@
-import { execSync } from "child_process";
-import path from "path";
+import { execSync } from "node:child_process";
+import path from "node:path";
 
 // Umbral: Si hay commits en código que son X días más nuevos que el ROADMAP, saltará la alerta.
 const DRIFT_THRESHOLD_DAYS = 14;
@@ -76,15 +76,15 @@ if (diffDays > DRIFT_THRESHOLD_DAYS) {
 		`\n⚠️ DRIFT DETECTADO: El código principal está ${diffDays} días por delante de la documentación.`,
 	);
 	console.log(
-		`🤖 Auto-sanación activada: Lanzando el agente Product Knowledge Manager para actualizar el ROADMAP...`,
+		"🤖 Auto-sanación activada: Lanzando el agente Product Knowledge Manager para actualizar el ROADMAP...",
 	);
 	try {
 		execSync("npm run sync:roadmap", { stdio: "inherit" });
-		console.log(`\n✅ ROADMAP actualizado automáticamente. Todo correcto.`);
+		console.log("\n✅ ROADMAP actualizado automáticamente. Todo correcto.");
 		process.exit(0);
 	} catch (error) {
 		console.error(
-			`\n❌ Error durante la actualización automática con IA.`,
+			"\n❌ Error durante la actualización automática con IA.",
 			error.message,
 		);
 		process.exit(1);

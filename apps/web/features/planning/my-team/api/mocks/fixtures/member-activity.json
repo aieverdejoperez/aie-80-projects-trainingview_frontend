@@ -1,145 +1,145 @@
 {
-  "tm-athlete-nuria": {
-    "hasMore": true,
-    "entries": [
-      {
-        "id": "tma-nuria-1",
-        "actor": {
-          "personId": "person-nuria",
-          "name": "Núria Camps",
-          "kind": "athlete"
-        },
-        "action": "session.updated",
-        "resourceLabel": "Rodaje largo Z2 · dom 9 ago",
-        "scope": "season",
-        "atUtc": "2026-08-06T06:40:00+00:00"
-      },
-      {
-        "id": "tma-nuria-2",
-        "actor": {
-          "personId": "person-nuria",
-          "name": "Núria Camps",
-          "kind": "athlete"
-        },
-        "action": "metric.recorded",
-        "resourceLabel": "Peso · 61,4 kg",
-        "scope": "team",
-        "atUtc": "2026-08-05T05:55:00+00:00"
-      },
-      {
-        "id": "tma-nuria-3",
-        "actor": {
-          "personId": "person-siku",
-          "name": "Siku",
-          "kind": "siku"
-        },
-        "action": "session.created",
-        "resourceLabel": "Series 6×800 Z4 · sáb 8 ago",
-        "scope": "season",
-        "atUtc": "2026-08-04T17:20:00+00:00"
-      }
-    ]
-  },
-  "tm-athlete-marta": {
-    "hasMore": false,
-    "entries": [
-      {
-        "id": "tma-marta-1",
-        "actor": {
-          "personId": "person-marta",
-          "name": "Marta Ibáñez",
-          "kind": "athlete"
-        },
-        "action": "metric.recorded",
-        "resourceLabel": "Sensaciones · pierna cargada",
-        "scope": "team",
-        "atUtc": "2026-07-28T18:10:00+00:00"
-      },
-      {
-        "id": "tma-marta-2",
-        "actor": {
-          "personId": "person-marta",
-          "name": "Marta Ibáñez",
-          "kind": "athlete"
-        },
-        "action": "session.updated",
-        "resourceLabel": "Fuerza de tren inferior · mar 21 jul",
-        "scope": "season",
-        "atUtc": "2026-07-21T19:05:00+00:00"
-      }
-    ]
-  },
-  "tm-assistant-elena": {
-    "hasMore": true,
-    "entries": [
-      {
-        "id": "tma-elena-1",
-        "actor": {
-          "personId": "person-elena",
-          "name": "Elena Sanz",
-          "avatarUrl": "https://cdn.trainingview.test/avatars/tm-elena.png",
-          "kind": "assistant_coach"
-        },
-        "action": "session.created",
-        "resourceLabel": "Técnica de nado · 3×400 · lun 10 ago",
-        "scope": "season",
-        "atUtc": "2026-08-06T16:05:00+00:00"
-      },
-      {
-        "id": "tma-elena-2",
-        "actor": {
-          "personId": "person-elena",
-          "name": "Elena Sanz",
-          "avatarUrl": "https://cdn.trainingview.test/avatars/tm-elena.png",
-          "kind": "assistant_coach"
-        },
-        "action": "plan.version.activated",
-        "resourceLabel": "Bloque de carga · semana 32",
-        "scope": "season",
-        "atUtc": "2026-08-05T09:30:00+00:00"
-      },
-      {
-        "id": "tma-elena-3",
-        "actor": {
-          "personId": "person-elena",
-          "name": "Elena Sanz",
-          "avatarUrl": "https://cdn.trainingview.test/avatars/tm-elena.png",
-          "kind": "assistant_coach"
-        },
-        "action": "session.deleted",
-        "resourceLabel": "Rodaje suave · jue 6 ago",
-        "scope": "season",
-        "atUtc": "2026-08-03T08:15:00+00:00"
-      }
-    ]
-  },
-  "tm-assistant-guillem": {
-    "hasMore": false,
-    "entries": [
-      {
-        "id": "tma-guillem-1",
-        "actor": {
-          "personId": "person-guillem",
-          "name": "Guillem Roig",
-          "kind": "assistant_coach"
-        },
-        "action": "access.read",
-        "resourceLabel": "La ficha y las métricas de Marta Ibáñez",
-        "scope": "team",
-        "atUtc": "2026-08-02T11:30:00+00:00"
-      },
-      {
-        "id": "tma-guillem-2",
-        "actor": {
-          "personId": "person-guillem",
-          "name": "Guillem Roig",
-          "kind": "assistant_coach"
-        },
-        "action": "access.read",
-        "resourceLabel": "El plan de la temporada",
-        "scope": "season",
-        "atUtc": "2026-08-01T07:45:00+00:00"
-      }
-    ]
-  }
+	"tm-athlete-nuria": {
+		"hasMore": true,
+		"entries": [
+			{
+				"id": "tma-nuria-1",
+				"actor": {
+					"personId": "person-nuria",
+					"name": "Núria Camps",
+					"kind": "athlete"
+				},
+				"action": "session.updated",
+				"resourceLabel": "Rodaje largo Z2 · dom 9 ago",
+				"scope": "season",
+				"atUtc": "2026-08-06T06:40:00+00:00"
+			},
+			{
+				"id": "tma-nuria-2",
+				"actor": {
+					"personId": "person-nuria",
+					"name": "Núria Camps",
+					"kind": "athlete"
+				},
+				"action": "metric.recorded",
+				"resourceLabel": "Peso · 61,4 kg",
+				"scope": "team",
+				"atUtc": "2026-08-05T05:55:00+00:00"
+			},
+			{
+				"id": "tma-nuria-3",
+				"actor": {
+					"personId": "person-siku",
+					"name": "Siku",
+					"kind": "siku"
+				},
+				"action": "session.created",
+				"resourceLabel": "Series 6×800 Z4 · sáb 8 ago",
+				"scope": "season",
+				"atUtc": "2026-08-04T17:20:00+00:00"
+			}
+		]
+	},
+	"tm-athlete-marta": {
+		"hasMore": false,
+		"entries": [
+			{
+				"id": "tma-marta-1",
+				"actor": {
+					"personId": "person-marta",
+					"name": "Marta Ibáñez",
+					"kind": "athlete"
+				},
+				"action": "metric.recorded",
+				"resourceLabel": "Sensaciones · pierna cargada",
+				"scope": "team",
+				"atUtc": "2026-07-28T18:10:00+00:00"
+			},
+			{
+				"id": "tma-marta-2",
+				"actor": {
+					"personId": "person-marta",
+					"name": "Marta Ibáñez",
+					"kind": "athlete"
+				},
+				"action": "session.updated",
+				"resourceLabel": "Fuerza de tren inferior · mar 21 jul",
+				"scope": "season",
+				"atUtc": "2026-07-21T19:05:00+00:00"
+			}
+		]
+	},
+	"tm-assistant-elena": {
+		"hasMore": true,
+		"entries": [
+			{
+				"id": "tma-elena-1",
+				"actor": {
+					"personId": "person-elena",
+					"name": "Elena Sanz",
+					"avatarUrl": "https://cdn.trainingview.test/avatars/tm-elena.png",
+					"kind": "assistant_coach"
+				},
+				"action": "session.created",
+				"resourceLabel": "Técnica de nado · 3×400 · lun 10 ago",
+				"scope": "season",
+				"atUtc": "2026-08-06T16:05:00+00:00"
+			},
+			{
+				"id": "tma-elena-2",
+				"actor": {
+					"personId": "person-elena",
+					"name": "Elena Sanz",
+					"avatarUrl": "https://cdn.trainingview.test/avatars/tm-elena.png",
+					"kind": "assistant_coach"
+				},
+				"action": "plan.version.activated",
+				"resourceLabel": "Bloque de carga · semana 32",
+				"scope": "season",
+				"atUtc": "2026-08-05T09:30:00+00:00"
+			},
+			{
+				"id": "tma-elena-3",
+				"actor": {
+					"personId": "person-elena",
+					"name": "Elena Sanz",
+					"avatarUrl": "https://cdn.trainingview.test/avatars/tm-elena.png",
+					"kind": "assistant_coach"
+				},
+				"action": "session.deleted",
+				"resourceLabel": "Rodaje suave · jue 6 ago",
+				"scope": "season",
+				"atUtc": "2026-08-03T08:15:00+00:00"
+			}
+		]
+	},
+	"tm-assistant-guillem": {
+		"hasMore": false,
+		"entries": [
+			{
+				"id": "tma-guillem-1",
+				"actor": {
+					"personId": "person-guillem",
+					"name": "Guillem Roig",
+					"kind": "assistant_coach"
+				},
+				"action": "access.read",
+				"resourceLabel": "La ficha y las métricas de Marta Ibáñez",
+				"scope": "team",
+				"atUtc": "2026-08-02T11:30:00+00:00"
+			},
+			{
+				"id": "tma-guillem-2",
+				"actor": {
+					"personId": "person-guillem",
+					"name": "Guillem Roig",
+					"kind": "assistant_coach"
+				},
+				"action": "access.read",
+				"resourceLabel": "El plan de la temporada",
+				"scope": "season",
+				"atUtc": "2026-08-01T07:45:00+00:00"
+			}
+		]
+	}
 }

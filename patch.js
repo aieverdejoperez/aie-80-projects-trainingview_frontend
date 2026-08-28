@@ -1,4 +1,4 @@
-const fs = require('fs');
+const fs = require('node:fs');
 const file = 'apps/web/components/nav/top-nav.tsx';
 let text = fs.readFileSync(file, 'utf8');
 
