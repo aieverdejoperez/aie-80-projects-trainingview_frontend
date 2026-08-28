@@ -86,7 +86,7 @@ export function DayDetail({
               variant="ghost"
               size="sm"
               onClick={onCloseDayDetail}
-              className="shrink-0 gap-1.5 px-2"
+              className="shrink-0 gap-1.5 px-2 ml-auto"
             >
               <Icon name="close" size={13} aria-hidden />
               {t.day_hide}
