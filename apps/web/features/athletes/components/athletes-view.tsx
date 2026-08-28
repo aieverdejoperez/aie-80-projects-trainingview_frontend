@@ -385,7 +385,7 @@ export function AthletesView({
   const attentionByAthlete = new Map(attention.map((item) => [item.athleteId, item]));
 
   return (
-    <div className="grid grid-cols-1 gap-6 px-6 py-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="flex min-w-0 flex-col gap-5">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -984,7 +984,7 @@ function CoachSidebar({
         count={attention.length || undefined}
       >
         {attention.length === 0 ? (
-          <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_attention_empty}</p>
+          <p className="text-xs text-[color:var(--color-text-muted)]">{t.side_attention_empty}</p>
         ) : (
           <ul className="-mx-1 flex flex-col">
             {attention.map((item) => {
@@ -1010,7 +1010,7 @@ function CoachSidebar({
                       <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
                         {item.name}
                       </span>
-                      <span className="truncate text-3xs text-[color:var(--color-text-muted)]">
+                      <span className="truncate text-[11px] text-[color:var(--color-text-muted)]">
                         {reasonLabel(item.reason, t)}
                         {item.alsoCount > 0 &&
                           ` · +${item.alsoCount} ${
@@ -1042,7 +1042,7 @@ function CoachSidebar({
         eventId="athletes.requests.open"
       >
         {pendingRequests.length === 0 ? (
-          <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_requests_empty}</p>
+          <p className="text-xs text-[color:var(--color-text-muted)]">{t.side_requests_empty}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {pendingRequests.map((r) => (
@@ -1052,7 +1052,7 @@ function CoachSidebar({
                   <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
                     {r.name}
                   </span>
-                  <span className="truncate text-3xs text-[color:var(--color-text-muted)]">
+                  <span className="truncate text-[11px] text-[color:var(--color-text-muted)]">
                     {r.target.kind === 'group' && r.target.groupName
                       ? `${requestsDict.target_group} ${r.target.groupName}`
                       : requestsDict.target_coaching}
@@ -1078,12 +1078,12 @@ function CoachSidebar({
             >
               {formatEur(stats.pendingPaymentCents)}
             </span>
-            <span className="text-2xs text-[color:var(--color-text-muted)]">
+            <span className="text-xs text-[color:var(--color-text-muted)]">
               {stats.pendingPayment} {t.side_billing_athletes}
             </span>
           </div>
         ) : (
-          <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_billing_empty}</p>
+          <p className="text-xs text-[color:var(--color-text-muted)]">{t.side_billing_empty}</p>
         )}
       </SideCard>
 
@@ -1094,7 +1094,7 @@ function CoachSidebar({
         eventId="athletes.groups.open"
       >
         {ownedGroups.length === 0 ? (
-          <p className="text-2xs text-[color:var(--color-text-muted)]">{t.side_groups_empty}</p>
+          <p className="text-xs text-[color:var(--color-text-muted)]">{t.side_groups_empty}</p>
         ) : (
           <ul className="-mx-1 flex flex-col">
             {ownedGroups.map((g) => (
@@ -1109,7 +1109,7 @@ function CoachSidebar({
                     <span className="truncate text-xs font-bold text-[color:var(--color-text-strong)]">
                       {g.name}
                     </span>
-                    <span className="text-3xs text-[color:var(--color-text-muted)]">
+                    <span className="text-[11px] text-[color:var(--color-text-muted)]">
                       {g.memberCount} {t.side_members}
                     </span>
                   </span>
@@ -1129,6 +1129,15 @@ function CoachSidebar({
 }
 
 /** Tarjeta de la barra lateral: título, recuento opcional y un enlace de cierre. */
+/**
+ * La tarjeta de la barra lateral del entrenador.
+ *
+ * Llevaba `ColLabel` de titulo, que es el rotulo de una COLUMNA DE TABLA. Por eso se veia
+ * rara: una etiqueta de tabla haciendo de titulo de tarjeta, en mono, versalitas de 10 px
+ * y gris claro. Ahora usa el mismo encabezado que el resto de la aplicacion —hilo lima y
+ * versalitas legibles— y el contador va en lima con tinta casi negra, como los demas
+ * contadores, en vez de negro con tinta blanca, que aqui no significaba nada.
+ */
 function SideCard({
   title,
   hint,
@@ -1147,15 +1156,23 @@ function SideCard({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[16px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-4">
-      <div className="mb-2.5 flex items-baseline gap-2">
-        <ColLabel>{title}</ColLabel>
+    <section className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-4 shadow-[var(--shadow-sm)]">
+      <div className="mb-3 flex items-center gap-2">
+        <span
+          className="h-3.5 w-[3px] shrink-0 rounded-full bg-[color:var(--color-primary)]"
+          aria-hidden="true"
+        />
+        <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-strong)]">
+          {title}
+        </span>
         {count !== undefined && (
-          <span className="rounded-full bg-[color:var(--color-text-strong)] px-1.5 text-3xs font-bold leading-[15px] text-[color:var(--color-surface)]">
+          <span className="rounded-full bg-[color:var(--color-primary)] px-2 py-0.5 text-[11px] font-bold leading-none text-[color:var(--color-on-primary)]">
             {count}
           </span>
         )}
-        {hint && <span className="ml-auto text-3xs text-[color:var(--color-label)]">{hint}</span>}
+        {hint && (
+          <span className="ml-auto text-[11px] text-[color:var(--color-text-muted)]">{hint}</span>
+        )}
       </div>
 
       {children}

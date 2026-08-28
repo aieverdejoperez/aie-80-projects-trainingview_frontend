@@ -37,6 +37,7 @@ import { Button, Card, CardBody, SportTile, Text } from '@/shared/ui';
 import type { TrainingChallenge } from '../challenges/api/contracts/challenges.contract';
 import type { TrainingEvent } from '../events/api/contracts/events.contract';
 import type { TrainingGroup } from '../groups/api/contracts/groups.contract';
+import type { SharedRoute } from '../routes/api/contracts/routes.contract';
 
 // ── Piezas comunes ───────────────────────────────────────────────────────────
 
@@ -253,20 +254,47 @@ function cuando(iso: string): string {
   return `${dia} · ${hora}`;
 }
 
+const TIPO_QUEDADA: Record<string, string> = {
+  race: 'Carrera',
+  group_session: 'Salida de grupo',
+  clinic: 'Clínica',
+};
+
+/** La cápsula «DOM 8» del Figma: dice el día sin tener que leer la fecha entera. */
+function CapsulaDeFecha({ iso }: { iso: string }) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return (
+    <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-[var(--radius-lg)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)]">
+      <span className="text-[9px] font-semibold uppercase leading-none tracking-[0.06em]">
+        {d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '')}
+      </span>
+      <span className="font-display text-base font-bold leading-none">{d.getDate()}</span>
+    </span>
+  );
+}
+
 export function TarjetaQuedada({
   quedada,
   onApuntarse,
+  ocupado = false,
+  soloLectura = false,
 }: {
   quedada: TrainingEvent;
   onApuntarse: (id: string) => void;
+  /** `true` mientras la peticion de apuntarse esta en vuelo. */
+  ocupado?: boolean;
+  /**
+   * Sin accion. Se usa en las quedadas YA PASADAS: un «Me apunto» al lado de algo que ya
+   * ocurrio es una promesa falsa, y ademas el backend lo rechazaria.
+   */
+  soloLectura?: boolean;
 }) {
   return (
     <Card className="border-none shadow-sm ring-1 ring-[color:var(--color-border-soft)]">
       <CardBody className="gap-3 px-4 py-4">
         <div className="flex items-start gap-3">
-          <span className="shrink-0">
-            <SportTile sport={quedada.sport} nombre={quedada.sport} size={40} />
-          </span>
+          <CapsulaDeFecha iso={quedada.startAtUtc} />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <Text as="h3" size="base" weight="bold" tone="strong" family="display" truncate>
               {quedada.name}
@@ -274,14 +302,24 @@ export function TarjetaQuedada({
             <Text as="p" size="xs" tone="muted" truncate>
               {[cuando(quedada.startAtUtc), quedada.location].filter(Boolean).join(' · ')}
             </Text>
+            <Text as="p" size="xs" tone="muted">
+              {TIPO_QUEDADA[quedada.type] ?? quedada.type}
+            </Text>
           </div>
+          <span className="shrink-0">
+            <SportTile sport={quedada.sport} nombre={quedada.sport} size={28} />
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Chip>
             {miles(quedada.attendeeCount)} {quedada.attendeeCount === 1 ? 'apuntado' : 'apuntados'}
           </Chip>
-          {quedada.attending ? (
+          {soloLectura && !quedada.attending ? (
+            <Text as="span" size="xs" tone="muted">
+              Ya pasó
+            </Text>
+          ) : quedada.attending ? (
             <span className="inline-flex items-center gap-1.5 text-[color:var(--color-success-strong)]">
               <Icon name="check" size={14} />
               <Text
@@ -298,12 +336,114 @@ export function TarjetaQuedada({
               eventId="social.community.event.rsvp"
               size="sm"
               className="normal-case"
+              loading={ocupado}
               onClick={() => onApuntarse(quedada.id)}
             >
               Me apunto
             </Button>
           )}
         </div>
+      </CardBody>
+    </Card>
+  );
+}
+
+// ── Ruta ─────────────────────────────────────────────────────────────────────
+
+const SUPERFICIE: Record<string, string> = {
+  road: 'Asfalto',
+  trail: 'Sendero',
+  mixed: 'Mixto',
+};
+
+export function TarjetaRuta({
+  ruta,
+  ocupado = false,
+  onGuardar,
+}: {
+  ruta: SharedRoute;
+  ocupado?: boolean;
+  onGuardar: (ruta: SharedRoute) => void;
+}) {
+  // La miniatura SI viaja en el contrato (`thumbnailUrl`) y la pantalla no la usaba: cada
+  // ruta salia con el mismo icono generico. Si no hay imagen, o si falla, se cae al color
+  // del deporte — que es dato del catalogo, no una foto de archivo.
+  const [rota, setRota] = useState(false);
+  const hayFoto = Boolean(ruta.thumbnailUrl) && !rota;
+  const color = defaultSportColor(ruta.sport);
+
+  return (
+    <Card className="overflow-hidden border-none shadow-sm ring-1 ring-[color:var(--color-border-soft)]">
+      <div
+        className="relative h-28 w-full overflow-hidden"
+        style={
+          hayFoto
+            ? undefined
+            : { backgroundImage: `linear-gradient(135deg, ${color} 0%, ${color}00 130%)` }
+        }
+      >
+        {hayFoto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={ruta.thumbnailUrl ?? ''}
+            alt=""
+            className="size-full object-cover"
+            loading="lazy"
+            onError={() => setRota(true)}
+          />
+        ) : null}
+        <span className="absolute left-3 top-3">
+          <SportTile sport={ruta.sport} nombre={ruta.sport} size={28} />
+        </span>
+        {ruta.surface ? (
+          <span className="absolute right-3 top-3 inline-flex items-center rounded-[var(--radius-pill)] bg-[color:var(--color-surface)]/90 px-2.5 py-1 text-xs font-semibold text-[color:var(--color-text-strong)]">
+            {SUPERFICIE[ruta.surface] ?? ruta.surface}
+          </span>
+        ) : null}
+      </div>
+
+      <CardBody className="gap-2.5 px-4 py-4">
+        <Text as="h3" size="base" weight="bold" tone="strong" family="display" truncate>
+          {ruta.name}
+        </Text>
+
+        {/* Las dos metricas como CIFRAS, no como una linea gris: son lo que decide si una
+            ruta te sirve. Y en espanol el decimal es coma — «21.4 km» estaba en ingles. */}
+        <dl className="flex gap-6">
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+              Distancia
+            </dt>
+            <dd className="font-display text-lg font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+              {(ruta.distanceM / 1000).toFixed(1).replace('.', ',')}
+              <span className="ml-1 text-xs font-normal text-[color:var(--color-text-muted)]">
+                km
+              </span>
+            </dd>
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <dt className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
+              Desnivel
+            </dt>
+            <dd className="font-display text-lg font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+              {miles(ruta.elevationGainM)}
+              <span className="ml-1 text-xs font-normal text-[color:var(--color-text-muted)]">
+                m+
+              </span>
+            </dd>
+          </div>
+        </dl>
+
+        <Button
+          eventId="social.routes.save"
+          size="sm"
+          variant={ruta.savedByMe ? 'secondary' : 'primary'}
+          className="mt-1 w-full normal-case"
+          loading={ocupado}
+          onClick={() => onGuardar(ruta)}
+        >
+          {ruta.savedByMe ? 'Quitar de mis rutas' : 'Guardar ruta'}
+        </Button>
       </CardBody>
     </Card>
   );

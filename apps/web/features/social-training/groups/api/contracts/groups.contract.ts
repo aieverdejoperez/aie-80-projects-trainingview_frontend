@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { respaldoDeDesarrollo } from '../../../api/respaldo-de-desarrollo';
 // API contract — SOCIAL TRAINING · GRUPOS (R023).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -70,8 +71,7 @@ export async function getTrainingGroups(
     const response = await apiClient.get('social-training/groups', { searchParams }).json();
     return TrainingGroupsResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture
-    return fixture as any;
+    return respaldoDeDesarrollo(error, fixture as TrainingGroupsResponse, 'groups');
   }
 }
 

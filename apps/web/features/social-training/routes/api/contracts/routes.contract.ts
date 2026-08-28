@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { respaldoDeDesarrollo } from '../../../api/respaldo-de-desarrollo';
 // API contract — SOCIAL TRAINING · RUTAS (R025).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -74,8 +75,7 @@ export async function getSharedRoutes(
     const response = await apiClient.get('social-training/routes', { searchParams }).json();
     return SharedRoutesResponseSchema.parse(response);
   } catch (error) {
-    // Fallback to fixture
-    return fixture as any;
+    return respaldoDeDesarrollo(error, fixture as SharedRoutesResponse, 'routes');
   }
 }
 

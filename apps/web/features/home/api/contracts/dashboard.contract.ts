@@ -424,19 +424,52 @@ export const HomeWeekSchema = z
           num: z.number().int(),
           today: z.boolean(),
           done: z.boolean(),
-          /** Icono de deporte del día (Figma muestra el deporte sobre el número). */
-          sportIcon: z.string().optional(),
+          /**
+           * DISCIPLINAS entrenadas ese día, tal como las manda el backend: GUID de
+           * `SportDiscipline`, NO códigos de deporte ni nombres de icono.
+           *
+           * Antes aquí había `sportIcon: string` y el mapper escribía `'session'` fijo
+           * para los siete días, así que los siete salían con la misma mancuerna —
+           * incluidos los días sin sesión. El dato del deporte SÍ viaja en el DTO
+           * (`week.days[].sportDisciplineIds`) y lo que faltaba era pasarlo.
+           *
+           * El glifo se resuelve en la vista y no aquí porque hace falta el catálogo
+           * (disciplina → deporte → code → pictograma) y eso son hooks de react-query.
+           * Lista vacía = día sin sesión, y entonces no se pinta icono.
+           */
+          sportDisciplineIds: z.array(z.string()),
         })
         .strict(),
     ),
     nextLabel: z.string(),
     nextTitle: z.string(),
-    /** Barras de volumen por día, 0–100. */
-    volume: z.array(z.number().min(0).max(100)),
+    /**
+     * MINUTOS entrenados por día, crudos. No es un porcentaje.
+     *
+     * Se llamaba `volume` y venía topado a 0–100 como si lo fuera: el mapper metía
+     * `Math.min(100, durationMinutes)`, así que 90 y 100 minutos pintaban la misma
+     * barra y 180 también. La normalización a altura de barra es cosa de quien
+     * pinta (se divide por el pico de la semana), no del contrato.
+     *
+     * Sin techo superior: una semana puede pasar de 100 minutos en un día y el
+     * `.parse()` no puede tumbar el home por eso.
+     */
+    volumeMinutes: z.array(z.number().min(0)),
     sessions: z.string(),
     time: z.string(),
     load: z.string(),
-    planPct: z.number().int().min(0).max(100),
+    /**
+     * Cumplimiento del plan semanal en %, o `null` cuando NO HABÍA NADA PLANIFICADO.
+     *
+     * `null` no es 0: el backend lo manda a propósito para distinguir "no cumpliste
+     * nada" de "no había plan que cumplir" (`GetTrainingOverview.cs`). El mapper lo
+     * convertía en 0 con un `|| 0` y la tarjeta anunciaba «0% del plan» a quien no
+     * tenía plan. Con `null` no se pinta ni el anillo ni el porcentaje.
+     *
+     * Sigue siendo entero: el backend manda un decimal de 1 decimal (33.3) y el
+     * mapper redondea, igual que ya hacía con el `adherencePct` del periodo.
+     */
+    planPct: z.number().int().min(0).max(100).nullable(),
     /** Tendencia a la derecha de la fila de cumplimiento ("▲ TSS +12% vs sem. ant."). */
     trend: z.string().nullable().optional(),
   })

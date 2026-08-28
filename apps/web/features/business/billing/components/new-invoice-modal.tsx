@@ -148,9 +148,9 @@ export function NewInvoiceModal({
         <Dialog.Overlay className="fixed inset-0 z-40 bg-[color:var(--color-text-strong)]/55 backdrop-blur-sm" />
         <Dialog.Content
           data-component-id="CMP-R032-NewInvoiceModal"
-          className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[min(620px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[18px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] outline-none"
+          className="fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[min(620px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] outline-none"
         >
-          <header className="flex items-center justify-between gap-3 border-b border-[color:var(--color-border)] px-5 py-3.5">
+          <header className="flex items-center justify-between gap-3 border-b border-[color:var(--color-border-soft)] px-6 py-4">
             <Dialog.Title className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[color:var(--color-text-strong)]">
               {t.new_invoice}
             </Dialog.Title>
@@ -162,142 +162,156 @@ export function NewInvoiceModal({
             </Dialog.Close>
           </header>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
-            <Field label={t.form_client}>
-              <select
-                value={clientId}
-                onChange={(e) => setClientId(e.target.value)}
-                className={selectClass}
-              >
-                {clients.length === 0 && <option value="">{t.form_no_clients}</option>}
-                {clients.map((client) => (
-                  <option key={client.id} value={client.id}>
-                    {client.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label={t.form_service} hint={t.form_service_hint}>
-              <select
-                value={serviceId}
-                onChange={(e) => pickService(e.target.value)}
-                className={selectClass}
-              >
-                <option value="">{t.form_service_none}</option>
-                {services.map((service) => (
-                  <option key={service.id} value={service.id}>
-                    {service.name} · {euros(service.priceCents)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label={t.form_concept}>
-              <input
-                type="text"
-                value={concept}
-                onChange={(e) => setConcept(e.target.value)}
-                placeholder={t.form_concept_placeholder}
-                className={inputClass}
-              />
-            </Field>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Field label={t.form_quantity}>
-                <input
-                  type="number"
-                  min={1}
-                  value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label={t.form_unit_price}>
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={unitPrice}
-                  onChange={(e) => setUnitPrice(Math.max(0, Number(e.target.value)))}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label={t.form_vat}>
+          <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
+            {/* EMITIR UNA FACTURA SON CUATRO DECISIONES, no diez campos: a quien, que
+                le cobras, cada cuanto y cuando vence. Sin agrupar era una lista de
+                nueve cajas grises identicas y no se distinguia ninguna. */}
+            <Bloque titulo="A quién">
+              <Field label={t.form_client}>
                 <select
-                  value={vatRate}
-                  onChange={(e) => setVatRate(Number(e.target.value))}
+                  value={clientId}
+                  onChange={(e) => setClientId(e.target.value)}
                   className={selectClass}
                 >
-                  {VAT_RATES.map((rate) => (
-                    <option key={rate} value={rate}>
-                      {rate} %
+                  {clients.length === 0 && <option value="">{t.form_no_clients}</option>}
+                  {clients.map((client) => (
+                    <option key={client.id} value={client.id}>
+                      {client.name}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label={t.form_withholding}>
+            </Bloque>
+
+            <Bloque titulo="Qué le cobras">
+              <Field label={t.form_service} hint={t.form_service_hint}>
                 <select
-                  value={withholdingRate}
-                  onChange={(e) => setWithholdingRate(Number(e.target.value))}
+                  value={serviceId}
+                  onChange={(e) => pickService(e.target.value)}
                   className={selectClass}
                 >
-                  {WITHHOLDING_RATES.map((rate) => (
-                    <option key={rate} value={rate}>
-                      {rate} %
+                  <option value="">{t.form_service_none}</option>
+                  {services.map((service) => (
+                    <option key={service.id} value={service.id}>
+                      {service.name} · {euros(service.priceCents)}
                     </option>
                   ))}
                 </select>
               </Field>
-            </div>
 
-            <Field label={t.form_recurrence} hint={t.form_recurrence_hint}>
-              <div className="flex flex-wrap gap-1.5">
-                {RECURRENCES.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={recurrence === value}
-                    data-event-id="business.invoices.create"
-                    onClick={() => setRecurrence(value)}
-                    className={cn(
-                      'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
-                      recurrence === value
-                        ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
-                        : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
-                    )}
+              <Field label={t.form_concept}>
+                <input
+                  type="text"
+                  value={concept}
+                  onChange={(e) => setConcept(e.target.value)}
+                  placeholder={t.form_concept_placeholder}
+                  className={inputClass}
+                />
+              </Field>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <Field label={t.form_quantity}>
+                  <input
+                    type="number"
+                    min={1}
+                    value={quantity}
+                    onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label={t.form_unit_price}>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={unitPrice}
+                    onChange={(e) => setUnitPrice(Math.max(0, Number(e.target.value)))}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label={t.form_vat}>
+                  <select
+                    value={vatRate}
+                    onChange={(e) => setVatRate(Number(e.target.value))}
+                    className={selectClass}
                   >
-                    {recurrenceLabel(value, t)}
-                  </button>
-                ))}
+                    {VAT_RATES.map((rate) => (
+                      <option key={rate} value={rate}>
+                        {rate} %
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={t.form_withholding}>
+                  <select
+                    value={withholdingRate}
+                    onChange={(e) => setWithholdingRate(Number(e.target.value))}
+                    className={selectClass}
+                  >
+                    {WITHHOLDING_RATES.map((rate) => (
+                      <option key={rate} value={rate}>
+                        {rate} %
+                      </option>
+                    ))}
+                  </select>
+                </Field>
               </div>
-            </Field>
+            </Bloque>
 
-            <Field label={t.form_due}>
-              <select
-                value={dueInDays}
-                onChange={(e) => setDueInDays(Number(e.target.value))}
-                className={selectClass}
-              >
-                {[0, 7, 14, 30, 60].map((days) => (
-                  <option key={days} value={days}>
-                    {days === 0 ? t.form_due_now : `${days} ${t.form_due_days}`}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <Bloque titulo="Cuándo se cobra">
+              <Field label={t.form_recurrence} hint={t.form_recurrence_hint}>
+                <div className="flex flex-wrap gap-1.5">
+                  {RECURRENCES.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={recurrence === value}
+                      data-event-id="business.invoices.create"
+                      onClick={() => setRecurrence(value)}
+                      className={cn(
+                        'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                        recurrence === value
+                          ? 'border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-text-strong)]'
+                          : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
+                      )}
+                    >
+                      {recurrenceLabel(value, t)}
+                    </button>
+                  ))}
+                </div>
+              </Field>
 
-            <Field label={t.form_notes}>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={2}
-                className={cn(inputClass, 'resize-none')}
-              />
-            </Field>
+              <Field label={t.form_due}>
+                <select
+                  value={dueInDays}
+                  onChange={(e) => setDueInDays(Number(e.target.value))}
+                  className={selectClass}
+                >
+                  {[0, 7, 14, 30, 60].map((days) => (
+                    <option key={days} value={days}>
+                      {days === 0 ? t.form_due_now : `${days} ${t.form_due_days}`}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </Bloque>
 
-            {/* El desglose, mientras se escribe: sin él la factura se emite a ciegas. */}
-            <dl className="flex flex-col gap-1.5 rounded-[12px] bg-[color:var(--color-surface-inset)] px-4 py-3 text-xs">
+            <Bloque titulo="Para el cliente">
+              <Field label={t.form_notes}>
+                <textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={2}
+                  className={cn(inputClass, 'resize-none')}
+                />
+              </Field>
+            </Bloque>
+
+            {/* EL DESGLOSE MANDA. Iba en `text-xs` dentro de una caja gris al final,
+                como una nota al pie, y es lo unico que se mira antes de pulsar: con un
+                15 % de retencion hay cuarenta euros entre lo que cobras y lo que te
+                entra. Ahora ocupa lo que pesa. */}
+            <dl className="flex flex-col gap-2 rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-inset)] px-4 py-3.5 text-sm">
               <Row label={t.totals_subtotal} value={euros(totals.subtotalCents)} />
               <Row label={`${t.totals_vat} (${vatRate} %)`} value={euros(totals.vatCents)} />
               {withholdingRate > 0 && (
@@ -310,7 +324,7 @@ export function NewInvoiceModal({
                 <dt className="text-sm font-extrabold text-[color:var(--color-text-strong)]">
                   {t.totals_total}
                 </dt>
-                <dd className="font-[family-name:var(--font-display)] text-[21px] font-extrabold leading-none text-[color:var(--color-text-strong)]">
+                <dd className="font-[family-name:var(--font-display)] text-[26px] font-extrabold leading-none tracking-tight text-[color:var(--color-text-strong)]">
                   {euros(totals.totalCents)}
                 </dd>
               </div>
@@ -319,14 +333,14 @@ export function NewInvoiceModal({
             {submitError && (
               <p
                 role="alert"
-                className="rounded-[10px] bg-[color:var(--color-danger-soft)] px-3 py-2 text-xs font-semibold text-[color:var(--color-danger)]"
+                className="rounded-[var(--radius-md)] bg-[color:var(--color-danger-soft)] px-3.5 py-2.5 text-xs font-semibold text-[color:var(--color-danger-strong)]"
               >
                 {t.form_error}
               </p>
             )}
           </div>
 
-          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-[color:var(--color-border)] px-5 py-3.5">
+          <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-inset)]/50 px-6 py-4">
             <span className="mr-auto text-2xs text-[color:var(--color-text-muted)]">
               {t.form_issue_hint}
             </span>
@@ -355,9 +369,36 @@ export function NewInvoiceModal({
   );
 }
 
+// El campo, con el foco en LIMA y no en gris. El foco es lo unico que le dice a quien
+// navega con teclado donde esta, y un gris sobre otro gris no lo dice.
 const inputClass =
-  'w-full rounded-[10px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2 text-sm text-[color:var(--color-text-strong)] outline-none focus-visible:border-[color:var(--color-label)]';
+  'w-full rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2.5 text-sm text-[color:var(--color-text-strong)] outline-none transition-[border-color] focus-visible:border-[color:var(--color-primary)]';
 const selectClass = inputClass;
+
+/**
+ * Un grupo de campos con su titulo.
+ *
+ * No es decoracion: los nueve campos responden a CUATRO preguntas, y apilados sin separar
+ * no se distinguia cual era cual. El hilo lima a la izquierda es el mismo recurso que usan
+ * los encabezados de seccion del resto de la aplicacion, para que esto no parezca otra
+ * cosa.
+ */
+function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-center gap-2.5">
+        <span
+          className="h-3.5 w-[3px] shrink-0 rounded-full bg-[color:var(--color-primary)]"
+          aria-hidden="true"
+        />
+        <h3 className="text-xs font-semibold uppercase tracking-[0.1em] text-[color:var(--color-text-strong)]">
+          {titulo}
+        </h3>
+      </div>
+      {children}
+    </section>
+  );
+}
 
 function Field({
   label,
@@ -370,9 +411,10 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="font-mono text-2xs font-semibold uppercase tracking-[0.08em] text-[color:var(--color-label)]">
-        {label}
-      </span>
+      {/* El rotulo, LEGIBLE. Iba en mono, versalitas de 10 px y gris claro: nueve
+          campos con ese rotulo se leen como una lista de codigos, no como las
+          preguntas que son. */}
+      <span className="text-xs font-semibold text-[color:var(--color-text-strong)]">{label}</span>
       {children}
       {hint && <span className="text-2xs text-[color:var(--color-text-muted)]">{hint}</span>}
     </label>
