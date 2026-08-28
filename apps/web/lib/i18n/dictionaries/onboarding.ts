@@ -177,7 +177,7 @@ export interface OnboardingDictionary {
 			cool_value: string;
 			cool_desc: string;
 			metrics: Record<
-				"duration" | "tss" | "atl" | "zone" | "sport" | "assignments",
+				"duration" | "load" | "acuteLoad" | "zone" | "sport" | "assignments",
 				string
 			>;
 			action_duplicate: string;
@@ -438,7 +438,10 @@ const es: OnboardingDictionary = {
 				title: "Cobra con Stripe Connect",
 				body: "Payouts automáticos · comisión 5%",
 			},
-			{ title: "Analítica Train-Link", body: "CTL/TSB de todos tus clientes" },
+			{
+				title: "Analítica Train-Link",
+				body: "Carga Crónica/Readiness de todos tus clientes",
+			},
 		],
 		cta_start: "Empezar configuración",
 		skip_explore: "Saltar y explorar primero",
@@ -619,8 +622,8 @@ const es: OnboardingDictionary = {
 			cool_desc: "Vuelta a la calma",
 			metrics: {
 				duration: "Duración total",
-				tss: "TSS estimado",
-				atl: "ATL impacto",
+				load: "Carga estimado",
+				acuteLoad: "Fatiga Aguda impacto",
 				zone: "Zona principal",
 				sport: "Deporte",
 				assignments: "Asignaciones",
@@ -994,7 +997,7 @@ const en: OnboardingDictionary = {
 			},
 			{
 				title: "Train-Link analytics",
-				body: "CTL/TSB across all your clients",
+				body: "Carga Crónica/Readiness across all your clients",
 			},
 		],
 		cta_start: "Start setup",
@@ -1171,8 +1174,8 @@ const en: OnboardingDictionary = {
 			cool_desc: "Cool down",
 			metrics: {
 				duration: "Total duration",
-				tss: "Estimated TSS",
-				atl: "ATL impact",
+				load: "Estimated Carga",
+				acuteLoad: "Fatiga Aguda impact",
 				zone: "Main zone",
 				sport: "Sport",
 				assignments: "Assignments",
@@ -1538,7 +1541,7 @@ const ca: OnboardingDictionary = {
 			},
 			{
 				title: "Analítica Train-Link",
-				body: "CTL/TSB de tots els teus clients",
+				body: "Carga Crónica/Readiness de tots els teus clients",
 			},
 		],
 		cta_start: "Començar la configuració",
@@ -1722,8 +1725,8 @@ const ca: OnboardingDictionary = {
 			cool_desc: "Tornada a la calma",
 			metrics: {
 				duration: "Durada total",
-				tss: "TSS estimat",
-				atl: "ATL impacte",
+				load: "Carga estimat",
+				acuteLoad: "Fatiga Aguda impacte",
 				zone: "Zona principal",
 				sport: "Esport",
 				assignments: "Assignacions",
@@ -2092,7 +2095,10 @@ const fr: OnboardingDictionary = {
 				title: "Encaissez avec Stripe Connect",
 				body: "Virements automatiques · commission 5%",
 			},
-			{ title: "Analytique Train-Link", body: "CTL/TSB de tous vos clients" },
+			{
+				title: "Analytique Train-Link",
+				body: "Carga Crónica/Readiness de tous vos clients",
+			},
 		],
 		cta_start: "Commencer la configuration",
 		skip_explore: "Passer et explorer d’abord",
@@ -2277,8 +2283,8 @@ const fr: OnboardingDictionary = {
 			cool_desc: "Retour au calme",
 			metrics: {
 				duration: "Durée totale",
-				tss: "TSS estimé",
-				atl: "ATL impact",
+				load: "Carga estimé",
+				acuteLoad: "Fatiga Aguda impact",
 				zone: "Zone principale",
 				sport: "Sport",
 				assignments: "Assignations",
@@ -2658,7 +2664,10 @@ const de: OnboardingDictionary = {
 				title: "Kassiere mit Stripe Connect",
 				body: "Automatische Auszahlungen · 5% Gebühr",
 			},
-			{ title: "Train-Link-Analytik", body: "CTL/TSB all deiner Kunden" },
+			{
+				title: "Train-Link-Analytik",
+				body: "Carga Crónica/Readiness all deiner Kunden",
+			},
 		],
 		cta_start: "Einrichtung starten",
 		skip_explore: "Überspringen und zuerst erkunden",
@@ -2843,8 +2852,8 @@ const de: OnboardingDictionary = {
 			cool_desc: "Auslaufen",
 			metrics: {
 				duration: "Gesamtdauer",
-				tss: "Geschätzter TSS",
-				atl: "ATL Impact",
+				load: "Geschätzter Carga",
+				acuteLoad: "Fatiga Aguda Impact",
 				zone: "Hauptzone",
 				sport: "Sportart",
 				assignments: "Zuweisungen",
@@ -3222,7 +3231,10 @@ const it: OnboardingDictionary = {
 				title: "Incassa con Stripe Connect",
 				body: "Pagamenti automatici · commissione 5%",
 			},
-			{ title: "Analisi Train-Link", body: "CTL/TSB di tutti i tuoi clienti" },
+			{
+				title: "Analisi Train-Link",
+				body: "Carga Crónica/Readiness di tutti i tuoi clienti",
+			},
 		],
 		cta_start: "Inizia la configurazione",
 		skip_explore: "Salta ed esplora prima",
@@ -3407,8 +3419,8 @@ const it: OnboardingDictionary = {
 			cool_desc: "Defaticamento",
 			metrics: {
 				duration: "Durata totale",
-				tss: "TSS stimato",
-				atl: "ATL impatto",
+				load: "Carga stimato",
+				acuteLoad: "Fatiga Aguda impatto",
 				zone: "Zona principale",
 				sport: "Sport",
 				assignments: "Assegnazioni",
@@ -3782,7 +3794,7 @@ const pt: OnboardingDictionary = {
 			},
 			{
 				title: "Analítica Train-Link",
-				body: "CTL/TSB de todos os teus clientes",
+				body: "Carga Crónica/Readiness de todos os teus clientes",
 			},
 		],
 		cta_start: "Começar a configuração",
@@ -3965,8 +3977,8 @@ const pt: OnboardingDictionary = {
 			cool_desc: "Retorno à calma",
 			metrics: {
 				duration: "Duração total",
-				tss: "TSS estimado",
-				atl: "ATL impacto",
+				load: "Carga estimado",
+				acuteLoad: "Fatiga Aguda impacto",
 				zone: "Zona principal",
 				sport: "Desporto",
 				assignments: "Atribuições",

@@ -37,6 +37,16 @@ const v6ExerciseNodeSchema: z.ZodType<any> = z.lazy(() =>
 			])
 			.optional(),
 		text: z.string().optional().describe("Texto informativo de la línea"),
+		notation: z.string().optional().describe("Línea original en notación v3.2"),
+		composition: z
+			.array(
+				z.object({
+					volumeRaw: z.string(),
+					exercise: z.string(),
+				}),
+			)
+			.optional()
+			.describe("Tramos en ejercicios compuestos (ej. 50m Crol / 50m Esp)"),
 		children: z.array(v6ExerciseNodeSchema).optional(),
 	}),
 );

@@ -1,12 +1,6 @@
-// API contract — ASISTENTE DE SESIONES (generación de una sesión a partir de un prompt).
+// API contract - ASISTENTE DE SESIONES (generación de una sesión a partir de un prompt).
 //
-// ⚠️ FRONTEND-FIRST · GAP BACKEND ⚠️
-// El AppApi no expone hoy ningún endpoint de generación asistida de sesiones. Este
-// contrato es la SPEC EJECUTABLE que el FE espera y que backend implementará después,
-// igual que `sessions.contract.ts` (TV-699). El handler MSW
-// (`mocks/sessions.handlers.ts`) ES la spec mientras tanto.
-//
-// Ruta prevista (el prefijo /api/v1 lo añade apiClient):
+// Ruta:
 //   POST training-sessions/assistant/generate
 //
 // La respuesta devuelve el id de la sesión generada para que la UI pueda navegar a su
@@ -30,6 +24,20 @@ export const GenerateSessionRequestSchema = z.object({
 			c: z.number(),
 			m: z.number(),
 		})
+		.optional(),
+	/**
+	 * Zonas topológicas del atleta para que la IA entienda el perfil fisiológico
+	 * y sea capaz de inferir ritmos (paces) a partir de intenciones de zonas, o viceversa.
+	 */
+	topologicalBands: z
+		.array(
+			z.object({
+				label: z.string(),
+				unit: z.enum(["w", "bpm", "pace", "speed"]),
+				value_min: z.number().nullable(),
+				value_max: z.number().nullable(),
+			}),
+		)
 		.optional(),
 });
 

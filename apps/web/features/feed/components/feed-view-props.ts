@@ -10,18 +10,18 @@
 // contenedor que le devuelva la publicación ya montada. Es la misma razón por la que el
 // view recibe `onRetry` en vez de quedarse con el objeto de la consulta.
 
-import type { ReactNode } from 'react';
-import type { FeedItem } from '../api/contracts/feed.contract';
+import type { ReactNode } from "react";
+import type { FeedItem } from "../api/contracts/feed.contract";
 
 export interface FeedViewProps {
-  /** Publicaciones del muro. */
-  items: FeedItem[];
-  loading: boolean;
-  error: boolean;
-  /** id de la publicación con una reacción en vuelo (o null). */
-  pendingLikeId: string | null;
-  /** Reintenta la carga del muro tras una avería. */
-  onRetry: () => void;
-  /** Devuelve la publicación ya montada, con su panel de comentarios si toca. */
-  renderItem: (item: FeedItem, reaccionEnVuelo: boolean) => ReactNode;
+	/** Publicaciones del muro. */
+	items: FeedItem[];
+	loading: boolean;
+	error: boolean;
+	/** id de la publicación con una reacción en vuelo (o null). */
+	pendingLikeId: string | null;
+	/** Reintenta la carga del muro tras una avería. */
+	onRetry: () => void;
+	/** Devuelve la publicación ya montada, con su panel de comentarios si toca. */
+	renderItem: (item: FeedItem, reaccionEnVuelo: boolean) => ReactNode;
 }

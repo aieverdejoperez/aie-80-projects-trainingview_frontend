@@ -1,9 +1,9 @@
-import { NetworkContainer } from '@/features/train-link';
+import { NetworkContainer } from "@/features/train-link";
 
 export const metadata = {
-  title: 'Network · TrainingView',
+	title: "Network · TrainingView",
 };
 
 export default function Page() {
-  return <NetworkContainer />;
+	return <NetworkContainer />;
 }

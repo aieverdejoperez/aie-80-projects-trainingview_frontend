@@ -216,7 +216,7 @@ export const HEALTH_PLAN: PricingPlan = {
 	ctaHref: `${ROUTES.auth.signUp()}?plan=health-pro&intent=health_professional`,
 	features: [
 		"Pacientes-deportistas ilimitados",
-		"Acceso a datos atléticos compartidos",
+		"Acceso a datos acuteLoadéticos compartidos",
 		"Notas clínicas cifradas AES-256",
 		"Cumplimiento RGPD Art. 9",
 		"KYC + verificación titulación",

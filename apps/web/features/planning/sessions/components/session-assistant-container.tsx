@@ -42,11 +42,15 @@ function matchesQuery(sport: AssistantSportOption, needle: string): boolean {
 	);
 }
 
+import { usePerformanceZonesProfileQuery } from "@/features/performance/api/queries/use-performance-zones-profile";
+import { useSubject } from "@/lib/coaching/use-subject";
+
 export function SessionAssistantContainer({
 	seasonSlug,
 }: SessionAssistantContainerProps) {
 	const router = useLocalizedRouter();
 	const sportsQuery = useSportsQuery();
+	const subject = useSubject();
 
 	const [query, setQuery] = useState("");
 	const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
@@ -85,6 +89,12 @@ export function SessionAssistantContainer({
 		[options, selectedSportId],
 	);
 
+	const { data: zonesProfile } = usePerformanceZonesProfileQuery(
+		subject.id,
+		selectedSportId ?? "",
+	);
+	const topologicalBands = zonesProfile?.topological_bands ?? [];
+
 	const goToEditor = useCallback(
 		(sportCode?: string) => {
 			const editor = withSeasonSlug(
@@ -103,6 +113,7 @@ export function SessionAssistantContainer({
 			<SessionAssistantPrompt
 				seasonSlug={seasonSlug}
 				sport={selectedSport}
+				topologicalBands={topologicalBands}
 				onBack={() => setStep("sport")}
 				// Hasta que el backend devuelva el id de la sesión generada no se puede abrir
 				// el editor por id: se vuelve al listado de la temporada, que es donde acaba

@@ -117,7 +117,7 @@ export const AthleteSummarySchema = z
 		/** `code` del catálogo deportivo (shared/sports-catalog). Nunca un enum cerrado. */
 		sport: z.string().min(1),
 		status: AthleteStatusSchema,
-		/** Carga (TSS) de los últimos 7 días. */
+		/** Carga (Carga) de los últimos 7 días. */
 		weeklyLoad: z.number().int().nonnegative(),
 		/** Carga que el plan preveía para esos 7 días: da escala a `weeklyLoad`. */
 		plannedLoad: z.number().int().positive(),
@@ -262,7 +262,7 @@ export const GroupMemberSchema = z
 		/** Volumen de la semana en la unidad del grupo (km, m o minutos). */
 		weeklyVolume: z.number().nonnegative(),
 		/**
-		 * Carga real y planificada (TSS) de los últimos 7 días. Mismo par que el roster:
+		 * Carga real y planificada (Carga) de los últimos 7 días. Mismo par que el roster:
 		 * es lo que permite que la ficha desplegada de un miembro se lea igual que la de un
 		 * atleta, con la misma barra y los mismos umbrales.
 		 */

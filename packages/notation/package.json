@@ -1,0 +1,12 @@
+{
+	"name": "@tv/notation",
+	"version": "0.1.0",
+	"private": true,
+	"description": "TrainingView Training Session Notation v3.2 Engine",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"test": "vitest run"
+	}
+}

@@ -1,7 +1,7 @@
 "use client";
 
 // R011 Calendar — pila de tarjetas resumen semanal (lateral derecho del multi-week).
-// Cada card replica el patrón Figma: Duration / Distance / TSS / Sessions + barras de
+// Cada card replica el patrón Figma: Duration / Distance / Carga / Sessions + barras de
 // distribución por día + Feedback SIKU. Soporta modo colapsado a strip vertical.
 
 import { getWeekSummary } from "@/lib/data/calendar-mocks";
@@ -139,10 +139,10 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
 						unit: "km",
 					},
 					{
-						key: "tss",
+						key: "load",
 						label: "Carga",
 						value: String(summary.totals.load.cardiovascular),
-						unit: "TSS",
+						unit: "Carga",
 					},
 					{
 						key: "sessions",
@@ -172,7 +172,7 @@ function WeekSummaryCard({ weekStart }: { weekStart: Date }) {
 											"linear-gradient(180deg, var(--color-primary), var(--color-primary-light))",
 										opacity: d.load.cardiovascular === 0 ? 0.18 : 0.92,
 									}}
-									title={`${d.load.cardiovascular} TSS`}
+									title={`${d.load.cardiovascular} Carga`}
 								/>
 								<span className="font-mono text-3xs uppercase text-[color:var(--color-text-faint)]">
 									{d.day}

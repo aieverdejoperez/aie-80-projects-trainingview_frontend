@@ -201,7 +201,7 @@ export interface ProgrammingDaySessionVM {
 	/** ColorHex del catálogo deportivo (opcional) */
 	sportColor?: string | null;
 	title: string;
-	/** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 TSS". */
+	/** Subtítulo compuesto, p.ej. "Fuerza · 45 min · 12 ej · 68 Carga". */
 	metaLabel: string;
 	/** Hora de inicio "HH:mm". */
 	timeLabel: string;
@@ -215,7 +215,7 @@ export interface ProgrammingDaySessionVM {
 export interface ProgrammingDayKpiVM {
 	/** Valor formateado (p.ej. "2h 45m", "185", "Alta", "14.9 km"). */
 	value: string;
-	/** Etiqueta en mayúsculas (p.ej. "VOLUMEN", "TSS", "CARGA"). */
+	/** Etiqueta en mayúsculas (p.ej. "VOLUMEN", "Carga", "CARGA"). */
 	label: string;
 }
 

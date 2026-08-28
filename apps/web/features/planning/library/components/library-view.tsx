@@ -427,9 +427,9 @@ function ActivityRow({
 						<span className="text-lg font-extrabold leading-none text-[color:var(--color-text-strong)]">
 							{activity.durationLabel}
 						</span>
-						{activity.tssLabel && (
+						{activity.loadLabel && (
 							<span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
-								{activity.tssLabel}
+								{activity.loadLabel}
 							</span>
 						)}
 					</div>
@@ -568,9 +568,9 @@ function SessionCard({
 						<span className="text-lg font-extrabold leading-none text-[color:var(--color-text-strong)]">
 							{session.durationLabel}
 						</span>
-						{session.tssLabel && (
+						{session.loadLabel && (
 							<span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
-								{session.tssLabel}
+								{session.loadLabel}
 							</span>
 						)}
 					</div>
@@ -590,9 +590,9 @@ function SessionCard({
 					<span className="text-xl font-extrabold leading-none text-[color:var(--color-text-strong)]">
 						{session.durationLabel}
 					</span>
-					{session.tssLabel && (
+					{session.loadLabel && (
 						<span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
-							{session.tssLabel}
+							{session.loadLabel}
 						</span>
 					)}
 				</div>
@@ -695,9 +695,9 @@ function SessionCard({
 						<span className="text-sm font-bold text-[color:var(--color-text-strong)]">
 							{session.durationLabel}
 						</span>
-						{session.tssLabel && (
+						{session.loadLabel && (
 							<span className="rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-2xs font-bold text-[color:var(--color-text-strong)]">
-								{session.tssLabel}
+								{session.loadLabel}
 							</span>
 						)}
 					</span>
@@ -759,9 +759,9 @@ function SessionCard({
 									<span className="text-sm font-bold text-[color:var(--color-text-strong)]">
 										{split.minutesLabel}
 									</span>
-									{split.tssLabel && (
+									{split.loadLabel && (
 										<span className="rounded-full bg-[color:var(--color-accent-soft)] px-1.5 py-0.5 text-3xs font-bold text-[color:var(--color-text-strong)]">
-											{split.tssLabel}
+											{split.loadLabel}
 										</span>
 									)}
 								</div>

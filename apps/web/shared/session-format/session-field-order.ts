@@ -19,7 +19,7 @@
 //    ritmo. Un campo ausente NO desplaza a los demás: simplemente no se pinta.
 //
 // 2. LO QUE NO ESTÁ EN LA FUENTE NO ES UN CAMPO DE PLANIFICACIÓN. En las 20 sesiones no
-//    aparece ni una sola vez FC, ni %TSS, ni RPE, ni potencia. Son datos de EJECUCIÓN
+//    aparece ni una sola vez FC, ni %Carga, ni RPE, ni potencia. Son datos de EJECUCIÓN
 //    (los reporta el atleta o los calcula el sistema), y por eso no entran en el orden
 //    de la prescripción. Meterlos en la tira obliga a rellenar con guiones, que es
 //    exactamente lo que hoy pasa: "Distancia — · Ritmo — · FC —".

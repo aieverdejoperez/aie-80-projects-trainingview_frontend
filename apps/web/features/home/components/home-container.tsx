@@ -56,7 +56,7 @@ export function HomeContainer() {
 		sendSikuDailyFeedback({ turn_id: turnId, kind: "accepted" });
 	}, [turnId]);
 
-	// [SIKU §9] El cliente empuja la carga que el dashboard ya calcula (CTL/ATL/TSB) a
+	// [SIKU §9] El cliente empuja la carga que el dashboard ya calcula (Carga Crónica/Fatiga Aguda/Readiness) a
 	// POST /api/siku/ingest/load — así S2/S1 razonan con carga REAL, no solo perfil+plan.
 	// Fire-and-forget (no bloquea render). Una sola vez por trainingLoad resuelto: el ref
 	// guarda la referencia ya empujada para no re-emitir en cada render. Si no hay carga

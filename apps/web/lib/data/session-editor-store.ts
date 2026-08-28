@@ -4,6 +4,8 @@
 // Estado en cliente: draft + chat + UI flags. La integración real con backend
 // se hace via lib/api/contracts/r012-siku.contract.ts (opcional, post-MSW).
 
+import type { TopologicalZone } from "@/features/performance/api/contracts/physiological-profile.contract";
+import { parseSession, renderSession, validateSession } from "@tv/notation";
 import { create } from "zustand";
 import { emptyDraft } from "./session-editor-mocks";
 import type {
@@ -15,6 +17,10 @@ import type {
 	SessionDraft,
 	V6ExerciseNode,
 } from "./session-editor-types";
+import {
+	bridgeNotationToV6,
+	bridgeV6ToNotation,
+} from "./session-notation-bridge";
 import {
 	type VolumeFamily,
 	computeTotalAmount,
@@ -30,6 +36,9 @@ interface SessionEditorState {
 	/** UI flags for panels */
 	isChatOpen: boolean;
 	isLibraryOpen: boolean;
+	/** Zonas calculadas del atleta, para auto-asignación de intensidad */
+	topologicalBands: TopologicalZone[];
+	setTopologicalBands: (bands: TopologicalZone[]) => void;
 	toggleChat: () => void;
 	toggleLibrary: () => void;
 	/** Cambia el tab activo, sin perder el resto del estado. */
@@ -45,6 +54,8 @@ interface SessionEditorState {
 	setIntensityProfile: (id: string) => void;
 	setMaterialProfile: (id: string) => void;
 	setRawText: (text: string) => void;
+	applyNotationText: () => void;
+	syncTextFromBlocks: () => void;
 	/** Bloques. */
 	toggleBlockExpanded: (id: string) => void;
 	toggleBlockSelected: (id: string) => void;
@@ -158,6 +169,9 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
 	selectedNodeId: null,
 	isChatOpen: true,
 	isLibraryOpen: false,
+	topologicalBands: [],
+
+	setTopologicalBands: (bands) => set({ topologicalBands: bands }),
 
 	toggleChat: () =>
 		set((s) => ({
@@ -171,6 +185,38 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
 		})),
 
 	setActiveTab: (t) => set({ activeTab: t }),
+	applyNotationText: () =>
+		set((s) => {
+			if (s.draft.rawText && s.draft.rawText.trim() !== "") {
+				try {
+					const parsed = parseSession(s.draft.rawText);
+					const blocks = bridgeNotationToV6(parsed);
+					const issues = validateSession(parsed);
+					return {
+						draft: {
+							...s.draft,
+							blocks,
+							validationIssues: issues,
+							dirty: true,
+						},
+					};
+				} catch (e) {
+					console.error("Error parsing notation:", e);
+				}
+			}
+			return { draft: { ...s.draft, validationIssues: [] } };
+		}),
+	syncTextFromBlocks: () =>
+		set((s) => {
+			try {
+				const ast = bridgeV6ToNotation(s.draft.blocks);
+				const text = renderSession(ast);
+				return { draft: { ...s.draft, rawText: text, dirty: true } };
+			} catch (e) {
+				console.error("Error generating text:", e);
+				return {};
+			}
+		}),
 
 	setAthlete: (athleteId) => set((s) => withDirty(s, { athleteId })),
 	setSeason: (seasonId) => set((s) => withDirty(s, { seasonId })),
@@ -548,8 +594,8 @@ export const useSessionEditorStore = create<SessionEditorState>((set) => ({
 }));
 
 // Selectores derivados (memoizables fuera del store).
-// Pesos canónicos TV (alineados con BLM/Coggan TSS por zona).
-const TSS_PER_MIN_BY_ZONE: Record<string, number> = {
+// Pesos canónicos TV (alineados con BLM/Coggan Carga por zona).
+const LOAD_PER_MIN_BY_ZONE: Record<string, number> = {
 	Z1: 0.5,
 	Z2: 0.85,
 	Z3: 1.2,
@@ -568,7 +614,7 @@ export function selectTotals(draft: SessionDraft): {
 	distanceM: number;
 	durationMin: number;
 	blocksCount: number;
-	tss: number;
+	load: number;
 	/**
 	 * Total de `volume` en la unidad base del deporte de la sesión (metros para
 	 * natación/running/ciclismo, minutos para movilidad, repeticiones para fuerza).
@@ -583,7 +629,7 @@ export function selectTotals(draft: SessionDraft): {
 	let distanceM = 0;
 	let volumeAmount = 0;
 	let durationMin = 0;
-	let tss = 0;
+	let load = 0;
 	for (const b of draft.blocks) {
 		// La distancia se DERIVA del árbol V6 cuando existe. `distance_m` es un campo
 		// guardado que envejece en cuanto se edita la estructura, y era la razón de que
@@ -599,13 +645,13 @@ export function selectTotals(draft: SessionDraft): {
 				: 0;
 		const dur = b.duration_min ?? 0;
 		durationMin += dur;
-		if (b.intensity) tss += dur * (TSS_PER_MIN_BY_ZONE[b.intensity] ?? 1);
+		if (b.intensity) load += dur * (LOAD_PER_MIN_BY_ZONE[b.intensity] ?? 1);
 	}
 	return {
 		distanceM,
 		durationMin,
 		blocksCount: draft.blocks.length,
-		tss: Math.round(tss),
+		load: Math.round(load),
 		volumeAmount,
 		volumeFamily: family,
 		volumeLabel: VOLUME_LABEL_BY_FAMILY[family],

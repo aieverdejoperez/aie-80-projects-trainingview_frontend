@@ -336,7 +336,7 @@ const es: AthletesDict = {
 		col_signal: "Qué le pasa",
 		card_load: "Carga 7 días",
 		card_load_plan: "plan",
-		card_load_unit: "TSS",
+		card_load_unit: "Carga",
 		card_sessions: "sesiones",
 		card_compliance: "Cumplimiento",
 		card_next: "Próxima",

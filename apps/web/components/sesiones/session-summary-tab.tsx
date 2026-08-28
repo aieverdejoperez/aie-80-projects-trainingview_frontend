@@ -39,7 +39,7 @@ export function SessionSummaryTab() {
 		{ key: "speed", label: "Vel. media", value: "25,5", unit: "km/h" },
 		{ key: "power", label: "Potencia", value: "167", unit: "W" },
 		{ key: "hr", label: "FC media", value: "148", unit: "ppm" },
-		{ key: "tss", label: "TSS", value: totals.tss.toString() },
+		{ key: "load", label: "Carga", value: totals.load.toString() },
 	];
 
 	return (

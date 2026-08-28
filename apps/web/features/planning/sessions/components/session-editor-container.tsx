@@ -11,6 +11,7 @@
 // vuelca el recurso en el store con `hydrate`. Sin id el store se queda con su
 // draft local y el guardado no se ofrece: no hay nada que persistir todavía.
 
+import { usePerformanceZonesProfileQuery } from "@/features/performance/api/queries/use-performance-zones-profile";
 import { useSubject } from "@/lib/coaching/use-subject";
 import { toSessionDraft } from "@/lib/data/session-editor-mappers";
 import { useSessionEditorStore } from "@/lib/data/session-editor-store";
@@ -54,6 +55,22 @@ function SessionEditorBoard({
 	const sessionApi = useSessionQuery(id);
 	const session = sessionApi.data;
 
+	// Opcional: Cargar zonas del atleta si sabemos quién es y qué deporte es
+	const athleteId = session?.athleteId ?? subject.id; // Fallback al subject
+	const sportId = session?.sportId;
+	const { data: zonesProfile } = usePerformanceZonesProfileQuery(
+		athleteId ?? "",
+		sportId ?? "",
+	);
+	const topologicalBands = zonesProfile?.topological_bands ?? [];
+
+	const setTopologicalBands = useSessionEditorStore(
+		(s) => s.setTopologicalBands,
+	);
+	useEffect(() => {
+		setTopologicalBands(topologicalBands);
+	}, [topologicalBands, setTopologicalBands]);
+
 	// Hidratación: SOLO al abrir una sesión distinta. Volcar el detalle en cada
 	// refetch (react-query refresca al recuperar el foco) borraría los cambios en
 	// curso del editor sin avisar. Las escrituras posteriores las vuelca el propio
@@ -83,6 +100,7 @@ function SessionEditorBoard({
 				sessionApi.isError ? sessionErrorMessage(sessionApi.error) : undefined
 			}
 			sessionPlan={sessionPlan}
+			topologicalBands={topologicalBands}
 		/>
 	);
 }

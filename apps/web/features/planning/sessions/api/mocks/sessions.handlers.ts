@@ -391,24 +391,4 @@ export const sessionsHandlers = [
 	}),
 
 	// Generación asistida (SIKU) — spec ejecutable mientras backend no la implemente.
-	// Devuelve el id de la primera sesión del store: suficiente para que la UI cierre
-	// el flujo y navegue. Cuando exista el endpoint real, este handler se retira.
-	http.post(
-		`${API}/training-sessions/assistant/generate`,
-		async ({ request }) => {
-			const body = (await request.json()) as { prompt?: string };
-			if (!body?.prompt?.trim()) {
-				return HttpResponse.json(
-					{
-						errorCode: "validation_failed",
-						errorMessage: "El prompt es obligatorio.",
-					},
-					{ status: 400 },
-				);
-			}
-			return HttpResponse.json({
-				sessionId: resolvedSessionsForSelf()[0]?.id ?? "session-generated",
-			});
-		},
-	),
 ];

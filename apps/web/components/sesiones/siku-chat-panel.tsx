@@ -225,17 +225,27 @@ export function SikuChatPanel({
 		const userId = (token && getAccessTokenUserId(token)) || "unknown";
 		// Estado FRESCO del store (no la snapshot del render): la continuación tras
 		// aplicar `session.apply_blocks` debe enviar los bloques POST-apply; cerrar
-		const { sportId, blocks } = useSessionEditorStore.getState().draft;
+		const state = useSessionEditorStore.getState();
+		const { sportId, blocks, id, title, date, time, status } = state.draft;
+		const { topologicalBands } = state;
+
+		// Cuando nos pasan contextSessionId por props, SikuChatPanel está incrustado en el calendario
+		// y el usuario interactúa con la sesión seleccionada, no con la que esté abierta en el editor.
+		const isEditorMode = !contextSessionId;
+
 		return {
 			surface: "sesiones",
 			userId,
 			sport: sportId,
 			currentRoute: pathname ?? "",
-			activeSessionBlocks: blocks,
-			// If a session is selected in the calendar but not currently open in the editor
-			...(contextSessionId && {
-				activeSessionId: contextSessionId,
-				activeSessionTitle: contextSessionTitle,
+			activeSessionBlocks: isEditorMode ? blocks : undefined,
+			topologicalBands: topologicalBands,
+			activeSessionId: contextSessionId || id,
+			activeSessionTitle: contextSessionTitle || title,
+			...(isEditorMode && {
+				activeSessionDate: date,
+				activeSessionTime: time,
+				activeSessionStatus: status,
 			}),
 		};
 	}, [pathname, contextSessionId, contextSessionTitle]);

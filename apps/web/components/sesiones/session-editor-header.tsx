@@ -191,8 +191,8 @@ export function SessionEditorHeader() {
 
 	const title = draft.title || "Palma de Mallorca Cycling";
 
-	// Métricas de la fila bajo el título (Figma: "Hoy · 07:00 · 39 min · Z1 – Z4 · 65 TSS").
-	// Duración y TSS salen de `selectTotals`, el mismo cálculo que usa la cabecera de la
+	// Métricas de la fila bajo el título (Figma: "Hoy · 07:00 · 39 min · Z1 – Z4 · 65 Carga").
+	// Duración y Carga salen de `selectTotals`, el mismo cálculo que usa la cabecera de la
 	// estructura, para que las dos zonas de la pantalla no puedan contradecirse.
 	const totals = useMemo(() => selectTotals(draft), [draft]);
 	const zoneRange = useMemo(() => {
@@ -205,7 +205,7 @@ export function SessionEditorHeader() {
 		return min === max ? `Z${min}` : `Z${min} – Z${max}`;
 	}, [draft.blocks]);
 	const totalMinutes = totals.durationMin;
-	const estimatedTss = totals.tss;
+	const estimatedLoad = totals.load;
 	const whenLabel = whenLabelFor(draft.date);
 	const sportColor = defaultSportColor(draft.sportId);
 	const sportGlyphName = sportGlyphFor(draft.sportId);
@@ -217,7 +217,7 @@ export function SessionEditorHeader() {
 		>
 			<div className="flex items-center justify-between gap-4">
 				{/* Figma 18869:28288 — chip de deporte + título, y debajo la fila de métricas
-          (fecha·hora · duración · rango de zonas · TSS). El placeholder naranja con la
+          (fecha·hora · duración · rango de zonas · Carga). El placeholder naranja con la
           diana SVG que había aquí no existe en el diseño. */}
 				<div className="flex min-w-0 flex-col gap-2">
 					<div className="flex items-center gap-2.5">
@@ -250,9 +250,9 @@ export function SessionEditorHeader() {
 								{zoneRange}
 							</MetaItem>
 						)}
-						{estimatedTss > 0 && (
+						{estimatedLoad > 0 && (
 							<MetaItem icon={<Gauge className="h-3.5 w-3.5" aria-hidden />}>
-								{estimatedTss} TSS
+								{estimatedLoad} Carga
 							</MetaItem>
 						)}
 						<MetaItem

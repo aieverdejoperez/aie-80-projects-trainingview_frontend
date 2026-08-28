@@ -6,6 +6,7 @@
 // (draft | assigned | confirmed | completed | skipped), no el de calendar-types
 // (planned/missed/live), que describe la EJECUCIÓN de una actividad y es otro dominio.
 import type { SessionStatus } from "@/features/planning/sessions/api/contracts/sessions.contract";
+import type { ValidationIssue } from "@tv/notation";
 import type { ActivityType, IntensityZone } from "./calendar-types";
 
 // ─────────────────────────────────────────────────────────────
@@ -114,6 +115,8 @@ export interface V6ExerciseNode {
 	// Campos tipo info
 	prefix?: V6InfoPrefix;
 	text?: string; // contenido del info ("(2 Crol / 2 Esp / ...)", "[1º-4º | Z2 | Crol]")
+	notation?: string; // línea de texto original en notación v3.2
+	composition?: { volumeRaw: string; exercise: string }[]; // array de tramos de composición
 	// Hijos (cualquier nivel hasta 5)
 	children?: ReadonlyArray<V6ExerciseNode>;
 }
@@ -187,6 +190,7 @@ export interface SessionDraft {
 	title?: string;
 	blocks: SessionBlock[];
 	rawText?: string;
+	validationIssues?: ValidationIssue[];
 	chat: ChatMessage[];
 	status: SessionStatus;
 	/** Marca de cambios sin guardar (cloud icon highlight). */

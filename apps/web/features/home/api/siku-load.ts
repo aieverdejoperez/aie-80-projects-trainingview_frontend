@@ -3,7 +3,7 @@
 // fire-and-forget.
 //
 // Regla dura: SIKU no le pide NADA al backend de Pedro. Es el CLIENTE quien empuja el
-// contexto de carga que el dashboard YA calcula (CTL/ATL/TSB) a POST /api/siku/ingest/
+// contexto de carga que el dashboard YA calcula (Carga Crónica/Fatiga Aguda/Readiness) a POST /api/siku/ingest/
 // load; SIKU lo persiste en su Postgres propio (athlete_load) y lo lee en /daily y en el
 // tool athlete.get_load. Hoy los números salen del dashboard mockeado (FE-first); cuando
 // el backend real compute estas métricas, se empujan números reales sin tocar SIKU.
@@ -58,7 +58,7 @@ export function sendSikuLoad(load: AthleteLoad): void {
 }
 
 /**
- * Parsea el estado de forma del dashboard (TSB de display, p.ej. "+18", "-5") a número.
+ * Parsea el estado de forma del dashboard (Readiness de display, p.ej. "+18", "-5") a número.
  * Quita el "+" y espacios; cadena vacía o no numérica → null (no se asume 0).
  */
 function parseEstado(estado: string): number | null {

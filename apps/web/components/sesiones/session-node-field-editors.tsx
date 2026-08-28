@@ -10,11 +10,17 @@
 // siguen el mismo patrón que los que ya existían.
 
 import type { ActivityType } from "@/lib/data/calendar-types";
+import { useSessionEditorStore } from "@/lib/data/session-editor-store";
 import type {
 	V6ExerciseType,
 	V6RestMode,
 } from "@/lib/data/session-editor-types";
 import { cn } from "@/lib/utils/cn";
+import {
+	findZoneForMetric,
+	formatRangeForZone,
+	parseMetricValue,
+} from "@/shared/athlete-profile/zone-mapping";
 import { resolveSportFieldConfig } from "@/shared/session-format";
 import { getZoneColorInfo } from "@/shared/ui";
 import * as Popover from "@radix-ui/react-popover";
@@ -74,7 +80,7 @@ export function ZoneEditor({
 	onChange,
 }: {
 	current: string;
-	onChange: (zone: string) => void;
+	onChange: (zone: string, autoFillPace?: string | null) => void;
 }) {
 	const ZONES: Array<{ id: string; label: string }> = [
 		{ id: "Z1", label: "Suave · conv." },
@@ -84,6 +90,21 @@ export function ZoneEditor({
 		{ id: "Z5", label: "VO2max" },
 	];
 	const baseCurrent = (current.match(/Z\d/) ?? [""])[0];
+
+	// Auto-fill logic
+	const topologicalBands = useSessionEditorStore((s) => s.topologicalBands);
+
+	const handleSelect = (zoneId: string) => {
+		let autoFillPace: string | null = null;
+		if (topologicalBands && topologicalBands.length > 0) {
+			const range = formatRangeForZone(zoneId, topologicalBands);
+			if (range) {
+				autoFillPace = range;
+			}
+		}
+		onChange(zoneId, autoFillPace);
+	};
+
 	return (
 		<div className="flex flex-col gap-2">
 			<p className={FIELD_LABEL_CLASS}>Zona de intensidad</p>
@@ -95,15 +116,11 @@ export function ZoneEditor({
 						<button
 							key={z.id}
 							type="button"
-							onClick={() => onChange(z.id)}
+							onClick={() => handleSelect(z.id)}
 							aria-pressed={active}
 							className={cn(
 								"relative flex flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left transition-[transform,box-shadow] duration-100",
 								"hover:brightness-95 focus-visible:outline-2 focus-visible:outline-[color:var(--color-primary)]",
-								// Aro OSCURO invariante, no el lima de marca: contra Z1 verde o Z5 morado el
-								// lima se lava y "seleccionado" deja de leerse — el onyx sí destaca sobre
-								// los 5 colores de zona a la vez. La marca (check) es la segunda señal,
-								// redundante a propósito para quien no distinga bien el aro.
 								active
 									? "scale-[1.03] ring-2 ring-[color:var(--color-text-strong)] ring-offset-1 ring-offset-[color:var(--color-surface)]"
 									: "ring-1 ring-inset ring-black/5",
@@ -276,9 +293,29 @@ export function PaceEditor({
 	label?: string;
 	hint?: string;
 	current: string;
-	onChange: (pace: string) => void;
+	onChange: (pace: string, autoFillZone?: string | null) => void;
 }) {
 	const [value, setValue] = useState(current);
+	const topologicalBands = useSessionEditorStore((s) => s.topologicalBands);
+
+	const handleBlur = () => {
+		let autoFillZone: string | null = null;
+		if (value && topologicalBands && topologicalBands.length > 0) {
+			// Find primary unit from bands (assume the first band's unit is representative for pace/power)
+			const unit = topologicalBands[0].unit;
+			const numeric = parseMetricValue(value, unit);
+			if (numeric !== null) {
+				const matchedBand = findZoneForMetric(numeric, unit, topologicalBands);
+				if (matchedBand) {
+					// Extraemos la parte Z de la label (ej: "Z2 - Aerobico" -> "Z2")
+					const match = matchedBand.label.match(/Z\d/i);
+					if (match) autoFillZone = match[0].toUpperCase();
+				}
+			}
+		}
+		onChange(value, autoFillZone);
+	};
+
 	return (
 		<div className="flex flex-col gap-2">
 			<p className={FIELD_LABEL_CLASS}>{label}</p>
@@ -288,7 +325,13 @@ export function PaceEditor({
 				aria-label={label}
 				onChange={(e) => {
 					setValue(e.target.value);
-					onChange(e.target.value);
+				}}
+				onBlur={handleBlur}
+				onKeyDown={(e) => {
+					if (e.key === "Enter") {
+						e.preventDefault();
+						handleBlur();
+					}
 				}}
 				placeholder={hint}
 				className="w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2 py-1.5 text-center font-mono text-sm font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none focus:border-[color:var(--color-label)]"

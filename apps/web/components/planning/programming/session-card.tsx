@@ -261,7 +261,7 @@ function formatDurationHMS(min: number): string {
 	return `${h}:${String(m).padStart(2, "0")}:00`;
 }
 
-// Línea 3: carga compacta. Prioridad TSS (mostrado como "Uds") → RPE → kcal.
+// Línea 3: carga compacta. Prioridad Carga (mostrado como "Uds") → RPE → kcal.
 // La zona se muestra como pill aparte, no se incluye aquí.
 function formatLoadMetric(session: CalendarSession): string | null {
 	const m = session.metrics;

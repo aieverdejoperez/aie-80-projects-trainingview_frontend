@@ -101,8 +101,8 @@ export function ProSessionTourView(props: ProSessionTourViewProps) {
 				{/* Métricas */}
 				<div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] px-[22px] py-4">
 					<Metric label={t.metrics.duration} value="45 min" />
-					<Metric label={t.metrics.tss} value="72" />
-					<Metric label={t.metrics.atl} value="+4.3" />
+					<Metric label={t.metrics.load} value="72" />
+					<Metric label={t.metrics.acuteLoad} value="+4.3" />
 					<Metric label={t.metrics.zone} value="Z4 VO2" />
 					<Metric label={t.metrics.sport} value="Running" />
 					<Metric label={t.metrics.assignments} value="0" muted />

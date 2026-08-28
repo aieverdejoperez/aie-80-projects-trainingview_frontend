@@ -53,14 +53,31 @@ export const SikuContextSchema = z.object({
 	activeSessionBlocks: z.array(SessionBlockSchema).optional(),
 	activeSessionId: z.string().optional(),
 	activeSessionTitle: z.string().optional(),
+	activeSessionDate: z.string().optional(),
+	activeSessionTime: z.string().optional(),
+	activeSessionStatus: z.string().optional(),
 	currentLoadMetrics: z
 		.object({
-			ctl: z.number(),
-			atl: z.number(),
-			tsb: z.number(),
+			chronicLoad: z.number(),
+			acuteLoad: z.number(),
+			readiness: z.number(),
 		})
 		.optional(),
 	activeMicroId: z.string().optional(),
 	seasonDateRange: z.object({ start: z.string(), end: z.string() }).optional(),
+	/**
+	 * Zonas topológicas del atleta para que la IA entienda el perfil fisiológico
+	 * y sea capaz de inferir ritmos (paces) a partir de intenciones de zonas, o viceversa.
+	 */
+	topologicalBands: z
+		.array(
+			z.object({
+				label: z.string(),
+				unit: z.enum(["w", "bpm", "pace", "speed"]),
+				value_min: z.number().nullable(),
+				value_max: z.number().nullable(),
+			}),
+		)
+		.optional(),
 });
 export type SikuContext = z.infer<typeof SikuContextSchema>;

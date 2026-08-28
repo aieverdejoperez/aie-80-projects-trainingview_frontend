@@ -56,7 +56,7 @@ export const LEGAL_DOCS: Record<LegalDoc["slug"], LegalDoc> = {
 				body: "Tratamos los siguientes datos:",
 				bullets: [
 					"Datos identificativos (nombre, email, teléfono opcional)",
-					"Datos atléticos (actividades, métricas, planes de entrenamiento)",
+					"Datos acuteLoadéticos (actividades, métricas, planes de entrenamiento)",
 					"Datos de salud Art. 9 RGPD (sólo si activas perfil Health Pro)",
 					"Datos de facturación (Stripe procesa los pagos, no almacenamos PAN)",
 					"Datos de uso de la plataforma (analytics agregado vía Plausible sin cookies)",
@@ -172,7 +172,7 @@ export const LEGAL_DOCS: Record<LegalDoc["slug"], LegalDoc> = {
 			{
 				id: "propiedad-intelectual",
 				title: "6. Propiedad intelectual",
-				body: "TrainingView y sus componentes (incluido SIKU AI) son propiedad de VERDEJO PEREZ AIE. Tú mantienes la propiedad de tus datos atléticos y contenido generado. Nos cedes una licencia limitada para operar el servicio.",
+				body: "TrainingView y sus componentes (incluido SIKU AI) son propiedad de VERDEJO PEREZ AIE. Tú mantienes la propiedad de tus datos acuteLoadéticos y contenido generado. Nos cedes una licencia limitada para operar el servicio.",
 			},
 			{
 				id: "limitacion-responsabilidad",

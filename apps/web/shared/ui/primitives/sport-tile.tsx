@@ -35,79 +35,92 @@
 // anada un campo. Mientras tanto, la inicial usa SOLO dato real (el nombre y el color del
 // catalogo) y no inventa ningun dibujo.
 
-import { cn } from '@/lib/utils/cn';
-import { defaultSportColor, sportColorFromHex, sportGlyphForCode } from '@/shared/sports-catalog';
-import { SportGlyph } from './sport-glyph';
+import { cn } from "@/lib/utils/cn";
+import {
+	defaultSportColor,
+	sportColorFromHex,
+	sportGlyphForCode,
+} from "@/shared/sports-catalog";
+import { SportGlyph } from "./sport-glyph";
 
-export type SportTileSize = 'sm' | 'md' | 'lg';
+export type SportTileSize = "sm" | "md" | "lg";
 
 const SIZE: Record<SportTileSize, number> = { sm: 24, md: 30, lg: 40 };
 
 export interface SportTileProps {
-  /** `code` del catálogo deportivo. */
-  sport: string;
-  /** Color servido por el catálogo. Sin él se cae al color por defecto del deporte. */
-  colorHex?: string | null;
-  /**
-   * Tamaño del lado: una de las tres medidas del sistema, o un número de píxeles cuando
-   * la baldosa hace de distintivo sobre otra cosa (un avatar, una píldora) y tiene que
-   * casar con ella.
-   *
-   * Acepta número a propósito: el lado se aplica por `style` inline —lo exige el glifo,
-   * que necesita el número para calcular su proporción— y por tanto GANA a cualquier
-   * clase de tamaño. Quien escribía `size="lg" className="size-14"` creía estar pintando
-   * 56 px y pintaba 40.
-   */
-  size?: SportTileSize | number;
-  /** Nombre accesible. Sin él la baldosa es decorativa y se oculta a lectores. */
-  label?: string;
-  /**
-   * Nombre visible del catálogo. Se usa para la INICIAL cuando el frontend no tiene
-   * pictograma de este deporte. Sin él se cae a la inicial del `code`, que siempre existe.
-   */
-  nombre?: string;
-  className?: string;
+	/** `code` del catálogo deportivo. */
+	sport: string;
+	/** Color servido por el catálogo. Sin él se cae al color por defecto del deporte. */
+	colorHex?: string | null;
+	/**
+	 * Tamaño del lado: una de las tres medidas del sistema, o un número de píxeles cuando
+	 * la baldosa hace de distintivo sobre otra cosa (un avatar, una píldora) y tiene que
+	 * casar con ella.
+	 *
+	 * Acepta número a propósito: el lado se aplica por `style` inline —lo exige el glifo,
+	 * que necesita el número para calcular su proporción— y por tanto GANA a cualquier
+	 * clase de tamaño. Quien escribía `size="lg" className="size-14"` creía estar pintando
+	 * 56 px y pintaba 40.
+	 */
+	size?: SportTileSize | number;
+	/** Nombre accesible. Sin él la baldosa es decorativa y se oculta a lectores. */
+	label?: string;
+	/**
+	 * Nombre visible del catálogo. Se usa para la INICIAL cuando el frontend no tiene
+	 * pictograma de este deporte. Sin él se cae a la inicial del `code`, que siempre existe.
+	 */
+	nombre?: string;
+	className?: string;
 }
 
 export function SportTile({
-  sport,
-  colorHex,
-  size = 'md',
-  label,
-  nombre,
-  className,
+	sport,
+	colorHex,
+	size = "md",
+	label,
+	nombre,
+	className,
 }: SportTileProps) {
-  const px = typeof size === 'number' ? size : SIZE[size];
-  const glyph = sportGlyphForCode(sport);
-  // `colorHex` del catálogo manda; si no llega, el color por defecto del deporte.
-  const background = colorHex ? sportColorFromHex(colorHex) : defaultSportColor(glyph ?? sport);
+	const px = typeof size === "number" ? size : SIZE[size];
+	const glyph = sportGlyphForCode(sport);
+	// `colorHex` del catálogo manda; si no llega, el color por defecto del deporte.
+	const background = colorHex
+		? sportColorFromHex(colorHex)
+		: defaultSportColor(glyph ?? sport);
 
-  return (
-    <span
-      role={label ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      title={label}
-      style={{
-        width: px,
-        height: px,
-        borderRadius: Math.round(px * 0.3),
-        backgroundColor: background,
-      }}
-      className={cn('flex shrink-0 items-center justify-center text-white', className)}
-    >
-      {glyph ? (
-        <SportGlyph name={glyph} size={Math.round(px * 0.58)} className="text-white" />
-      ) : (
-        // Sin pictograma: la inicial del nombre sobre el color del catálogo. Es dato real
-        // y se lee; la caja vacía no era ninguna de las dos cosas.
-        <span
-          className="font-display font-bold leading-none text-white"
-          style={{ fontSize: Math.round(px * 0.5) }}
-        >
-          {(nombre || sport).trim().charAt(0).toUpperCase()}
-        </span>
-      )}
-    </span>
-  );
+	return (
+		<span
+			role={label ? "img" : undefined}
+			aria-label={label}
+			aria-hidden={label ? undefined : true}
+			title={label}
+			style={{
+				width: px,
+				height: px,
+				borderRadius: Math.round(px * 0.3),
+				backgroundColor: background,
+			}}
+			className={cn(
+				"flex shrink-0 items-center justify-center text-white",
+				className,
+			)}
+		>
+			{glyph ? (
+				<SportGlyph
+					name={glyph}
+					size={Math.round(px * 0.58)}
+					className="text-white"
+				/>
+			) : (
+				// Sin pictograma: la inicial del nombre sobre el color del catálogo. Es dato real
+				// y se lee; la caja vacía no era ninguna de las dos cosas.
+				<span
+					className="font-display font-bold leading-none text-white"
+					style={{ fontSize: Math.round(px * 0.5) }}
+				>
+					{(nombre || sport).trim().charAt(0).toUpperCase()}
+				</span>
+			)}
+		</span>
+	);
 }

@@ -64,8 +64,8 @@ export const WeekSessionSchema = z
 		/** `code` del catálogo deportivo. Nunca un enum cerrado. */
 		sport: z.string().min(1),
 		durationMin: z.number().int().positive(),
-		/** Carga de la sesión (TSS). Ausente cuando todavía no está estimada. */
-		tss: z.number().int().nonnegative().optional(),
+		/** Carga de la sesión (Carga). Ausente cuando todavía no está estimada. */
+		load: z.number().int().nonnegative().optional(),
 		/** Resumen de una línea: "2000 m · Z1-Z2". */
 		summary: z.string().optional(),
 		/** `true` cuando el atleta ya la ha completado. */
@@ -85,7 +85,7 @@ export const WeekDaySchema = z
 		rest: z.boolean(),
 		sessions: z.array(WeekSessionSchema),
 		/** Carga total del día, ya sumada por el servidor. */
-		loadTss: z.number().int().nonnegative(),
+		totalLoad: z.number().int().nonnegative(),
 	})
 	.strict();
 export type WeekDay = z.infer<typeof WeekDaySchema>;
@@ -94,8 +94,8 @@ export const WeekTotalsSchema = z
 	.object({
 		sessions: z.number().int().nonnegative(),
 		minutes: z.number().int().nonnegative(),
-		loadTss: z.number().int().nonnegative(),
-		/** Carga que el plan preveía para la semana: da escala a `loadTss`. */
+		totalLoad: z.number().int().nonnegative(),
+		/** Carga que el plan preveía para la semana: da escala a `totalLoad`. */
 		plannedTss: z.number().int().nonnegative(),
 	})
 	.strict();

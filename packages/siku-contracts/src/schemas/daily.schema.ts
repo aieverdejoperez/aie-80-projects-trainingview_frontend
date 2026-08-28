@@ -16,7 +16,7 @@ export const DailyRecommendationSchema = z
 	.object({
 		/** 1–2 frases de recomendación para hoy. */
 		message: z.string().min(1).max(400),
-		/** Señal que la sustenta ("TSB -18, fatiga moderada" · "sin datos de carga"). */
+		/** Señal que la sustenta ("Readiness -18, fatiga moderada" · "sin datos de carga"). */
 		basis: z.string().min(1).max(300),
 		/** CTA accionable ("Añadir sesión Z2 de 45min") — null si hoy toca descanso. */
 		ctaApply: z.string().min(1).max(160).nullable(),

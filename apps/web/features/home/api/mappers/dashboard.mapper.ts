@@ -1,348 +1,367 @@
-import type { GetApiV1HomeDashboardResponse } from '@/lib/api/generated/app-api/home/home.zod';
-import type { z } from 'zod';
-import type { HomeDashboardResponse } from '../contracts/dashboard.contract';
+import type { GetApiV1HomeDashboardResponse } from "@/lib/api/generated/app-api/home/home.zod";
+import type { z } from "zod";
+import type { HomeDashboardResponse } from "../contracts/dashboard.contract";
 
 type DtoType = z.infer<typeof GetApiV1HomeDashboardResponse>;
 
 export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
-  const user = dto.user;
-  const userName = user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Atleta';
-  const initials = user?.initials || 'AT';
+	const user = dto.user;
+	const userName = user?.firstName
+		? `${user.firstName} ${user.lastName || ""}`.trim()
+		: "Atleta";
+	const initials = user?.initials || "AT";
 
-  // Formatear la fecha para el greeting ("Sábado 18 de abril")
-  const referenceDate = dto.referenceDate ? new Date(dto.referenceDate) : new Date();
-  const formatter = new Intl.DateTimeFormat('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
-  let dateLabel = formatter.format(referenceDate);
-  // Capitalizar primer caracter (p.ej. "Sábado")
-  dateLabel = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
+	// Formatear la fecha para el greeting ("Sábado 18 de abril")
+	const referenceDate = dto.referenceDate
+		? new Date(dto.referenceDate)
+		: new Date();
+	const formatter = new Intl.DateTimeFormat("es-ES", {
+		weekday: "long",
+		day: "numeric",
+		month: "long",
+	});
+	let dateLabel = formatter.format(referenceDate);
+	// Capitalizar primer caracter (p.ej. "Sábado")
+	dateLabel = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
 
-  // Semana de la temporada, si aplica
-  if (dto.activeSeason?.name) {
-    dateLabel += ` · ${dto.activeSeason.name}`;
-  }
+	// Semana de la temporada, si aplica
+	if (dto.activeSeason?.name) {
+		dateLabel += ` · ${dto.activeSeason.name}`;
+	}
 
-  const streakDays = dto.streak?.currentDays || 0;
+	const streakDays = dto.streak?.currentDays || 0;
 
-  // Stats
-  const stats = [];
-  if (dto.period) {
-    const period = dto.period;
-    const rawPct = period.adherencePct ?? 0;
-    const adherencePct = Math.min(100, Math.max(0, Math.round(rawPct > 1 ? rawPct : rawPct * 100)));
-    stats.push({
-      key: 'sessions_period',
-      label: 'Sesiones completadas',
-      icon: 'calendar',
-      value: `${period.completedActivities || 0}/${period.plannedActivities || 0}`,
-      delta: null,
-      deltaTone: 'neutral' as const,
-      progressPct: adherencePct,
-      caption: `Cumplimiento · ${adherencePct}%`,
-    });
+	// Stats
+	const stats = [];
+	if (dto.period) {
+		const period = dto.period;
+		const rawPct = period.adherencePct ?? 0;
+		const adherencePct = Math.min(
+			100,
+			Math.max(0, Math.round(rawPct > 1 ? rawPct : rawPct * 100)),
+		);
+		stats.push({
+			key: "sessions_period",
+			label: "Sesiones completadas",
+			icon: "calendar",
+			value: `${period.completedActivities || 0}/${period.plannedActivities || 0}`,
+			delta: null,
+			deltaTone: "neutral" as const,
+			progressPct: adherencePct,
+			caption: `Cumplimiento · ${adherencePct}%`,
+		});
 
-    stats.push({
-      key: 'duration_period',
-      label: 'Tiempo entrenado',
-      icon: 'clock',
-      value: period.durationMinutes
-        ? `${Math.floor(period.durationMinutes / 60)}h ${period.durationMinutes % 60}m`
-        : '0h 0m',
-      delta: null,
-      deltaTone: 'neutral' as const,
-      progressPct: 0,
-      caption: 'Periodo actual',
-    });
-  }
+		stats.push({
+			key: "duration_period",
+			label: "Tiempo entrenado",
+			icon: "clock",
+			value: period.durationMinutes
+				? `${Math.floor(period.durationMinutes / 60)}h ${period.durationMinutes % 60}m`
+				: "0h 0m",
+			delta: null,
+			deltaTone: "neutral" as const,
+			progressPct: 0,
+			caption: "Periodo actual",
+		});
+	}
 
-  stats.push({
-    key: 'streak',
-    label: 'Racha actual',
-    icon: 'flame',
-    value: streakDays.toString(),
-    delta: null,
-    deltaTone: 'neutral' as const,
-    progressPct: 0,
-    caption: dto.streak?.bestDays ? `Récord ${dto.streak.bestDays} días` : 'Sigue así',
-    unit: 'días',
-  });
+	stats.push({
+		key: "streak",
+		label: "Racha actual",
+		icon: "flame",
+		value: streakDays.toString(),
+		delta: null,
+		deltaTone: "neutral" as const,
+		progressPct: 0,
+		caption: dto.streak?.bestDays
+			? `Récord ${dto.streak.bestDays} días`
+			: "Sigue así",
+		unit: "días",
+	});
 
-  // Mapeo de todaySession y todaySchedule
-  let todaySession = null;
-  const todaySchedule = [];
-  if (dto.todayActivities && dto.todayActivities.length > 0) {
-    const act = dto.todayActivities[0];
-    if (act) {
-      todaySession = {
-        sport: act.sportDisciplineId || 'swimming',
-        sportColor: 'var(--color-primary-base)',
-        sportIcon: 'session',
-        title: act.title || 'Sesión programada',
-        planLabel: act.plan?.description || '',
-        coachInitials: null,
-        timeLabel: act.startAtUtc
-          ? `HOY · ${new Date(act.startAtUtc).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`
-          : 'HOY',
-        metrics: [
-          {
-            label: 'Duración',
-            value: act.durationMinutes ? `${act.durationMinutes} min` : '—',
-          },
-          ...(act.plan?.distanceKm
-            ? [{ label: 'Distancia', value: `${act.plan.distanceKm} km` }]
-            : []),
-        ],
-        structure: act.plan?.zones?.map((z) => Math.min(100, Math.max(0, z.minutes || 0))) || [],
-        structureLabel: 'Estructura de sesión',
-      };
-    }
+	// Mapeo de todaySession y todaySchedule
+	let todaySession = null;
+	const todaySchedule = [];
+	if (dto.todayActivities && dto.todayActivities.length > 0) {
+		const act = dto.todayActivities[0];
+		if (act) {
+			todaySession = {
+				sport: act.sportDisciplineId || "swimming",
+				sportColor: "var(--color-primary-base)",
+				sportIcon: "session",
+				title: act.title || "Sesión programada",
+				planLabel: act.plan?.description || "",
+				coachInitials: null,
+				timeLabel: act.startAtUtc
+					? `HOY · ${new Date(act.startAtUtc).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`
+					: "HOY",
+				metrics: [
+					{
+						label: "Duración",
+						value: act.durationMinutes ? `${act.durationMinutes} min` : "—",
+					},
+					...(act.plan?.distanceKm
+						? [{ label: "Distancia", value: `${act.plan.distanceKm} km` }]
+						: []),
+				],
+				structure:
+					act.plan?.zones?.map((z) =>
+						Math.min(100, Math.max(0, z.minutes || 0)),
+					) || [],
+				structureLabel: "Estructura de sesión",
+			};
+		}
 
-    for (let i = 0; i < dto.todayActivities.length; i++) {
-      const a = dto.todayActivities[i];
-      if (!a) continue;
+		for (let i = 0; i < dto.todayActivities.length; i++) {
+			const a = dto.todayActivities[i];
+			if (!a) continue;
 
-      const startDate = a.startAtUtc ? new Date(a.startAtUtc) : null;
-      let timeLabel = 'HOY';
-      if (startDate && a.durationMinutes) {
-        const end = new Date(startDate.getTime() + a.durationMinutes * 60000);
-        timeLabel = `${startDate.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} - ${end.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`;
-      } else if (startDate) {
-        timeLabel = startDate.toLocaleTimeString('es-ES', {
-          hour: '2-digit',
-          minute: '2-digit',
-        });
-      }
+			const startDate = a.startAtUtc ? new Date(a.startAtUtc) : null;
+			let timeLabel = "HOY";
+			if (startDate && a.durationMinutes) {
+				const end = new Date(startDate.getTime() + a.durationMinutes * 60000);
+				timeLabel = `${startDate.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })} - ${end.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
+			} else if (startDate) {
+				timeLabel = startDate.toLocaleTimeString("es-ES", {
+					hour: "2-digit",
+					minute: "2-digit",
+				});
+			}
 
-      todaySchedule.push({
-        id: a.activityId || `act-${i}`,
-        title: a.title || 'Sesión programada',
-        timeLabel,
-        color: 'var(--color-primary)',
-        sport: a.sportDisciplineId || undefined,
-      });
-    }
-  }
+			todaySchedule.push({
+				id: a.activityId || `act-${i}`,
+				title: a.title || "Sesión programada",
+				timeLabel,
+				color: "var(--color-primary)",
+				sport: a.sportDisciplineId || undefined,
+			});
+		}
+	}
 
-  // Mapeo de season
-  let season = null;
-  if (dto.activeSeason) {
-    const s = dto.activeSeason;
-    const daysLeft = s.endDateExclusive
-      ? Math.max(
-          0,
-          Math.ceil(
-            (new Date(s.endDateExclusive).getTime() - referenceDate.getTime()) /
-              (1000 * 60 * 60 * 24),
-          ),
-        )
-      : 0;
-    season = {
-      id: s.seasonId || 'season-1',
-      name: s.name || 'Temporada',
-      goalLabel: null,
-      dateLabel: s.endDateExclusive ? `Faltan ${daysLeft} días` : '',
-      daysLeft: daysLeft,
-      phases: [{ label: 'Fase actual', weight: 100 }],
-      phaseIndex: 0,
-      weekLabel: 'Semana activa',
-      weekCounter: '',
-      progressLabel: 'Progreso',
-      progressPct: 0,
-      readiness: null,
-    };
-  }
+	// Mapeo de season
+	let season = null;
+	if (dto.activeSeason) {
+		const s = dto.activeSeason;
+		const daysLeft = s.endDateExclusive
+			? Math.max(
+					0,
+					Math.ceil(
+						(new Date(s.endDateExclusive).getTime() - referenceDate.getTime()) /
+							(1000 * 60 * 60 * 24),
+					),
+				)
+			: 0;
+		season = {
+			id: s.seasonId || "season-1",
+			name: s.name || "Temporada",
+			goalLabel: null,
+			dateLabel: s.endDateExclusive ? `Faltan ${daysLeft} días` : "",
+			daysLeft: daysLeft,
+			phases: [{ label: "Fase actual", weight: 100 }],
+			phaseIndex: 0,
+			weekLabel: "Semana activa",
+			weekCounter: "",
+			progressLabel: "Progreso",
+			progressPct: 0,
+			readiness: null,
+		};
+	}
 
-  let week = null;
-  if (dto.week && dto.week.days) {
-    const days = dto.week.days.map((d) => {
-      const date = d.date ? new Date(d.date) : new Date();
-      return {
-        label: new Intl.DateTimeFormat('es-ES', { weekday: 'narrow' }).format(date).toUpperCase(),
-        num: date.getDate(),
-        today: date.toDateString() === referenceDate.toDateString(),
-        done: (d.completedActivities || 0) > 0,
-        // El dato CRUDO del backend, sin inventar nada. Aquí ponía `sportIcon: 'session'`
-        // fijo, y `icon.tsx` mapea `session → Dumbbell`: de ahí la misma mancuerna en los
-        // siete días, también en los que no hay sesión. El deporte del día viaja en el DTO
-        // como GUID de disciplina; traducirlo a pictograma necesita el catálogo (hooks), y
-        // eso vive en la vista, no en un mapper puro.
-        sportDisciplineIds: d.sportDisciplineIds ?? [],
-      };
-    });
+	let week = null;
+	if (dto.week?.days) {
+		const days = dto.week.days.map((d) => {
+			const date = d.date ? new Date(d.date) : new Date();
+			return {
+				label: new Intl.DateTimeFormat("es-ES", { weekday: "narrow" })
+					.format(date)
+					.toUpperCase(),
+				num: date.getDate(),
+				today: date.toDateString() === referenceDate.toDateString(),
+				done: (d.completedActivities || 0) > 0,
+				// El dato CRUDO del backend, sin inventar nada. Aquí ponía `sportIcon: 'session'`
+				// fijo, y `icon.tsx` mapea `session → Dumbbell`: de ahí la misma mancuerna en los
+				// siete días, también en los que no hay sesión. El deporte del día viaja en el DTO
+				// como GUID de disciplina; traducirlo a pictograma necesita el catálogo (hooks), y
+				// eso vive en la vista, no en un mapper puro.
+				sportDisciplineIds: d.sportDisciplineIds ?? [],
+			};
+		});
 
-    /**
-     * Cumplimiento semanal: se redondea, y `null` se PROPAGA.
-     *
-     * Dos cosas que tumbaban o falseaban la tarjeta:
-     *   · El backend manda un decimal de 1 decimal (1 de 3 sesiones → `33.3`) y el
-     *     contrato exige entero. Sin `Math.round` el `.parse()` lanza y CAE EL HOME.
-     *     Se redondea igual que el `adherencePct` del periodo (línea 35).
-     *   · El `|| 0` de antes convertía el `null` del backend en «0% de cumplimiento».
-     *     Ese `null` es deliberado y significa «no había nada planificado»
-     *     (`GetTrainingOverview.cs:143-150`), que no es lo mismo que fallar el plan.
-     */
-    const rawWeekPct = dto.week.adherencePct;
-    const planPct =
-      rawWeekPct === null || rawWeekPct === undefined
-        ? null
-        : Math.min(100, Math.max(0, Math.round(rawWeekPct)));
+		/**
+		 * Cumplimiento semanal: se redondea, y `null` se PROPAGA.
+		 *
+		 * Dos cosas que tumbaban o falseaban la tarjeta:
+		 *   · El backend manda un decimal de 1 decimal (1 de 3 sesiones → `33.3`) y el
+		 *     contrato exige entero. Sin `Math.round` el `.parse()` lanza y CAE EL HOME.
+		 *     Se redondea igual que el `adherencePct` del periodo (línea 35).
+		 *   · El `|| 0` de antes convertía el `null` del backend en «0% de cumplimiento».
+		 *     Ese `null` es deliberado y significa «no había nada planificado»
+		 *     (`GetTrainingOverview.cs:143-150`), que no es lo mismo que fallar el plan.
+		 */
+		const rawWeekPct = dto.week.adherencePct;
+		const planPct =
+			rawWeekPct === null || rawWeekPct === undefined
+				? null
+				: Math.min(100, Math.max(0, Math.round(rawWeekPct)));
 
-    week = {
-      days,
-      nextLabel: 'Próxima',
-      nextTitle: 'Sesión',
-      // MINUTOS, no porcentaje. Antes iba `Math.min(100, durationMinutes)`, así que 90 y
-      // 100 minutos daban exactamente la misma barra. La altura la normaliza quien pinta.
-      volumeMinutes: dto.week.days.map((d) => Math.max(0, d.durationMinutes || 0)),
-      sessions: `${dto.week.completedActivities || 0} / ${dto.week.plannedActivities || 0}`,
-      time: `${Math.floor((dto.week.durationMinutes || 0) / 60)}h ${(dto.week.durationMinutes || 0) % 60}m`,
-      load: '-',
-      planPct,
-      trend: null,
-    };
-  }
+		week = {
+			days,
+			nextLabel: "Próxima",
+			nextTitle: "Sesión",
+			// MINUTOS, no porcentaje. Antes iba `Math.min(100, durationMinutes)`, así que 90 y
+			// 100 minutos daban exactamente la misma barra. La altura la normaliza quien pinta.
+			volumeMinutes: dto.week.days.map((d) =>
+				Math.max(0, d.durationMinutes || 0),
+			),
+			sessions: `${dto.week.completedActivities || 0} / ${dto.week.plannedActivities || 0}`,
+			time: `${Math.floor((dto.week.durationMinutes || 0) / 60)}h ${(dto.week.durationMinutes || 0) % 60}m`,
+			load: "-",
+			planPct,
+			trend: null,
+		};
+	}
 
-  /**
-   * Icono de cada integración, POR NOMBRE QUE EXISTE DE VERDAD EN `ICON_MAP`.
-   *
-   * Aquí había `'watch'` y `'share-2'`, y NINGUNO DE LOS DOS está en el mapa de
-   * `components/ui/icon.tsx`. `Icon` cae entonces a su reserva —un `Square` vacío— así que
-   * la fila de dispositivos salía con cuadraditos grises en lugar de iconos. Comprobados
-   * los 107 nombres del mapa uno a uno: `watch`, `scale`, `heart-rate`, `activity` y
-   * `target` no existen; `device`, `heart`, `share` y `plug` sí.
-   *
-   * Se elige por proveedor y no por marca: dibujar el logotipo de Garmin o Strava en la
-   * interfaz es meter una marca registrada ajena, y además el diseño de Figma usa una
-   * silueta de dispositivo genérica, no logotipos.
-   */
-  // SOLO DOS ENTRADAS, a proposito. `ProviderCatalog.cs` declara exactamente `garmin` y
-  // `strava`, y su propio comentario explica que `apple_health`, `google_fit`, `polar` y
-  // `wahoo` se quedan fuera porque no tienen adaptador ni credenciales, y «ofrecerlos como
-  // conectables seria mentir». El Figma dibuja ademas una banda de pulso y una bascula: no
-  // existen en el dominio, asi que preparar aqui su icono seria escribir codigo para un
-  // dato que nadie va a emitir. Lo que no este en el catalogo cae al generico `plug`.
-  const ICONO_POR_PROVEEDOR: Record<string, string> = { garmin: 'device', strava: 'share' };
-  const iconoDeIntegracion = (proveedor: string | null | undefined): string =>
-    ICONO_POR_PROVEEDOR[(proveedor ?? '').toLowerCase()] ?? 'plug';
+	/**
+	 * Icono de cada integración, POR NOMBRE QUE EXISTE DE VERDAD EN `ICON_MAP`.
+	 *
+	 * Aquí había `'watch'` y `'share-2'`, y NINGUNO DE LOS DOS está en el mapa de
+	 * `components/ui/icon.tsx`. `Icon` cae entonces a su reserva —un `Square` vacío— así que
+	 * la fila de dispositivos salía con cuadraditos grises en lugar de iconos. Comprobados
+	 * los 107 nombres del mapa uno a uno: `watch`, `scale`, `heart-rate`, `activity` y
+	 * `target` no existen; `device`, `heart`, `share` y `plug` sí.
+	 *
+	 * Se elige por proveedor y no por marca: dibujar el logotipo de Garmin o Strava en la
+	 * interfaz es meter una marca registrada ajena, y además el diseño de Figma usa una
+	 * silueta de dispositivo genérica, no logotipos.
+	 */
+	// SOLO DOS ENTRADAS, a proposito. `ProviderCatalog.cs` declara exactamente `garmin` y
+	// `strava`, y su propio comentario explica que `apple_health`, `google_fit`, `polar` y
+	// `wahoo` se quedan fuera porque no tienen adaptador ni credenciales, y «ofrecerlos como
+	// conectables seria mentir». El Figma dibuja ademas una banda de pulso y una bascula: no
+	// existen en el dominio, asi que preparar aqui su icono seria escribir codigo para un
+	// dato que nadie va a emitir. Lo que no este en el catalogo cae al generico `plug`.
+	const ICONO_POR_PROVEEDOR: Record<string, string> = {
+		garmin: "device",
+		strava: "share",
+	};
+	const iconoDeIntegracion = (proveedor: string | null | undefined): string =>
+		ICONO_POR_PROVEEDOR[(proveedor ?? "").toLowerCase()] ?? "plug";
 
-  /**
-   * Instante ISO de la sincronizacion mas reciente, o `undefined` si no hay ninguna.
-   *
-   * `devicesSyncLabel` esta en el contrato (`dashboard.contract.ts:527`) y la tira lo pinta
-   * (`home-view.tsx:146` y `:1740`), pero el mapper NO LO DEVOLVIA: no aparecia en su
-   * `return`, asi que llegaba `undefined` y el `{syncLabel && …}` no renderizaba nunca.
-   * Por eso «Ultima sincronizacion» no se ha visto jamas en pantalla.
-   *
-   * Va el instante crudo y no la frase ya formateada: el contrato del backend dice que el
-   * idioma y el formato son del cliente, y una cadena «hace 8 min» cocinada aqui seria
-   * intraducible. Quien la pinta decide como se lee.
-   */
-  const ultimaSync = (dto.devices || [])
-    .map((d) => d.lastSyncAtUtc)
-    .filter((x): x is string => typeof x === 'string' && x.length > 0)
-    .sort()
-    .at(-1);
+	/**
+	 * Instante ISO de la sincronizacion mas reciente, o `undefined` si no hay ninguna.
+	 *
+	 * `devicesSyncLabel` esta en el contrato (`dashboard.contract.ts:527`) y la tira lo pinta
+	 * (`home-view.tsx:146` y `:1740`), pero el mapper NO LO DEVOLVIA: no aparecia en su
+	 * `return`, asi que llegaba `undefined` y el `{syncLabel && …}` no renderizaba nunca.
+	 * Por eso «Ultima sincronizacion» no se ha visto jamas en pantalla.
+	 *
+	 * Va el instante crudo y no la frase ya formateada: el contrato del backend dice que el
+	 * idioma y el formato son del cliente, y una cadena «hace 8 min» cocinada aqui seria
+	 * intraducible. Quien la pinta decide como se lee.
+	 */
+	const ultimaSync = (dto.devices || [])
+		.map((d) => d.lastSyncAtUtc)
+		.filter((x): x is string => typeof x === "string" && x.length > 0)
+		.sort()
+		.at(-1);
 
-  const devices = (dto.devices || []).map((d) => ({
-    id: d.provider || 'unknown',
-    icon: iconoDeIntegracion(d.provider),
-    name: d.provider || 'Dispositivo',
-    // El rótulo tiene que decir la verdad de los TRES estados, no dos. Antes ponía
-    // «Conectado» incluso cuando `connected` era false, así que un dispositivo caído se
-    // anunciaba como si estuviera al día.
-    detail: !d.connected
-      ? 'Sin conectar'
-      : d.lastSyncAtUtc
-        ? 'Sincronizado'
-        : 'Conectado · sin sincronizar',
-    connected: !!d.connected,
-  }));
+	const devices = (dto.devices || []).map((d) => ({
+		id: d.provider || "unknown",
+		icon: iconoDeIntegracion(d.provider),
+		name: d.provider || "Dispositivo",
+		// El rótulo tiene que decir la verdad de los TRES estados, no dos. Antes ponía
+		// «Conectado» incluso cuando `connected` era false, así que un dispositivo caído se
+		// anunciaba como si estuviera al día.
+		detail: !d.connected
+			? "Sin conectar"
+			: d.lastSyncAtUtc
+				? "Sincronizado"
+				: "Conectado · sin sincronizar",
+		connected: !!d.connected,
+	}));
 
-  const objectives = (dto.objectives || []).map((o, i) => ({
-    id: o.objectiveId || `obj-${i}`,
-    label: o.name || 'Objetivo',
-    pct: 0,
-    caption: o.date ? new Date(o.date).toLocaleDateString('es-ES') : '',
-    detail: o.location || '',
-  }));
+	const objectives = (dto.objectives || []).map((o, i) => ({
+		id: o.objectiveId || `obj-${i}`,
+		label: o.name || "Objetivo",
+		pct: 0,
+		caption: o.date ? new Date(o.date).toLocaleDateString("es-ES") : "",
+		detail: o.location || "",
+	}));
 
-  const feed = ((dto.feed as any[]) || []).map((f: any, i: number) => ({
-    id: f?.id || `feed-${i}`,
-    author: f?.author || 'Atleta',
-    initials: f?.initials || 'AT',
-    meta: f?.meta || '',
-    title: f?.title || 'Actividad',
-    metrics: f?.metrics || [],
-    series: f?.series || [50, 50, 50],
-    likes: f?.likes || 0,
-    comments: f?.comments || 0,
-    color: f?.color || 'var(--color-primary)',
-  }));
+	const feed = ((dto.feed as any[]) || []).map((f: any, i: number) => ({
+		id: f?.id || `feed-${i}`,
+		author: f?.author || "Atleta",
+		initials: f?.initials || "AT",
+		meta: f?.meta || "",
+		title: f?.title || "Actividad",
+		metrics: f?.metrics || [],
+		series: f?.series || [50, 50, 50],
+		likes: f?.likes || 0,
+		comments: f?.comments || 0,
+		color: f?.color || "var(--color-primary)",
+	}));
 
-  const messages = ((dto.messages as any[]) || []).map((m: any, i: number) => ({
-    id: m?.id || `msg-${i}`,
-    from: m?.from || 'Coach',
-    initials: m?.initials || 'CO',
-    tag: m?.tag || '',
-    preview: m?.preview || '',
-    time: m?.time || '',
-    unread: !!m?.unread,
-    attachment: m?.attachment,
-  }));
+	const messages = ((dto.messages as any[]) || []).map((m: any, i: number) => ({
+		id: m?.id || `msg-${i}`,
+		from: m?.from || "Coach",
+		initials: m?.initials || "CO",
+		tag: m?.tag || "",
+		preview: m?.preview || "",
+		time: m?.time || "",
+		unread: !!m?.unread,
+		attachment: m?.attachment,
+	}));
 
-  let trainingLoad = null;
-  if (dto.trainingLoad) {
-    const tl = dto.trainingLoad as any;
-    trainingLoad = {
-      rangeLabel: tl.rangeLabel || 'Últimos 30 días',
-      neuromuscular: tl.neuromuscular || [],
-      cardiovascular: tl.cardiovascular || [],
-      metabolic: tl.metabolic || [],
-      forma: tl.forma || '0',
-      fatiga: tl.fatiga || '0',
-      estado: tl.estado || '0',
-      estadoTag: tl.estadoTag || '',
-      ratio: tl.ratio,
-      ratioTag: tl.ratioTag,
-    };
-  }
+	let trainingLoad = null;
+	if (dto.trainingLoad) {
+		const tl = dto.trainingLoad as any;
+		trainingLoad = {
+			rangeLabel: tl.rangeLabel || "Últimos 30 días",
+			neuromuscular: tl.neuromuscular || [],
+			cardiovascular: tl.cardiovascular || [],
+			metabolic: tl.metabolic || [],
+			forma: tl.forma || "0",
+			fatiga: tl.fatiga || "0",
+			estado: tl.estado || "0",
+			estadoTag: tl.estadoTag || "",
+			ratio: tl.ratio,
+			ratioTag: tl.ratioTag,
+		};
+	}
 
-  return {
-    userName,
-    initials,
-    greeting: {
-      title: `Hola, ${user?.firstName || 'Atleta'}`,
-      dateLabel,
-      streakDays,
-      streakLabel: 'RACHA ACTUAL',
-    },
-    siku: null,
-    stats,
-    todaySession,
-    todaySchedule,
-    referenceDate: dto.referenceDate ?? undefined,
-    season,
-    trainingLoad,
-    feed,
-    week,
-    messages,
-    objectives,
-    challenge: null,
-    achievements: [],
-    devices,
-    ...(ultimaSync ? { devicesSyncLabel: ultimaSync } : {}),
-    performance: null,
-    coachAthletes: null,
-    business: null,
-    nextEvent: null,
-    community: null,
-    nextSession: null,
-    coach: null,
-    recentActivity: [],
-    groupHighlight: null,
-    challenges: [],
-  };
+	return {
+		userName,
+		initials,
+		greeting: {
+			title: `Hola, ${user?.firstName || "Atleta"}`,
+			dateLabel,
+			streakDays,
+			streakLabel: "RACHA ACTUAL",
+		},
+		siku: null,
+		stats,
+		todaySession,
+		todaySchedule,
+		referenceDate: dto.referenceDate ?? undefined,
+		season,
+		trainingLoad,
+		feed,
+		week,
+		messages,
+		objectives,
+		challenge: null,
+		achievements: [],
+		devices,
+		...(ultimaSync ? { devicesSyncLabel: ultimaSync } : {}),
+		performance: null,
+		coachAthletes: null,
+		business: null,
+		nextEvent: null,
+		community: null,
+		nextSession: null,
+		coach: null,
+		recentActivity: [],
+		groupHighlight: null,
+		challenges: [],
+	};
 }

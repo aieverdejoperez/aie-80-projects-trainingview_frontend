@@ -16,11 +16,9 @@ export const RegisterFormSchema = z
 		email: z.string().email(),
 		password: z.string().min(8).max(128),
 		confirm_password: z.string().min(1),
-		birth_date: z
-			.string()
-			.refine((val) => !Number.isNaN(Date.parse(val)), {
-				message: "Invalid date",
-			}),
+		birth_date: z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
+			message: "Invalid date",
+		}),
 		guardian_email: z.string().email().optional().or(z.literal("")),
 	})
 	.refine((values) => values.password === values.confirm_password, {

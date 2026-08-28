@@ -1,17 +1,18 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-const FALLBACK_VERSION = process.env.NODE_ENV === 'development' ? 'dev' : Date.now().toString();
+const FALLBACK_VERSION =
+	process.env.NODE_ENV === "development" ? "dev" : Date.now().toString();
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const isOffline = searchParams.get('offline') === 'true';
-  const version = process.env.RAILWAY_GIT_COMMIT_SHA || FALLBACK_VERSION;
-  const isMswEnabled = process.env.NEXT_PUBLIC_MOCK_API === 'true';
+	const { searchParams } = new URL(request.url);
+	const isOffline = searchParams.get("offline") === "true";
+	const version = process.env.RAILWAY_GIT_COMMIT_SHA || FALLBACK_VERSION;
+	const isMswEnabled = process.env.NEXT_PUBLIC_MOCK_API === "true";
 
-  const script = `// BUILD_VERSION: ${version}
-${isMswEnabled ? "importScripts('/mockServiceWorker.js');" : ''}
+	const script = `// BUILD_VERSION: ${version}
+${isMswEnabled ? "importScripts('/mockServiceWorker.js');" : ""}
 
 const CACHE_NAME = "tv-pwa-cache-${version}";
 
@@ -147,10 +148,10 @@ self.addEventListener("notificationclick", (event) => {
 });
 `;
 
-  return new NextResponse(script, {
-    headers: {
-      'Content-Type': 'application/javascript; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, must-revalidate',
-    },
-  });
+	return new NextResponse(script, {
+		headers: {
+			"Content-Type": "application/javascript; charset=utf-8",
+			"Cache-Control": "public, max-age=0, must-revalidate",
+		},
+	});
 }

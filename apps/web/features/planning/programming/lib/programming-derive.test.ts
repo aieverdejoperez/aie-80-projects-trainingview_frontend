@@ -4,250 +4,274 @@
 // existirán) y al scope por `programmingId` (multi-programmingio descartado). Si esto se rompe, la
 // rejilla de mes y el sidebar del día se rompen con ella.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 
-import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
+import type { ProgrammingEvent } from "../api/contracts/programming-view.contract";
 import {
-  NO_SEASON_KEY,
-  buildDayDetail,
-  dedupeEvents,
-  eventDateISO,
-  eventStartInstant,
-  eventsOfSeason,
-  groupEventsByDay,
-  groupEventsBySeason,
-  presentationOf,
-  toChipStatus,
-} from './programming-derive';
+	NO_SEASON_KEY,
+	buildDayDetail,
+	dedupeEvents,
+	eventDateISO,
+	eventStartInstant,
+	eventsOfSeason,
+	groupEventsByDay,
+	groupEventsBySeason,
+	presentationOf,
+	toChipStatus,
+} from "./programming-derive";
 
-const SEASON_A = '2d580000-0000-4000-8000-000000000001';
-const SEASON_B = '2d580000-0000-4000-8000-000000000002';
+const SEASON_A = "2d580000-0000-4000-8000-000000000001";
+const SEASON_B = "2d580000-0000-4000-8000-000000000002";
 
-function makeEvent(overrides: Partial<ProgrammingEvent> = {}): ProgrammingEvent {
-  return {
-    eventId: '8f3a1c2e-4b5d-4e6f-9a0b-1c2d3e4f5a6b',
-    userId: '11111111-1111-1111-1111-111111111111',
-    seasonId: SEASON_A,
-    sportDisciplineId: 'd15c0000-0000-4000-8000-000000000001',
-    sessionPlanId: null,
-    sessionId: null,
-    sessionResultId: null,
-    sourceModule: 'TrainingSession',
-    eventType: 'ActivityScheduled',
-    scheduled: true,
-    startAtUtc: '2026-07-06T07:00:00+00:00',
-    endAtUtc: '2026-07-06T08:00:00+00:00',
-    date: '2026-07-06',
-    durationMin: 60,
-    title: 'Rodaje suave Z2',
-    status: 'planned',
-    ...overrides,
-  };
+function makeEvent(
+	overrides: Partial<ProgrammingEvent> = {},
+): ProgrammingEvent {
+	return {
+		eventId: "8f3a1c2e-4b5d-4e6f-9a0b-1c2d3e4f5a6b",
+		userId: "11111111-1111-1111-1111-111111111111",
+		seasonId: SEASON_A,
+		sportDisciplineId: "d15c0000-0000-4000-8000-000000000001",
+		sessionPlanId: null,
+		sessionId: null,
+		sessionResultId: null,
+		sourceModule: "TrainingSession",
+		eventType: "ActivityScheduled",
+		scheduled: true,
+		startAtUtc: "2026-07-06T07:00:00+00:00",
+		endAtUtc: "2026-07-06T08:00:00+00:00",
+		date: "2026-07-06",
+		durationMin: 60,
+		title: "Rodaje suave Z2",
+		status: "planned",
+		...overrides,
+	};
 }
 
-const labels = { weekdayLabel: 'LUNES', longDateLabel: '6 de julio' };
+const labels = { weekdayLabel: "LUNES", longDateLabel: "6 de julio" };
 /**
  * Presentación fija para las pruebas de AGREGACIÓN (volumen, carga, semana): estos casos
  * no hablan de color, así que el deporte va con pictograma y sin color del catálogo.
  */
-const genericSport = () => ({ sport: 'strength' as const, sportColor: null });
+const genericSport = () => ({ sport: "strength" as const, sportColor: null });
 
-describe('eventDateISO', () => {
-  it('prioriza `date` sobre `startAtUtc`', () => {
-    expect(eventDateISO(makeEvent({ date: '2026-07-09' }))).toBe('2026-07-09');
-  });
+describe("eventDateISO", () => {
+	it("prioriza `date` sobre `startAtUtc`", () => {
+		expect(eventDateISO(makeEvent({ date: "2026-07-09" }))).toBe("2026-07-09");
+	});
 
-  it('cae a `startAtUtc` cuando no hay `date`', () => {
-    expect(eventDateISO(makeEvent({ date: null }))).toBe('2026-07-06');
-  });
+	it("cae a `startAtUtc` cuando no hay `date`", () => {
+		expect(eventDateISO(makeEvent({ date: null }))).toBe("2026-07-06");
+	});
 
-  it('devuelve null si el evento no tiene ni fecha ni instante (no se puede pintar)', () => {
-    expect(eventDateISO(makeEvent({ date: null, startAtUtc: null, scheduled: false }))).toBeNull();
-  });
+	it("devuelve null si el evento no tiene ni fecha ni instante (no se puede pintar)", () => {
+		expect(
+			eventDateISO(
+				makeEvent({ date: null, startAtUtc: null, scheduled: false }),
+			),
+		).toBeNull();
+	});
 
-  it('tolera un `date` serializado como datetime (formato no garantizado por el backend)', () => {
-    expect(eventDateISO(makeEvent({ date: '2026-07-09T00:00:00Z' }))).toBe('2026-07-09');
-  });
+	it("tolera un `date` serializado como datetime (formato no garantizado por el backend)", () => {
+		expect(eventDateISO(makeEvent({ date: "2026-07-09T00:00:00Z" }))).toBe(
+			"2026-07-09",
+		);
+	});
 });
 
-describe('eventStartInstant', () => {
-  it('ancla a las 00:00Z del día un evento sin programar, para que siga siendo pintable', () => {
-    const event = makeEvent({
-      scheduled: false,
-      startAtUtc: null,
-      date: '2026-07-09',
-    });
-    expect(eventStartInstant(event)).toBe('2026-07-09T00:00:00Z');
-  });
+describe("eventStartInstant", () => {
+	it("ancla a las 00:00Z del día un evento sin programar, para que siga siendo pintable", () => {
+		const event = makeEvent({
+			scheduled: false,
+			startAtUtc: null,
+			date: "2026-07-09",
+		});
+		expect(eventStartInstant(event)).toBe("2026-07-09T00:00:00Z");
+	});
 });
 
-describe('groupEventsByDay', () => {
-  it('agrupa por día y ordena por hora de inicio dentro del día', () => {
-    const tarde = makeEvent({
-      eventId: 'a',
-      startAtUtc: '2026-07-06T18:00:00+00:00',
-    });
-    const manana = makeEvent({
-      eventId: 'b',
-      startAtUtc: '2026-07-06T07:00:00+00:00',
-    });
-    const otroDia = makeEvent({ eventId: 'c', date: '2026-07-07' });
+describe("groupEventsByDay", () => {
+	it("agrupa por día y ordena por hora de inicio dentro del día", () => {
+		const tarde = makeEvent({
+			eventId: "a",
+			startAtUtc: "2026-07-06T18:00:00+00:00",
+		});
+		const manana = makeEvent({
+			eventId: "b",
+			startAtUtc: "2026-07-06T07:00:00+00:00",
+		});
+		const otroDia = makeEvent({ eventId: "c", date: "2026-07-07" });
 
-    const byDay = groupEventsByDay([tarde, manana, otroDia]);
+		const byDay = groupEventsByDay([tarde, manana, otroDia]);
 
-    expect(byDay.get('2026-07-06')?.map((e) => e.eventId)).toEqual(['b', 'a']);
-    expect(byDay.get('2026-07-07')?.map((e) => e.eventId)).toEqual(['c']);
-  });
+		expect(byDay.get("2026-07-06")?.map((e) => e.eventId)).toEqual(["b", "a"]);
+		expect(byDay.get("2026-07-07")?.map((e) => e.eventId)).toEqual(["c"]);
+	});
 
-  it('descarta los eventos que no se pueden situar en ningún día', () => {
-    const huerfano = makeEvent({
-      eventId: 'x',
-      date: null,
-      startAtUtc: null,
-      scheduled: false,
-    });
-    expect(groupEventsByDay([huerfano]).size).toBe(0);
-  });
+	it("descarta los eventos que no se pueden situar en ningún día", () => {
+		const huerfano = makeEvent({
+			eventId: "x",
+			date: null,
+			startAtUtc: null,
+			scheduled: false,
+		});
+		expect(groupEventsByDay([huerfano]).size).toBe(0);
+	});
 });
 
-describe('groupEventsBySeason', () => {
-  it('agrupa por seasonId y aparta los eventos sin temporada', () => {
-    const a = makeEvent({ eventId: 'a', seasonId: SEASON_A });
-    const b = makeEvent({ eventId: 'b', seasonId: SEASON_B });
-    const sin = makeEvent({ eventId: 'c', seasonId: null });
+describe("groupEventsBySeason", () => {
+	it("agrupa por seasonId y aparta los eventos sin temporada", () => {
+		const a = makeEvent({ eventId: "a", seasonId: SEASON_A });
+		const b = makeEvent({ eventId: "b", seasonId: SEASON_B });
+		const sin = makeEvent({ eventId: "c", seasonId: null });
 
-    const bySeason = groupEventsBySeason([a, b, sin]);
+		const bySeason = groupEventsBySeason([a, b, sin]);
 
-    expect(bySeason.get(SEASON_A)?.map((e) => e.eventId)).toEqual(['a']);
-    expect(bySeason.get(SEASON_B)?.map((e) => e.eventId)).toEqual(['b']);
-    expect(bySeason.get(NO_SEASON_KEY)?.map((e) => e.eventId)).toEqual(['c']);
-  });
+		expect(bySeason.get(SEASON_A)?.map((e) => e.eventId)).toEqual(["a"]);
+		expect(bySeason.get(SEASON_B)?.map((e) => e.eventId)).toEqual(["b"]);
+		expect(bySeason.get(NO_SEASON_KEY)?.map((e) => e.eventId)).toEqual(["c"]);
+	});
 
-  it('eventsOfSeason(null) devuelve los eventos sin temporada', () => {
-    const sin = makeEvent({ eventId: 'c', seasonId: null });
-    expect(eventsOfSeason([makeEvent(), sin], null).map((e) => e.eventId)).toEqual(['c']);
-  });
+	it("eventsOfSeason(null) devuelve los eventos sin temporada", () => {
+		const sin = makeEvent({ eventId: "c", seasonId: null });
+		expect(
+			eventsOfSeason([makeEvent(), sin], null).map((e) => e.eventId),
+		).toEqual(["c"]);
+	});
 });
 
-describe('dedupeEvents', () => {
-  it('elimina repetidos por eventId conservando el orden de llegada', () => {
-    const list = dedupeEvents([
-      makeEvent({ eventId: 'a' }),
-      makeEvent({ eventId: 'b' }),
-      makeEvent({ eventId: 'a' }),
-    ]);
-    expect(list.map((e) => e.eventId)).toEqual(['a', 'b']);
-  });
+describe("dedupeEvents", () => {
+	it("elimina repetidos por eventId conservando el orden de llegada", () => {
+		const list = dedupeEvents([
+			makeEvent({ eventId: "a" }),
+			makeEvent({ eventId: "b" }),
+			makeEvent({ eventId: "a" }),
+		]);
+		expect(list.map((e) => e.eventId)).toEqual(["a", "b"]);
+	});
 });
 
-describe('toChipStatus', () => {
-  it('mapea los estados conocidos del backend', () => {
-    expect(toChipStatus(makeEvent({ status: 'Completed' }))).toBe('finished');
-    expect(toChipStatus(makeEvent({ status: 'skipped' }))).toBe('skipped');
-    expect(toChipStatus(makeEvent({ status: 'planned', scheduled: false }))).toBe('planned');
-  });
+describe("toChipStatus", () => {
+	it("mapea los estados conocidos del backend", () => {
+		expect(toChipStatus(makeEvent({ status: "Completed" }))).toBe("finished");
+		expect(toChipStatus(makeEvent({ status: "skipped" }))).toBe("skipped");
+		expect(
+			toChipStatus(makeEvent({ status: "planned", scheduled: false })),
+		).toBe("planned");
+	});
 
-  it('degrada a scheduled ante un estado desconocido (no puede tumbar la rejilla)', () => {
-    expect(toChipStatus(makeEvent({ status: 'EstadoQueNadieHaVistoNunca' }))).toBe('scheduled');
-  });
+	it("degrada a scheduled ante un estado desconocido (no puede tumbar la rejilla)", () => {
+		expect(
+			toChipStatus(makeEvent({ status: "EstadoQueNadieHaVistoNunca" })),
+		).toBe("scheduled");
+	});
 
-  it('un evento sin programar se pinta como planned', () => {
-    expect(toChipStatus(makeEvent({ status: 'Whatever', scheduled: false }))).toBe('planned');
-  });
+	it("un evento sin programar se pinta como planned", () => {
+		expect(
+			toChipStatus(makeEvent({ status: "Whatever", scheduled: false })),
+		).toBe("planned");
+	});
 });
 
-describe('buildDayDetail', () => {
-  const byDay = groupEventsByDay([
-    makeEvent({
-      eventId: 'a',
-      durationMin: 60,
-      startAtUtc: '2026-07-06T07:00:00+00:00',
-    }),
-    makeEvent({
-      eventId: 'b',
-      durationMin: 90,
-      startAtUtc: '2026-07-06T18:30:00+00:00',
-    }),
-    // Mismo lunes-domingo: alimenta el resumen de semana.
-    makeEvent({
-      eventId: 'c',
-      durationMin: 30,
-      date: '2026-07-08',
-      startAtUtc: null,
-    }),
-  ]);
+describe("buildDayDetail", () => {
+	const byDay = groupEventsByDay([
+		makeEvent({
+			eventId: "a",
+			durationMin: 60,
+			startAtUtc: "2026-07-06T07:00:00+00:00",
+		}),
+		makeEvent({
+			eventId: "b",
+			durationMin: 90,
+			startAtUtc: "2026-07-06T18:30:00+00:00",
+		}),
+		// Mismo lunes-domingo: alimenta el resumen de semana.
+		makeEvent({
+			eventId: "c",
+			durationMin: 30,
+			date: "2026-07-08",
+			startAtUtc: null,
+		}),
+	]);
 
-  it('suma el volumen del día y clasifica la carga por ese volumen', () => {
-    const detail = buildDayDetail('2026-07-06', byDay, labels, genericSport);
+	it("suma el volumen del día y clasifica la carga por ese volumen", () => {
+		const detail = buildDayDetail("2026-07-06", byDay, labels, genericSport);
 
-    expect(detail.header.dayNumber).toBe(6);
-    expect(detail.header.loadLevel).toBe('alta'); // 150 min
-    // El rediseño de KPIs del programmingio (91fdba87) cambió el juego de tres a seis y
-    // sustituyó SESIONES por TSS, DISTANCIA, CALORÍAS y DESNIVEL.
-    //
-    // Los cuatro nuevos salen a CERO a propósito, no por un fallo de este cálculo: el DTO
-    // real de GET /activities/calendar no trae ni carga ni distancia ni desnivel, y la
-    // regla de honestidad del módulo dice que lo que el backend no manda no se inventa
-    // (misma razón por la que `zones` va vacío). Este test afirma esa FORMA, NO afirma
-    // que los ceros sean el comportamiento deseado: el día que el backend sirva esos
-    // datos, el test debe cambiar con ellos.
-    expect(detail.kpis).toEqual([
-      { value: '2h 30m', label: 'VOLUMEN' },
-      { value: '0', label: 'Carga' },
-      { value: 'Alta', label: 'CARGA' },
-      { value: '0 km', label: 'DISTANCIA' },
-      { value: '0', label: 'CALORÍAS' },
-      { value: '0 m', label: 'DESNIVEL' },
-    ]);
-  });
+		expect(detail.header.dayNumber).toBe(6);
+		expect(detail.header.loadLevel).toBe("alta"); // 150 min
+		// El rediseño de KPIs del programmingio (91fdba87) cambió el juego de tres a seis y
+		// sustituyó SESIONES por Carga, DISTANCIA, CALORÍAS y DESNIVEL.
+		//
+		// Los cuatro nuevos salen a CERO a propósito, no por un fallo de este cálculo: el DTO
+		// real de GET /activities/calendar no trae ni carga ni distancia ni desnivel, y la
+		// regla de honestidad del módulo dice que lo que el backend no manda no se inventa
+		// (misma razón por la que `zones` va vacío). Este test afirma esa FORMA, NO afirma
+		// que los ceros sean el comportamiento deseado: el día que el backend sirva esos
+		// datos, el test debe cambiar con ellos.
+		expect(detail.kpis).toEqual([
+			{ value: "2h 30m", label: "VOLUMEN" },
+			{ value: "0", label: "Carga" },
+			{ value: "Alta", label: "CARGA" },
+			{ value: "0 km", label: "DISTANCIA" },
+			{ value: "0", label: "CALORÍAS" },
+			{ value: "0 m", label: "DESNIVEL" },
+		]);
+	});
 
-  it('lista las sesiones del día con su hora, ordenadas', () => {
-    const detail = buildDayDetail('2026-07-06', byDay, labels, genericSport);
-    expect(detail.sessions.map((s) => s.timeLabel)).toEqual(['07:00', '18:30']);
-  });
+	it("lista las sesiones del día con su hora, ordenadas", () => {
+		const detail = buildDayDetail("2026-07-06", byDay, labels, genericSport);
+		expect(detail.sessions.map((s) => s.timeLabel)).toEqual(["07:00", "18:30"]);
+	});
 
-  it('agrega la semana ISO completa del día seleccionado', () => {
-    const detail = buildDayDetail('2026-07-06', byDay, labels, genericSport);
-    // 2026-07-06 es lunes de la semana ISO 28; entran los 3 eventos (60+90+30).
-    expect(detail.weekTitle).toBe('RESUMEN · SEMANA 28');
-    expect(detail.weekStats).toEqual([
-      { icon: 'programming', label: 'DURACIÓN', value: '3h' },
-      { icon: 'line', label: 'SESIONES', value: '3' },
-    ]);
-  });
+	it("agrega la semana ISO completa del día seleccionado", () => {
+		const detail = buildDayDetail("2026-07-06", byDay, labels, genericSport);
+		// 2026-07-06 es lunes de la semana ISO 28; entran los 3 eventos (60+90+30).
+		expect(detail.weekTitle).toBe("RESUMEN · SEMANA 28");
+		expect(detail.weekStats).toEqual([
+			{ icon: "programming", label: "DURACIÓN", value: "3h" },
+			{ icon: "line", label: "SESIONES", value: "3" },
+		]);
+	});
 
-  it('un día sin eventos devuelve un detalle coherente a cero, no null', () => {
-    const detail = buildDayDetail('2026-07-07', groupEventsByDay([]), labels, genericSport);
-    expect(detail.sessions).toEqual([]);
-    expect(detail.header.loadLevel).toBe('baja');
-  });
+	it("un día sin eventos devuelve un detalle coherente a cero, no null", () => {
+		const detail = buildDayDetail(
+			"2026-07-07",
+			groupEventsByDay([]),
+			labels,
+			genericSport,
+		);
+		expect(detail.sessions).toEqual([]);
+		expect(detail.header.loadLevel).toBe("baja");
+	});
 
-  it('⭐ NO inventa zonas ni estado de forma: el DTO real no los trae', () => {
-    const detail = buildDayDetail('2026-07-06', byDay, labels, genericSport);
-    expect(detail.zones).toEqual([]);
-    expect(detail.form).toEqual({
-      fitness: 0,
-      fatigue: 0,
-      freshness: 0,
-      statusLabel: 'Sin datos de forma',
-    });
-  });
+	it("⭐ NO inventa zonas ni estado de forma: el DTO real no los trae", () => {
+		const detail = buildDayDetail("2026-07-06", byDay, labels, genericSport);
+		expect(detail.zones).toEqual([]);
+		expect(detail.form).toEqual({
+			fitness: 0,
+			fatigue: 0,
+			freshness: 0,
+			statusLabel: "Sin datos de forma",
+		});
+	});
 
-  it('presentationOf resuelve el deporte y color estrictamente a partir del sportDisciplineId', () => {
-    const resolver = (id: string | null | undefined) => {
-      if (id === 'disc-carrera') return { sport: 'running' as const, sportColor: '#FF7A00' };
-      if (id === 'disc-natacion') return { sport: 'swimming' as const, sportColor: '#0EA5E9' };
-      if (id === 'disc-ciclismo') return { sport: 'cycling' as const, sportColor: '#8B5CF6' };
-      return { sport: 'triathlon' as const, sportColor: '#EC4899' };
-    };
+	it("presentationOf resuelve el deporte y color estrictamente a partir del sportDisciplineId", () => {
+		const resolver = (id: string | null | undefined) => {
+			if (id === "disc-carrera")
+				return { sport: "running" as const, sportColor: "#FF7A00" };
+			if (id === "disc-natacion")
+				return { sport: "swimming" as const, sportColor: "#0EA5E9" };
+			if (id === "disc-ciclismo")
+				return { sport: "cycling" as const, sportColor: "#8B5CF6" };
+			return { sport: "triathlon" as const, sportColor: "#EC4899" };
+		};
 
-    const evCarrera = makeEvent({ sportDisciplineId: 'disc-carrera' });
-    const evNatacion = makeEvent({ sportDisciplineId: 'disc-natacion' });
-    const evCiclismo = makeEvent({ sportDisciplineId: 'disc-ciclismo' });
+		const evCarrera = makeEvent({ sportDisciplineId: "disc-carrera" });
+		const evNatacion = makeEvent({ sportDisciplineId: "disc-natacion" });
+		const evCiclismo = makeEvent({ sportDisciplineId: "disc-ciclismo" });
 
-    expect(presentationOf(evCarrera, resolver).sport).toBe('running');
-    expect(presentationOf(evCarrera, resolver).sportColor).toBe('#FF7A00');
-    expect(presentationOf(evNatacion, resolver).sport).toBe('swimming');
-    expect(presentationOf(evCiclismo, resolver).sport).toBe('cycling');
-  });
+		expect(presentationOf(evCarrera, resolver).sport).toBe("running");
+		expect(presentationOf(evCarrera, resolver).sportColor).toBe("#FF7A00");
+		expect(presentationOf(evNatacion, resolver).sport).toBe("swimming");
+		expect(presentationOf(evCiclismo, resolver).sport).toBe("cycling");
+	});
 });

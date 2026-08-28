@@ -175,7 +175,7 @@ export const TV_THEMES: TvTheme[] = [
 	{
 		id: "athletic-track",
 		name: "Track",
-		subtitle: "Pista atlética",
+		subtitle: "Pista acuteLoadética",
 		category: "athletic",
 		description:
 			"Intensidad, umbral y velocidad. Block-based, headlines uppercase.",

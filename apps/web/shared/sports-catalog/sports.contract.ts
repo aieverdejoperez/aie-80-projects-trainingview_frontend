@@ -53,10 +53,13 @@ import { z } from "zod";
  * romper a sus consumidores.
  */
 export const SportCodeSchema = z
-  .string()
-  .min(1)
-  .max(64)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'debe ser un `code` del catálogo deportivo');
+	.string()
+	.min(1)
+	.max(64)
+	.regex(
+		/^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+		"debe ser un `code` del catálogo deportivo",
+	);
 export type SportCode = z.infer<typeof SportCodeSchema>;
 
 export const SportSchema = z

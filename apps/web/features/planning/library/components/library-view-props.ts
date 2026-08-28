@@ -65,7 +65,7 @@ export interface LibraryWorkLineVM {
 	/** Descanso ya rotulado: `d./20"`. */
 	rest?: string;
 	/**
-	 * Métricas finas (ritmo, FC, %TSS, RPE) en una sola cadena. El Figma las deja fuera de la
+	 * Métricas finas (ritmo, FC, %Carga, RPE) en una sola cadena. El Figma las deja fuera de la
 	 * línea a propósito — la fila de la actividad ya las lleva — pero no se pierden: van al
 	 * `title` de la fila.
 	 */
@@ -104,7 +104,7 @@ export interface LibraryActivityVM {
 	zones: LibraryZoneVM[];
 	progression?: string;
 	durationLabel: string;
-	tssLabel?: string;
+	loadLabel?: string;
 	/** Árbol de bloques. Vacío = actividad continua, sin estructura que desplegar. */
 	work: LibraryWorkNodeVM[];
 	/** Transición que va DESPUÉS de esta actividad, ya rotulada. */
@@ -114,7 +114,7 @@ export interface LibraryActivityVM {
 export interface LibrarySplitVM {
 	sport: LibrarySportVM;
 	minutesLabel: string;
-	tssLabel?: string;
+	loadLabel?: string;
 	/** Ancho de la barra, 0-100. */
 	pct: number;
 }
@@ -131,7 +131,7 @@ export interface LibrarySessionVM {
 	/** Pie de la tarjeta abierta ("3 actividades + 2 transiciones"). */
 	totalLabel: string;
 	durationLabel: string;
-	tssLabel?: string;
+	loadLabel?: string;
 	/** Métricas de la fila colapsada. */
 	compactMetrics: LibraryMetricVM[];
 	zones: LibraryZoneVM[];

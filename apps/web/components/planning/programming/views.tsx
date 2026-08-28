@@ -157,7 +157,7 @@ function WeekRow({
 				return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
 			});
 			for (const s of sortedItems) lanes[getLane(s.type)]?.push(s);
-			const dayTss = dayItems.reduce(
+			const dayLoad = dayItems.reduce(
 				(acc, s) => acc + (s.metrics.load?.cardiovascular ?? 0),
 				0,
 			);
@@ -165,7 +165,7 @@ function WeekRow({
 				(acc, s) => acc + (s.metrics.durationMin ?? 0),
 				0,
 			);
-			return { day, dateISO, lanes, dayTss, dayDuration };
+			return { day, dateISO, lanes, dayLoad, dayDuration };
 		});
 	}, [days, sessionsByDate]);
 
@@ -199,13 +199,13 @@ function WeekRow({
 						value={String(summary.totals.sessions)}
 					/>
 					<SummaryStat
-						label="TSS"
+						label="Carga"
 						value={String(summary.totals.load.cardiovascular)}
 					/>
 				</div>
 			</header>
 
-			{/* Fila 0 — cabeceras de día (LUN 27, TSS, barra intensidad) */}
+			{/* Fila 0 — cabeceras de día (LUN 27, Carga, barra intensidad) */}
 			<div className="grid grid-cols-7 divide-x divide-[color:var(--color-border-soft)] border-b border-[color:var(--color-border-soft)]">
 				{dayData.map((d) => (
 					<DayHeader key={`${d.dateISO}-h`} {...d} />
@@ -259,13 +259,13 @@ function SummaryStat({ label, value }: { label: string; value: string }) {
 interface DayHeaderProps {
 	day: Date;
 	dateISO: string;
-	dayTss: number;
+	dayLoad: number;
 	dayDuration: number;
 }
 
-function DayHeader({ day, dayTss, dayDuration }: DayHeaderProps) {
+function DayHeader({ day, dayLoad, dayDuration }: DayHeaderProps) {
 	const today = isToday(day);
-	const intensityPct = Math.min(100, (dayTss / 250) * 100);
+	const intensityPct = Math.min(100, (dayLoad / 250) * 100);
 
 	return (
 		<div
@@ -295,20 +295,20 @@ function DayHeader({ day, dayTss, dayDuration }: DayHeaderProps) {
 						</span>
 					)}
 				</div>
-				{dayTss > 0 && (
+				{dayLoad > 0 && (
 					<span
 						className="font-mono text-3xs font-semibold tabular-nums"
 						style={{
 							color:
-								dayTss > 200
+								dayLoad > 200
 									? "var(--color-warn)"
-									: dayTss > 100
+									: dayLoad > 100
 										? "var(--color-primary)"
 										: "var(--color-text-faint)",
 						}}
-						title={`${dayTss} TSS · ${formatDuration(dayDuration)}`}
+						title={`${dayLoad} Carga · ${formatDuration(dayDuration)}`}
 					>
-						{dayTss}
+						{dayLoad}
 					</span>
 				)}
 			</div>
@@ -317,15 +317,15 @@ function DayHeader({ day, dayTss, dayDuration }: DayHeaderProps) {
 				className="h-0.5 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
 				aria-hidden
 			>
-				{dayTss > 0 && (
+				{dayLoad > 0 && (
 					<div
 						className="h-full rounded-full"
 						style={{
 							width: `${intensityPct}%`,
 							background:
-								dayTss > 200
+								dayLoad > 200
 									? "var(--color-warn)"
-									: dayTss > 100
+									: dayLoad > 100
 										? "linear-gradient(90deg, var(--color-primary), var(--color-accent))"
 										: "var(--color-primary-light)",
 						}}
@@ -573,7 +573,7 @@ export function DayView({ onCreate }: { onCreate: (dateISO: string) => void }) {
 						)}
 					/>
 					<SummaryStat
-						label="TSS"
+						label="Carga"
 						value={String(
 							items.reduce(
 								(s, x) => s + (x.metrics.load?.cardiovascular ?? 0),
@@ -822,7 +822,7 @@ export function ListView() {
 										)}
 										{s.metrics.load?.cardiovascular && (
 											<span className="w-12 shrink-0 text-right font-mono text-xs text-[color:var(--color-text-muted)]">
-												{s.metrics.load?.cardiovascular} TSS
+												{s.metrics.load?.cardiovascular} Carga
 											</span>
 										)}
 									</button>

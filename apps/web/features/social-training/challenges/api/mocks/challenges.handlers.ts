@@ -6,53 +6,60 @@
 //   GET  social-training/challenges            → { items, totalCount, hasMore }
 //   POST social-training/challenges/{id}/join  → { challenge } (joined=true, progress=0)
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
-import challengesFx from './fixtures/challenges.json';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
+import challengesFx from "./fixtures/challenges.json";
 
 const API = getApiBaseUrl();
 
 type ChallengeFixture = (typeof challengesFx.items)[number];
 
 export const challengesHandlers = [
-  // GET social-training/challenges → { items, totalCount, hasMore }
-  http.get(`${API}/social-training/challenges`, ({ request }) => {
-    const url = new URL(request.url);
-    const limit = Number.parseInt(url.searchParams.get('limit') || '100', 10);
-    const offset = Number.parseInt(url.searchParams.get('offset') || '0', 10);
+	// GET social-training/challenges → { items, totalCount, hasMore }
+	http.get(`${API}/social-training/challenges`, ({ request }) => {
+		const url = new URL(request.url);
+		const limit = Number.parseInt(url.searchParams.get("limit") || "100", 10);
+		const offset = Number.parseInt(url.searchParams.get("offset") || "0", 10);
 
-    const items = challengesFx.items.slice(offset, offset + limit);
-    return HttpResponse.json({
-      items,
-      totalCount: challengesFx.items.length,
-      hasMore: offset + limit < challengesFx.items.length,
-    });
-  }),
+		const items = challengesFx.items.slice(offset, offset + limit);
+		return HttpResponse.json({
+			items,
+			totalCount: challengesFx.items.length,
+			hasMore: offset + limit < challengesFx.items.length,
+		});
+	}),
 
-  // POST social-training/challenges/:challengeId/join → { challenge }
-  http.post(`${API}/social-training/challenges/:challengeId/join`, ({ params }) => {
-    const id = String(params.challengeId);
-    const found = challengesFx.items.find((c) => c.id === id) as ChallengeFixture | undefined;
-    const base: ChallengeFixture =
-      found ??
-      ({
-        id,
-        name: 'Reto',
-        metric: 'distance',
-        goal: 1,
-        unit: 'm',
-        participantCount: 0,
-        joined: false,
-        startAtUtc: '2026-06-01T00:00:00+00:00',
-        endAtUtc: '2026-06-30T23:59:59+00:00',
-      } as ChallengeFixture);
-    return HttpResponse.json({
-      challenge: {
-        ...base,
-        joined: true,
-        participantCount: base.joined ? base.participantCount : base.participantCount + 1,
-        progress: 0,
-      },
-    });
-  }),
+	// POST social-training/challenges/:challengeId/join → { challenge }
+	http.post(
+		`${API}/social-training/challenges/:challengeId/join`,
+		({ params }) => {
+			const id = String(params.challengeId);
+			const found = challengesFx.items.find((c) => c.id === id) as
+				| ChallengeFixture
+				| undefined;
+			const base: ChallengeFixture =
+				found ??
+				({
+					id,
+					name: "Reto",
+					metric: "distance",
+					goal: 1,
+					unit: "m",
+					participantCount: 0,
+					joined: false,
+					startAtUtc: "2026-06-01T00:00:00+00:00",
+					endAtUtc: "2026-06-30T23:59:59+00:00",
+				} as ChallengeFixture);
+			return HttpResponse.json({
+				challenge: {
+					...base,
+					joined: true,
+					participantCount: base.joined
+						? base.participantCount
+						: base.participantCount + 1,
+					progress: 0,
+				},
+			});
+		},
+	),
 ];

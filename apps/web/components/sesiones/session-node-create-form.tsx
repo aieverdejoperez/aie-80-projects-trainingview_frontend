@@ -189,7 +189,13 @@ export function SessionNodeCreateForm({
 					max={50}
 					onChange={(v) => setMultiplier(v === "1x" ? undefined : v)}
 				/>
-				<ZoneEditor current={zone ?? ""} onChange={setZone} />
+				<ZoneEditor
+					current={zone ?? ""}
+					onChange={(z, autoPace) => {
+						setZone(z);
+						if (autoPace && !pace) setPace(autoPace);
+					}}
+				/>
 				<div className="flex flex-col gap-2">
 					<div className="flex items-center justify-between">
 						<p className={FIELD_LABEL_CLASS}>Recuperación</p>
@@ -252,7 +258,10 @@ export function SessionNodeCreateForm({
 								label={catalog.paceLabel}
 								hint={catalog.paceHint}
 								current={pace}
-								onChange={setPace}
+								onChange={(p, autoZone) => {
+									setPace(p);
+									if (autoZone && !zone) setZone(autoZone);
+								}}
 							/>
 						)}
 					</div>

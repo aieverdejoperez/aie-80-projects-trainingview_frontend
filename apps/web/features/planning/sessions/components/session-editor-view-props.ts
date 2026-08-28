@@ -9,6 +9,7 @@
 // El tipo rico EditorTab vive en lib/data/session-editor-types (capa de dominio del
 // editor, no api/).
 
+import type { TopologicalZone } from "@/features/performance/api/contracts/physiological-profile.contract";
 import type { ProgrammingSessionPlanSnapshot } from "@/features/planning/programming/api/contracts/programming-view.contract";
 import type { EditorTab } from "@/lib/data/session-editor-types";
 
@@ -26,4 +27,6 @@ export interface SessionEditorViewProps {
 	/** Copy del fallo cuando `apiSync === 'error'` (404 session_not_found, etc.). */
 	apiErrorMessage?: string;
 	sessionPlan?: ProgrammingSessionPlanSnapshot | null;
+	/** Zonas del atleta (calculadas a partir del perfil) */
+	topologicalBands?: TopologicalZone[];
 }

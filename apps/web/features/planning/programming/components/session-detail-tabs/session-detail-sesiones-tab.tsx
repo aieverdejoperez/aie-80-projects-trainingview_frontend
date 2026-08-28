@@ -19,7 +19,7 @@ interface SessionCardData {
 	title: string;
 	badge?: string;
 	duration: string;
-	tss: string;
+	load: string;
 	distance: string;
 	durDetail: string;
 	metric1Label: string;
@@ -39,7 +39,7 @@ interface SessionCardData {
 		dur: string;
 		pot: string;
 		fc: string;
-		tss: string;
+		load: string;
 		series: string;
 		desc: string;
 		rpe: string;
@@ -77,7 +77,7 @@ export function SessionDetailSesionesTab({
 			title: "Ciclismo · Tempo 3×15 min",
 			badge: "ASIGNADA HOY · SERGI",
 			duration: "60 min",
-			tss: "58 TSS",
+			load: "58 Carga",
 			distance: "24 km",
 			durDetail: "60:00",
 			metric1Label: "POTENCIA",
@@ -105,7 +105,7 @@ export function SessionDetailSesionesTab({
 					dur: "45:00",
 					pot: "210 W",
 					fc: "145-150",
-					tss: "48",
+					load: "48",
 					series: "3",
 					desc: "5 min",
 					rpe: "6",
@@ -116,7 +116,7 @@ export function SessionDetailSesionesTab({
 			id: "card-2",
 			title: "Ciclismo · Cadencia alta Z2",
 			duration: "25 min",
-			tss: "28 TSS",
+			load: "28 Carga",
 			distance: "12 km",
 			durDetail: "25:00",
 			metric1Label: "CADENCIA",
@@ -144,7 +144,7 @@ export function SessionDetailSesionesTab({
 					dur: "24:00",
 					pot: "175 W",
 					fc: "130",
-					tss: "25",
+					load: "25",
 					series: "3",
 					desc: "2 min",
 					rpe: "4",
@@ -155,7 +155,7 @@ export function SessionDetailSesionesTab({
 			id: "card-3",
 			title: "Ciclismo · Progresivo Z2→Z3",
 			duration: "19 min",
-			tss: "19 TSS",
+			load: "19 Carga",
 			distance: "10 km",
 			durDetail: "19:00",
 			metric1Label: "POTENCIA",
@@ -186,7 +186,7 @@ export function SessionDetailSesionesTab({
 					dur: "10:00",
 					pot: "175 W",
 					fc: "140-150",
-					tss: "12",
+					load: "12",
 					series: "—",
 					desc: "—",
 					rpe: "5",
@@ -199,7 +199,7 @@ export function SessionDetailSesionesTab({
 					dur: "9:00",
 					pot: "205 W",
 					fc: "155-165",
-					tss: "19",
+					load: "19",
 					series: "—",
 					desc: "—",
 					rpe: "7",
@@ -278,7 +278,7 @@ export function SessionDetailSesionesTab({
 									</span>
 								</div>
 								<span className="text-xs font-semibold text-[color:var(--color-text-faint)] truncate">
-									60 min · Z4 · 72 TSS
+									60 min · Z4 · 72 Carga
 								</span>
 							</div>
 						</div>
@@ -403,7 +403,7 @@ export function SessionDetailSesionesTab({
 									</span>
 								</div>
 								<span className="text-xs font-semibold text-[color:var(--color-text-faint)] truncate">
-									45 min · Z3-Z4 · 52 TSS
+									45 min · Z3-Z4 · 52 Carga
 								</span>
 							</div>
 						</div>
@@ -487,7 +487,7 @@ export function SessionDetailSesionesTab({
 											)}
 										</div>
 
-										{/* A la derecha SOLO la acción. Aquí se repetían "45 min" y "38 TSS",
+										{/* A la derecha SOLO la acción. Aquí se repetían "45 min" y "38 Carga",
                         que la tira de debajo ya dice: el mismo dato en dos sitios y con
                         dos formatos distintos (45 min / 45:00). La información va toda a
                         la izquierda; la derecha es para actuar. */}
@@ -537,7 +537,7 @@ export function SessionDetailSesionesTab({
                       descanso → material → ritmo, y lo ausente NO se pinta.
 
                       Antes esto era una fila fija de ocho columnas —Distancia, Duración,
-                      Ritmo, FC, %TSS, Series, Desc, RPE— con la mitad en "—". FC, %TSS y
+                      Ritmo, FC, %Carga, Series, Desc, RPE— con la mitad en "—". FC, %Carga y
                       RPE ni siquiera son datos de prescripción: los reporta el atleta o
                       los calcula el sistema, así que se han ido de aquí. */}
 									<div className="flex flex-wrap items-center gap-3 divide-x divide-[color:var(--color-border-soft)] pt-0.5 text-xs font-semibold text-[color:var(--color-text-muted)]">
@@ -590,7 +590,7 @@ export function SessionDetailSesionesTab({
 									{/* Mismo orden canónico que la tira: volumen → detalle → zona →
                       descanso. Antes empezaba por ZONA y BLOQUE y metía la distancia en
                       tercer lugar, y llevaba cuatro columnas de ejecución —POTENCIA, FC,
-                      %TSS y RPE— que no se prescriben. Ver `shared/session-format`. */}
+                      %Carga y RPE— que no se prescriben. Ver `shared/session-format`. */}
 									<div className="grid grid-cols-[1.1fr_1.6fr_64px_1fr_1fr] items-center gap-2 border-b border-[color:var(--color-border-soft)] pb-2.5 text-3xs font-black uppercase tracking-widest text-[color:var(--color-text-faint)]">
 										<span className="text-left">DISTANCIA</span>
 										<span className="text-left">BLOQUE</span>

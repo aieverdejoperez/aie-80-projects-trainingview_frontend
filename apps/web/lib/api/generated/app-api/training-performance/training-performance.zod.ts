@@ -90,13 +90,13 @@ export const GetApiV1PerformanceSummaryResponse = zod.object({
 		)
 		.nullish(),
 	period: zod.string().nullish(),
-	pmc: zod
+	loadModel: zod
 		.array(
 			zod.object({
-				atl: zod.number().optional(),
-				ctl: zod.number().optional(),
+				acuteLoad: zod.number().optional(),
+				chronicLoad: zod.number().optional(),
 				date: zod.string().nullish(),
-				tsb: zod.number().optional(),
+				readiness: zod.number().optional(),
 			}),
 		)
 		.nullish(),

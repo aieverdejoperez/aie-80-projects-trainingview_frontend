@@ -37,7 +37,7 @@ export const MOCK_THEMES_ADMIN: ThemeAdminEntry[] = [
 		id: "athletic-track",
 		name: "Track",
 		category: "athletic",
-		description: "Pista atlética intensa",
+		description: "Pista acuteLoadética intensa",
 		isActive: true,
 		abCohort: "cohort_runners",
 		adoptionPct: 12,

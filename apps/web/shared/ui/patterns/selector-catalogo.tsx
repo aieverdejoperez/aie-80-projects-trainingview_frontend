@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // Selector del catálogo deportivo, agrupado por lo que cada entrada ES.
 //
@@ -30,106 +30,111 @@
 // · Si el catálogo trajera un tipo nuevo, su grupo aparece igualmente con su propio
 //   rótulo en vez de desaparecer.
 
-import { useMemo } from 'react';
+import { useMemo } from "react";
 
-import type { EventId } from '@/shared/analytics';
-import { cn } from '@/shared/utils/cn';
-import { Button } from '../primitives/button';
-import { SportTile } from '../primitives/sport-tile';
-import { Text } from '../primitives/text';
+import type { EventId } from "@/shared/analytics";
+import { cn } from "@/shared/utils/cn";
+import { Button } from "../primitives/button";
+import { SportTile } from "../primitives/sport-tile";
+import { Text } from "../primitives/text";
 
 /** Lo mínimo que este selector necesita de una entrada del catálogo. */
 export interface EntradaCatalogo {
-  id: string;
-  code: string;
-  name: string;
-  colorHex?: string | null;
-  isActive: boolean;
-  type?: 'Deportiva' | 'Generica' | 'Profesional';
+	id: string;
+	code: string;
+	name: string;
+	colorHex?: string | null;
+	isActive: boolean;
+	type?: "Deportiva" | "Generica" | "Profesional";
 }
 
 export interface SelectorCatalogoProps {
-  entradas: readonly EntradaCatalogo[];
-  /** `code`s seleccionados. */
-  seleccion: readonly string[];
-  onToggle: (code: string) => void;
-  eventId: EventId;
-  /** Rótulo del grupo de deportes y del de especialidades. */
-  rotuloDeportes: string;
-  rotuloEspecialidades: string;
-  id?: string;
-  className?: string;
+	entradas: readonly EntradaCatalogo[];
+	/** `code`s seleccionados. */
+	seleccion: readonly string[];
+	onToggle: (code: string) => void;
+	eventId: EventId;
+	/** Rótulo del grupo de deportes y del de especialidades. */
+	rotuloDeportes: string;
+	rotuloEspecialidades: string;
+	id?: string;
+	className?: string;
 }
 
 export function SelectorCatalogo({
-  entradas,
-  seleccion,
-  onToggle,
-  eventId,
-  rotuloDeportes,
-  rotuloEspecialidades,
-  id,
-  className,
+	entradas,
+	seleccion,
+	onToggle,
+	eventId,
+	rotuloDeportes,
+	rotuloEspecialidades,
+	id,
+	className,
 }: SelectorCatalogoProps) {
-  const grupos = useMemo(() => {
-    const activas = entradas.filter((e) => e.isActive);
-    const deportes = activas.filter((e) => (e.type ?? 'Deportiva') === 'Deportiva');
-    const resto = activas.filter((e) => (e.type ?? 'Deportiva') !== 'Deportiva');
-    return [
-      { clave: 'deportes', rotulo: rotuloDeportes, items: deportes },
-      { clave: 'especialidades', rotulo: rotuloEspecialidades, items: resto },
-    ].filter((g) => g.items.length > 0);
-  }, [entradas, rotuloDeportes, rotuloEspecialidades]);
+	const grupos = useMemo(() => {
+		const activas = entradas.filter((e) => e.isActive);
+		const deportes = activas.filter(
+			(e) => (e.type ?? "Deportiva") === "Deportiva",
+		);
+		const resto = activas.filter(
+			(e) => (e.type ?? "Deportiva") !== "Deportiva",
+		);
+		return [
+			{ clave: "deportes", rotulo: rotuloDeportes, items: deportes },
+			{ clave: "especialidades", rotulo: rotuloEspecialidades, items: resto },
+		].filter((g) => g.items.length > 0);
+	}, [entradas, rotuloDeportes, rotuloEspecialidades]);
 
-  if (grupos.length === 0) return null;
+	if (grupos.length === 0) return null;
 
-  return (
-    <div id={id} className={cn('flex flex-col gap-3', className)}>
-      {grupos.map((grupo) => (
-        <div key={grupo.clave} className="flex flex-col gap-2">
-          {/* El rótulo del grupo solo aparece cuando hay MÁS DE UN grupo: con uno solo
+	return (
+		<div id={id} className={cn("flex flex-col gap-3", className)}>
+			{grupos.map((grupo) => (
+				<div key={grupo.clave} className="flex flex-col gap-2">
+					{/* El rótulo del grupo solo aparece cuando hay MÁS DE UN grupo: con uno solo
               sería una etiqueta que no distingue nada de nada. */}
-          {grupos.length > 1 ? (
-            <Text
-              as="p"
-              size="xs"
-              weight="semibold"
-              className="uppercase tracking-[0.08em] text-[color:var(--color-label)]"
-            >
-              {grupo.rotulo}
-            </Text>
-          ) : null}
-          <div className="flex flex-wrap gap-2">
-            {grupo.items.map((entrada) => {
-              const activa = seleccion.includes(entrada.code);
-              return (
-                <Button
-                  key={entrada.id}
-                  eventId={eventId}
-                  type="button"
-                  variant={activa ? 'primary' : 'ghost'}
-                  size="sm"
-                  className={cn(
-                    'normal-case',
-                    !activa && 'border border-[color:var(--color-border)] bg-transparent',
-                  )}
-                  aria-pressed={activa}
-                  onClick={() => onToggle(entrada.code)}
-                >
-                  <SportTile
-                    sport={entrada.code}
-                    nombre={entrada.name}
-                    colorHex={entrada.colorHex}
-                    size={16}
-                    className="-ml-1"
-                  />
-                  {entrada.name}
-                </Button>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+					{grupos.length > 1 ? (
+						<Text
+							as="p"
+							size="xs"
+							weight="semibold"
+							className="uppercase tracking-[0.08em] text-[color:var(--color-label)]"
+						>
+							{grupo.rotulo}
+						</Text>
+					) : null}
+					<div className="flex flex-wrap gap-2">
+						{grupo.items.map((entrada) => {
+							const activa = seleccion.includes(entrada.code);
+							return (
+								<Button
+									key={entrada.id}
+									eventId={eventId}
+									type="button"
+									variant={activa ? "primary" : "ghost"}
+									size="sm"
+									className={cn(
+										"normal-case",
+										!activa &&
+											"border border-[color:var(--color-border)] bg-transparent",
+									)}
+									aria-pressed={activa}
+									onClick={() => onToggle(entrada.code)}
+								>
+									<SportTile
+										sport={entrada.code}
+										nombre={entrada.name}
+										colorHex={entrada.colorHex}
+										size={16}
+										className="-ml-1"
+									/>
+									{entrada.name}
+								</Button>
+							);
+						})}
+					</div>
+				</div>
+			))}
+		</div>
+	);
 }

@@ -1,4 +1,4 @@
-import { ProfileContainer } from '@/features/account';
+import { ProfileContainer } from "@/features/account";
 
 // PAGE-R047-profile · Frame Figma R24.C01
 // Compromiso explícito Pedro+Martí Daily 2026-05-05 (§2.23) → entregable 2026-05-06.
@@ -6,9 +6,9 @@ import { ProfileContainer } from '@/features/account';
 // el container; la lógica vive en profile-container.tsx y el visual en profile-view.tsx.
 
 export const metadata = {
-  title: 'Perfil · TrainingView',
+	title: "Perfil · TrainingView",
 };
 
 export default function Page() {
-  return <ProfileContainer />;
+	return <ProfileContainer />;
 }

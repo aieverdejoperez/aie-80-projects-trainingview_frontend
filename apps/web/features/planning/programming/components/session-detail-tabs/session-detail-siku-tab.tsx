@@ -109,7 +109,7 @@ export function SessionDetailSikuTab({
 			distance: "2000 m",
 			duration: "25:00",
 			pace: "1:38/100m",
-			details: "FC 150-160 · 50% TSS · 5×400m · desc 30 s · RPE 6",
+			details: "FC 150-160 · 50% Carga · 5×400m · desc 30 s · RPE 6",
 			expanded: false,
 			tipo: "Principal",
 			zonaObjetivo: "Z3",
@@ -209,7 +209,7 @@ export function SessionDetailSikuTab({
 			distance: "2000 m",
 			duration: "25:00",
 			pace: "1:38/100m",
-			details: "FC 150-160 · 50% TSS · 5×400m · desc 30 s · RPE 6",
+			details: "FC 150-160 · 50% Carga · 5×400m · desc 30 s · RPE 6",
 			expanded: false,
 			tipo: "Enfriamiento",
 			zonaObjetivo: "Z2",
@@ -682,7 +682,7 @@ export function SessionDetailSikuTab({
 	const fcVal = activeBlock?.multiZones?.[0]?.hr
 		? activeBlock.multiZones[0].hr.replace("FC ", "")
 		: "145-165";
-	const tssVal =
+	const loadVal =
 		isFullSession || !activeBlock
 			? "65"
 			: activeBlock.multiZones?.[0]?.pct
@@ -1139,7 +1139,7 @@ export function SessionDetailSikuTab({
 									key={block.id}
 									className="flex flex-col gap-4 rounded-3xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface-muted)]/80 p-5 shadow-lg animate-in fade-in-0 duration-200"
 								>
-									{/* LEVEL 1: Top Bar Parameters (Badge, Distancia, Duración, Ritmo, FC, %TSS, Series, Desc, RPE) */}
+									{/* LEVEL 1: Top Bar Parameters (Badge, Distancia, Duración, Ritmo, FC, %Carga, Series, Desc, RPE) */}
 									<div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] pb-3 flex-wrap gap-2">
 										<div className="flex items-center gap-2">
 											<GripVertical
@@ -1192,7 +1192,7 @@ export function SessionDetailSikuTab({
 											</div>
 											<div className="flex flex-col">
 												<span className="text-3xs font-extrabold text-[color:var(--color-text-faint)] uppercase">
-													%TSS
+													%Carga
 												</span>
 												<span className="font-black text-[color:var(--color-text-strong)]">
 													50
@@ -1398,7 +1398,7 @@ export function SessionDetailSikuTab({
 											<div className="flex items-center gap-2 flex-wrap pt-1">
 												{(editForm.multiZones && editForm.multiZones.length > 0
 													? editForm.multiZones
-													: editForm.zonesList?.map((z) => ({
+													: (editForm.zonesList?.map((z) => ({
 															zone: z.code,
 															zoneColor: z.color,
 															label: `Tramo ${z.code}`,
@@ -1410,7 +1410,7 @@ export function SessionDetailSikuTab({
 															rest: editForm.recuperacion || "desc 30 s",
 															rpe: "RPE 6",
 															pct: "25%",
-														}))
+														})) ?? [])
 												).map((mz, idx) => {
 													const zInfo = getZoneColorInfo(mz.zone);
 													const isActive = editingSubZoneIdx === idx;
@@ -2273,7 +2273,7 @@ export function SessionDetailSikuTab({
 										<div className="flex flex-col gap-2 divide-y divide-[color:var(--color-border-soft)]/60">
 											{(block.multiZones && block.multiZones.length > 0
 												? block.multiZones
-												: block.zonesList?.map((z, i) => ({
+												: (block.zonesList?.map((z, i) => ({
 														zone: z.code,
 														zoneColor: z.color,
 														label: `Tramo ${z.code}`,
@@ -2286,8 +2286,8 @@ export function SessionDetailSikuTab({
 														hr: "FC 140-176",
 														rest: block.recuperacion || "desc 30 s",
 														rpe: `RPE ${5 + i}`,
-														pct: `${Math.round(100 / block.zonesList?.length)}%`,
-													}))
+														pct: `${Math.round(100 / (block.zonesList?.length || 1))}%`,
+													})) ?? [])
 											).map((mz, idx) => {
 												const zInfo = getZoneColorInfo(mz.zone);
 												const isOnyxText =
@@ -2510,7 +2510,7 @@ export function SessionDetailSikuTab({
 						)}
 
 						<span className="rounded-full bg-[color:var(--color-surface-muted)] px-2.5 py-0.5 text-xs font-extrabold text-[color:var(--color-text-muted)]">
-							{tssVal} TSS
+							{loadVal} Carga
 						</span>
 
 						<Button
@@ -2593,10 +2593,10 @@ export function SessionDetailSikuTab({
 							</div>
 							<div className="flex items-center gap-1.5 pl-3">
 								<span className="text-3xs font-extrabold uppercase text-[color:var(--color-text-faint)]">
-									%TSS:
+									%Carga:
 								</span>
 								<span className="text-xs font-black text-[color:var(--color-text-strong)]">
-									{tssVal}
+									{loadVal}
 								</span>
 							</div>
 							<div className="flex items-center gap-1.5 pl-3">

@@ -47,27 +47,27 @@ describe("season privacy navigation", () => {
 // el id de esa seccion: el codigo contradecia a su propia especificacion.
 //
 // Esta prueba se pone ROJA si alguien vuelve a quitarle el rol.
-describe('el menu superior por rol', () => {
-  it('el ENTRENADOR ve Temporada', () => {
-    const secciones = topNavForRole('entrenador');
-    expect(secciones.length).toBeGreaterThan(0);
-    expect(secciones.map((s) => s.id)).toContain('calendario');
-  });
+describe("el menu superior por rol", () => {
+	it("el ENTRENADOR ve Temporada", () => {
+		const secciones = topNavForRole("entrenador");
+		expect(secciones.length).toBeGreaterThan(0);
+		expect(secciones.map((s) => s.id)).toContain("calendario");
+	});
 
-  it('los tres roles ven Temporada', () => {
-    for (const rol of ['deportista', 'entrenador', 'empresa'] as const) {
-      expect(
-        topNavForRole(rol).map((s) => s.id),
-        `el rol ${rol} no ve Temporada`,
-      ).toContain('calendario');
-    }
-  });
+	it("los tres roles ven Temporada", () => {
+		for (const rol of ["deportista", "entrenador", "empresa"] as const) {
+			expect(
+				topNavForRole(rol).map((s) => s.id),
+				`el rol ${rol} no ve Temporada`,
+			).toContain("calendario");
+		}
+	});
 
-  it('el entrenador conserva lo suyo: Atletas y Negocio', () => {
-    // Control: si el filtro por rol se rompiera del todo, estas dos tambien se caerian y
-    // el test de arriba pasaria por el motivo equivocado.
-    const ids = topNavForRole('entrenador').map((s) => s.id);
-    expect(ids).toContain('atletas');
-    expect(ids).toContain('negocio');
-  });
+	it("el entrenador conserva lo suyo: Atletas y Negocio", () => {
+		// Control: si el filtro por rol se rompiera del todo, estas dos tambien se caerian y
+		// el test de arriba pasaria por el motivo equivocado.
+		const ids = topNavForRole("entrenador").map((s) => s.id);
+		expect(ids).toContain("atletas");
+		expect(ids).toContain("negocio");
+	});
 });

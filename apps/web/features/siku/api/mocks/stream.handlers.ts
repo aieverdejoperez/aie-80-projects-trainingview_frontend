@@ -521,26 +521,26 @@ function lastUserText(
 //
 // El handler real (agentic-loop.ts) lee athlete_load del Postgres propio — imposible en
 // el browser — así que el mock emite el MISMO shape que handleAthleteGetLoad (compact:
-// tsb/ctl/atl/ramp_rate/sessions_7d/tss_7d/last_session) como tool_result y responde en
+// readiness/chronicLoad/acuteLoad/ramp_rate/sessions_7d/tss_7d/last_session) como tool_result y responde en
 // lenguaje del atleta. Turno completo: tool_call → tool_result → texto → done.
 
 const MONITORING_LOAD_RESULT = {
-	tsb: -12,
-	ctl: 58,
-	atl: 70,
+	readiness: -12,
+	chronicLoad: 58,
+	acuteLoad: 70,
 	ramp_rate: 4.5,
 	sessions_7d: 6,
 	tss_7d: 420,
 	last_session: {
 		date: "2026-07-05",
 		sport: "running",
-		tss: 78,
+		load: 78,
 		duration_min: 65,
 	},
 } as const;
 
 const MONITORING_REPLY =
-	"Ahora mismo estás algo fatigado: tu forma (TSB) está en −12, con una fatiga reciente (ATL 70) por encima de tu fondo (CTL 58). En los últimos 7 días acumulas 6 sesiones y 420 de TSS, y tu última sesión fue una carrera de 65 min. Es buen momento para una sesión suave o descanso antes de volver a cargar.";
+	"Ahora mismo estás algo fatigado: tu forma (Readiness) está en −12, con una fatiga reciente (Fatiga Aguda 70) por encima de tu fondo (Carga Crónica 58). En los últimos 7 días acumulas 6 sesiones y 420 de Carga, y tu última sesión fue una carrera de 65 min. Es buen momento para una sesión suave o descanso antes de volver a cargar.";
 
 async function produceMonitoringStream(
 	writer: SSEWriter,

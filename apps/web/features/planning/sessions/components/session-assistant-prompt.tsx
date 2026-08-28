@@ -33,10 +33,13 @@ import { ArrowLeft, CornerDownLeft, Sparkles } from "lucide-react";
 import React from "react";
 import { useGenerateSessionAssistantMutation } from "../api/queries";
 
+import type { TopologicalZone } from "@/features/performance/api/contracts/physiological-profile.contract";
+
 interface SessionAssistantPromptProps {
 	seasonSlug: string;
 	/** Deporte elegido en el paso 1, o `null` si se llegó aquí sin elegir. */
 	sport: { code: string; name: string; glyph?: SportGlyphName } | null;
+	topologicalBands?: TopologicalZone[];
 	onBack: () => void;
 	onGenerated: () => void;
 	/**
@@ -124,6 +127,7 @@ const ENTIENDE = [
 export function SessionAssistantPrompt({
 	seasonSlug,
 	sport,
+	topologicalBands,
 	onBack,
 	onGenerated,
 	targetLoadDistribution,
@@ -159,6 +163,7 @@ export function SessionAssistantPrompt({
 			prompt: finalPrompt,
 			seasonSlug,
 			targetLoadDistribution,
+			topologicalBands,
 		});
 	};
 

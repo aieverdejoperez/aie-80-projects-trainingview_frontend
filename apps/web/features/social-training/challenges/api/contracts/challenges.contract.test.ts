@@ -22,48 +22,54 @@
 // esquema. Los 12 tests estaban en rojo en `beta` ANTES de tocar nada (comprobado
 // revirtiendo las rutas exactas y volviendo a correr: mismos 12).
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 
-import fixture from '../mocks/fixtures/challenges.json';
+import fixture from "../mocks/fixtures/challenges.json";
 import {
-  ChallengeJoinResponseSchema,
-  TrainingChallengeSchema,
-  TrainingChallengesResponseSchema,
-} from './challenges.contract';
+	ChallengeJoinResponseSchema,
+	TrainingChallengeSchema,
+	TrainingChallengesResponseSchema,
+} from "./challenges.contract";
 
-describe('contrato social-training/challenges', () => {
-  it('golden: el fixture parsea TrainingChallengesResponseSchema sin lanzar', () => {
-    expect(() => TrainingChallengesResponseSchema.parse(fixture)).not.toThrow();
-  });
+describe("contrato social-training/challenges", () => {
+	it("golden: el fixture parsea TrainingChallengesResponseSchema sin lanzar", () => {
+		expect(() => TrainingChallengesResponseSchema.parse(fixture)).not.toThrow();
+	});
 
-  it('golden: cada reto del fixture parsea TrainingChallengeSchema', () => {
-    const parsed = TrainingChallengesResponseSchema.parse(fixture);
-    for (const challenge of parsed.items) {
-      expect(() => TrainingChallengeSchema.parse(challenge)).not.toThrow();
-    }
-  });
+	it("golden: cada reto del fixture parsea TrainingChallengeSchema", () => {
+		const parsed = TrainingChallengesResponseSchema.parse(fixture);
+		for (const challenge of parsed.items) {
+			expect(() => TrainingChallengeSchema.parse(challenge)).not.toThrow();
+		}
+	});
 
-  it('strict: una clave extra en la respuesta lanza', () => {
-    const valid = TrainingChallengesResponseSchema.parse(fixture);
-    expect(() => TrainingChallengesResponseSchema.parse({ ...valid, __extra: 1 })).toThrow();
-  });
+	it("strict: una clave extra en la respuesta lanza", () => {
+		const valid = TrainingChallengesResponseSchema.parse(fixture);
+		expect(() =>
+			TrainingChallengesResponseSchema.parse({ ...valid, __extra: 1 }),
+		).toThrow();
+	});
 
-  it('strict: una clave extra en un reto lanza', () => {
-    const challenge = TrainingChallengesResponseSchema.parse(fixture).items[0];
-    expect(() => TrainingChallengeSchema.parse({ ...challenge, __extra: 1 })).toThrow();
-  });
+	it("strict: una clave extra en un reto lanza", () => {
+		const challenge = TrainingChallengesResponseSchema.parse(fixture).items[0];
+		expect(() =>
+			TrainingChallengeSchema.parse({ ...challenge, __extra: 1 }),
+		).toThrow();
+	});
 
-  it('mutación: el response de join parsea con el reto actualizado', () => {
-    const challenge = TrainingChallengesResponseSchema.parse(fixture).items[0];
-    expect(() =>
-      ChallengeJoinResponseSchema.parse({
-        challenge: { ...challenge, joined: true, progress: 0 },
-      }),
-    ).not.toThrow();
-  });
+	it("mutación: el response de join parsea con el reto actualizado", () => {
+		const challenge = TrainingChallengesResponseSchema.parse(fixture).items[0];
+		expect(() =>
+			ChallengeJoinResponseSchema.parse({
+				challenge: { ...challenge, joined: true, progress: 0 },
+			}),
+		).not.toThrow();
+	});
 
-  it('strict: una clave extra en el response de join lanza', () => {
-    const challenge = TrainingChallengesResponseSchema.parse(fixture).items[0];
-    expect(() => ChallengeJoinResponseSchema.parse({ challenge, __extra: 1 })).toThrow();
-  });
+	it("strict: una clave extra en el response de join lanza", () => {
+		const challenge = TrainingChallengesResponseSchema.parse(fixture).items[0];
+		expect(() =>
+			ChallengeJoinResponseSchema.parse({ challenge, __extra: 1 }),
+		).toThrow();
+	});
 });

@@ -10,7 +10,7 @@
 //     neuromuscular, cardiovascular, sessions_7d. Deliberadamente NO aparecen sueño ni frecuencia cardiaca:
 //     no están en el contrato, y la spec los declara "cero integración".
 //   · Calendario y sesiones: nombres y estructura de `lib/data/session-editor-mocks.ts`.
-//   · Rendimiento: CTL/ATL/metabolic, que es lo que expone `features/performance`.
+//   · Rendimiento: Carga Crónica/Fatiga Aguda/metabolic, que es lo que expone `features/performance`.
 //   · Deportes: los 8 del catálogo canónico (`handbook/.../catalogos-seed.md`), no la
 //     lista de la landing vieja, que traía Yoga, CrossFit y Esquí — que no son del MVP.
 
@@ -70,8 +70,8 @@ export function MockSikuFeature() {
 							<Icon name="bot" size={18} />
 						</span>
 						<p className="flex-1 rounded-[var(--radius-lg)] rounded-tl-[2px] bg-[var(--color-surface-muted)] px-3 py-2.5 text-[13px] leading-[1.5] text-[color:var(--color-text)] sm:px-3.5 sm:py-3 sm:text-sm">
-							Hoy toca rodaje suave: tu TSB está en −13 y llevas 3 sesiones esta
-							semana.
+							Hoy toca rodaje suave: tu Readiness está en −13 y llevas 3
+							sesiones esta semana.
 						</p>
 					</div>
 					<span className="text-[9px] font-medium uppercase tracking-[0.1em] text-[var(--color-text-muted)] sm:text-[10px]">

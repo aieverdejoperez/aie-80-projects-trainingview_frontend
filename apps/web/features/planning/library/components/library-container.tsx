@@ -207,9 +207,9 @@ export function LibraryContainer() {
 		 *
 		 * El ORDEN y qué entra salen de `shared/session-format`, que lo deriva de cómo
 		 * escribe el entrenador (ejemplos.txt): volumen → descanso → ritmo. Antes eran ocho
-		 * métricas fijas —con FC, %TSS y RPE— y las que faltaban se rellenaban con "—".
+		 * métricas fijas —con FC, %Carga y RPE— y las que faltaban se rellenaban con "—".
 		 *
-		 * FC, %TSS y RPE se han ido: no son datos de prescripción, son de ejecución. Siguen
+		 * FC, %Carga y RPE se han ido: no son datos de prescripción, son de ejecución. Siguen
 		 * viajando al `title` de la fila (ver `detailOf`), así que no se pierde nada.
 		 */
 		const metricsOf = (a: LibraryActivity): LibraryMetricVM[] => {
@@ -228,7 +228,7 @@ export function LibraryContainer() {
 			];
 		};
 
-		// Ritmo/FC/%TSS/RPE de una serie. El Figma los deja FUERA de la línea a propósito (la
+		// Ritmo/FC/%Carga/RPE de una serie. El Figma los deja FUERA de la línea a propósito (la
 		// fila de la actividad ya los lleva y repetirlos convierte el bloque en una tabla), pero
 		// tampoco se tiran: viajan al `title` de la fila.
 		const detailOf = (
@@ -320,7 +320,7 @@ export function LibraryContainer() {
 					(acc, a) => acc + a.durationMin,
 					0,
 				);
-				const tss = session.activities.reduce(
+				const load = session.activities.reduce(
 					(acc, a) =>
 						acc + (a.cardiovascular ?? a.neuromuscular ?? a.metabolic ?? 0),
 					0,
@@ -355,7 +355,7 @@ export function LibraryContainer() {
 					return {
 						sport: sportOf(code),
 						minutesLabel: `${Math.round(minutes)} ${t.min_suffix}`,
-						tssLabel: ownTss > 0 ? `${Math.round(ownTss)} Carga` : undefined,
+						loadLabel: ownTss > 0 ? `${Math.round(ownTss)} Carga` : undefined,
 						pct: durationMin > 0 ? (minutes / durationMin) * 100 : 0,
 					};
 				});
@@ -391,7 +391,7 @@ export function LibraryContainer() {
 						{
 							id: "load",
 							label: t.total_load,
-							value: tss > 0 ? `${Math.round(tss)} Carga` : EM_DASH,
+							value: load > 0 ? `${Math.round(load)} Carga` : EM_DASH,
 						},
 						{
 							id: "transitions",
@@ -416,7 +416,7 @@ export function LibraryContainer() {
 							zones: zonesOf(activity.zones),
 							progression: activity.progression,
 							durationLabel: `${Math.round(activity.durationMin)} ${t.min_suffix}`,
-							tssLabel:
+							loadLabel:
 								(activity.cardiovascular ??
 									activity.neuromuscular ??
 									activity.metabolic) !== undefined
@@ -430,7 +430,7 @@ export function LibraryContainer() {
 					}),
 					totalLabel: `${t.session_total} · ${session.activities.length} ${t.tab_activities.toLowerCase()} + ${session.transitions.length} ${t.total_transitions.toLowerCase()}`,
 					durationLabel: `${Math.round(durationMin)} ${t.min_suffix}`,
-					tssLabel: tss > 0 ? `${Math.round(tss)} Carga` : undefined,
+					loadLabel: load > 0 ? `${Math.round(load)} Carga` : undefined,
 					compactMetrics: first ? metricsOf(first) : [],
 					zones,
 					splits,

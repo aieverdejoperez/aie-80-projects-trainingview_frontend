@@ -454,7 +454,9 @@ export function BlockHeaderRow({
 					>
 						<ZoneEditor
 							current={node.zone}
-							onChange={(v) => setField({ zone: v })}
+							onChange={(v, pace) =>
+								setField(pace && !node.pace ? { zone: v, pace } : { zone: v })
+							}
 						/>
 					</EditPopover>
 				</>
@@ -492,7 +494,9 @@ export function BlockHeaderRow({
 					>
 						<PaceEditor
 							current={node.pace}
-							onChange={(v) => setField({ pace: v })}
+							onChange={(v, zone) =>
+								setField(zone && !node.zone ? { pace: v, zone } : { pace: v })
+							}
 						/>
 					</EditPopover>
 				</>
@@ -644,7 +648,9 @@ export function NodeWorkSet({
 					>
 						<ZoneEditor
 							current={target.zone}
-							onChange={(v) => setField({ zone: v })}
+							onChange={(v, pace) =>
+								setField(pace && !target.pace ? { zone: v, pace } : { zone: v })
+							}
 						/>
 					</EditPopover>
 				);
@@ -673,7 +679,9 @@ export function NodeWorkSet({
 							label={catalog.paceLabel || "Ritmo objetivo"}
 							hint={catalog.paceHint || undefined}
 							current={target.pace}
-							onChange={(v) => setField({ pace: v })}
+							onChange={(v, zone) =>
+								setField(zone && !target.zone ? { pace: v, zone } : { pace: v })
+							}
 						/>
 					</EditPopover>
 				);

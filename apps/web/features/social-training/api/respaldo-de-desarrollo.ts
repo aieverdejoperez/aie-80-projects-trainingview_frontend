@@ -40,17 +40,20 @@
  * @param fixture la respuesta de ejemplo con la que seguir trabajando en local.
  * @param donde   nombre del endpoint, para que el aviso diga cuál se ha caído.
  */
-export function respaldoDeDesarrollo<T>(error: unknown, fixture: T, donde: string): T {
-  if (process.env.NODE_ENV === 'production') {
-    throw error;
-  }
+export function respaldoDeDesarrollo<T>(
+	error: unknown,
+	fixture: T,
+	donde: string,
+): T {
+	if (process.env.NODE_ENV === "production") {
+		throw error;
+	}
 
-  // El aviso importa tanto como el respaldo: sin él, en local tampoco se distingue un
-  // backend caído de uno que responde bien.
-  console.warn(
-    `[social-training] ${donde} ha fallado y se está sirviendo el fixture. ` +
-      'En producción esto mostraría el estado de error de la pantalla.',
-    error,
-  );
-  return fixture;
+	// El aviso importa tanto como el respaldo: sin él, en local tampoco se distingue un
+	// backend caído de uno que responde bien.
+	console.warn(
+		`[social-training] ${donde} ha fallado y se está sirviendo el fixture. En producción esto mostraría el estado de error de la pantalla.`,
+		error,
+	);
+	return fixture;
 }

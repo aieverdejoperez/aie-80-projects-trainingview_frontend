@@ -21,19 +21,25 @@ const DIA = 24 * HORA;
  *
  * @param ahora inyectable para poder probarlo sin depender del reloj de la máquina.
  */
-export function hace(fechaIso: string | null | undefined, ahora: Date = new Date()): string {
-  if (!fechaIso) return '';
-  const t = new Date(fechaIso).getTime();
-  if (Number.isNaN(t)) return '';
+export function hace(
+	fechaIso: string | null | undefined,
+	ahora: Date = new Date(),
+): string {
+	if (!fechaIso) return "";
+	const t = new Date(fechaIso).getTime();
+	if (Number.isNaN(t)) return "";
 
-  const delta = ahora.getTime() - t;
+	const delta = ahora.getTime() - t;
 
-  // Un reloj adelantado en el servidor produce deltas negativos. «hace -3 h» no se le
-  // enseña a nadie: se trata como recién publicado.
-  if (delta < MINUTO) return 'ahora mismo';
-  if (delta < HORA) return `hace ${Math.floor(delta / MINUTO)} min`;
-  if (delta < DIA) return `hace ${Math.floor(delta / HORA)} h`;
-  if (delta < 7 * DIA) return `hace ${Math.floor(delta / DIA)} d`;
+	// Un reloj adelantado en el servidor produce deltas negativos. «hace -3 h» no se le
+	// enseña a nadie: se trata como recién publicado.
+	if (delta < MINUTO) return "ahora mismo";
+	if (delta < HORA) return `hace ${Math.floor(delta / MINUTO)} min`;
+	if (delta < DIA) return `hace ${Math.floor(delta / HORA)} h`;
+	if (delta < 7 * DIA) return `hace ${Math.floor(delta / DIA)} d`;
 
-  return new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+	return new Date(t).toLocaleDateString("es-ES", {
+		day: "numeric",
+		month: "short",
+	});
 }

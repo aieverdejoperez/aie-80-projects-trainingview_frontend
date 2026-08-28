@@ -5,7 +5,7 @@
 // - Training Load (Carga por día, barras stacked por deporte)
 // - Calorías quemadas (sparkline + total)
 // - Zonas de intensidad (Z1-Z5 horizontales)
-// - Tendencia 6 semanas (TSS|Distancia|Horas)
+// - Tendencia 6 semanas (Carga|Distancia|Horas)
 // - Progreso temporada (objetivo + 3 deportes)
 
 import { ActivityIcon } from "@/components/ui/sport-icon";

@@ -3,13 +3,13 @@
 // ahora S2/S1 solo veían perfil + calendario (plan), nunca carga/fatiga REAL.
 //
 // Origen (regla dura: SIKU no le pide NADA a Pedro): el CLIENTE empuja el contexto
-// que ya tiene (el dashboard de apps/web ya calcula CTL/ATL/TSB) a POST
+// que ya tiene (el dashboard de apps/web ya calcula Carga Crónica/Fatiga Aguda/Readiness) a POST
 // /api/siku/ingest/load; SIKU lo guarda en su Postgres propio (athlete_load) y lo
 // lee en /daily y en el tool athlete.get_load. Cuando el backend real compute estas
 // métricas, el cliente empuja números reales en vez de mockeados — SIKU no cambia.
 //
 // TODO nullable a propósito: la carga parcial es la norma (un atleta sin sesiones
-// recientes no tiene TSB); el prompt exige honestidad ("sin datos de carga recientes")
+// recientes no tiene Readiness); el prompt exige honestidad ("sin datos de carga recientes")
 // en vez de inventar — cero PII (§12.1): solo métricas agregadas, jamás GPS/FC crudos.
 
 import { z } from "zod";

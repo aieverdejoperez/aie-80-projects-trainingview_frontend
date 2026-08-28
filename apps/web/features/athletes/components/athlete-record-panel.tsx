@@ -298,13 +298,13 @@ function WeekStrip({
 		(acc, w) => ({
 			sessions: acc.sessions + w.totals.sessions,
 			minutes: acc.minutes + w.totals.minutes,
-			loadTss: acc.loadTss + w.totals.loadTss,
+			totalLoad: acc.totalLoad + w.totals.totalLoad,
 			plannedTss: acc.plannedTss + w.totals.plannedTss,
 		}),
-		{ sessions: 0, minutes: 0, loadTss: 0, plannedTss: 0 },
+		{ sessions: 0, minutes: 0, totalLoad: 0, plannedTss: 0 },
 	);
 	const cumplido = totals.plannedTss
-		? Math.round((totals.loadTss / totals.plannedTss) * 100)
+		? Math.round((totals.totalLoad / totals.plannedTss) * 100)
 		: null;
 
 	return (
@@ -344,9 +344,9 @@ function WeekStrip({
 											</ColLabel>
 										}
 										meta={
-											day.loadTss > 0 ? (
+											day.totalLoad > 0 ? (
 												<span className="font-mono text-3xs tabular-nums text-[color:var(--color-label)]">
-													{day.loadTss}
+													{day.totalLoad}
 												</span>
 											) : undefined
 										}
@@ -403,7 +403,7 @@ function WeekStrip({
 				</span>
 				<span>
 					<strong className="text-[color:var(--color-text-strong)]">
-						{totals.loadTss}
+						{totals.totalLoad}
 					</strong>{" "}
 					{t.week_load}
 					{cumplido !== null && ` · ${cumplido} % ${t.week_of_plan}`}

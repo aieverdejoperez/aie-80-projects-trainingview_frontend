@@ -15,6 +15,7 @@ import {
 import { formatAmount } from "@/lib/data/session-volume";
 import { cn } from "@/lib/utils/cn";
 import {
+	AlertTriangle,
 	ChevronDown,
 	Copy,
 	Download,
@@ -39,9 +40,25 @@ export function SessionStructurePanel({
 	const draft = useSessionEditorStore((s) => s.draft);
 	const addBlock = useSessionEditorStore((s) => s.addBlock);
 	const setRawText = useSessionEditorStore((s) => s.setRawText);
+	const applyNotationText = useSessionEditorStore((s) => s.applyNotationText);
+	const syncTextFromBlocks = useSessionEditorStore((s) => s.syncTextFromBlocks);
 	const totals = useMemo(() => selectTotals(draft), [draft]);
 	const [addOpen, setAddOpen] = useState(false);
 	const [mode, setMode] = useState<"visual" | "text">("visual");
+
+	const handleVisualMode = () => {
+		if (mode === "text") {
+			applyNotationText();
+		}
+		setMode("visual");
+	};
+
+	const handleTextMode = () => {
+		if (mode === "visual") {
+			syncTextFromBlocks();
+		}
+		setMode("text");
+	};
 
 	return (
 		<section
@@ -75,8 +92,8 @@ export function SessionStructurePanel({
 						className="h-3 w-px bg-[color:var(--color-border)]"
 					/>
 					<Stat
-						label="TSS estimado"
-						value={String(totals.tss)}
+						label="Carga estimada"
+						value={String(totals.load)}
 						accent="training"
 					/>
 				</div>
@@ -86,7 +103,7 @@ export function SessionStructurePanel({
 			<div className="flex border-b border-[color:var(--color-border)] px-2 bg-[color:var(--color-surface-muted)]">
 				<button
 					type="button"
-					onClick={() => setMode("visual")}
+					onClick={handleVisualMode}
 					className={cn(
 						"px-3 py-2 text-xs font-semibold border-b-2 outline-none transition-colors duration-150",
 						mode === "visual"
@@ -98,7 +115,7 @@ export function SessionStructurePanel({
 				</button>
 				<button
 					type="button"
-					onClick={() => setMode("text")}
+					onClick={handleTextMode}
 					className={cn(
 						"px-3 py-2 text-xs font-semibold border-b-2 outline-none transition-colors duration-150",
 						mode === "text"
@@ -215,12 +232,36 @@ export function SessionStructurePanel({
 					</div>
 				</>
 			) : (
-				<div className="flex-1 p-3 flex flex-col">
+				<div className="flex-1 p-3 flex flex-col gap-3 overflow-y-auto">
+					{draft.validationIssues && draft.validationIssues.length > 0 && (
+						<div className="shrink-0 rounded-[var(--radius-md)] border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-400">
+							<div className="mb-2 flex items-center gap-1.5 font-bold uppercase tracking-widest text-[10px]">
+								<AlertTriangle className="h-3 w-3" />
+								{draft.validationIssues.length} problemas en la sintaxis
+							</div>
+							<ul className="flex flex-col gap-1.5 list-none">
+								{draft.validationIssues.map((issue, idx) => (
+									<li
+										key={idx}
+										className="flex items-baseline gap-2 leading-tight"
+									>
+										<span className="shrink-0 rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-mono font-medium">
+											{issue.path || "SESIÓN"}
+										</span>
+										<span>{issue.message}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
 					<textarea
-						className="w-full flex-1 resize-none rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 text-sm text-[color:var(--color-text-strong)] outline-none placeholder-[color:var(--color-text-faint)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-1 focus-visible:ring-[color:var(--color-primary)]"
+						className="w-full flex-1 min-h-[300px] resize-none rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3 text-sm font-mono text-[color:var(--color-text-strong)] outline-none placeholder-[color:var(--color-text-faint)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-1 focus-visible:ring-[color:var(--color-primary)]"
 						placeholder="Escribe la sesión en formato texto..."
 						value={draft.rawText || ""}
-						onChange={(e) => setRawText(e.target.value)}
+						onChange={(e) => {
+							setRawText(e.target.value);
+							applyNotationText(); // Automatically validate on change
+						}}
 					/>
 				</div>
 			)}
@@ -248,7 +289,7 @@ function StructureActionsDropdown() {
 			id: "recalc",
 			label: "Recalcular totales",
 			icon: RefreshCcw,
-			hint: "Actualiza distancia · duración · TSS",
+			hint: "Actualiza distancia · duración · Carga",
 		},
 		{ id: "duplicate", label: "Duplicar sesión", icon: Copy },
 		{ id: "export", label: "Exportar (.pdf / .fit)", icon: Download },

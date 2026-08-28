@@ -36,77 +36,77 @@ const PLANTILLAS: {
 	title: string;
 	sport: string;
 	min: number;
-	tss: number;
+	load: number;
 	summary: string;
 }[] = [
 	{
 		title: "Rodaje suave",
 		sport: "running",
 		min: 50,
-		tss: 38,
+		load: 38,
 		summary: "8 km · Z2",
 	},
 	{
 		title: "Series 5×400",
 		sport: "running",
 		min: 45,
-		tss: 62,
+		load: 62,
 		summary: "10 km · Z3-Z4",
 	},
 	{
 		title: "Umbral en natación",
 		sport: "swimming",
 		min: 50,
-		tss: 45,
+		load: 45,
 		summary: "2000 m · Z3",
 	},
 	{
 		title: "Técnica y drills",
 		sport: "swimming",
 		min: 40,
-		tss: 28,
+		load: 28,
 		summary: "1400 m · Z1-Z2",
 	},
 	{
 		title: "Salida larga",
 		sport: "cycling",
 		min: 150,
-		tss: 110,
+		load: 110,
 		summary: "60 km · Z2",
 	},
 	{
 		title: "Intervalos de FTP",
 		sport: "cycling",
 		min: 75,
-		tss: 88,
+		load: 88,
 		summary: "4×8′ · Z4",
 	},
 	{
 		title: "Fuerza tren inferior",
 		sport: "strength",
 		min: 45,
-		tss: 30,
+		load: 30,
 		summary: "5×5 · RPE 7",
 	},
 	{
 		title: "Movilidad y core",
 		sport: "strength",
 		min: 30,
-		tss: 15,
+		load: 15,
 		summary: "20′ · Z1",
 	},
 	{
 		title: "Subidas en sendero",
 		sport: "trail",
 		min: 90,
-		tss: 78,
+		load: 78,
 		summary: "14 km · D+650",
 	},
 	{
 		title: "Tirada en montaña",
 		sport: "trail",
 		min: 120,
-		tss: 95,
+		load: 95,
 		summary: "20 km · Z2",
 	},
 ];
@@ -178,7 +178,7 @@ function buildWeek(
 		const dateUtc = date.toISOString();
 
 		if (kind === "rest") {
-			return { dateUtc, rest: true, sessions: [], loadTss: 0 };
+			return { dateUtc, rest: true, sessions: [], totalLoad: 0 };
 		}
 
 		const count = kind === "work" ? density : 1;
@@ -193,7 +193,7 @@ function buildWeek(
 				title: tpl.title,
 				sport: tpl.sport,
 				durationMin: kind === "easy" ? Math.round(tpl.min * 0.7) : tpl.min,
-				tss: kind === "easy" ? Math.round(tpl.tss * 0.6) : tpl.tss,
+				load: kind === "easy" ? Math.round(tpl.load * 0.6) : tpl.load,
 				summary: tpl.summary,
 				// Lo ya pasado esta semana cuenta como hecho; lo que viene, no.
 				done: date.getTime() < Date.now(),
@@ -204,12 +204,12 @@ function buildWeek(
 			dateUtc,
 			rest: false,
 			sessions,
-			loadTss: sessions.reduce((acc, s) => acc + (s.tss ?? 0), 0),
+			totalLoad: sessions.reduce((acc, s) => acc + (s.load ?? 0), 0),
 		};
 	});
 
 	const all = days.flatMap((d) => d.sessions);
-	const loadTss = days.reduce((acc, d) => acc + d.loadTss, 0);
+	const totalLoad = days.reduce((acc, d) => acc + d.totalLoad, 0);
 
 	return {
 		subjectId,
@@ -219,13 +219,13 @@ function buildWeek(
 		totals: {
 			sessions: all.length,
 			minutes: all.reduce((acc, s) => acc + s.durationMin, 0),
-			loadTss,
-			// El plan previsto se derivaba con un margen FIJO (`loadTss * 1.05`), y eso hacía que
+			totalLoad,
+			// El plan previsto se derivaba con un margen FIJO (`totalLoad * 1.05`), y eso hacía que
 			// el pie de la semana dijera "95 % del plan" para todos los atletas y todas las
 			// semanas: un indicador que no podía tomar otro valor, o sea una constante disfrazada
 			// de medida. Ahora el margen sale de la semilla del sujeto (entre −12 % y +11 %), que
 			// sigue siendo determinista pero DISCRIMINA: cada persona cumple lo suyo.
-			plannedTss: Math.round(loadTss * (0.88 + (seed % 24) / 100)),
+			plannedTss: Math.round(totalLoad * (0.88 + (seed % 24) / 100)),
 		},
 	};
 }

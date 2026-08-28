@@ -132,31 +132,31 @@ export function sportGlyphForCode(
  * enseñar el nombre crudo.
  */
 const LABEL_BY_SPORT_CODE: Record<string, string> = {
-  // Canónicos (los ocho que sirve GET /api/v1/sports-catalog/sports).
-  ciclismo: 'Ciclismo',
-  'ciclismo-indoor': 'Ciclismo indoor',
-  gimnasio: 'Gimnasio',
-  natacion: 'Natación',
-  piraguismo: 'Piragüismo',
-  running: 'Carrera',
-  trailrunning: 'Trail',
-  triatlon: 'Triatlón',
-  // Alias en inglés — vocabulario de los fixtures, no del catálogo.
-  swimming: 'Natación',
-  cycling: 'Ciclismo',
-  trail: 'Trail',
-  strength: 'Fuerza',
-  triathlon: 'Triatlón',
-  kayak: 'Kayak',
-  canoe: 'Canoa',
-  canoa: 'Canoa',
+	// Canónicos (los ocho que sirve GET /api/v1/sports-catalog/sports).
+	ciclismo: "Ciclismo",
+	"ciclismo-indoor": "Ciclismo indoor",
+	gimnasio: "Gimnasio",
+	natacion: "Natación",
+	piraguismo: "Piragüismo",
+	running: "Carrera",
+	trailrunning: "Trail",
+	triatlon: "Triatlón",
+	// Alias en inglés — vocabulario de los fixtures, no del catálogo.
+	swimming: "Natación",
+	cycling: "Ciclismo",
+	trail: "Trail",
+	strength: "Fuerza",
+	triathlon: "Triatlón",
+	kayak: "Kayak",
+	canoe: "Canoa",
+	canoa: "Canoa",
 };
 
 export function sportLabelForCode(code: string | null | undefined): string {
-  if (!code) return '';
-  const conocido = LABEL_BY_SPORT_CODE[normalizeSportCode(code)];
-  if (conocido) return conocido;
-  return code.charAt(0).toUpperCase() + code.slice(1);
+	if (!code) return "";
+	const conocido = LABEL_BY_SPORT_CODE[normalizeSportCode(code)];
+	if (conocido) return conocido;
+	return code.charAt(0).toUpperCase() + code.slice(1);
 }
 
 /** Hex CSS válido: #rgb, #rgba, #rrggbb o #rrggbbaa. */

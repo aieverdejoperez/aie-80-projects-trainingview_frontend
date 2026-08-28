@@ -30,9 +30,9 @@ app.use("*", async (c, next) => {
 
 // 1. Recomendación Diaria (Daily)
 app.get("/api/siku/daily", async (c) => {
-	// Aquí iría la lógica para leer la fatiga (TSB) del usuario y generar el prompt.
+	// Aquí iría la lógica para leer la fatiga (Readiness) del usuario y generar el prompt.
 	const prompt =
-		"El atleta tiene un TSB de -13 y ha entrenado 3 veces esta semana. Dame su directriz diaria.";
+		"El atleta tiene un Readiness de -13 y ha entrenado 3 veces esta semana. Dame su directriz diaria.";
 
 	// Regla de vocabulario empático para SIKU
 	const systemPrompt =
@@ -46,9 +46,9 @@ app.get("/api/siku/daily", async (c) => {
 
 	return c.json({
 		message: recomendacion,
-		basis: "TSB -13 (fatiga moderada) – 3 sesiones en 7 días",
+		basis: "Readiness -13 (fatiga moderada) – 3 sesiones en 7 días",
 		ctaApply: "Añadir sesión Z2 de 45min",
-		ctaWhy: "Tu TSB está en -13, zona de fatiga moderada...",
+		ctaWhy: "Tu Readiness está en -13, zona de fatiga moderada...",
 		generated_at: new Date().toISOString(),
 		model_tier: modelUsed,
 		turn_id: crypto.randomUUID(),

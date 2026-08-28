@@ -39,8 +39,8 @@ export const sikuDailyHandlers = [
 			const restDay = {
 				...dailyRecommendationFx,
 				message:
-					"Has acumulado mucha fatiga esta semana (TSB -25). Tómate el día libre.",
-				basis: "TSB -25 (fatiga alta)",
+					"Has acumulado mucha fatiga esta semana (Readiness -25). Tómate el día libre.",
+				basis: "Readiness -25 (fatiga alta)",
 				ctaApply: null,
 				ctaWhy:
 					"Un día extra de recuperación te permitirá asimilar el volumen de ayer.",

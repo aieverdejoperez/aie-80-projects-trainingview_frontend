@@ -154,6 +154,8 @@ export interface V6ExerciseNode {
 	pace?: string;
 	prefix?: string;
 	text?: string;
+	notation?: string;
+	composition?: { volumeRaw: string; exercise: string }[];
 	children?: V6ExerciseNode[];
 }
 
@@ -179,6 +181,15 @@ export const V6ExerciseNodeSchema: z.ZodType<V6ExerciseNode> = z.lazy(() =>
 			pace: z.string().optional(),
 			prefix: z.string().optional(),
 			text: z.string().optional(),
+			notation: z.string().optional(),
+			composition: z
+				.array(
+					z.object({
+						volumeRaw: z.string(),
+						exercise: z.string(),
+					}),
+				)
+				.optional(),
 			children: z.array(V6ExerciseNodeSchema).optional(),
 		})
 		.strict(),

@@ -1,10 +1,12 @@
-import { MessagingContainer } from '@/features/messaging';
+import { MessagingContainer } from "@/features/messaging";
 
-export default function MessagesLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <MessagingContainer />
-      {children}
-    </>
-  );
+export default function MessagesLayout({
+	children,
+}: { children: React.ReactNode }) {
+	return (
+		<>
+			<MessagingContainer />
+			{children}
+		</>
+	);
 }

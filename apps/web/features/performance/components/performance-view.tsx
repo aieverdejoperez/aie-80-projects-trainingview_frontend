@@ -463,7 +463,7 @@ export function PerformanceTab({
 				</Card>
 			</div>
 
-			{/* READINESS MULTIDIMENSIONAL: Banister (Impulso-Respuesta) desacoplado de TSS.
+			{/* READINESS MULTIDIMENSIONAL: Banister (Impulso-Respuesta) desacoplado de Carga.
           La forma no es un único número monolítico, es tridimensional por heterocronía. */}
 			<Card
 				title="Readiness Tridimensional"

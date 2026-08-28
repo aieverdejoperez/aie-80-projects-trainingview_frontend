@@ -7,12 +7,22 @@ export interface SikuContext {
 	currentRoute?: string;
 	activePlanningId?: string;
 	surface?: string;
-	athleteLoad?: {
-		tsb?: number;
-		atl?: number;
-		ctl?: number;
+	activeSessionTitle?: string;
+	activeSessionDate?: string;
+	activeSessionTime?: string;
+	activeSessionStatus?: string;
+	currentLoadMetrics?: {
+		readiness?: number;
+		acuteLoad?: number;
+		chronicLoad?: number;
 		sessions_7d?: number;
 	};
+	topologicalBands?: Array<{
+		label: string;
+		unit: "w" | "bpm" | "pace" | "speed";
+		value_min: number | null;
+		value_max: number | null;
+	}>;
 }
 
 /**
@@ -53,30 +63,54 @@ export function buildSystemPrompt(context: SikuContext): string {
 	const planningRules = loadKbFile("planning-rules.md");
 	if (planningRules) parts.push(planningRules);
 
-	// 4. Contexto del Atleta (Dinámico)
-	let contextPrompt = "\n# Contexto en Tiempo Real del Atleta\n";
+	// 4. Contexto del Atleta y Sesión (Dinámico)
+	let contextPrompt = "\n# Contexto en Tiempo Real\n";
 	contextPrompt += `- ID: ${context.userId || "Desconocido"}\n`;
 	contextPrompt += `- Deporte principal: ${context.sport || "Desconocido"}\n`;
 
-	if (context.athleteLoad) {
-		contextPrompt += `- Estado de Carga (CTL): ${context.athleteLoad.ctl || "N/A"}\n`;
-		contextPrompt += `- Fatiga a Corto Plazo (ATL): ${context.athleteLoad.atl || "N/A"}\n`;
-		contextPrompt += `- Balance de Estrés (TSB): ${context.athleteLoad.tsb ?? "N/A"} `;
+	if (context.activeSessionTitle || context.activeSessionDate) {
+		contextPrompt += "\n**Sesión Actual (en edición):**\n";
+		if (context.activeSessionTitle)
+			contextPrompt += `- Título: ${context.activeSessionTitle}\n`;
+		if (context.activeSessionDate)
+			contextPrompt += `- Fecha: ${context.activeSessionDate}\n`;
+		if (context.activeSessionTime)
+			contextPrompt += `- Hora: ${context.activeSessionTime}\n`;
+		if (context.activeSessionStatus)
+			contextPrompt += `- Estado: ${context.activeSessionStatus}\n`;
+		contextPrompt += "\n";
+	}
 
-		// Interpretación rápida del TSB
-		const tsb = context.athleteLoad.tsb;
-		if (tsb !== undefined) {
-			if (tsb < -35)
+	if (context.currentLoadMetrics) {
+		contextPrompt += `- Carga Crónica: ${context.currentLoadMetrics.chronicLoad || "N/A"}\n`;
+		contextPrompt += `- Fatiga Aguda: ${context.currentLoadMetrics.acuteLoad || "N/A"}\n`;
+		contextPrompt += `- Readiness (Disposición): ${context.currentLoadMetrics.readiness ?? "N/A"} `;
+
+		// Interpretación rápida del Readiness
+		const readiness = context.currentLoadMetrics.readiness;
+		if (readiness !== undefined) {
+			if (readiness < -35)
 				contextPrompt += "(CRÍTICO: RIESGO DE SOBREENTRENAMIENTO EXTREMO)\n";
-			else if (tsb < -20) contextPrompt += "(Fatiga alta)\n";
-			else if (tsb < -10) contextPrompt += "(Fatiga moderada)\n";
-			else if (tsb < 5) contextPrompt += "(Fresco / Neutro)\n";
+			else if (readiness < -20) contextPrompt += "(Fatiga alta)\n";
+			else if (readiness < -10) contextPrompt += "(Fatiga moderada)\n";
+			else if (readiness < 5) contextPrompt += "(Fresco / Neutro)\n";
 			else contextPrompt += "(Muy fresco / Pérdida de forma)\n";
 		}
 
-		contextPrompt += `- Sesiones en los últimos 7 días: ${context.athleteLoad.sessions_7d || "N/A"}\n`;
+		contextPrompt += `- Sesiones en los últimos 7 días: ${context.currentLoadMetrics.sessions_7d || "N/A"}\n`;
 	} else {
 		contextPrompt += "- Estado de Carga: No hay datos recientes disponibles.\n";
+	}
+
+	if (context.topologicalBands && context.topologicalBands.length > 0) {
+		contextPrompt += "\n# Perfil Fisiológico del Atleta (Zonas)\n";
+		contextPrompt +=
+			"Usa estas zonas para prescribir intensidades precisas. Las bandas definen los umbrales fisiológicos actuales del atleta.\n";
+		context.topologicalBands.forEach((band) => {
+			const min = band.value_min !== null ? band.value_min : "-";
+			const max = band.value_max !== null ? band.value_max : "-";
+			contextPrompt += `- Zona ${band.label}: ${min} a ${max} ${band.unit}\n`;
+		});
 	}
 
 	// 5. Semilla de Variabilidad (Opción 3)
@@ -92,7 +126,7 @@ export function buildSystemPrompt(context: SikuContext): string {
 		structures[Math.floor(Math.random() * structures.length)];
 
 	contextPrompt += "\n# Directiva de Variabilidad Estructural\n";
-	contextPrompt += `Para evitar la monotonía, hoy DEBES priorizar la siguiente estructura para la Parte Principal (si aplica y no contradice el TSB): **${randomStructure}**.\n`;
+	contextPrompt += `Para evitar la monotonía, hoy DEBES priorizar la siguiente estructura para la Parte Principal (si aplica y no contradice el Readiness): **${randomStructure}**.\n`;
 
 	// TODO (Opción 2): Aquí iría el fetch a la BD Vectorial (pgvector)
 	// const scientificDocs = await retrieveScientificRAG(context.sport, userPrompt);

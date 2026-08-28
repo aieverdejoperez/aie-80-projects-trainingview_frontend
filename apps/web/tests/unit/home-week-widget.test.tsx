@@ -23,97 +23,100 @@
 // Cada test pasa por `HomeDashboardResponseSchema.parse()` a propósito: ese parse es
 // justo lo que se caía, así que la prueba lo ejercita en vez de esquivarlo.
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from "vitest";
 
-import { HomeDashboardResponseSchema } from '@/features/home/api/contracts';
-import { mapHomeDashboard } from '@/features/home/api/mappers/dashboard.mapper';
-import { HomeView } from '@/features/home/components/home-view';
+import { HomeDashboardResponseSchema } from "@/features/home/api/contracts";
+import { mapHomeDashboard } from "@/features/home/api/mappers/dashboard.mapper";
+import { HomeView } from "@/features/home/components/home-view";
 
-import { renderWithProviders } from '../shared/render';
+import { renderWithProviders } from "../shared/render";
 
 // ─── Catálogo de mentira, con GUID de mentira ────────────────────────────────
 // GUID inventados a propósito: el FE NO puede mapear por GUID (el catálogo de beta se
 // cargó por CSV y no son predecibles). El encadenado real es
 // disciplina.sportId → deporte.code → pictograma.
-const DISCIPLINA_NATACION = '11111111-1111-1111-1111-111111111111';
-const DISCIPLINA_RUNNING = '22222222-2222-2222-2222-222222222222';
-const DEPORTE_NATACION = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
-const DEPORTE_RUNNING = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+const DISCIPLINA_NATACION = "11111111-1111-1111-1111-111111111111";
+const DISCIPLINA_RUNNING = "22222222-2222-2222-2222-222222222222";
+const DEPORTE_NATACION = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+const DEPORTE_RUNNING = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
 
 const DISCIPLINAS = [
-  {
-    id: DISCIPLINA_NATACION,
-    sportId: DEPORTE_NATACION,
-    code: 'natacion',
-    name: 'Natación',
-    isActive: true,
-  },
-  {
-    id: DISCIPLINA_RUNNING,
-    sportId: DEPORTE_RUNNING,
-    code: 'running',
-    name: 'Running',
-    isActive: true,
-  },
+	{
+		id: DISCIPLINA_NATACION,
+		sportId: DEPORTE_NATACION,
+		code: "natacion",
+		name: "Natación",
+		isActive: true,
+	},
+	{
+		id: DISCIPLINA_RUNNING,
+		sportId: DEPORTE_RUNNING,
+		code: "running",
+		name: "Running",
+		isActive: true,
+	},
 ];
 
 const DEPORTES = [
-  {
-    id: DEPORTE_NATACION,
-    code: 'natacion',
-    name: 'Natación',
-    isActive: true,
-    colorHex: '#00AEEF',
-    type: 'Deportiva' as const,
-  },
-  {
-    id: DEPORTE_RUNNING,
-    code: 'running',
-    name: 'Running',
-    isActive: true,
-    colorHex: '#FF6B00',
-    type: 'Deportiva' as const,
-  },
+	{
+		id: DEPORTE_NATACION,
+		code: "natacion",
+		name: "Natación",
+		isActive: true,
+		colorHex: "#00AEEF",
+		type: "Deportiva" as const,
+	},
+	{
+		id: DEPORTE_RUNNING,
+		code: "running",
+		name: "Running",
+		isActive: true,
+		colorHex: "#FF6B00",
+		type: "Deportiva" as const,
+	},
 ];
 
-vi.mock('@/shared/sports-catalog/use-sports-catalog', () => ({
-  SPORTS_CATALOG_QUERY_KEY: ['sports-catalog'],
-  useSportsQuery: () => ({ data: DEPORTES }),
-  useSportDisciplinesQuery: () => ({ data: DISCIPLINAS }),
-  useCatalogExercisesQuery: () => ({ data: [] }),
+vi.mock("@/shared/sports-catalog/use-sports-catalog", () => ({
+	SPORTS_CATALOG_QUERY_KEY: ["sports-catalog"],
+	useSportsQuery: () => ({ data: DEPORTES }),
+	useSportDisciplinesQuery: () => ({ data: DISCIPLINAS }),
+	useCatalogExercisesQuery: () => ({ data: [] }),
 }));
 
 // ─── Fabricación del DTO ─────────────────────────────────────────────────────
 
-const FECHA_REFERENCIA = '2026-08-24'; // lunes
+const FECHA_REFERENCIA = "2026-08-24"; // lunes
 
 interface DiaDeSemana {
-  minutos?: number;
-  completadas?: number;
-  disciplinas?: string[];
+	minutos?: number;
+	completadas?: number;
+	disciplinas?: string[];
 }
 
 /** Los siete días de la semana del 24/08/2026, con lo que le pases en cada uno. */
-function semanaDto(dias: DiaDeSemana[], adherencePct: number | null | undefined) {
-  return {
-    user: { firstName: 'Ana', lastName: 'Ruiz', initials: 'AR' },
-    referenceDate: FECHA_REFERENCIA,
-    week: {
-      completedActivities: dias.filter((d) => (d.completadas ?? 0) > 0).length,
-      plannedActivities: dias.length,
-      durationMinutes: dias.reduce((acc, d) => acc + (d.minutos ?? 0), 0),
-      adherencePct,
-      days: dias.map((d, i) => ({
-        date: `2026-08-${String(24 + i).padStart(2, '0')}`,
-        activities: d.disciplinas?.length ?? 0,
-        plannedActivities: d.disciplinas?.length ?? 0,
-        completedActivities: d.completadas ?? 0,
-        durationMinutes: d.minutos ?? 0,
-        distanceMeters: 0,
-        sportDisciplineIds: d.disciplinas ?? [],
-      })),
-    },
-  } as unknown as Parameters<typeof mapHomeDashboard>[0];
+function semanaDto(
+	dias: DiaDeSemana[],
+	adherencePct: number | null | undefined,
+) {
+	return {
+		user: { firstName: "Ana", lastName: "Ruiz", initials: "AR" },
+		referenceDate: FECHA_REFERENCIA,
+		week: {
+			completedActivities: dias.filter((d) => (d.completadas ?? 0) > 0).length,
+			plannedActivities: dias.length,
+			durationMinutes: dias.reduce((acc, d) => acc + (d.minutos ?? 0), 0),
+			adherencePct,
+			days: dias.map((d, i) => ({
+				date: `2026-08-${String(24 + i).padStart(2, "0")}`,
+				activities: d.disciplinas?.length ?? 0,
+				plannedActivities: d.disciplinas?.length ?? 0,
+				completedActivities: d.completadas ?? 0,
+				durationMinutes: d.minutos ?? 0,
+				distanceMeters: 0,
+				sportDisciplineIds: d.disciplinas ?? [],
+			})),
+		},
+	} as unknown as Parameters<typeof mapHomeDashboard>[0];
 }
 
 const SIETE_DIAS_VACIOS: DiaDeSemana[] = Array.from({ length: 7 }, () => ({}));
@@ -125,213 +128,227 @@ const SIETE_DIAS_VACIOS: DiaDeSemana[] = Array.from({ length: 7 }, () => ({}));
  * llevaba por delante el home entero. Si vuelve a romperse, revienta aquí.
  */
 function pintarHome(dto: Parameters<typeof mapHomeDashboard>[0]) {
-  const dashboard = HomeDashboardResponseSchema.parse(mapHomeDashboard(dto));
-  return renderWithProviders(
-    <HomeView
-      dashboard={dashboard}
-      loading={false}
-      onNewSession={() => undefined}
-      onStartSession={() => undefined}
-      onAthleteAction={() => undefined}
-      onSendMessage={() => undefined}
-    />,
-  );
+	const dashboard = HomeDashboardResponseSchema.parse(mapHomeDashboard(dto));
+	return renderWithProviders(
+		<HomeView
+			dashboard={dashboard}
+			loading={false}
+			onNewSession={() => undefined}
+			onStartSession={() => undefined}
+			onAthleteAction={() => undefined}
+			onSendMessage={() => undefined}
+		/>,
+	);
 }
 
 /** La fila de barras de volumen: es el único bloque con altura fija de 58 px. */
 function filaDeVolumen(container: HTMLElement) {
-  const fila = container.querySelector('div[class*="h-[58px]"]');
-  if (!fila) throw new Error('no se ha encontrado la fila de volumen del widget');
-  return fila;
+	const fila = container.querySelector('div[class*="h-[58px]"]');
+	if (!fila)
+		throw new Error("no se ha encontrado la fila de volumen del widget");
+	return fila;
 }
 
 /** Las barras REALMENTE pintadas (las únicas con `height` inline). */
 function alturasDeBarra(container: HTMLElement): string[] {
-  return Array.from(filaDeVolumen(container).querySelectorAll('span[style]')).map(
-    (b) => (b as HTMLElement).style.height,
-  );
+	return Array.from(
+		filaDeVolumen(container).querySelectorAll("span[style]"),
+	).map((b) => (b as HTMLElement).style.height);
 }
 
 /** La rejilla de los siete días (la de arriba del todo, con techo de 420 px). */
 function celdasDeDia(container: HTMLElement) {
-  const rejilla = container.querySelector('div[class*="max-w-[420px]"]');
-  if (!rejilla) throw new Error('no se ha encontrado la rejilla de los siete días');
-  return Array.from(rejilla.children) as HTMLElement[];
+	const rejilla = container.querySelector('div[class*="max-w-[420px]"]');
+	if (!rejilla)
+		throw new Error("no se ha encontrado la rejilla de los siete días");
+	return Array.from(rejilla.children) as HTMLElement[];
 }
 
 // ─── BUG 3 · adherencePct ────────────────────────────────────────────────────
 
-describe('mapHomeDashboard · cumplimiento semanal (planPct)', () => {
-  it('redondea el decimal del backend: 33.3 → 33', () => {
-    // 1 de 3 sesiones. `GetTrainingOverview.cs:147-150` redondea a 1 decimal, y el
-    // contrato exige entero: sin `Math.round` aquí el `.parse()` lanza.
-    const semana = mapHomeDashboard(semanaDto(SIETE_DIAS_VACIOS, 33.3)).week;
+describe("mapHomeDashboard · cumplimiento semanal (planPct)", () => {
+	it("redondea el decimal del backend: 33.3 → 33", () => {
+		// 1 de 3 sesiones. `GetTrainingOverview.cs:147-150` redondea a 1 decimal, y el
+		// contrato exige entero: sin `Math.round` aquí el `.parse()` lanza.
+		const semana = mapHomeDashboard(semanaDto(SIETE_DIAS_VACIOS, 33.3)).week;
 
-    expect(semana?.planPct).toBe(33);
-    // Y el contrato lo acepta: esto es lo que se caía con el home entero detrás.
-    expect(() =>
-      HomeDashboardResponseSchema.parse(mapHomeDashboard(semanaDto(SIETE_DIAS_VACIOS, 33.3))),
-    ).not.toThrow();
-  });
+		expect(semana?.planPct).toBe(33);
+		// Y el contrato lo acepta: esto es lo que se caía con el home entero detrás.
+		expect(() =>
+			HomeDashboardResponseSchema.parse(
+				mapHomeDashboard(semanaDto(SIETE_DIAS_VACIOS, 33.3)),
+			),
+		).not.toThrow();
+	});
 
-  it('propaga el null del backend: sin plan NO es 0 % de cumplimiento', () => {
-    // ⚠️ CASO DE CONTROL. Antes del arreglo el `|| 0` devolvía 0 aquí, así que este test
-    // es el que tiene que ponerse rojo si alguien vuelve a colapsar `null` en `0`.
-    const semana = mapHomeDashboard(semanaDto(SIETE_DIAS_VACIOS, null)).week;
+	it("propaga el null del backend: sin plan NO es 0 % de cumplimiento", () => {
+		// ⚠️ CASO DE CONTROL. Antes del arreglo el `|| 0` devolvía 0 aquí, así que este test
+		// es el que tiene que ponerse rojo si alguien vuelve a colapsar `null` en `0`.
+		const semana = mapHomeDashboard(semanaDto(SIETE_DIAS_VACIOS, null)).week;
 
-    expect(semana?.planPct).toBeNull();
-    expect(semana?.planPct).not.toBe(0);
-  });
+		expect(semana?.planPct).toBeNull();
+		expect(semana?.planPct).not.toBe(0);
+	});
 
-  it('sin planPct no se pinta ni el anillo ni el porcentaje', () => {
-    const { container } = pintarHome(semanaDto(SIETE_DIAS_VACIOS, null));
+	it("sin planPct no se pinta ni el anillo ni el porcentaje", () => {
+		const { container } = pintarHome(semanaDto(SIETE_DIAS_VACIOS, null));
 
-    expect(container.textContent).not.toMatch(/0%\s*del plan/);
-    expect(container.textContent).not.toMatch(/%\s*del plan/);
-  });
+		expect(container.textContent).not.toMatch(/0%\s*del plan/);
+		expect(container.textContent).not.toMatch(/%\s*del plan/);
+	});
 
-  it('con planPct sí se pinta, y con el entero redondeado', () => {
-    const { container } = pintarHome(semanaDto(SIETE_DIAS_VACIOS, 33.3));
+	it("con planPct sí se pinta, y con el entero redondeado", () => {
+		const { container } = pintarHome(semanaDto(SIETE_DIAS_VACIOS, 33.3));
 
-    expect(container.textContent).toMatch(/33%\s*del plan/);
-  });
+		expect(container.textContent).toMatch(/33%\s*del plan/);
+	});
 });
 
 // ─── BUG 2 · barras de volumen ───────────────────────────────────────────────
 
-describe('WeekCard · barras de volumen', () => {
-  it('una semana entera a cero no pinta NINGUNA barra', () => {
-    const { container } = pintarHome(semanaDto(SIETE_DIAS_VACIOS, null));
+describe("WeekCard · barras de volumen", () => {
+	it("una semana entera a cero no pinta NINGUNA barra", () => {
+		const { container } = pintarHome(semanaDto(SIETE_DIAS_VACIOS, null));
 
-    // Las siete celdas siguen ahí (la rejilla no se descuadra), pero vacías.
-    expect(filaDeVolumen(container).children).toHaveLength(7);
-    expect(alturasDeBarra(container)).toEqual([]);
-  });
+		// Las siete celdas siguen ahí (la rejilla no se descuadra), pero vacías.
+		expect(filaDeVolumen(container).children).toHaveLength(7);
+		expect(alturasDeBarra(container)).toEqual([]);
+	});
 
-  it('60 / 30 / 0 minutos → 100 %, 50 % y nada', () => {
-    const dias: DiaDeSemana[] = [
-      { minutos: 60, completadas: 1, disciplinas: [DISCIPLINA_NATACION] },
-      { minutos: 30, completadas: 1, disciplinas: [DISCIPLINA_RUNNING] },
-      {},
-      {},
-      {},
-      {},
-      {},
-    ];
-    const { container } = pintarHome(semanaDto(dias, null));
+	it("60 / 30 / 0 minutos → 100 %, 50 % y nada", () => {
+		const dias: DiaDeSemana[] = [
+			{ minutos: 60, completadas: 1, disciplinas: [DISCIPLINA_NATACION] },
+			{ minutos: 30, completadas: 1, disciplinas: [DISCIPLINA_RUNNING] },
+			{},
+			{},
+			{},
+			{},
+			{},
+		];
+		const { container } = pintarHome(semanaDto(dias, null));
 
-    // Normalizado contra el PICO de la semana, sin suelo de 10 %.
-    expect(alturasDeBarra(container)).toEqual(['100%', '50%']);
-  });
+		// Normalizado contra el PICO de la semana, sin suelo de 10 %.
+		expect(alturasDeBarra(container)).toEqual(["100%", "50%"]);
+	});
 
-  it('los minutos llegan crudos al contrato: 90 y 100 no son la misma barra', () => {
-    // El techo `.max(100)` del contrato viejo aplastaba cualquier día largo, y el
-    // `Math.min(100, …)` del mapper hacía indistinguibles 100, 120 y 180 minutos.
-    const dias: DiaDeSemana[] = [{ minutos: 90 }, { minutos: 180 }, {}, {}, {}, {}, {}];
-    const semana = HomeDashboardResponseSchema.parse(mapHomeDashboard(semanaDto(dias, null))).week;
+	it("los minutos llegan crudos al contrato: 90 y 100 no son la misma barra", () => {
+		// El techo `.max(100)` del contrato viejo aplastaba cualquier día largo, y el
+		// `Math.min(100, …)` del mapper hacía indistinguibles 100, 120 y 180 minutos.
+		const dias: DiaDeSemana[] = [
+			{ minutos: 90 },
+			{ minutos: 180 },
+			{},
+			{},
+			{},
+			{},
+			{},
+		];
+		const semana = HomeDashboardResponseSchema.parse(
+			mapHomeDashboard(semanaDto(dias, null)),
+		).week;
 
-    expect(semana?.volumeMinutes.slice(0, 2)).toEqual([90, 180]);
-  });
+		expect(semana?.volumeMinutes.slice(0, 2)).toEqual([90, 180]);
+	});
 });
 
 // ─── BUG 1 · el icono de cada día ────────────────────────────────────────────
 
-describe('WeekCard · icono de deporte por día', () => {
-  it('un día sin sesión no lleva icono, y uno con sesión sí', () => {
-    const dias: DiaDeSemana[] = [
-      { minutos: 60, completadas: 1, disciplinas: [DISCIPLINA_NATACION] },
-      {},
-      {},
-      {},
-      {},
-      {},
-      {},
-    ];
-    const { container } = pintarHome(semanaDto(dias, null));
-    const celdas = celdasDeDia(container);
+describe("WeekCard · icono de deporte por día", () => {
+	it("un día sin sesión no lleva icono, y uno con sesión sí", () => {
+		const dias: DiaDeSemana[] = [
+			{ minutos: 60, completadas: 1, disciplinas: [DISCIPLINA_NATACION] },
+			{},
+			{},
+			{},
+			{},
+			{},
+			{},
+		];
+		const { container } = pintarHome(semanaDto(dias, null));
+		const celdas = celdasDeDia(container);
 
-    expect(celdas).toHaveLength(7);
-    expect(celdas[0]?.querySelector('svg')).not.toBeNull();
-    // Los seis restantes, limpios. Antes los siete llevaban la misma mancuerna.
-    for (const celda of celdas.slice(1)) {
-      expect(celda.querySelector('svg')).toBeNull();
-    }
-  });
+		expect(celdas).toHaveLength(7);
+		expect(celdas[0]?.querySelector("svg")).not.toBeNull();
+		// Los seis restantes, limpios. Antes los siete llevaban la misma mancuerna.
+		for (const celda of celdas.slice(1)) {
+			expect(celda.querySelector("svg")).toBeNull();
+		}
+	});
 
-  it('dos deportes distintos pintan pictogramas distintos', () => {
-    const dias: DiaDeSemana[] = [
-      { minutos: 60, completadas: 1, disciplinas: [DISCIPLINA_NATACION] },
-      { minutos: 30, completadas: 1, disciplinas: [DISCIPLINA_RUNNING] },
-      {},
-      {},
-      {},
-      {},
-      {},
-    ];
-    const { container } = pintarHome(semanaDto(dias, null));
-    const celdas = celdasDeDia(container);
+	it("dos deportes distintos pintan pictogramas distintos", () => {
+		const dias: DiaDeSemana[] = [
+			{ minutos: 60, completadas: 1, disciplinas: [DISCIPLINA_NATACION] },
+			{ minutos: 30, completadas: 1, disciplinas: [DISCIPLINA_RUNNING] },
+			{},
+			{},
+			{},
+			{},
+			{},
+		];
+		const { container } = pintarHome(semanaDto(dias, null));
+		const celdas = celdasDeDia(container);
 
-    const trazos = (celda: HTMLElement | undefined) =>
-      Array.from(celda?.querySelectorAll('path') ?? [])
-        .map((p) => p.getAttribute('d'))
-        .join('|');
+		const trazos = (celda: HTMLElement | undefined) =>
+			Array.from(celda?.querySelectorAll("path") ?? [])
+				.map((p) => p.getAttribute("d"))
+				.join("|");
 
-    expect(trazos(celdas[0])).not.toBe('');
-    expect(trazos(celdas[1])).not.toBe('');
-    // Si volviera un icono fijo para todos, estos dos serían idénticos.
-    expect(trazos(celdas[0])).not.toBe(trazos(celdas[1]));
-  });
+		expect(trazos(celdas[0])).not.toBe("");
+		expect(trazos(celdas[1])).not.toBe("");
+		// Si volviera un icono fijo para todos, estos dos serían idénticos.
+		expect(trazos(celdas[0])).not.toBe(trazos(celdas[1]));
+	});
 
-  it('una disciplina que no está en el catálogo no pinta un icono cualquiera', () => {
-    const dias: DiaDeSemana[] = [
-      {
-        minutos: 45,
-        completadas: 1,
-        disciplinas: ['99999999-9999-9999-9999-999999999999'],
-      },
-      {},
-      {},
-      {},
-      {},
-      {},
-      {},
-    ];
-    const { container } = pintarHome(semanaDto(dias, null));
+	it("una disciplina que no está en el catálogo no pinta un icono cualquiera", () => {
+		const dias: DiaDeSemana[] = [
+			{
+				minutos: 45,
+				completadas: 1,
+				disciplinas: ["99999999-9999-9999-9999-999999999999"],
+			},
+			{},
+			{},
+			{},
+			{},
+			{},
+			{},
+		];
+		const { container } = pintarHome(semanaDto(dias, null));
 
-    // Sin pictograma reconocido no se dibuja NADA: nunca el glifo de otro deporte.
-    expect(celdasDeDia(container)[0]?.querySelector('svg')).toBeNull();
-  });
+		// Sin pictograma reconocido no se dibuja NADA: nunca el glifo de otro deporte.
+		expect(celdasDeDia(container)[0]?.querySelector("svg")).toBeNull();
+	});
 });
 
-describe('«Esta semana» · la tira contra el Figma 19681:28509', () => {
-  it('el icono de un dia HECHO va oscuro y el de uno pendiente, apagado', () => {
-    // En el Figma el sabado lleva el corredor en GRIS y el lunes la mancuerna en negro:
-    // la sesion planificada y la ya hecha no se pintan igual. Con los dos al mismo tono,
-    // la tira no distingue lo hecho de lo pendiente — que es para lo que se mira.
-    //
-    // Se mira DENTRO de las celdas del strip, no en todo el contenedor: en la pagina hay
-    // otros iconos con `--color-label` y buscando por todo el DOM este test pasaba
-    // tambien SIN el arreglo (comprobado). Un verde asi no prueba nada.
-    const dias: DiaDeSemana[] = [
-      { disciplinas: [DISCIPLINA_RUNNING], completadas: 1, minutos: 45 }, // hecho
-      { disciplinas: [DISCIPLINA_NATACION], completadas: 0, minutos: 40 }, // pendiente
-      {},
-      {},
-      {},
-      {},
-      {},
-    ];
-    const celdas = celdasDeDia(pintarHome(semanaDto(dias, 50)).container);
+describe("«Esta semana» · la tira contra el Figma 19681:28509", () => {
+	it("el icono de un dia HECHO va oscuro y el de uno pendiente, apagado", () => {
+		// En el Figma el sabado lleva el corredor en GRIS y el lunes la mancuerna en negro:
+		// la sesion planificada y la ya hecha no se pintan igual. Con los dos al mismo tono,
+		// la tira no distingue lo hecho de lo pendiente — que es para lo que se mira.
+		//
+		// Se mira DENTRO de las celdas del strip, no en todo el contenedor: en la pagina hay
+		// otros iconos con `--color-label` y buscando por todo el DOM este test pasaba
+		// tambien SIN el arreglo (comprobado). Un verde asi no prueba nada.
+		const dias: DiaDeSemana[] = [
+			{ disciplinas: [DISCIPLINA_RUNNING], completadas: 1, minutos: 45 }, // hecho
+			{ disciplinas: [DISCIPLINA_NATACION], completadas: 0, minutos: 40 }, // pendiente
+			{},
+			{},
+			{},
+			{},
+			{},
+		];
+		const celdas = celdasDeDia(pintarHome(semanaDto(dias, 50)).container);
 
-    const claseDelGlifo = (celda: HTMLElement) =>
-      celda.querySelector('svg')?.getAttribute('class') ?? '';
+		const claseDelGlifo = (celda: HTMLElement) =>
+			celda.querySelector("svg")?.getAttribute("class") ?? "";
 
-    // CONTROL: las dos primeras celdas TIENEN que llevar glifo. Sin esto, dos celdas
-    // vacias darian dos cadenas vacias y las comparaciones de abajo pasarian solas.
-    expect(claseDelGlifo(celdas[0])).not.toBe('');
-    expect(claseDelGlifo(celdas[1])).not.toBe('');
+		// CONTROL: las dos primeras celdas TIENEN que llevar glifo. Sin esto, dos celdas
+		// vacias darian dos cadenas vacias y las comparaciones de abajo pasarian solas.
+		expect(claseDelGlifo(celdas[0])).not.toBe("");
+		expect(claseDelGlifo(celdas[1])).not.toBe("");
 
-    expect(claseDelGlifo(celdas[0])).toContain('--color-text-strong)]');
-    expect(claseDelGlifo(celdas[1])).toContain('--color-label)]');
-  });
+		expect(claseDelGlifo(celdas[0])).toContain("--color-text-strong)]");
+		expect(claseDelGlifo(celdas[1])).toContain("--color-label)]");
+	});
 });
