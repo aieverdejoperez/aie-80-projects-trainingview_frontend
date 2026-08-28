@@ -21,6 +21,7 @@ import { Link } from "@/lib/i18n/link";
 import { useDict } from "@/lib/i18n/provider";
 import { ROUTES } from "@/lib/routes/gen";
 import { cn } from "@/lib/utils/cn";
+import { hace } from "@/shared/utils/hace";
 import {
 	sportColor,
 	sportGlyphForCode,
@@ -100,6 +101,31 @@ export function HomeView(props: HomeViewProps) {
 		>
 			<Hero {...props} dashboard={dashboard} />
 			{dashboard.siku && <SikuBar {...props} />}
+
+			{/* LA TIRA DE DISPOSITIVOS VA ARRIBA, justo bajo el saludo, como en el nodo
+			    19681:28040. Estaba AL FINAL DE LA PAGINA, detras de siete tarjetas: la fila
+			    que dice si tus entrenos estan entrando solos era lo ultimo que se veia, y en
+			    una pantalla con estados vacios ni se llegaba a ella.
+			    Es una TIRA, no una tarjeta: cabe en una linea y no compite con los bloques
+			    de contenido. Cuando no hay ninguno conectado si es una tarjeta, porque
+			    entonces hay algo que explicar y algo que pulsar. */}
+			{dashboard.devices.length > 0 ? (
+				<DevicesStrip
+					devices={dashboard.devices}
+					syncLabel={dashboard.devicesSyncLabel}
+				/>
+			) : (
+				<div className="mt-5">
+					<TarjetaVacia
+						titulo="Dispositivos"
+						icono="plug"
+						que="Tus entrenos, sin escribir nada"
+						como="Conecta Garmin o Strava y cada actividad entra sola con su distancia, su tiempo y su frecuencia cardíaca."
+						accion="Conectar"
+						href={ROUTES.app.settings.integrations()}
+					/>
+				</div>
+			)}
 
 			{dashboard.todaySchedule && dashboard.todaySchedule.length > 0 && (
 				<div className="mt-5">
@@ -219,8 +245,18 @@ export function HomeView(props: HomeViewProps) {
 				</div>
 			</div>
 
-			{/* Banda inferior — 437 + 437 + 446 */}
-			<section className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-[437fr_437fr_446fr]">
+			{/* BANDA INFERIOR — SIN HUECOS.
+			    Iba con tres columnas FIJAS (`437fr_437fr_446fr`) y las dos ultimas tarjetas
+			    —proxima quedada y comunidad— solo existen si el DTO las manda, que hoy no
+			    lo hace nunca (`dashboard.mapper.ts`: `nextEvent: null`, `community: null`).
+			    Resultado medido en pantalla: una tarjeta de «Objetivos» ocupando un tercio y
+			    DOS TERCIOS DE HUECO a su derecha, al final de la pagina. Eso es lo que no
+			    cuadraba.
+			    Con `auto-fit` + `minmax`, la fila se reparte entre las tarjetas que hay: una
+			    sola ocupa el ancho, dos se reparten a mitades, tres vuelven a los tercios del
+			    Figma. La rejilla se adapta al contenido en vez de reservarle sitio a lo que
+			    no ha llegado. */}
+			<section className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6">
 				{dashboard.objectives.length > 0 ? (
 					<ObjectivesCard
 						objectives={dashboard.objectives}
@@ -242,21 +278,6 @@ export function HomeView(props: HomeViewProps) {
 				)}
 			</section>
 
-			{dashboard.devices.length > 0 ? (
-				<DevicesStrip
-					devices={dashboard.devices}
-					syncLabel={dashboard.devicesSyncLabel}
-				/>
-			) : (
-				<TarjetaVacia
-					titulo="Dispositivos"
-					icono="plug"
-					que="Tus entrenos, sin escribir nada"
-					como="Conecta Garmin o Strava y cada actividad entra sola con su distancia, su tiempo y su frecuencia cardíaca."
-					accion="Conectar"
-					href={ROUTES.app.settings.integrations()}
-				/>
-			)}
 		</div>
 	);
 }
@@ -2221,7 +2242,10 @@ function DevicesStrip({
 						)}
 					>
 						<Icon name={d.icon} size={13} />
-						{d.name}
+						{/* «garmin» y «strava» son el `provider` del backend, en minusculas: es
+						    un identificador, no un nombre propio. En la tira salian escritos
+						    tal cual, al lado de rotulos que si van capitalizados. */}
+						{d.name.charAt(0).toUpperCase() + d.name.slice(1)}
 						<span
 							className={cn(
 								"size-1.5 rounded-full",
@@ -2241,9 +2265,12 @@ function DevicesStrip({
 				</Link>
 			</div>
 			<span className="hidden h-px flex-1 bg-[color:var(--color-card-border)] md:block" />
+			{/* LA FECHA, LEGIBLE. Aqui se pintaba `syncLabel` EN CRUDO y el mapper manda un
+			    ISO: en la tira salia escrito `2026-08-27T17:43:13.727Z`. El propio mapper lo
+			    dice —«quien la pinta decide como se lee»— y aqui no se decidia nada. */}
 			{syncLabel && (
 				<span className="shrink-0 text-2xs text-[color:var(--color-label)]">
-					{syncLabel}
+					{t.devices_last_sync.replace("{when}", hace(syncLabel))}
 				</span>
 			)}
 			<Link
