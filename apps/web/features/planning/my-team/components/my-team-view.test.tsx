@@ -105,6 +105,53 @@ const pau: TeamMember = {
 	tasks: [],
 };
 
+/**
+ * La MISMA invitada, con su tarea de aceptar — que es lo que el handler produce ahora.
+ *
+ * `pau` (arriba) llega con `tasks: []` a propósito: es el estado que producía el bug, y
+ * los casos de abajo lo usan como CONTROL.
+ */
+const pauConTarea: TeamMember = {
+	...pau,
+	tasks: [
+		{
+			id: "tm-athlete-pau-accept",
+			kind: "accept_invite",
+			count: null,
+			dueAtUtc: "2026-08-20T09:00:00+00:00",
+			scope: { kind: "team", seasonId: null, seasonName: null },
+		},
+	],
+};
+
+/** Asistente invitada: la que enseña el PERMISO antes de aceptar. */
+const inesInvitada: TeamMember = {
+	id: "tm-assistant-ines",
+	name: "Inés Roca",
+	role: "assistant_coach",
+	status: "invited",
+	sports: ["ciclismo"],
+	sportLabels: ["Ciclismo"],
+	permission: "edit",
+	coveredAthleteCount: null,
+	email: "ines.roca@trainingview.test",
+	invitedAtUtc: "2026-08-06T09:00:00+00:00",
+	expiresAtUtc: "2026-08-12T09:00:00+00:00",
+	tasks: [
+		{
+			id: "tm-assistant-ines-accept",
+			kind: "accept_invite",
+			count: null,
+			dueAtUtc: "2026-08-12T09:00:00+00:00",
+			scope: {
+				kind: "season" as const,
+				seasonId: SEASON.id,
+				seasonName: SEASON.name,
+			},
+		},
+	],
+};
+
 /** Una escritura de esta temporada y una LECTURA que no cuelga de ninguna. */
 const MARTA_ENTRIES: TeamMemberChange[] = [
 	{
@@ -440,5 +487,107 @@ describe("MyTeamView · el registro de actividad de cada miembro", () => {
 
 		fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
 		expect(onRetryActivity).toHaveBeenCalledExactlyOnceWith("tm-athlete-marta");
+	});
+});
+
+// ─── Invitaciones pendientes ─────────────────────────────────────────────────
+//
+// POR QUÉ ESTE BLOQUE
+//
+// En `/my-team` una invitación sin aceptar ponía **«Al día»** al lado del nombre. La causa
+// estaba en el handler —`derivedTasks` devolvía `[]` sin temporada, y `/my-team` es una
+// ruta transversal que nunca manda `?season`— pero el síntoma se ve AQUÍ, en la pantalla,
+// y por eso la prueba vive aquí y no en el contrato: un test de handler habría pasado en
+// verde con la pantalla mintiendo.
+//
+// Y la fila estaba a medias: los deportes, el permiso y el ámbito están en el contrato
+// desde siempre, se eligen al invitar, y luego no se veían hasta que la persona aceptaba.
+
+describe("MyTeamView · la fila de una invitación pendiente", () => {
+	it("NO dice «Al día» de quien no ha entrado: dice lo que le queda", () => {
+		render(<MyTeamView {...props({ members: [pauConTarea] })} />);
+
+		const fila = screen.getByRole("button", { name: /Pau Vidal/i });
+		expect(fila.getAttribute("aria-label")).not.toMatch(/al día/i);
+		expect(fila.getAttribute("aria-label")).toMatch(/1 pendiente/i);
+	});
+
+	it("CONTROL · con la lista de tareas vacía SÍ decía «Al día» — el fallo, reproducido", () => {
+		// Éste es el estado exacto que producía el handler antes del arreglo. Si alguien
+		// vuelve a atar `accept_invite` a que exista temporada, el caso de arriba se pone
+		// rojo y éste sigue verde: los dos juntos dicen cuál de los dos mundos es.
+		render(<MyTeamView {...props({ members: [pau] })} />);
+
+		const fila = screen.getByRole("button", { name: /Pau Vidal/i });
+		expect(fila.getAttribute("aria-label")).toMatch(/al día/i);
+	});
+
+	it("enseña los DEPORTES, que estaban en el contrato y no se pintaban", () => {
+		const { container } = render(<MyTeamView {...props({ members: [pauConTarea] })} />);
+		expect(container.textContent).toContain("Triatlón");
+	});
+
+	it("enseña el PERMISO de una asistente invitada", () => {
+		const { container } = render(
+			<MyTeamView {...props({ members: [inesInvitada] })} />,
+		);
+		// «Edita el plan» es lo que ya pintan las filas de asistente ACTIVA; la invitada
+		// no lo pintaba, así que el mismo dato se veía o no según hubiera aceptado.
+		expect(container.textContent).toMatch(/edita el plan/i);
+	});
+
+	it("enseña el ÁMBITO: a todo el equipo o a una temporada concreta", () => {
+		const { container: equipo } = render(
+			<MyTeamView {...props({ members: [pauConTarea] })} />,
+		);
+		expect(equipo.textContent).toMatch(/a todo el equipo/i);
+
+		const { container: temporada } = render(
+			<MyTeamView {...props({ members: [inesInvitada] })} />,
+		);
+		expect(temporada.textContent).toContain(SEASON.name);
+	});
+
+	it("la caducidad urgente se distingue por algo MÁS que el color", () => {
+		// Con `now` en el 11 de agosto, Inés caduca el 12 (urgente) y Pau el 20 (no).
+		// El chip urgente lleva fondo propio; el normal, el gris de siempre. Se compara la
+		// CLASE, no el color calculado: en jsdom no hay cascada real.
+		const { container: urgente } = render(
+			<MyTeamView {...props({ members: [inesInvitada] })} />,
+		);
+		const { container: tranquilo } = render(
+			<MyTeamView {...props({ members: [pauConTarea] })} />,
+		);
+
+		const chip = (root: HTMLElement) =>
+			Array.from(root.querySelectorAll("span")).find((e) =>
+				/Caduca/i.test(e.textContent ?? ""),
+			);
+
+		expect(chip(urgente)?.className).toMatch(/danger/);
+		expect(chip(tranquilo)?.className).not.toMatch(/danger/);
+	});
+
+	it("el resultado del reenvío se DICE, y sólo en la fila que lo produjo", () => {
+		// Antes no se decía nada: el botón giraba, volvía a su sitio y ya. Ni al fallar.
+		render(
+			<MyTeamView
+				{...props({
+					members: [pauConTarea, inesInvitada],
+					reenvio: { memberId: pauConTarea.id, estado: "error" },
+				})}
+			/>,
+		);
+
+		const aviso = screen.getByRole("status");
+		expect(aviso.textContent).toMatch(/no se ha podido reenviar/i);
+		// Y una sola vez: con dos invitaciones en pantalla, un aviso global no diría a
+		// cuál de las dos se refiere.
+		expect(screen.getAllByRole("status")).toHaveLength(1);
+	});
+
+	it("CONTROL · sin reenvío no hay ningún aviso", () => {
+		render(<MyTeamView {...props({ members: [pauConTarea] })} />);
+		expect(screen.queryByRole("status")).toBeNull();
 	});
 });
