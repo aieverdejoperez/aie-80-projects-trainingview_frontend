@@ -1,8 +1,8 @@
 {
-	"message": "Hoy toca rodaje suave: tu TSB está en -13 y llevas 3 sesiones esta semana.",
-	"basis": "TSB -13 (fatiga moderada) · 3 sesiones en 7 días",
+	"message": "Hoy toca rodaje suave: tu Readiness está en -13 y llevas 3 sesiones esta semana.",
+	"basis": "Readiness -13 (fatiga moderada) · 3 sesiones en 7 días",
 	"ctaApply": "Añadir sesión Z2 de 45min",
-	"ctaWhy": "Tu TSB está en -13, zona de fatiga moderada — un estímulo suave mantiene la carga sin hundir la forma.",
+	"ctaWhy": "Tu Readiness está en -13, zona de fatiga moderada — un estímulo suave mantiene la carga sin hundir la forma.",
 	"generated_at": "2026-07-03T06:00:00.000Z",
 	"model_tier": "T1",
 	"turn_id": "0f1e2d3c-4b5a-4678-9abc-def012345678"

@@ -1549,20 +1549,28 @@ function WeekCard({ week }: { week: HomeWeek }) {
 
 	return (
 		<Card>
-			<CardHeader
-				title={t.week_title}
-				action={t.action_view_month}
-				href={ROUTES.app.season.programming()}
-				eventId="home.widget.action"
-			/>
+			{/* SIN «Ver mes». El nodo 19681:28506 no lleva accion en esta cabecera: la tarjeta
+			    entera es un enlace a la programacion a traves de la fila de la proxima sesion,
+			    y un segundo enlace arriba que va al mismo sitio solo compite consigo mismo. */}
+			<Text
+				as="h2"
+				size="base"
+				weight="semibold"
+				tone="strong"
+				family="display"
+				className="mb-3"
+			>
+				{t.week_title}
+			</Text>
 
-			{/* TECHO de ancho, no sólo columnas.
-          `grid-cols-7` reparte TODO el ancho disponible, así que en una tarjeta a ancho
-          completo un día pasaba a medir 190 px: siete cajas gigantes con un número de 14 px
-          perdido en medio. Una semana tiene un tamaño natural —siete celdas de ~56— y por
-          encima de eso no gana nada estirándose. `max-w` lo fija y la fila se queda a la
-          izquierda, alineada con el título de la tarjeta. */}
-			<div className="grid max-w-[420px] grid-cols-7 gap-1">
+			{/* LA TIRA OCUPA EL ANCHO DE LA TARJETA, como en el nodo 19681:28506.
+			    Estaba topada a 420 px dentro de una tarjeta de 457: la semana quedaba encogida
+			    a la izquierda con 37 px de aire muerto a la derecha. En el Figma los siete dias
+			    se reparten el ancho entero, cada uno `flex-1`. */}
+			<div
+				data-component-id="CMP-HOME-TiraSemana"
+				className="flex w-full items-start gap-1"
+			>
 				{week.days.map((d) => {
 					// Un día sin disciplinas es un día SIN sesión: ni icono, ni caja gris, ni
 					// número resaltado. Antes la condición era `d.sportIcon`, que el mapper
@@ -1575,8 +1583,12 @@ function WeekCard({ week }: { week: HomeWeek }) {
 						<div
 							key={d.num}
 							className={cn(
-								"flex flex-col items-center gap-1.5 rounded-[var(--radius-icon)] py-2",
-								d.done && hasSession && "bg-[color:var(--color-surface-inset)]",
+								"flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-[var(--radius-lg)] py-2",
+								// LA CAJA DICE «AQUI HAY ALGO», no «esto ya esta hecho». Estaba
+								// condicionada a `d.done`, asi que un dia planificado y un dia vacio se
+								// pintaban igual — y distinguir eso es justo para lo que se mira la tira.
+								// Que ya este hecho lo dice el icono, en negro en vez de gris.
+								hasSession && "bg-[color:var(--color-surface-muted)]",
 							)}
 						>
 							<span className="flex h-4 items-center" aria-hidden="true">
@@ -1602,7 +1614,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
 								className={cn(
 									"flex size-7 items-center justify-center rounded-full font-display text-sm font-bold",
 									d.today
-										? "bg-[color:var(--color-primary)] text-[var(--color-on-primary)]"
+										? "bg-[color:var(--color-primary)] font-extrabold text-[var(--color-on-primary)]"
 										: hasSession
 											? "text-[color:var(--color-text-strong)]"
 											: "text-[color:var(--color-label)]",
@@ -1615,13 +1627,30 @@ function WeekCard({ week }: { week: HomeWeek }) {
 				})}
 			</div>
 
+			{/* LA FILA DE LA PROXIMA SESION SOLO SE PINTA SI HAY UNA.
+			    Antes se pintaba siempre, con «Próxima / Sesión» escrito a mano en el mapper:
+			    una fila pulsable que llevaba al calendario tuvieras algo hoy o no. */}
+			{week.nextTitle ? (
 			<Link
 				href={ROUTES.app.season.programming()}
 				data-event-id="home.widget.action"
 				className="mt-4 flex items-center gap-3 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] p-3 transition-colors hover:bg-[color:var(--color-border-soft)]"
 			>
 				<span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]">
-					<Icon name="swim" size={20} />
+					{/* EL PICTOGRAMA ES EL DEL DEPORTE DE ESA SESION, no una natacion fija.
+					    Iba `<Icon name="swim">` clavado, asi que una tirada a pie salia con
+					    el nadador. Si la disciplina no esta en el catalogo no se pinta glifo
+					    de otro deporte: se pinta el generico de sesion. */}
+					{(() => {
+						const glifo = week.nextDisciplineId
+							? glyphForDiscipline(week.nextDisciplineId)
+							: undefined;
+						return glifo ? (
+							<SportGlyph name={glifo} size={20} />
+						) : (
+							<Icon name="session" size={20} />
+						);
+					})()}
 				</span>
 				<span className="flex min-w-0 flex-1 flex-col">
 					<Micro>{week.nextLabel}</Micro>
@@ -1642,6 +1671,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
 					className="text-[color:var(--color-label)]"
 				/>
 			</Link>
+			) : null}
 
 			<Micro className="mt-4 block">{t.week_volume_label}</Micro>
 			<div
@@ -1668,7 +1698,7 @@ function WeekCard({ week }: { week: HomeWeek }) {
 				))}
 			</div>
 
-			<div className="mt-4 grid grid-cols-3 border-t border-[color:var(--color-card-border)] pt-4">
+			<div className="mt-4 grid grid-cols-3 pt-1">
 				{[
 					{ v: week.sessions, l: t.week_sessions },
 					{ v: week.time, l: t.week_time },
@@ -1748,7 +1778,13 @@ function SeasonCard({ season }: { season: HomeSeason }) {
 			</div>
 
 			<div className="mt-4 flex items-center gap-3">
-				<Pill tone="lime">{season.phases[season.phaseIndex]?.label}</Pill>
+				{/* LA PILDORA DE FASE SOLO SI HAY FASE. El endpoint del home no manda fases
+				    del macrociclo; con la lista vacia salia una pildora lima SIN TEXTO —un
+				    rectangulo de color pegado al borde— porque `phases[0]?.label` era
+				    `undefined` y `Pill` pintaba igual. */}
+				{season.phases[season.phaseIndex]?.label ? (
+					<Pill tone="lime">{season.phases[season.phaseIndex]?.label}</Pill>
+				) : null}
 				<span
 					className="h-px flex-1 bg-[color:var(--color-card-border)]"
 					aria-hidden="true"
@@ -1764,7 +1800,10 @@ function SeasonCard({ season }: { season: HomeSeason }) {
 				</Text>
 			</div>
 
-			{/* Raíl de fases: el ancho de cada segmento es su duración real */}
+			{/* Raíl de fases: el ancho de cada segmento es su duración real.
+			    Sin fases NO se pinta: un rail vacio es una franja gris de 26 px que ocupa
+			    sitio y no dice nada. */}
+			{season.phases.length > 0 ? (
 			<div className="mt-3 flex h-[26px] gap-1">
 				{season.phases.map((phase, i) => {
 					const current = i === season.phaseIndex;
@@ -1786,6 +1825,7 @@ function SeasonCard({ season }: { season: HomeSeason }) {
 					);
 				})}
 			</div>
+			) : null}
 
 			<div className="mt-3 flex items-center gap-3">
 				<span className="shrink-0 text-2xs text-[color:var(--color-label)]">

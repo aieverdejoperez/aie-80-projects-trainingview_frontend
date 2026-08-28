@@ -151,18 +151,74 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 					),
 				)
 			: 0;
+		/**
+		 * LA SEMANA Y EL AVANCE, CALCULADOS DE LAS DOS FECHAS.
+		 *
+		 * `activeSeason` manda `startDate` y `endDateExclusive`. Con eso, la semana en
+		 * curso, el total de semanas y el porcentaje salen solos: no hace falta que el
+		 * backend los mande. Estaban clavados a mano —«Semana activa», «Progreso», `0`— y
+		 * eso es peor que no ponerlos, porque PARECEN datos: la barra de progreso salia
+		 * siempre vacia y el rotulo siempre decia lo mismo pasara lo que pasara.
+		 *
+		 * Sin `startDate` no se puede calcular nada, y entonces se dice que no se sabe en
+		 * vez de enseñar una semana inventada.
+		 */
+		const MS_SEMANA = 7 * 24 * 60 * 60 * 1000;
+		const inicio = s.startDate ? new Date(s.startDate) : null;
+		const fin = s.endDateExclusive ? new Date(s.endDateExclusive) : null;
+		const hayTramo =
+			inicio &&
+			fin &&
+			!Number.isNaN(inicio.getTime()) &&
+			!Number.isNaN(fin.getTime()) &&
+			fin.getTime() > inicio.getTime();
+
+		const semanasTotales = hayTramo
+			? Math.max(1, Math.round((fin.getTime() - inicio.getTime()) / MS_SEMANA))
+			: 0;
+		const semanaActual = hayTramo
+			? Math.min(
+					semanasTotales,
+					Math.max(
+						1,
+						Math.ceil((referenceDate.getTime() - inicio.getTime()) / MS_SEMANA),
+					),
+				)
+			: 0;
+		const avancePct = hayTramo
+			? Math.round((semanaActual / semanasTotales) * 100)
+			: 0;
+
+		/** «12 de septiembre», la fecha de fin tal y como la escribe el Figma. */
+		const fechaFin =
+			fin && !Number.isNaN(fin.getTime())
+				? new Intl.DateTimeFormat("es-ES", {
+						day: "numeric",
+						month: "long",
+					}).format(fin)
+				: null;
+
 		season = {
 			id: s.seasonId || "season-1",
 			name: s.name || "Temporada",
 			goalLabel: null,
-			dateLabel: s.endDateExclusive ? `Faltan ${daysLeft} días` : "",
+			// «12 de septiembre · faltan 147 días». Antes era solo la cuenta atras: un
+			// numero de dias sin fecha obliga a hacer la resta mentalmente.
+			dateLabel: fechaFin ? `${fechaFin} · faltan ${daysLeft} días` : "",
 			daysLeft: daysLeft,
-			phases: [{ label: "Fase actual", weight: 100 }],
+			// VACIO A PROPOSITO: el endpoint del home no manda fases del macrociclo.
+			// Inventar una sola llamada «Fase actual» con peso 100 pintaba un rail de fases
+			// con una unica fase que ocupaba la barra entera y no decia nada.
+			phases: [],
 			phaseIndex: 0,
-			weekLabel: "Semana activa",
-			weekCounter: "",
-			progressLabel: "Progreso",
-			progressPct: 0,
+			weekLabel: hayTramo
+				? `Semana ${semanaActual} de ${semanasTotales}`
+				: "Semana activa",
+			weekCounter: hayTramo ? `${semanaActual}/${semanasTotales}` : "",
+			progressLabel: hayTramo
+				? `${avancePct} % de la temporada completada`
+				: "Sin fechas de temporada",
+			progressPct: avancePct,
 			readiness: null,
 		};
 	}
@@ -204,10 +260,49 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 				? null
 				: Math.min(100, Math.max(0, Math.round(rawWeekPct)));
 
+		/**
+		 * LA PROXIMA SESION, SACADA DE LAS ACTIVIDADES DE HOY.
+		 *
+		 * Aqui habia `nextLabel: "Próxima"` y `nextTitle: "Sesión"` escritos a mano: la
+		 * fila se pintaba SIEMPRE, con esas dos palabras, hubiera sesion o no. Una fila
+		 * pulsable que dice «Sesion» y lleva al calendario tenga o no tenga nada detras.
+		 *
+		 * Se elige la primera actividad de hoy que aun no este hecha, por hora de inicio.
+		 * El `status` del backend no tiene un juego cerrado documentado, asi que el
+		 * criterio de «pendiente» es el que no depende de el: que no este completada.
+		 */
+		const pendientesDeHoy = (dto.todayActivities ?? [])
+			.filter((a) => (a.status ?? "").toLowerCase() !== "completed")
+			.sort((a, b) => (a.startAtUtc ?? "").localeCompare(b.startAtUtc ?? ""));
+		const proxima = pendientesDeHoy[0];
+
+		/** «HOY 07:00» — la hora solo se anade si el backend la manda. */
+		const horaProxima = proxima?.startAtUtc
+			? new Intl.DateTimeFormat("es-ES", {
+					hour: "2-digit",
+					minute: "2-digit",
+					hour12: false,
+				}).format(new Date(proxima.startAtUtc))
+			: null;
+
+		/** «Tecnica de brazada · 45 min» — la duracion solo si viene, y solo con titulo. */
+		const tituloProxima = proxima?.title?.trim()
+			? proxima.durationMinutes
+				? `${proxima.title.trim()} · ${proxima.durationMinutes} min`
+				: proxima.title.trim()
+			: null;
+
 		week = {
 			days,
-			nextLabel: "Próxima",
-			nextTitle: "Sesión",
+			nextLabel: tituloProxima
+				? horaProxima
+					? `Próxima · Hoy ${horaProxima}`
+					: "Próxima"
+				: null,
+			nextTitle: tituloProxima,
+			nextDisciplineId: tituloProxima
+				? (proxima?.sportDisciplineId ?? null)
+				: null,
 			// MINUTOS, no porcentaje. Antes iba `Math.min(100, durationMinutes)`, así que 90 y
 			// 100 minutos daban exactamente la misma barra. La altura la normaliza quien pinta.
 			volumeMinutes: dto.week.days.map((d) =>
@@ -215,7 +310,11 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 			),
 			sessions: `${dto.week.completedActivities || 0} / ${dto.week.plannedActivities || 0}`,
 			time: `${Math.floor((dto.week.durationMinutes || 0) / 60)}h ${(dto.week.durationMinutes || 0) % 60}m`,
-			load: "-",
+			// TERCERA CIFRA DEL RESUMEN. Aqui ponia `"-"` FIJO: una columna que nunca tuvo
+			// dato, porque el endpoint del home no manda carga. El backend SI manda
+			// `week.distanceMeters`, asi que la columna dice la distancia de la semana.
+			// Cero es un dato legitimo y se enseña como «0,0 km».
+			load: `${((dto.week.distanceMeters || 0) / 1000).toFixed(1).replace(".", ",")} km`,
 			planPct,
 			trend: null,
 		};
