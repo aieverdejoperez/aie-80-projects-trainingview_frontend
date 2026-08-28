@@ -40,20 +40,64 @@
  * @param fixture la respuesta de ejemplo con la que seguir trabajando en local.
  * @param donde   nombre del endpoint, para que el aviso diga cuál se ha caído.
  */
-export function respaldoDeDesarrollo<T>(
-	error: unknown,
-	fixture: T,
-	donde: string,
-): T {
-	if (process.env.NODE_ENV === "production") {
-		throw error;
-	}
+/**
+ * Los endpoints que se están sirviendo del fixture AHORA MISMO.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * POR QUÉ UN REGISTRO Y NO SÓLO UN `console.warn`
+ *
+ * El aviso por consola estaba puesto y no sirvió. Medido esta semana: los CINCO ficheros
+ * de handlers MSW de social-training existían y ninguno estaba registrado
+ * (`socialTrainingHandlers` era un array vacío), así que las cinco pantallas llevaban
+ * quién sabe cuánto sirviendo el fixture. El aviso salía en consola en cada carga y nadie
+ * lo vio, porque nadie mira la consola cuando la pantalla se ve bien.
+ *
+ * Es el mismo patrón que ya me ha mordido tres veces: los siete handlers de atletas
+ * comentados en bloque, dos suites de tests que no transpilaban, y esto. Los tres se leen
+ * como éxito.
+ *
+ * Un aviso que hay que ir a buscar no es un aviso. Éste registro lo lee
+ * `AvisoDeRespaldo`, que lo pinta ENCIMA de la pantalla en desarrollo.
+ */
+const sirviendoFixture = new Set<string>();
+const oyentes = new Set<() => void>();
 
-	// El aviso importa tanto como el respaldo: sin él, en local tampoco se distingue un
-	// backend caído de uno que responde bien.
-	console.warn(
-		`[social-training] ${donde} ha fallado y se está sirviendo el fixture. En producción esto mostraría el estado de error de la pantalla.`,
-		error,
-	);
-	return fixture;
+/** Para `useSyncExternalStore`. Devuelve la MISMA referencia si nada ha cambiado. */
+let instantanea: readonly string[] = [];
+function recalcular() {
+  instantanea = [...sirviendoFixture].sort();
+  for (const avisar of oyentes) avisar();
+}
+
+export function endpointsConRespaldo(): readonly string[] {
+  return instantanea;
+}
+
+export function suscribirseAlRespaldo(alCambiar: () => void): () => void {
+  oyentes.add(alCambiar);
+  return () => {
+    oyentes.delete(alCambiar);
+  };
+}
+
+export function respaldoDeDesarrollo<T>(error: unknown, fixture: T, donde: string): T {
+  if (process.env.NODE_ENV === 'production') {
+    throw error;
+  }
+
+  // El aviso importa tanto como el respaldo: sin él, en local tampoco se distingue un
+  // backend caído de uno que responde bien.
+  console.warn(
+    `[social-training] ${donde} ha fallado y se está sirviendo el fixture. En producción esto mostraría el estado de error de la pantalla.`,
+    error,
+  );
+
+  // Y ADEMÁS se anota, para que se vea en pantalla. Sólo si es nuevo: un endpoint que
+  // falla en cada refresco no debe disparar un render por cada intento.
+  if (!sirviendoFixture.has(donde)) {
+    sirviendoFixture.add(donde);
+    recalcular();
+  }
+
+  return fixture;
 }
