@@ -175,6 +175,18 @@ export const MicrocycleSchema = z
 		start_date: isoDate,
 		end_date: isoDate,
 		days: z.array(DaySchema).default([]),
+		// El backend lo manda, y `.strict()` lo rechazaba: la vista entera se caía.
+		//
+		// `MicrocycleDto` en `api-spec/app-api.json` declara `target_tss`. Como este esquema
+		// es `.strict()`, cada plan que llegaba con ese campo tiraba un `unrecognized_keys` y
+		// la consulta de Programación moría entera — la pantalla se quedaba EN BLANCO, sin un
+		// solo mensaje de error. Medido el 29-08-2026 en `/es/season/…/programming`.
+		//
+		// Se acepta porque el backend lo emite y el nombre del campo es suyo. Lo que NO se
+		// hace es sacarlo a pantalla: la sigla no se enseña nunca, y hoy no la renderiza
+		// ninguna vista (comprobado: cero apariciones en `.tsx`). Para enseñar carga están
+		// los tres campos de debajo, que sí tienen nombre legible.
+		target_tss: z.number().int().min(0).optional(),
 		// ── Campos ADITIVOS opcionales (diseño Figma 16059-8602): KPIs de la fila microciclo.
 		target_neuromuscular_load: z.number().int().min(0).optional(),
 		target_cardiovascular_load: z.number().int().min(0).optional(),
