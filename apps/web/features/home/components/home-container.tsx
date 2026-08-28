@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // home-container.tsx — wiring del dashboard de inicio. Cablea el contrato
 // GET home/dashboard (vía useHomeDashboardQuery) y renderiza <HomeView/>.
@@ -11,101 +11,120 @@
 // → 503), el widget sigue mostrando el `siku` del dashboard — cero fallo visible.
 // El view no cambia: recibe el mismo shape HomeSiku de siempre.
 
-import { useViewerRole } from "@/lib/coaching/use-viewer-role";
-import { useLocalizedRouter } from "@/lib/i18n/navigation";
-import { ROUTES } from "@/lib/routes/gen";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useHomeDashboardQuery, useSikuDailyQuery } from "../api/queries";
-import { sendSikuDailyFeedback } from "../api/siku-feedback";
-import { deriveAthleteLoad, sendSikuLoad } from "../api/siku-load";
-import { HomeView } from "./home-view";
+import { useViewerRole } from '@/lib/coaching/use-viewer-role';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import type { HomeMessage } from '../api/contracts/dashboard.contract';
+import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
+import { sendSikuDailyFeedback } from '../api/siku-feedback';
+import { deriveAthleteLoad, sendSikuLoad } from '../api/siku-load';
+import { HomeView } from './home-view';
 
-export function HomeContainer() {
-	const { isAthlete } = useViewerRole();
-	const {
-		data: dashboard,
-		isPending,
-		isError,
-		refetch,
-	} = useHomeDashboardQuery();
-	const { data: daily } = useSikuDailyQuery();
+export interface HomeContainerProps {
+  /**
+   * Los mensajes que se pintan en la tarjeta del inicio.
+   *
+   * ENTRAN POR PROPS y no se piden aquí porque el guard B1 prohíbe que una feature
+   * importe de otra: mensajería es otro dominio. Quien las junta es la capa de
+   * composición (`components/home/home-con-mensajes.tsx`), igual que hace la columna del
+   * muro con retos y quedadas.
+   *
+   * Sin la prop, la tarjeta usa lo que venga del DTO del home — que hoy es SIEMPRE vacío,
+   * y el propio backend lo documenta así: «Sin módulo de mensajería: siempre vacío».
+   */
+  mensajes?: HomeMessage[];
+}
 
-	const dashboardWithDaily = useMemo(() => {
-		if (!dashboard || !daily) return dashboard;
-		return {
-			...dashboard,
-			siku: {
-				message: daily.message,
-				basis: daily.basis,
-				ctaApply: daily.ctaApply,
-				ctaWhy: daily.ctaWhy,
-				// [F5] Ancla de feedback: solo el turno REAL de /daily la trae; con el
-				// fallback mockeado del dashboard queda undefined y no se emite nada.
-				turnId: daily.turn_id,
-			},
-		};
-	}, [dashboard, daily]);
+export function HomeContainer({ mensajes }: HomeContainerProps = {}) {
+  const { isAthlete } = useViewerRole();
+  const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
+  const { data: daily } = useSikuDailyQuery();
 
-	// [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
-	// diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
-	// forget: jamás bloquea la UI. Los pulgares (kind 'rating') esperan frame de Figma
-	// (v1.11: "no se inventa") — el emisor ya los soporta cuando llegue el diseño.
-	const turnId = dashboardWithDaily?.siku?.turnId;
-	const handleSikuApply = useCallback(() => {
-		if (!turnId) return;
-		sendSikuDailyFeedback({ turn_id: turnId, kind: "accepted" });
-	}, [turnId]);
+  const dashboardWithDaily = useMemo(() => {
+    if (!dashboard) return dashboard;
 
-	// [SIKU §9] El cliente empuja la carga que el dashboard ya calcula (Carga Crónica/Fatiga Aguda/Readiness) a
-	// POST /api/siku/ingest/load — así S2/S1 razonan con carga REAL, no solo perfil+plan.
-	// Fire-and-forget (no bloquea render). Una sola vez por trainingLoad resuelto: el ref
-	// guarda la referencia ya empujada para no re-emitir en cada render. Si no hay carga
-	// (dashboard.trainingLoad === null), no se empuja nada.
-	const trainingLoad = dashboard?.trainingLoad ?? null;
-	const stats = dashboard?.stats;
-	const pushedLoadRef = useRef<typeof trainingLoad>(null);
-	useEffect(() => {
-		if (!trainingLoad || pushedLoadRef.current === trainingLoad) return;
-		pushedLoadRef.current = trainingLoad;
-		sendSikuLoad(deriveAthleteLoad(trainingLoad, stats));
-	}, [trainingLoad, stats]);
+    // LOS MENSAJES, SI LOS HAY. Se sustituyen los del DTO —que llegan siempre vacíos—
+    // por los hilos reales. Si la prop no viene (o mensajería todavía no ha cargado),
+    // se deja lo que hubiera: la tarjeta ya sabe pintar su vacío.
+    const conMensajes =
+      mensajes && mensajes.length > 0 ? { ...dashboard, messages: mensajes } : dashboard;
 
-	// Los CTA del dashboard son NAVEGACIÓN, no mutaciones: cada uno lleva a la pantalla
-	// donde esa acción existe de verdad. Un botón que no va a ninguna parte es peor que
-	// no tener el botón.
-	const router = useLocalizedRouter();
-	const handleNewSession = useCallback(() => {
-		router.push(ROUTES.app.season.sessions.editor());
-	}, [router]);
-	const handleStartSession = useCallback(() => {
-		router.push(ROUTES.app.season.sessions());
-	}, [router]);
-	const handleAthleteAction = useCallback(
-		(_athleteId: string, action: "adjust" | "message") => {
-			router.push(
-				action === "message" ? ROUTES.app.messages() : ROUTES.app.athletes(),
-			);
-		},
-		[router],
-	);
-	const handleSendMessage = useCallback(() => {
-		// El composer de la home es un atajo: el envío real vive en /messages, con su
-		// hilo, sus adjuntos y su bandeja de salida. Llevar ahí es lo honesto.
-		router.push(ROUTES.app.messages());
-	}, [router]);
+    // Y sin `daily` no se toca SIKU, pero los mensajes ya no se pierden por el camino:
+    // antes este `return` temprano descartaba todo lo demás.
+    if (!daily) return conMensajes;
+    return {
+      ...conMensajes,
+      siku: {
+        message: daily.message,
+        basis: daily.basis,
+        ctaApply: daily.ctaApply,
+        ctaWhy: daily.ctaWhy,
+        // [F5] Ancla de feedback: solo el turno REAL de /daily la trae; con el
+        // fallback mockeado del dashboard queda undefined y no se emite nada.
+        turnId: daily.turn_id,
+      },
+    };
+  }, [dashboard, daily, mensajes]);
 
-	return (
-		<HomeView
-			dashboard={dashboardWithDaily}
-			loading={isPending}
-			isError={isError}
-			isAthlete={isAthlete}
-			onRetry={() => void refetch()}
-			onSikuApply={turnId ? handleSikuApply : undefined}
-			onNewSession={handleNewSession}
-			onStartSession={handleStartSession}
-			onAthleteAction={handleAthleteAction}
-			onSendMessage={handleSendMessage}
-		/>
-	);
+  // [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
+  // diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
+  // forget: jamás bloquea la UI. Los pulgares (kind 'rating') esperan frame de Figma
+  // (v1.11: "no se inventa") — el emisor ya los soporta cuando llegue el diseño.
+  const turnId = dashboardWithDaily?.siku?.turnId;
+  const handleSikuApply = useCallback(() => {
+    if (!turnId) return;
+    sendSikuDailyFeedback({ turn_id: turnId, kind: 'accepted' });
+  }, [turnId]);
+
+  // [SIKU §9] El cliente empuja la carga que el dashboard ya calcula (Carga Crónica/Fatiga Aguda/Readiness) a
+  // POST /api/siku/ingest/load — así S2/S1 razonan con carga REAL, no solo perfil+plan.
+  // Fire-and-forget (no bloquea render). Una sola vez por trainingLoad resuelto: el ref
+  // guarda la referencia ya empujada para no re-emitir en cada render. Si no hay carga
+  // (dashboard.trainingLoad === null), no se empuja nada.
+  const trainingLoad = dashboard?.trainingLoad ?? null;
+  const stats = dashboard?.stats;
+  const pushedLoadRef = useRef<typeof trainingLoad>(null);
+  useEffect(() => {
+    if (!trainingLoad || pushedLoadRef.current === trainingLoad) return;
+    pushedLoadRef.current = trainingLoad;
+    sendSikuLoad(deriveAthleteLoad(trainingLoad, stats));
+  }, [trainingLoad, stats]);
+
+  // Los CTA del dashboard son NAVEGACIÓN, no mutaciones: cada uno lleva a la pantalla
+  // donde esa acción existe de verdad. Un botón que no va a ninguna parte es peor que
+  // no tener el botón.
+  const router = useLocalizedRouter();
+  const handleNewSession = useCallback(() => {
+    router.push(ROUTES.app.season.sessions.editor());
+  }, [router]);
+  const handleStartSession = useCallback(() => {
+    router.push(ROUTES.app.season.sessions());
+  }, [router]);
+  const handleAthleteAction = useCallback(
+    (_athleteId: string, action: 'adjust' | 'message') => {
+      router.push(action === 'message' ? ROUTES.app.messages() : ROUTES.app.athletes());
+    },
+    [router],
+  );
+  const handleSendMessage = useCallback(() => {
+    // El composer de la home es un atajo: el envío real vive en /messages, con su
+    // hilo, sus adjuntos y su bandeja de salida. Llevar ahí es lo honesto.
+    router.push(ROUTES.app.messages());
+  }, [router]);
+
+  return (
+    <HomeView
+      dashboard={dashboardWithDaily}
+      loading={isPending}
+      isError={isError}
+      isAthlete={isAthlete}
+      onRetry={() => void refetch()}
+      onSikuApply={turnId ? handleSikuApply : undefined}
+      onNewSession={handleNewSession}
+      onStartSession={handleStartSession}
+      onAthleteAction={handleAthleteAction}
+      onSendMessage={handleSendMessage}
+    />
+  );
 }
