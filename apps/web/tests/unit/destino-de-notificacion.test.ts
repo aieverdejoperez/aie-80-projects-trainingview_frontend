@@ -49,6 +49,37 @@ describe('destinoDeNotificacion', () => {
     expect(destinoDeNotificacion('  Team_Invitation ')).toContain('/invitations');
   });
 
+  it('una sesión lleva al CALENDARIO, y no necesita id', () => {
+    // No existe ninguna ruta `sessions/[id]` (comprobado en `lib/routes/gen.ts`): la
+    // sesión del día se ve en la programación. Por eso este tipo no pide id.
+    expect(destinoDeNotificacion('session')).toContain('/programming');
+    expect(destinoDeNotificacion('session', null)).toContain('/programming');
+  });
+
+  it('un reto lleva a SU detalle, con su id dentro', () => {
+    const destino = destinoDeNotificacion('challenge', 'chl-june-200k');
+    expect(destino).toContain('/challenges/chl-june-200k');
+    // Y sin el marcador sin sustituir, que es el fallo clásico de construir rutas por
+    // reemplazo: una URL con «[challengeId]» dentro da un 404.
+    expect(destino).not.toContain('[');
+  });
+
+  it('CONTROL · un reto SIN id no lleva a ninguna parte', () => {
+    // Mandar a la lista de retos a quien pulsa «Club Ciclista Palma ha lanzado un reto» es
+    // hacerle buscar a mano lo que la notificación ya sabía. Mejor no ser pulsable.
+    expect(destinoDeNotificacion('challenge', null)).toBeNull();
+    expect(destinoDeNotificacion('challenge')).toBeNull();
+  });
+
+  it('CONTROL · el id NO se usa donde no toca', () => {
+    // Si el id se colase en los tipos que no lo llevan, una invitación acabaría apuntando
+    // a una ruta con un id de reto pegado.
+    expect(destinoDeNotificacion('team_invitation', 'chl-june-200k')).not.toContain(
+      'chl-june-200k',
+    );
+    expect(destinoDeNotificacion('broadcast', 'chl-june-200k')).toBeNull();
+  });
+
   it('CONTROL · un tipo DESCONOCIDO no lleva a ninguna parte', () => {
     // Sin este caso, un mapa con ruta por defecto pasaría el primero y mandaría a la
     // pantalla de invitaciones cualquier notificación futura.

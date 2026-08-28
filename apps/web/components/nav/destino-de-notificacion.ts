@@ -45,10 +45,23 @@ import { ROUTES } from '@/lib/routes/gen';
  * cubiertos de los que hay. Se han quitado. Barrido de `InAppNotification.Create(` en todo
  * el backend: solo existen `"team_invitation"` y `"Broadcast"`.
  */
-const RUTA_POR_TIPO: Record<string, () => string> = {
+const RUTA_POR_TIPO: Record<string, (entityId: string | null) => string> = {
   // La invitación a un equipo. El único caso con acción pendiente de verdad: hay que
   // poder ver quién invita, a qué, y aceptar o rechazar.
   team_invitation: () => ROUTES.app.invitations(),
+
+  // Una sesión lleva al CALENDARIO, no a una pantalla por sesión: no existe ninguna ruta
+  // `sessions/[id]` (comprobado en `lib/routes/gen.ts`), y la sesión del día se ve en la
+  // programación. Por eso este tipo no necesita id.
+  session: () => ROUTES.app.season.programming(),
+
+  // Un reto lleva a SU detalle, que existe por id desde el PR #376. SIN id no se lleva a
+  // ninguna parte: mandar a la lista de retos a quien pulsa «Club Ciclista Palma ha
+  // lanzado un reto» es hacerle buscar a mano lo que la notificación ya sabía.
+  challenge: (entityId) =>
+    entityId
+      ? ROUTES.app.socialTraining.challenges.byChallenge().replace('[challengeId]', entityId)
+      : '',
 
   // Comunicados del back-office. No hay ningún sitio al que ir: el mensaje ES el
   // contenido. Se declara explícitamente para que se vea que está pensado y no olvidado.
@@ -60,13 +73,19 @@ const RUTA_POR_TIPO: Record<string, () => string> = {
  *
  * @param group el campo `group` del backend, que en realidad es el TIPO.
  */
-export function destinoDeNotificacion(group: string | null | undefined): string | null {
+export function destinoDeNotificacion(
+  group: string | null | undefined,
+  entityId?: string | null,
+): string | null {
   if (!group) return null;
   // `construirRuta` y no `constructor`: ese nombre pisa una propiedad global de JavaScript
   // y Biome lo rechaza, con razón.
   const construirRuta = RUTA_POR_TIPO[group.trim().toLowerCase()];
+  // UN TIPO DESCONOCIDO no lleva a ninguna parte, y no se cae a una ruta por defecto:
+  // mandar una notificación de un tipo que no conocemos a una pantalla cualquiera es peor
+  // que dejarla quieta.
   if (!construirRuta) return null;
-  const ruta = construirRuta();
+  const ruta = construirRuta(entityId ?? null);
   return ruta === '' ? null : ruta;
 }
 
