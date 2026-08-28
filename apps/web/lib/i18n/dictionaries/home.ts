@@ -72,6 +72,8 @@ export interface HomeDict {
 	devices_title: string;
 	devices_add: string;
 	devices_manage: string;
+	/** «Última sincronización hace 6 min». `{when}` lo pone quien pinta. */
+	devices_last_sync: string;
 	// Genéricos
 	action_view_all: string;
 }
@@ -130,6 +132,7 @@ const es: HomeDict = {
 	devices_title: "Dispositivos",
 	devices_add: "Añadir",
 	devices_manage: "Gestionar",
+	devices_last_sync: "Última sincronización {when}",
 	action_view_all: "Ver todos",
 };
 
