@@ -53,6 +53,7 @@ import { hace } from '@/shared/utils/hace';
 import type { FeedItem } from '../api/contracts/feed.contract';
 import { AvatarPersona } from './avatar-persona';
 import { ModalCompartir } from './modal-compartir';
+import { RetoDelClubCard, RutaGuardadaCard } from './reto-y-ruta-cards';
 
 interface WorkoutPostCardProps {
   item: FeedItem;
@@ -76,6 +77,13 @@ export function WorkoutPostCard({
   onComment,
   children,
 }: WorkoutPostCardProps) {
+  // LOS DOS TIPOS DEL S1 QUE FALTABAN. Retos y rutas ya existen como entidades del
+  // producto; lo nuevo es que aparezcan en el muro, que es lo que dibujan los nodos
+  // `19137:7446` y `19137:7494`. Van antes que el resto porque tienen forma propia: no son
+  // una actividad con metricas ni un logro.
+  if (item.kind === 'challenge') return <RetoDelClubCard item={item} />;
+  if (item.kind === 'route') return <RutaGuardadaCard item={item} />;
+
   if (item.kind === 'achievement') {
     return (
       <TarjetaDeLogro

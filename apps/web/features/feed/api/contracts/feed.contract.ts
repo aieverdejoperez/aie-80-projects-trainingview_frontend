@@ -40,7 +40,17 @@ export const FeedAuthorSchema = z
 export type FeedAuthor = z.infer<typeof FeedAuthorSchema>;
 
 /** Tipo de item del feed. */
-export const FeedItemKindSchema = z.enum(['activity', 'achievement', 'post']);
+/**
+ * Qué clase de publicación es.
+ *
+ * `challenge` y `route` entran el 29-08-2026 con los nodos `19137:7446` y `19137:7494` del
+ * S1, y no son mecánicas inventadas: los RETOS y las RUTAS ya existen como entidades del
+ * producto, con endpoint propio (`social-training/challenges` y `/routes`) y con pantallas
+ * que las pintan. Lo único nuevo es que puedan APARECER en el muro, que es lo que el nodo
+ * dibuja. Cada una lleva sólo los campos que su contrato ya manda; lo que el Figma pide y
+ * no existe se queda fuera y se dice en la tarjeta.
+ */
+export const FeedItemKindSchema = z.enum(['activity', 'achievement', 'post', 'challenge', 'route']);
 export type FeedItemKind = z.infer<typeof FeedItemKindSchema>;
 
 /**
@@ -92,6 +102,51 @@ export const FeedActivitySummarySchema = z
 export type FeedActivitySummary = z.infer<typeof FeedActivitySummarySchema>;
 
 /** Item individual del stream social. */
+/**
+ * El reto que un club acaba de lanzar, tal y como llega de `social-training/challenges`.
+ *
+ * NO se copia entero el nodo `19137:7446`: pide «vas 4º de 22» y una descripción, y el
+ * contrato de retos no tiene ni puesto en la clasificación ni texto libre. Se queda lo que
+ * sí manda —nombre, objetivo, unidad, avance, participantes y cuándo termina— y la tarjeta
+ * no escribe lo demás.
+ */
+export const FeedChallengeSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    goal: z.number().positive(),
+    unit: z.string().min(1),
+    /** Mi avance. Sólo si participo, igual que en el contrato de retos. */
+    progress: z.number().min(0).nullish(),
+    participantCount: z.number().int().min(0),
+    endAtUtc: z.string().min(1),
+    joined: z.boolean(),
+  })
+  .strict();
+export type FeedChallenge = z.infer<typeof FeedChallengeSchema>;
+
+/**
+ * La ruta que alguien ha guardado, tal y como llega de `social-training/routes`.
+ *
+ * Del nodo `19137:7494` se quedan fuera la región («MALLORCA»), la dureza, el hashtag y
+ * «12 personas que sigues la han hecho · mejor tiempo de Ana Ribas»: ninguno de los cuatro
+ * está en `SharedRoute`, y tres de ellos necesitarían saber a quién sigo, que no existe.
+ */
+export const FeedRouteSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    sport: z.string().min(1),
+    distanceM: z.number().min(0),
+    elevationGainM: z.number().min(0),
+    /** `road` | `trail` | `mixed`, el mismo vocabulario que el contrato de rutas. */
+    surface: z.string().min(1).nullish(),
+    savedByMe: z.boolean(),
+    thumbnailUrl: z.string().url().nullish(),
+  })
+  .strict();
+export type FeedRoute = z.infer<typeof FeedRouteSchema>;
+
 export const FeedItemSchema = z
   .object({
     id: z.string().min(1),
@@ -99,6 +154,10 @@ export const FeedItemSchema = z
     kind: FeedItemKindSchema,
     text: z.string().nullish(),
     activitySummary: FeedActivitySummarySchema.nullish(),
+    /** Sólo en `kind: 'challenge'`. */
+    challenge: FeedChallengeSchema.nullish(),
+    /** Sólo en `kind: 'route'`. */
+    route: FeedRouteSchema.nullish(),
     createdAtUtc: z.string().min(1),
     likeCount: z.number().int().min(0),
     commentCount: z.number().int().min(0),

@@ -55,6 +55,30 @@
 			"likedByMe": false
 		},
 		{
+			"id": "feed-010",
+			"author": {
+				"id": "grp-palma",
+				"name": "Club Ciclista Palma",
+				"avatarUrl": "https://i.pravatar.cc/128?img=52"
+			},
+			"kind": "challenge",
+			"text": null,
+			"createdAtUtc": "2026-06-05T05:40:00Z",
+			"likeCount": 12,
+			"commentCount": 3,
+			"likedByMe": false,
+			"challenge": {
+				"id": "chl-500km-nov",
+				"name": "500 km en noviembre",
+				"goal": 500,
+				"unit": "km",
+				"progress": 356,
+				"participantCount": 18,
+				"endAtUtc": "2026-11-30T23:59:00Z",
+				"joined": true
+			}
+		},
+		{
 			"id": "feed-003",
 			"author": {
 				"id": "usr-laia",
@@ -66,6 +90,30 @@
 			"likeCount": 7,
 			"commentCount": 5,
 			"likedByMe": false
+		},
+		{
+			"id": "feed-011",
+			"author": {
+				"id": "usr-sergi",
+				"name": "Sergi Costa",
+				"avatarUrl": "https://i.pravatar.cc/128?img=15"
+			},
+			"kind": "route",
+			"text": null,
+			"createdAtUtc": "2026-06-05T04:20:00Z",
+			"likeCount": 7,
+			"commentCount": 1,
+			"likedByMe": false,
+			"route": {
+				"id": "rt-tramuntana",
+				"name": "Serra de Tramuntana · Sa Calobra",
+				"sport": "cycling",
+				"distanceM": 84000,
+				"elevationGainM": 1980,
+				"surface": "road",
+				"savedByMe": false,
+				"thumbnailUrl": null
+			}
 		},
 		{
 			"id": "feed-004",
