@@ -17,6 +17,7 @@
 
 import { Icon } from '@/components/ui/icon';
 import { ROUTES } from '@/lib/routes/gen';
+import { cn } from '@/lib/utils/cn';
 import { Button, Text } from '@/shared/ui';
 import type { HomeViewProps } from './home-view-props';
 
@@ -75,6 +76,11 @@ export function HomeView(props: HomeViewProps) {
       </div>
     );
   }
+
+  // Cuántas tarjetas va a tener la banda inferior. La primera SIEMPRE está —o los objetivos
+  // o su hueco explicativo—; las otras dos sólo si hay quedada y si hay reto. De ese número
+  // depende la plantilla de la rejilla, y por eso se cuenta aquí y no se adivina en CSS.
+  const tarjetasDeLaBanda = 1 + (dashboard.nextEvent ? 1 : 0) + (dashboard.community ? 1 : 0);
 
   return (
     <div
@@ -242,7 +248,26 @@ export function HomeView(props: HomeViewProps) {
 			    sola ocupa el ancho, dos se reparten a mitades, tres vuelven a los tercios del
 			    Figma. La rejilla se adapta al contenido en vez de reservarle sitio a lo que
 			    no ha llegado. */}
-      <section className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6">
+      <section
+        className={cn(
+          'mt-5 grid gap-6',
+          // CON LAS TRES, LA PLANTILLA DEL NODO. `19681:28759` no las reparte en tercios
+          // iguales: 437 + 24 + 437 = 898, que es EXACTAMENTE el ancho de la columna
+          // izquierda de arriba, y la tercera mide 446, que es el de la derecha. O sea, la
+          // banda continúa las dos columnas de la rejilla en vez de cortar la página con
+          // una retícula distinta. En tercios iguales (452/452/452, medido) esa alineación
+          // se pierde y se nota.
+          //
+          // La tercera va en PÍXELES, no en `fr`, por lo mismo que la columna derecha del
+          // inicio: un `fr` es un ancho sin techo.
+          tarjetasDeLaBanda === 3
+            ? 'grid-cols-1 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_446px]'
+            : // CON MENOS, `auto-fit`. Las dos últimas dependen de que haya quedada y reto:
+              // reservarles sitio cuando no existen dejaba dos tercios de hueco al final de
+              // la página, que es como estaba antes y no cuadraba.
+              'grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))]',
+        )}
+      >
         {dashboard.objectives.length > 0 ? (
           <ObjectivesCard
             objectives={dashboard.objectives}
