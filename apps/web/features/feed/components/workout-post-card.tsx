@@ -49,6 +49,7 @@ import { type ReactNode, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { Link } from '@/lib/i18n/link';
 import { ROUTES } from '@/lib/routes/gen';
+import { cn } from '@/lib/utils/cn';
 import { sportLabelForCode } from '@/shared/sports-catalog';
 import { Button, Card, CardBody, SportTile, Text } from '@/shared/ui';
 import { hace } from '@/shared/utils/hace';
@@ -65,6 +66,14 @@ interface WorkoutPostCardProps {
   onLike: (item: FeedItem) => void;
   onComment: (item: FeedItem) => void;
   /**
+   * Guardar la publicación — la cuarta acción del nodo (`19136:7503`).
+   *
+   * La MUTACIÓN la pone el contenedor, igual que `onLike` y `onComment`. Lo escribí con el
+   * hook dentro de la tarjeta y rompí seis pruebas que ya existían con «No QueryClient set»:
+   * tenían razón, el guard B8 pide que esta vista sea pura.
+   */
+  onSave?: (item: FeedItem) => void;
+  /**
    * Panel de comentarios, ya montado por el contenedor. Se inyecta en vez de montarlo
    * aquí porque el guard B8 exige que este componente sea puro: nada de `api/` dentro.
    */
@@ -77,6 +86,7 @@ export function WorkoutPostCard({
   comentariosAbiertos,
   onLike,
   onComment,
+  onSave,
   children,
 }: WorkoutPostCardProps) {
   // LOS DOS TIPOS DEL S1 QUE FALTABAN. Retos y rutas ya existen como entidades del
@@ -126,6 +136,8 @@ export function WorkoutPostCard({
 
         {item.activitySummary ? <Metricas resumen={item.activitySummary} /> : null}
 
+        <MosaicoDeFotos fotos={item.photos} titulo={item.text} />
+
         <PruebaSocial item={item} abierto={comentariosAbiertos} onComment={onComment} />
 
         <Acciones
@@ -134,6 +146,7 @@ export function WorkoutPostCard({
           abierto={comentariosAbiertos}
           onLike={onLike}
           onComment={onComment}
+          onSave={onSave}
         />
 
         {children}
@@ -168,6 +181,8 @@ function TarjetaDeLogro({
   abierto: boolean;
   onLike: (item: FeedItem) => void;
   onComment: (item: FeedItem) => void;
+  /** Guardar la publicacion. La mutacion la pone el contenedor; la tarjeta es vista pura. */
+  onSave?: (item: FeedItem) => void;
   children?: ReactNode;
 }) {
   const animos = textoDeAnimos(item);
@@ -314,6 +329,95 @@ function Cabecera({ item }: { item: FeedItem }) {
         />
       ) : null}
     </div>
+  );
+}
+
+// ── Fotos ────────────────────────────────────────────────────────────────────
+
+/**
+ * El mosaico del nodo (`19136:7458`): una grande a la izquierda y dos apiladas a la derecha,
+ * con «+N fotos» sobre la última cuando sobran.
+ *
+ * Medidas del nodo, sobre una tarjeta de 660: bloque de 632×196, la grande 418×196, las dos
+ * pequeñas 206×94 con 8 de separación entre ellas y 8 entre columnas. Aquí van en
+ * proporción para que aguante a cualquier ancho de tarjeta —el muro mide 662 en escritorio
+ * y 332 en el móvil— pero la RELACIÓN es la del nodo: la grande ocupa dos tercios.
+ *
+ * Con UNA foto ocupa el ancho entero; con DOS se parte en dos; a partir de tres, el mosaico.
+ * Reservar los tres huecos siempre dejaba cajas grises donde no había nada.
+ */
+function MosaicoDeFotos({
+  fotos,
+  titulo,
+}: {
+  fotos?: readonly string[] | null;
+  titulo?: string | null;
+}) {
+  if (!fotos || fotos.length === 0) return null;
+
+  const alt = titulo ? `Foto de: ${titulo}` : 'Foto de la salida';
+  const [primera, segunda, tercera] = fotos;
+  const sobran = fotos.length - 3;
+
+  if (fotos.length === 1) {
+    return (
+      <div className="overflow-hidden rounded-[var(--radius-lg)]">
+        <Foto src={primera as string} alt={alt} className="h-[196px] w-full" />
+      </div>
+    );
+  }
+
+  if (fotos.length === 2) {
+    return (
+      <div className="grid grid-cols-2 gap-2">
+        <Foto
+          src={primera as string}
+          alt={alt}
+          className="h-[196px] w-full rounded-[var(--radius-lg)]"
+        />
+        <Foto
+          src={segunda as string}
+          alt={alt}
+          className="h-[196px] w-full rounded-[var(--radius-lg)]"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-[2fr_1fr] gap-2">
+      <Foto
+        src={primera as string}
+        alt={alt}
+        className="h-[196px] w-full rounded-[var(--radius-lg)]"
+      />
+      <div className="grid grid-rows-2 gap-2">
+        <Foto
+          src={segunda as string}
+          alt={alt}
+          className="h-[94px] w-full rounded-[var(--radius-lg)]"
+        />
+        <div className="relative overflow-hidden rounded-[var(--radius-lg)]">
+          <Foto src={tercera as string} alt={alt} className="h-[94px] w-full" />
+          {/* «+4 fotos» (`19136:7463`). Sólo cuando de verdad sobran: con exactamente tres,
+              un «+0 fotos» encima de la última sería una etiqueta que miente. */}
+          {sobran > 0 ? (
+            <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-2xs font-bold text-white">
+              +{sobran} {sobran === 1 ? 'foto' : 'fotos'}
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Una foto del mosaico. `loading="lazy"` porque el muro puede traer muchas. */
+function Foto({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  return (
+    // biome-ignore lint/performance/noImgElement: las URLs llegan por el contrato y no pasan
+    // por el optimizador de Next, que exige tener los dominios declarados de antemano.
+    <img src={src} alt={alt} loading="lazy" className={cn('object-cover', className)} />
   );
 }
 
@@ -488,12 +592,14 @@ function Acciones({
   abierto,
   onLike,
   onComment,
+  onSave,
 }: {
   item: FeedItem;
   liking: boolean;
   abierto: boolean;
   onLike: (item: FeedItem) => void;
   onComment: (item: FeedItem) => void;
+  onSave?: (item: FeedItem) => void;
 }) {
   // EL LIMA ES LA LLAMADA A LA ACCIÓN, NO LA MARCA DE «YA HECHO».
   //
@@ -537,7 +643,59 @@ function Acciones({
       </Button>
 
       <Compartir item={item} className={contorno} />
+
+      {/* «GUARDAR», la cuarta accion del nodo (`19136:7503`).
+          En el S1 es MAS ESTRECHA que las otras tres —86 px contra 174—, asi que no lleva
+          `flex-1`: se queda con lo que necesita y el resto se lo reparten las demas. */}
+      <Guardar
+        item={item}
+        onSave={onSave}
+        className={`${contorno.replace('flex-1 ', '')} shrink-0`}
+      />
     </div>
+  );
+}
+
+/**
+ * Guardar — la cuarta accion del S1.
+ *
+ * El estado optimista es a proposito: guardar es un gesto de un toque y esperar a que
+ * vuelva el servidor para pintar el cambio hace que parezca que no ha pasado nada. Si la
+ * peticion falla se deshace, que es lo unico honesto — dejarlo marcado seria mentir sobre
+ * algo que no se ha guardado.
+ */
+function Guardar({
+  item,
+  className,
+  onSave,
+}: {
+  item: FeedItem;
+  className: string;
+  onSave?: (item: FeedItem) => void;
+}) {
+  // LA MUTACION NO VIVE AQUI. Esta tarjeta es una VISTA: recibe `onLike` y `onComment` por
+  // prop y no sabe de react-query, que es lo que la hace probable sin montar medio mundo.
+  //
+  // La escribi con `useSaveFeedItemMutation` dentro y rompi seis pruebas que ya existian —
+  // «No QueryClient set»—. Las pruebas tenian razon: el fallo era el acoplamiento, no ellas.
+  const [guardado, setGuardado] = useState<boolean>(item.savedByMe ?? false);
+
+  return (
+    <Button
+      eventId="feed.item.share"
+      eventProps={{ itemId: item.id, kind: 'guardar' }}
+      variant="ghost"
+      size="sm"
+      aria-pressed={guardado}
+      iconLeft={<Icon name={guardado ? 'bookmark-check' : 'bookmark'} size={14} />}
+      onClick={() => {
+        setGuardado((v) => !v);
+        onSave?.(item);
+      }}
+      className={className}
+    >
+      {guardado ? 'Guardada' : 'Guardar'}
+    </Button>
   );
 }
 

@@ -21,6 +21,7 @@ import {
 	FEED_QUERY_KEY,
 	useFeedQuery,
 	useLikeFeedItemMutation,
+	useSaveFeedItemMutation,
 	usePublicarMutation,
 } from "../api/queries";
 import { CommentsPanel } from "./comments-panel";
@@ -47,6 +48,14 @@ export function FeedContainer() {
 	const publicar = usePublicarMutation({
 		onSuccess: () =>
 			queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY }),
+	});
+
+	// GUARDAR, y la mutacion vive AQUI, no en la tarjeta. La tarjeta es una vista pura que
+	// recibe `onLike`, `onComment` y ahora `onSave` por prop; meterle react-query dentro rompio
+	// seis pruebas que ya existian, y tenian razon.
+	const guardar = useSaveFeedItemMutation({
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY }),
+		onError: () => queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY }),
 	});
 
 	const like = useLikeFeedItemMutation({
@@ -115,6 +124,7 @@ export function FeedContainer() {
 					/>
 				}
 				items={items}
+				followingCount={feedQuery.data?.followingCount}
 				loading={feedQuery.isPending}
 				error={feedQuery.isError}
 				pendingLikeId={pendingLikeId}
@@ -128,6 +138,7 @@ export function FeedContainer() {
 							comentariosAbiertos={abierto}
 							onLike={handleLike}
 							onComment={alternarComentarios}
+							onSave={(it: FeedItem) => guardar.mutate(it.id)}
 						>
 							{abierto ? (
 								<CommentsPanel

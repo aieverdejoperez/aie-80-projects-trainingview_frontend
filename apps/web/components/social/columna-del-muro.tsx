@@ -30,6 +30,7 @@
 // se declaran —eso es para una pantalla que va DE eso, como Descubrir—; aquí lo que
 // importa es lo que se publica.
 
+import { useFeedQuery } from "@/features/feed";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
@@ -44,6 +45,8 @@ import { Button, Card, CardBody, SportTile, Text } from "@/shared/ui";
 
 export function ColumnaDelMuro() {
 	const retos = useTrainingChallengesQuery();
+	const muro = useFeedQuery();
+	const semana = muro.data?.weekInSocial;
 	const quedadas = useTrainingEventsQuery();
 	const clienteDeConsultas = useQueryClient();
 	const apuntarse = useRsvpEventMutation({
@@ -107,8 +110,32 @@ export function ColumnaDelMuro() {
 				</BloqueDeLaBarra>
 			) : null}
 
+				{/* «TU SEMANA EN SOCIAL» (`19137:7559`) — tres cifras de 94x52 y el pie con la mejor
+			    publicacion. Aqui no estaba porque «no hay dato de seguidores»: cierto para la
+			    LISTA, falso para el recuento. Son tres agregados MIOS —animos que he dado,
+			    comentarios que he escrito, gente que me ha empezado a seguir— y viajan en la
+			    respuesta del muro, que es la que sabe de quien lo compone.
+			
+			    Contarlos desde los items del muro daria los de OTRA gente: un numero distinto
+			    con el mismo nombre, que es la clase de error que se lee bien y miente. */}
+			{semana ? (
+				<BloqueDeLaBarra titulo="Tu semana en social">
+					<div className="grid grid-cols-3 gap-2">
+						<CifraDeLaSemana valor={semana.kudos} rotulo="ánimos" />
+						<CifraDeLaSemana valor={semana.comments} rotulo="comentarios" />
+						<CifraDeLaSemana valor={semana.followers} rotulo="seguidores" />
+					</div>
+					{semana.topPost ? (
+						<Text as="p" size="xs" tone="muted">
+							Tu mejor publicación: {semana.topPost}
+						</Text>
+					) : null}
+				</BloqueDeLaBarra>
+			) : null}
+
+
 			{proxima ? (
-				<BloqueDeLaBarra titulo="Próxima quedada">
+			<BloqueDeLaBarra titulo="Próxima quedada">
 					<div className="flex items-start gap-3">
 						<CapsulaDeFecha iso={proxima.startAtUtc} />
 						<div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -175,6 +202,18 @@ export function ColumnaDelMuro() {
 }
 
 // ── Piezas ───────────────────────────────────────────────────────────────────
+
+/** Una de las tres cajas de «Tu semana en social» — 94x52 en el nodo (`19137:7563`). */
+function CifraDeLaSemana({ valor, rotulo }: { valor: number; rotulo: string }) {
+	return (
+		<span className="flex h-[52px] flex-col justify-center rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] px-2.5">
+			<span className="font-display text-[21px] font-bold leading-none text-[color:var(--color-text-strong)]">
+				{valor.toLocaleString("es-ES")}
+			</span>
+			<span className="mt-1 text-2xs text-[color:var(--color-text-muted)]">{rotulo}</span>
+		</span>
+	);
+}
 
 /**
  * Una caja de la barra derecha — Figma S1 (`19137:7531` y hermanas).

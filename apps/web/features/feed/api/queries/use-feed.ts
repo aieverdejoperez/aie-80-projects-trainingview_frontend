@@ -17,12 +17,14 @@ import {
 	type FeedCommentsResponse,
 	type FeedLikeResponse,
 	type FeedRequest,
+	type FeedSaveResponse,
 	type FeedResponse,
 	crearPublicacion,
 	getFeed,
 	getFeedComments,
 	postFeedComment,
 	postFeedLike,
+	postFeedSave,
 } from "../contracts";
 
 export const FEED_QUERY_KEY = ["feed"] as const;
@@ -82,6 +84,22 @@ export function useLikeFeedItemMutation(
 ) {
 	return useMutation<FeedLikeResponse, unknown, string>({
 		mutationFn: (itemId) => postFeedLike(itemId),
+		onSuccess: options.onSuccess,
+		onError: options.onError,
+	});
+}
+
+export interface UseSaveFeedItemMutationOptions {
+	onSuccess?: (data: FeedSaveResponse, itemId: string) => void;
+	onError?: (error: unknown, itemId: string) => void;
+}
+
+/** Alterna si una publicación está guardada. Misma forma que el like de arriba. */
+export function useSaveFeedItemMutation(
+	options: UseSaveFeedItemMutationOptions = {},
+) {
+	return useMutation<FeedSaveResponse, unknown, string>({
+		mutationFn: (itemId) => postFeedSave(itemId),
 		onSuccess: options.onSuccess,
 		onError: options.onError,
 	});
