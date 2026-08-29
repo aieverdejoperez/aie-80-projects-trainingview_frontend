@@ -20,9 +20,10 @@
 // `features/home` importe de `features/messaging` — con razón, son dos dominios. Es el
 // mismo patrón que `components/social/columna-del-muro.tsx`.
 
-import { HomeContainer } from '@/features/home';
+import { HomeContainer, useHomeDashboardQuery } from '@/features/home';
 import { useThreadsQuery } from '@/features/messaging';
 import { usePerformanceQuery } from '@/features/performance';
+import { useActivePlanQuery } from '@/features/planning/seasons';
 import { useTrainingChallengesQuery } from '@/features/social-training/challenges';
 import { useTrainingEventsQuery } from '@/features/social-training/events';
 import { useTrainingGroupsQuery } from '@/features/social-training/groups';
@@ -30,6 +31,7 @@ import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { useDict } from '@/lib/i18n/provider';
 import { cargaDelInicio } from './carga-del-home';
 import { comunidadDelInicio } from './comunidad-del-home';
+import { fasesDeLaTemporada } from './fases-de-la-temporada';
 import { mensajesDelInicio } from './mensajes-del-home';
 import { proximaQuedadaDelInicio } from './proxima-quedada-del-home';
 import { rendimientoDelInicio } from './rendimiento-del-home';
@@ -75,6 +77,22 @@ export function HomeConMensajes() {
   const proximaQuedada = proximaQuedadaDelInicio(quedadas.data?.items);
   const comunidad = comunidadDelInicio(retos.data?.items, grupos.data?.items);
 
+  // LAS FASES DE LA TEMPORADA. El plan las tenía apuntadas como bloqueadas en el backend, y
+  // al medirlo resultó falso: `activeSeason` no las manda, cierto, pero `MacrocycleDto` sí
+  // existe —con nombre y fechas, que es todo lo que el raíl necesita— y viaja en
+  // `PlanningDto`. El contrato y el hook ya estaban hechos.
+  //
+  // Hace falta el id de la temporada, y ése está en el dashboard. Se vuelve a pedir aquí
+  // sabiendo que NO cuesta una petición: `useHomeDashboardQuery` comparte `queryKey` con la
+  // que ya lanza `HomeContainer`, así que sale de la caché. Y `useActivePlanQuery` lleva su
+  // propio `enabled: Boolean(seasonId)`, así que sin temporada activa no pide nada.
+  // `useHomeDashboardQuery` devuelve el panel YA MAPEADO, no el DTO: el id de la temporada
+  // está en `season.id`, no en `activeSeason.seasonId`. Lo intenté con el nombre del DTO y
+  // `tsc` lo cazó al vuelo — de los errores baratos, éste es de los buenos.
+  const panel = useHomeDashboardQuery();
+  const planActivo = useActivePlanQuery(panel.data?.season?.id ?? '');
+  const fases = fasesDeLaTemporada(planActivo.data?.macrocycles);
+
   return (
     <HomeContainer
       mensajes={mensajes}
@@ -82,6 +100,7 @@ export function HomeConMensajes() {
       carga={carga}
       proximaQuedada={proximaQuedada}
       comunidad={comunidad}
+      fases={fases}
     />
   );
 }

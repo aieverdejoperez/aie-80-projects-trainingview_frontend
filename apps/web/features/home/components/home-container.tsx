@@ -20,6 +20,7 @@ import type {
   HomeMessage,
   HomeNextEvent,
   HomePerformance,
+  HomeSeason,
   HomeTrainingLoad,
 } from '../api/contracts/dashboard.contract';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
@@ -70,6 +71,14 @@ export interface HomeContainerProps {
    */
   proximaQuedada?: HomeNextEvent;
   comunidad?: HomeCommunity;
+  /**
+   * Las fases del macrociclo, para el raíl de la tarjeta «Temporada».
+   *
+   * Por la misma puerta que las anteriores: el mapper escribe `phases: []` y
+   * `phaseIndex: 0` a pelo porque `activeSeason` no las manda. Sí viajan en `PlanningDto`
+   * (`GET season/{id}/plan/active`), y el contrato y el hook ya existen.
+   */
+  fases?: { phases: HomeSeason['phases']; phaseIndex: number };
 }
 
 export function HomeContainer({
@@ -78,6 +87,7 @@ export function HomeContainer({
   carga,
   proximaQuedada,
   comunidad,
+  fases,
 }: HomeContainerProps = {}) {
   const { isAthlete } = useViewerRole();
   const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
@@ -103,15 +113,28 @@ export function HomeContainer({
     // encender una caja vacía y rellenarla medio segundo después.
     const conQuedada = proximaQuedada ? { ...conCarga, nextEvent: proximaQuedada } : conCarga;
     const conComunidad = comunidad ? { ...conQuedada, community: comunidad } : conQuedada;
+    // Las fases NO sustituyen la temporada entera: se le añaden. Sin temporada activa no hay
+    // dónde ponerlas, y con ella lo demás (nombre, fecha, semana) ya venía bien del DTO.
+    const conFases =
+      fases && conComunidad.season
+        ? {
+            ...conComunidad,
+            season: {
+              ...conComunidad.season,
+              phases: fases.phases,
+              phaseIndex: fases.phaseIndex,
+            },
+          }
+        : conComunidad;
 
     // OJO: los dos `return` de abajo van sobre `conComunidad`, que es el ÚLTIMO de la
     // cadena. Encadenar una inyección más y dejar el `return` apuntando a la anterior es
     // exactamente cómo este componente se comió los mensajes una vez: el código se lee
     // bien, compila, y la tarjeta sigue vacía. Cada vez que se añada una prop hay que
     // mover los dos.
-    if (!daily) return conComunidad;
+    if (!daily) return conFases;
     return {
-      ...conComunidad,
+      ...conFases,
       siku: {
         message: daily.message,
         basis: daily.basis,
@@ -122,7 +145,7 @@ export function HomeContainer({
         turnId: daily.turn_id,
       },
     };
-  }, [dashboard, daily, mensajes, rendimiento, carga, proximaQuedada, comunidad]);
+  }, [dashboard, daily, mensajes, rendimiento, carga, proximaQuedada, comunidad, fases]);
 
   // [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
   // diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
