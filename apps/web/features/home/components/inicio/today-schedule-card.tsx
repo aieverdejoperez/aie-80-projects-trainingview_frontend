@@ -10,6 +10,8 @@
 // sus comentarios, y se verifica comparando la pantalla carácter a carácter antes y después.
 
 'use client';
+import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
+import { useDict } from '@/lib/i18n/provider';
 import { sportColor } from '@/shared/sports-catalog/sport-presentation';
 import {
   useSportDisciplinesQuery,
@@ -17,49 +19,49 @@ import {
 } from '@/shared/sports-catalog/use-sports-catalog';
 import { Text } from '@/shared/ui';
 import type { HomeViewProps } from '../home-view-props';
-import { Card } from './_piezas';
+import { Card, Micro } from './_piezas';
 
 /** Token de color por zona de intensidad (rampa real de theme.css). */
 const ZONE_COLOR = (z: number) => `var(--color-zone-${z})`;
 
+/**
+ * LAS SESIONES DE HOY QUE LA TARJETA PRINCIPAL NO ENSEÑA.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * ESTO ERA UNA BANDA QUE REPETÍA LO QUE YA ESTABA DOS VECES MÁS ARRIBA
+ *
+ * Ocupaba una fila entera del inicio con un bloque lima que decía «Ago 29 · Sábado» y, al
+ * lado, las sesiones del día. Medido en pantalla el 29-08-2026: con una sola sesión, el DÍA
+ * salía TRES veces —en el saludo, en este bloque y en el chip de la tarjeta— y la SESIÓN
+ * dos, porque `todaySession` es exactamente `todayActivities[0]`, la misma que esta banda
+ * pintaba la primera.
+ *
+ * Y no está en el nodo del inicio (`19681:28040`): su cuerpo es hero, siku, dispositivos,
+ * indicadores, rejilla y banda inferior. Agenda del día no hay.
+ *
+ * Pero tampoco se borra, porque sí aporta algo que no está en ningún otro sitio: cuando hay
+ * MÁS de una sesión, la tarjeta principal sólo enseña la primera y las demás no aparecerían
+ * en el inicio. Así que se queda con eso y nada más:
+ *
+ *   · se pinta sólo si hay más de una sesión hoy,
+ *   · enseña las que la tarjeta NO enseña —de la segunda en adelante—,
+ *   · y el bloque de la fecha desaparece: el día ya está en el saludo, con su semana.
+ */
 export function TodayScheduleCard({ dashboard }: HomeViewProps) {
+  const t = useDict(HOME_DICTIONARIES);
   const { data: sports } = useSportsQuery();
   const { data: disciplines } = useSportDisciplinesQuery();
-  const sessions = dashboard?.todaySchedule;
-  if (!sessions || sessions.length === 0) return null;
 
-  const referenceDate = dashboard?.referenceDate ? new Date(dashboard.referenceDate) : new Date();
-  const monthStr = referenceDate
-    .toLocaleDateString('es-ES', { month: 'short' })
-    .replace(/^\w/, (c) => c.toUpperCase());
-  const dayStr = referenceDate.getDate().toString();
-  const weekdayStr = referenceDate
-    .toLocaleDateString('es-ES', { weekday: 'long' })
-    .replace(/^\w/, (c) => c.toUpperCase());
+  // La primera es la de la tarjeta «Sesión de hoy» (`todayActivities[0]` en el mapper), así
+  // que aquí se salta. Con una sola sesión no queda nada que enseñar y no se pinta nada.
+  const sessions = (dashboard?.todaySchedule ?? []).slice(1);
+  if (sessions.length === 0) return null;
 
   return (
-    <Card className="overflow-hidden p-0">
-      <div className="flex flex-col sm:flex-row sm:min-h-[120px]">
-        {/* Lado izquierdo: Fecha */}
-        <div className="flex w-full sm:w-[130px] shrink-0 flex-col justify-between bg-[color:var(--color-primary-soft)] p-5">
-          <Text
-            as="div"
-            size="2xl"
-            weight="bold"
-            className="leading-tight text-[color:var(--color-text-strong)]"
-          >
-            {monthStr} {dayStr}
-          </Text>
-          <Text
-            as="div"
-            size="xs"
-            className="mt-4 font-medium text-[color:var(--color-text-strong)] opacity-80"
-          >
-            {weekdayStr}
-          </Text>
-        </div>
-        {/* Lado derecho: Sesiones */}
-        <div className="flex flex-1 flex-col justify-center gap-3 p-5 bg-[color:var(--color-surface)]">
+    <Card className="p-5">
+      <Micro className="mb-3 block">{t.schedule_rest_title}</Micro>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-1 flex-col justify-center gap-3">
           {sessions.map((s, idx) => {
             const discipline = disciplines?.find((d) => d.id === s.sport || d.code === s.sport);
             const realSport = sports?.find(
