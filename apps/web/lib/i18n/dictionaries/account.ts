@@ -122,6 +122,14 @@ export type AccountDict = {
 		last_sync_prefix: string;
 		connected_no_sync: string;
 		not_connected_hint: string;
+		/**
+		 * Por qué una integración no se puede conectar todavía.
+		 *
+		 * Estaba escrito a pelo en el JSX —«No disponible temporalmente»—, que es justo lo
+		 * que el guard `view-authoring` existe para impedir: una cadena en la vista no se
+		 * traduce y no se encuentra cuando hay que cambiarla.
+		 */
+		unavailable_hint: string;
 		disconnect: string;
 		connect: string;
 		provider_garmin: string;
@@ -385,6 +393,10 @@ const es: AccountDict = {
 		last_sync_prefix: "Última sincronización:",
 		connected_no_sync: "Conectado",
 		not_connected_hint: "Vincula tu cuenta para sincronizar.",
+		// Se dice que es TrainingView quien todavía no la soporta, y no «no disponible» a
+		// secas: lo segundo se lee como que el problema está en la otra plataforma o en la
+		// cuenta de quien mira, y no es el caso — el backend sólo reconoce Garmin y Strava.
+		unavailable_hint: "Todavía no la soportamos. Estamos en ello.",
 		disconnect: "Desconectar",
 		connect: "Conectar",
 		provider_garmin: "Garmin Connect",
