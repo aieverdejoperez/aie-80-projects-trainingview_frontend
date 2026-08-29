@@ -25,6 +25,7 @@ import { useThreadsQuery } from '@/features/messaging';
 import { usePerformanceQuery } from '@/features/performance';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { useDict } from '@/lib/i18n/provider';
+import { cargaDelInicio } from './carga-del-home';
 import { mensajesDelInicio } from './mensajes-del-home';
 import { rendimientoDelInicio } from './rendimiento-del-home';
 
@@ -50,5 +51,9 @@ export function HomeConMensajes() {
       t.performance_zones_note.replace('{suave}', String(suave)).replace('{duro}', String(duro)),
   });
 
-  return <HomeContainer mensajes={mensajes} rendimiento={rendimiento} />;
+  // «Carga de entrenamiento», del mismo resumen: `readiness` son las tres curvas que la
+  // tarjeta pinta. No cuesta otra petición — es la misma `queryKey`.
+  const carga = cargaDelInicio(resumen.data, t.load_range_label);
+
+  return <HomeContainer mensajes={mensajes} rendimiento={rendimiento} carga={carga} />;
 }

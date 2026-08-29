@@ -257,10 +257,24 @@ export const HomeTrainingLoadSchema = z
 		neuromuscular: z.array(z.number()),
 		cardiovascular: z.array(z.number()),
 		metabolic: z.array(z.number()),
-		forma: z.string(),
-		fatiga: z.string(),
-		estado: z.string(),
-		estadoTag: z.string(),
+		/**
+		 * LAS CUATRO CIFRAS SON OPCIONALES, y es un hecho medido.
+		 *
+		 * El nodo `19681:28273` las escribe como «Forma (CTL)», «Fatiga (ATL)», «Estado
+		 * (TSB)» y «Ratio agudo/crónico»: los cuatro números del PMC. Ninguno de los cuatro
+		 * se puede calcular hoy — el DTO del home declara `trainingLoad` como
+		 * `{"nullable": true}` SIN forma, o sea sin contrato, y `performance/summary` manda
+		 * `readiness`, que es otra cosa: tres series de carga por sistema.
+		 *
+		 * Cuando eran obligatorias, montar la tarjeta exigía rellenarlas — y el mapper lo
+		 * hacía, con `"0"` de respaldo: cuatro ceros presentados como una medición.
+		 *
+		 * Lo que SÍ hay son las tres series, que es el gráfico entero.
+		 */
+		forma: z.string().optional(),
+		fatiga: z.string().optional(),
+		estado: z.string().optional(),
+		estadoTag: z.string().optional(),
 		/**
 		 * Ratio agudo/crónico (ACWR) y su lectura ("1,08" · "seguro"). Opcionales: un
 		 * backend que aún no calcule ACWR simplemente no los manda y la tarjeta enseña

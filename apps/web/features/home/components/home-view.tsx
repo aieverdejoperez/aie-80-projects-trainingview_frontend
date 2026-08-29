@@ -1051,6 +1051,18 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
 
 // ─── Carga de entrenamiento (898×280) ─────────────────────────────────────
 
+/**
+ * «Neuromuscular · −11,2» — el rótulo de la curva con su último punto.
+ *
+ * Sin serie no se añade nada: una curva vacía con un «0» detrás diría que la medición
+ * existe y vale cero, que es lo contrario de que no haya medición.
+ */
+function etiquetaDeCurva(rotulo: string, serie: readonly number[]): string {
+  const ultimo = serie.at(-1);
+  if (ultimo === undefined) return rotulo;
+  return `${rotulo} · ${ultimo.toLocaleString('es-ES', { maximumFractionDigits: 1 })}`;
+}
+
 function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
   const t = useDict(HOME_DICTIONARIES);
   return (
@@ -1061,10 +1073,25 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
         href={ROUTES.app.season.performance()}
         eventId="home.widget.action"
       />
-      <div className="flex items-center gap-4">
-        <LegendDot color="var(--color-lime-500)" label={t.load_neuromuscular} />
-        <LegendDot color="var(--color-amber-600)" label={t.load_cardiovascular} />
-        <LegendDot color="var(--color-blue-500)" label={t.load_metabolic} />
+      {/* LA LEYENDA DICE EL ÚLTIMO VALOR DE CADA CURVA.
+          Las cuatro cifras que el nodo pone bajo el gráfico son las del PMC y no se pueden
+          calcular hoy (ver el contrato). Sin ellas, la tarjeta era un dibujo sin un solo
+          número: el último punto de cada serie es el dato que se busca al mirar un gráfico
+          así, y ya está en las series que llegan. Si una serie viene vacía, su punto no se
+          escribe — no se pinta un cero. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <LegendDot
+          color="var(--color-lime-500)"
+          label={etiquetaDeCurva(t.load_neuromuscular, load.neuromuscular)}
+        />
+        <LegendDot
+          color="var(--color-amber-600)"
+          label={etiquetaDeCurva(t.load_cardiovascular, load.cardiovascular)}
+        />
+        <LegendDot
+          color="var(--color-blue-500)"
+          label={etiquetaDeCurva(t.load_metabolic, load.metabolic)}
+        />
       </div>
       <div className="mt-3 rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] px-4 py-3">
         <TridimensionalLoadChart
@@ -1073,17 +1100,24 @@ function TrainingLoadCard({ load }: { load: HomeTrainingLoad }) {
           metabolic={load.metabolic}
         />
       </div>
-      <div
-        className={cn(
-          'mt-4 grid grid-cols-2 gap-4 border-t border-[color:var(--color-card-border)] pt-4',
-          load.ratio ? 'sm:grid-cols-4' : 'sm:grid-cols-3',
-        )}
-      >
-        <LoadStat value={load.forma} label={t.load_forma} />
-        <LoadStat value={load.fatiga} label={t.load_fatiga} />
-        <LoadStat value={load.estado} label={t.load_estado} tag={load.estadoTag} />
-        {load.ratio && <LoadStat value={load.ratio} label={t.load_ratio} tag={load.ratioTag} />}
-      </div>
+      {/* Y LA FILA DE CIFRAS SÓLO SI HAY ALGUNA. Antes se pintaba siempre, y el mapper
+          rellenaba con `"0"` lo que no venía: cuatro ceros presentados como una medición
+          de la forma y la fatiga de alguien. */}
+      {(load.forma || load.fatiga || load.estado || load.ratio) && (
+        <div
+          className={cn(
+            'mt-4 grid grid-cols-2 gap-4 border-t border-[color:var(--color-card-border)] pt-4',
+            load.ratio ? 'sm:grid-cols-4' : 'sm:grid-cols-3',
+          )}
+        >
+          {load.forma && <LoadStat value={load.forma} label={t.load_forma} />}
+          {load.fatiga && <LoadStat value={load.fatiga} label={t.load_fatiga} />}
+          {load.estado && (
+            <LoadStat value={load.estado} label={t.load_estado} tag={load.estadoTag} />
+          )}
+          {load.ratio && <LoadStat value={load.ratio} label={t.load_ratio} tag={load.ratioTag} />}
+        </div>
+      )}
     </Card>
   );
 }

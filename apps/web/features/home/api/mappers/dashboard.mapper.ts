@@ -548,6 +548,13 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 		attachment: m?.attachment,
 	}));
 
+	// SIN RESPALDOS A CERO. Aquí ponía `tl.forma || "0"` en las tres cifras y `""` en la
+	// etiqueta: un backend que no mandara nada producía una tarjeta con «0 / 0 / 0»
+	// presentado como la forma y la fatiga de alguien. Ahora lo que no viene, no viene.
+	//
+	// El `as any` se queda, y no por pereza: `HomeDashboardDto` declara `trainingLoad` como
+	// `{"nullable": true}` SIN forma —o sea sin contrato—, así que no hay tipo del que
+	// partir. Lo que sí hay es el esquema de salida, que valida esto en `getHomeDashboard`.
 	let trainingLoad = null;
 	if (dto.trainingLoad) {
 		const tl = dto.trainingLoad as any;
@@ -556,12 +563,12 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 			neuromuscular: tl.neuromuscular || [],
 			cardiovascular: tl.cardiovascular || [],
 			metabolic: tl.metabolic || [],
-			forma: tl.forma || "0",
-			fatiga: tl.fatiga || "0",
-			estado: tl.estado || "0",
-			estadoTag: tl.estadoTag || "",
-			ratio: tl.ratio,
-			ratioTag: tl.ratioTag,
+			forma: tl.forma ?? undefined,
+			fatiga: tl.fatiga ?? undefined,
+			estado: tl.estado ?? undefined,
+			estadoTag: tl.estadoTag ?? undefined,
+			ratio: tl.ratio ?? undefined,
+			ratioTag: tl.ratioTag ?? undefined,
 		};
 	}
 
