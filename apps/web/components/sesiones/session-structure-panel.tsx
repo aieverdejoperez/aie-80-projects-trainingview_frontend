@@ -8,7 +8,17 @@ import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-s
 import type { BlockKind } from '@/lib/data/session-editor-types';
 import { formatAmount } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
-import { AlertTriangle, ChevronDown, Copy, Download, Plus, RefreshCcw, Share2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  ChevronDown,
+  Copy,
+  Download,
+  PenLine,
+  Plus,
+  RefreshCcw,
+  Rows3,
+  Share2,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SessionBlockCard } from './session-block-card';
 import { KIND_PRESETS, blockKindLabel, nextBlockKind } from './session-block-kind-presets';
@@ -91,31 +101,77 @@ export function SessionStructurePanel({
         <StructureActionsDropdown />
       </header>
 
-      <div className="flex border-b border-[color:var(--color-border)] px-2 bg-[color:var(--color-surface-muted)]">
-        <button
-          type="button"
-          onClick={handleVisualMode}
-          className={cn(
-            'px-3 py-2 text-xs font-semibold border-b-2 outline-none transition-colors duration-150',
-            mode === 'visual'
-              ? 'border-[color:var(--color-text-strong)] text-[color:var(--color-text-strong)]'
-              : 'border-transparent text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
-          )}
-        >
-          EDICIÓN VISUAL
-        </button>
-        <button
-          type="button"
-          onClick={handleTextMode}
-          className={cn(
-            'px-3 py-2 text-xs font-semibold border-b-2 outline-none transition-colors duration-150',
-            mode === 'text'
-              ? 'border-[color:var(--color-text-strong)] text-[color:var(--color-text-strong)]'
-              : 'border-transparent text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
-          )}
-        >
-          EDICIÓN LIBRE
-        </button>
+      {/*
+        Las dos formas de escribir la sesión.
+
+        Antes: dos rótulos EN MAYÚSCULAS a 10,5 px sobre una banda gris, sin nada que dijera
+        qué hace cada uno. Dos palabras casi iguales («EDICIÓN VISUAL» / «EDICIÓN LIBRE») a
+        las que había que entrarles para saber la diferencia.
+
+        Ahora: icono + nombre en caja de oración, sobre la misma superficie que el panel. El
+        icono es lo que distingue de un vistazo — bloques apilados frente a texto escrito— y
+        el subrayado onyx de 2 px dice cuál está puesta. Sin banda gris: la pestaña activa se
+        marca por la tinta y el subrayado, no pintando el fondo de otro color.
+      */}
+      <div
+        role="tablist"
+        aria-label="Forma de editar la sesión"
+        className="flex gap-1 border-b border-[color:var(--color-border)] px-2"
+      >
+        {(
+          [
+            {
+              id: 'visual' as const,
+              label: 'Visual',
+              hint: 'Bloques y pasos, con formularios',
+              icon: Rows3,
+              onClick: handleVisualMode,
+            },
+            {
+              id: 'text' as const,
+              label: 'Texto',
+              hint: 'Escribir la sesión en notación, de corrido',
+              icon: PenLine,
+              onClick: handleTextMode,
+            },
+          ] satisfies ReadonlyArray<{
+            id: 'visual' | 'text';
+            label: string;
+            hint: string;
+            icon: typeof Rows3;
+            onClick: () => void;
+          }>
+        ).map(({ id, label, hint, icon: Icon, onClick }) => {
+          const activa = mode === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={activa}
+              title={hint}
+              onClick={onClick}
+              className={cn(
+                'group/tab -mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-semibold outline-none transition-colors duration-150',
+                // Foco: se OSCURECE el propio subrayado, no se añade un aro suelto alrededor.
+                // Es la norma que puso Laurent, aplicada también aquí.
+                'focus-visible:border-[color:var(--color-text-strong)] focus-visible:text-[color:var(--color-text-strong)]',
+                activa
+                  ? 'border-[color:var(--color-text-strong)] text-[color:var(--color-text-strong)]'
+                  : 'border-transparent text-[color:var(--color-text-muted)] hover:border-[color:var(--color-border)] hover:text-[color:var(--color-text-strong)]',
+              )}
+            >
+              <Icon
+                className={cn(
+                  'h-4 w-4 transition-opacity duration-150',
+                  activa ? 'opacity-100' : 'opacity-60 group-hover/tab:opacity-100',
+                )}
+                aria-hidden
+              />
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {mode === 'visual' ? (
@@ -226,7 +282,7 @@ function AddBlockComposer({ onCreated }: { onCreated: (id: string) => void }) {
         <button
           type="button"
           onClick={() => create(suggested)}
-          className="group/add flex min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-2 text-left outline-none transition-[border-color,background-color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+          className="group/add flex min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-2 text-left outline-none transition-[border-color,background-color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] focus-visible:border-[color:var(--color-text-strong)]"
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)] transition-colors duration-150 group-hover/add:bg-[color:var(--color-primary)]">
             <Plus
@@ -250,7 +306,7 @@ function AddBlockComposer({ onCreated }: { onCreated: (id: string) => void }) {
               type="button"
               aria-label="Elegir otro tipo de bloque"
               title="Elegir otro tipo de bloque"
-              className="group/pick flex w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] outline-none transition-[border-color,background-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] data-[state=open]:border-[color:var(--color-text-strong)] data-[state=open]:bg-[color:var(--color-surface-muted)] data-[state=open]:text-[color:var(--color-text-strong)]"
+              className="group/pick flex w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] outline-none transition-[border-color,background-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-text-strong)] data-[state=open]:border-[color:var(--color-text-strong)] data-[state=open]:bg-[color:var(--color-surface-muted)] data-[state=open]:text-[color:var(--color-text-strong)]"
             >
               <ChevronDown
                 className="h-4 w-4 transition-transform duration-150 group-data-[state=open]/pick:rotate-180"

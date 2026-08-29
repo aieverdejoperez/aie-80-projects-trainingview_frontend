@@ -33,6 +33,7 @@ import {
   NodeWorkSet,
   SessionBlockTree,
 } from './session-block-tree';
+import { SessionNodeCreateForm } from './session-node-create-form';
 import { StructureSummary, splitVariantChildren, summaryText } from './session-structure-summary';
 
 /** Intensidad del carril por tipo de bloque: el principal es el que más pesa. */
@@ -84,6 +85,11 @@ export function SessionBlockCard({ block, index, total, autoStartStep = false }:
   // es frágil con Radix (el segundo roba el foco/cierre del primero); una sola ventana con
   // vista intercambiable es el mismo patrón que ya usa el composer, sin ese riesgo.
   const [menuView, setMenuView] = useState<'acciones' | 'tipo'>('acciones');
+  // El PRIMER paso de un bloque sube a la cabecera de la tarjeta y ahí no tenía menú de fila:
+  // se podía retocar dato a dato con sus popovers, pero no reabrirlo entero — y es el paso
+  // que más se toca, porque es el que se escribe primero. Lo destapó la sonda de Playwright
+  // al no encontrar ni un solo «Acciones del paso» en una sesión que sí tenía un paso escrito.
+  const [editandoCabecera, setEditandoCabecera] = useState(false);
   // El carril de los subnodos lleva el color del DEPORTE (natación = azul), no el
   // acento de marca. `SessionBlockTree` traía `var(--color-primary)` por defecto y
   // nadie le pasaba nada: por eso toda la estructura salía lima.
@@ -317,6 +323,16 @@ export function SessionBlockCard({ block, index, total, autoStartStep = false }:
               >
                 {menuView === 'acciones' ? (
                   <>
+                    {headerNode && (
+                      <button
+                        type="button"
+                        onClick={() => setEditandoCabecera(true)}
+                        className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs font-semibold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden />
+                        Editar el paso
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setRenaming(true)}
@@ -423,6 +439,20 @@ export function SessionBlockCard({ block, index, total, autoStartStep = false }:
           </button>
         </span>
       </div>
+
+      {/* Reabrir el PRIMER paso entero. Va dentro de la tarjeta, encima de su cuerpo, en el
+          sitio donde está el dato que se edita — no en un modal. */}
+      {editandoCabecera && headerNode && (
+        <div className="border-t border-[color:var(--color-border)] p-1.5">
+          <SessionNodeCreateForm
+            blockId={block.id}
+            parentNodeId={null}
+            sportId={sportId}
+            nodeToEdit={headerNode}
+            onDone={() => setEditandoCabecera(false)}
+          />
+        </div>
+      )}
 
       {/* Body */}
       {block.expanded && (
