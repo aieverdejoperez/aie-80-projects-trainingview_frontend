@@ -24,6 +24,8 @@
 // deporte: nunca un mapa inventado.
 
 import { EncabezadoSeccion, Text, WidgetVacio } from "@/shared/ui";
+import { useDict } from "@/lib/i18n/provider";
+import { SOCIAL_TRAINING_DICTIONARIES } from "@/lib/i18n/dictionaries/social-training";
 import { TarjetaRuta } from "../../components/tarjetas-descubrir";
 import type { RoutesViewProps } from "./routes-view-props";
 
@@ -35,6 +37,7 @@ export function RoutesView({
 	onSave,
 	onUnsave,
 }: RoutesViewProps) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	const mias = routes.filter((r) => r.savedByMe);
 	const resto = routes.filter((r) => !r.savedByMe);
 
@@ -53,11 +56,10 @@ export function RoutesView({
 					family="display"
 					className="tracking-tight"
 				>
-					Rutas
+					{t.rutas_titulo}
 				</Text>
 				<Text as="p" size="sm" tone="muted" className="max-w-[70ch]">
-					Trazados que comparte la gente. Guarda los que quieras repetir y los
-					tendrás a mano cuando planifiques.
+					{t.rutas_intro}
 				</Text>
 			</header>
 

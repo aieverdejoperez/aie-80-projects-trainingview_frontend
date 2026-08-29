@@ -39,6 +39,8 @@
 // pantalla falló».
 
 import { useId, useMemo, useState } from "react";
+import { useDict } from "@/lib/i18n/provider";
+import { SOCIAL_TRAINING_DICTIONARIES } from "@/lib/i18n/dictionaries/social-training";
 
 import { Icon } from "@/components/ui/icon";
 import { ROUTES } from "@/lib/routes/gen";
@@ -284,6 +286,7 @@ export function CommunityView({
 // ── Cabecera ─────────────────────────────────────────────────────────────────
 
 function Cabecera({ nivel }: { nivel: number | null }) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	return (
 		<header className="flex flex-wrap items-start justify-between gap-3">
 			<div className="flex flex-col gap-1">
@@ -295,13 +298,12 @@ function Cabecera({ nivel }: { nivel: number | null }) {
 					family="display"
 					className="tracking-tight"
 				>
-					Descubrir
+					{t.descubrir_titulo}
 				</Text>
 				{/* La frase del Figma, literal, y es la más importante de la pantalla: dice lo que
             esta sección NO hace. Competir es opcional y nada de esto toca tu plan. */}
 				<Text as="p" size="sm" tone="muted" className="max-w-[62ch]">
-					Gente que entrena como tú, clubes de tu zona y retos abiertos. Nada de
-					esto ve tu plan de entrenamiento, y salir de un reto no lo cambia.
+					{t.descubrir_intro}
 				</Text>
 			</div>
 			{nivel !== null ? (
@@ -373,10 +375,11 @@ function Buscador({
 	hayBusqueda: boolean;
 	encontrados: number;
 }) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	return (
 		<div className="flex flex-col gap-1.5">
 			<label htmlFor={campoId} className="sr-only">
-				Buscar clubes, retos, quedadas y rutas
+				{t.buscar_placeholder}
 			</label>
 			<div className="flex items-center gap-2.5 rounded-[var(--radius-pill)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-2.5 focus-within:border-[color:var(--color-primary)]">
 				<Icon
@@ -494,6 +497,7 @@ function Recientes({
 	onElegir: (v: string) => void;
 	onBorrar: () => void;
 }) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	return (
 		<div className="flex flex-col gap-2 rounded-[var(--radius-xl)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] px-3.5 py-3">
 			<div className="flex items-center gap-2">
@@ -503,7 +507,7 @@ function Recientes({
 					weight="semibold"
 					className="flex-1 uppercase tracking-wide text-[color:var(--color-label)]"
 				>
-					Búsquedas recientes
+					{t.descubrir_recientes}
 				</Text>
 				<button
 					type="button"
@@ -511,7 +515,7 @@ function Recientes({
 					data-event-id="social.community.scope"
 					className="text-xs font-semibold text-[color:var(--color-olive)] hover:underline"
 				>
-					Borrar
+					{t.descubrir_borrar}
 				</button>
 			</div>
 			<div className="flex flex-wrap gap-1.5">

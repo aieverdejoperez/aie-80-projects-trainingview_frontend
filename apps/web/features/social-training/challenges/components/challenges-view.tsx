@@ -31,6 +31,8 @@
 // LA REGLA DEL VERDE: fondo lima ⇒ tinta `--color-on-primary`, nunca la del tema.
 
 import { Icon } from "@/components/ui/icon";
+import { useDict } from "@/lib/i18n/provider";
+import { SOCIAL_TRAINING_DICTIONARIES } from "@/lib/i18n/dictionaries/social-training";
 import { Link } from "@/lib/i18n/link";
 import { ROUTES } from "@/lib/routes/gen";
 import {
@@ -82,6 +84,7 @@ export function ChallengesView({
 	pendingId,
 	onJoin,
 }: ChallengesViewProps) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	const enMarcha = challenges.filter((c) => c.joined);
 	const abiertos = challenges.filter((c) => !c.joined);
 
@@ -100,13 +103,12 @@ export function ChallengesView({
 					family="display"
 					className="tracking-tight"
 				>
-					Retos y ligas
+					{t.retos_titulo}
 				</Text>
 				{/* Literal del Figma. Es una declaración de principios y no se reescribe: dice que
             competir no te toca el entrenamiento. */}
 				<Text as="p" size="sm" tone="muted" className="max-w-[70ch]">
-					Competir es opcional: puedes salir de una liga cuando quieras y tu
-					plan de entrenamiento no cambia.
+					{t.retos_intro}
 				</Text>
 			</header>
 
@@ -218,6 +220,7 @@ function Datos({ reto, plazo }: { reto: TrainingChallenge; plazo: string }) {
 // ── Reto en marcha ───────────────────────────────────────────────────────────
 
 function TarjetaEnMarcha({ reto }: { reto: TrainingChallenge }) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	const pct = porcentaje(reto.progress, reto.goal);
 
 	return (
@@ -250,7 +253,7 @@ function TarjetaEnMarcha({ reto }: { reto: TrainingChallenge }) {
 
 				{pct === null ? (
 					<Text as="p" size="xs" tone="muted">
-						Este reto todavía no informa de tu avance.
+						{t.retos_sin_avance}
 					</Text>
 				) : (
 					<div className="flex flex-col gap-1.5">
@@ -296,6 +299,7 @@ function TarjetaAbierto({
 	ocupado: boolean;
 	onJoin: (reto: TrainingChallenge) => void;
 }) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	const plazo = plazoHasta(reto.endAtUtc);
 	const terminado = plazo === "Terminado";
 
@@ -340,7 +344,7 @@ function TarjetaAbierto({
 					disabled={terminado}
 					onClick={() => onJoin(reto)}
 				>
-					Apuntarme
+					{t.retos_apuntarme}
 				</Button>
 			</CardBody>
 		</Card>

@@ -6,6 +6,8 @@
 // mutaciones). v0 estructura-antes-de-mockup: Laurent refina contra el contrato.
 
 import { Card, CardBody } from "@/shared/ui";
+import { useDict } from "@/lib/i18n/provider";
+import { SOCIAL_TRAINING_DICTIONARIES } from "@/lib/i18n/dictionaries/social-training";
 import { Icon } from "@/shared/ui";
 import { KpiStrip } from "@/shared/ui";
 import { Pill } from "@/shared/ui";
@@ -45,6 +47,7 @@ export function GamificationView({
 	loading,
 	error,
 }: GamificationViewProps) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	return (
 		<div
 			data-page-id="PAGE-R027-Gamification"
@@ -53,10 +56,10 @@ export function GamificationView({
 		>
 			<header className="flex flex-col gap-2">
 				<h2 className="text-3xl font-semibold tracking-tight text-[color:var(--color-text-strong)]">
-					Gamificación
+					{t.juego_titulo}
 				</h2>
 				<p className="text-base text-[color:var(--color-text-muted)]">
-					Tu nivel, experiencia, insignias y racha de entrenamiento.
+					{t.juego_intro}
 				</p>
 			</header>
 
@@ -64,11 +67,11 @@ export function GamificationView({
 				<GamificationSkeleton />
 			) : error ? (
 				<div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-					No se pudo cargar tu progreso. Reintenta en unos segundos.
+					{t.juego_error}
 				</div>
 			) : !summary ? (
 				<div className="rounded-xl border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)]/40 px-6 py-12 text-center text-sm text-[color:var(--color-text-muted)]">
-					Aún no hay datos de gamificación.
+					{t.juego_vacio}
 				</div>
 			) : (
 				<div className="flex flex-col gap-4">
@@ -145,11 +148,11 @@ export function GamificationView({
 					<Card>
 						<CardBody className="gap-3">
 							<div className="text-sm font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-								Insignias
+								{t.juego_insignias}
 							</div>
 							{summary.badges.length === 0 ? (
 								<div className="text-sm text-[color:var(--color-text-muted)]">
-									Todavía no has ganado insignias.
+									{t.juego_sin_insignias}
 								</div>
 							) : (
 								<ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -186,7 +189,7 @@ export function GamificationView({
 													</span>
 												) : (
 													<Pill tone="neutral" variant="ghost">
-														Bloqueada
+														{t.juego_bloqueada}
 													</Pill>
 												)}
 											</li>
