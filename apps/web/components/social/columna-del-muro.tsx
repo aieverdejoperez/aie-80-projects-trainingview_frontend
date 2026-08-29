@@ -66,7 +66,21 @@ export function ColumnaDelMuro() {
 	if (enMarcha.length === 0 && !proxima) return null;
 
 	return (
-		<aside className="flex flex-col gap-5" aria-label="Tu actividad social">
+		// EL CARRIL ACOMPAÑA AL SCROLL.
+		//
+		// En el nodo S1 la barra lleva CUATRO bloques y llega casi tan abajo como la columna de
+		// publicaciones. Aquí lleva dos —«Sugerencias para ti» y «Tu semana en social» no se
+		// pueden pintar: medido, no hay endpoint de gente sugerida ni de seguidores, y ninguno
+		// de los dos se inventa—, así que la columna se queda corta y debajo aparece un vacío
+		// blanco largo mientras el muro sigue bajando.
+		//
+		// Fijándolo, lo que se ve es la barra siempre a la vista y ningún hueco: es lo que el
+		// nodo consigue con cuatro bloques, conseguido con los dos que tienen dato de verdad.
+		// `top-4` respeta la cabecera pegajosa de la aplicación.
+		<aside
+			className="flex flex-col gap-5 lg:sticky lg:top-4 lg:self-start"
+			aria-label="Tu actividad social"
+		>
 			{enMarcha.length > 0 ? (
 				<BloqueDeLaBarra
 					titulo="Retos activos"

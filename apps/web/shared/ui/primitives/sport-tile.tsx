@@ -63,6 +63,15 @@ export interface SportTileProps {
 	 * 56 px y pintaba 40.
 	 */
 	size?: SportTileSize | number;
+	/**
+	 * Forma de la baldosa. Por defecto CUADRADA con esquinas redondeadas, que es como sale en
+	 * las quince pantallas que ya la usan.
+	 *
+	 * `"circulo"` existe porque el muro social la dibuja redonda: en el nodo `19136:7426` es un
+	 * circulo de 30 px junto al nombre de quien publica, no una baldosa. Se anade como opcion
+	 * en vez de cambiar el radio global para no tocar esas quince pantallas de paso.
+	 */
+	forma?: "cuadrado" | "circulo";
 	/** Nombre accesible. Sin él la baldosa es decorativa y se oculta a lectores. */
 	label?: string;
 	/**
@@ -77,6 +86,7 @@ export function SportTile({
 	sport,
 	colorHex,
 	size = "md",
+	forma = "cuadrado",
 	label,
 	nombre,
 	className,
@@ -97,7 +107,7 @@ export function SportTile({
 			style={{
 				width: px,
 				height: px,
-				borderRadius: Math.round(px * 0.3),
+				borderRadius: forma === "circulo" ? px : Math.round(px * 0.3),
 				backgroundColor: background,
 			}}
 			className={cn(

@@ -60,6 +60,20 @@ export function CompositorDePublicacion({
 }: CompositorDePublicacionProps) {
 	const [texto, setTexto] = useState("");
 
+	// ABIERTO SOLO CUANDO HACE FALTA.
+	//
+	// El nodo S1 (`19135:7401`) NO tiene compositor en el muro: va header -> momentos ->
+	// publicaciones, y publicar es su propia pantalla (S2). Aqui el compositor si esta, y
+	// esta bien que este —escribir desde el muro es comodo—, pero abierto siempre ocupaba
+	// 170 px del mejor sitio de la pagina para un campo vacio, y empujaba la primera
+	// publicacion por debajo del pliegue. Medido contra el nodo, esa es la diferencia de
+	// densidad que mas se nota.
+	//
+	// Cerrado es una linea. Al enfocarlo o al escribir algo se abre entero, con su contador
+	// y su boton. No se pierde nada: se deja de reservar sitio para lo que aun no pasa.
+	const [enfocado, setEnfocado] = useState(false);
+	const abierto = enfocado || texto.trim().length > 0;
+
 	const limpio = texto.trim();
 	const restantes = LIMITE_TEXTO_PUBLICACION - texto.length;
 	const puedePublicar = limpio.length > 0 && restantes >= 0 && !publicando;
@@ -91,7 +105,9 @@ export function CompositorDePublicacion({
 					<textarea
 						id="compositor-muro"
 						value={texto}
-						rows={3}
+						rows={abierto ? 3 : 1}
+						onFocus={() => setEnfocado(true)}
+						onBlur={() => setEnfocado(false)}
 						maxLength={LIMITE_TEXTO_PUBLICACION}
 						disabled={publicando}
 						onChange={(e) => setTexto(e.target.value)}
@@ -104,6 +120,7 @@ export function CompositorDePublicacion({
 						)}
 					/>
 
+					{abierto && (
 					<div className="flex flex-wrap items-center gap-3">
 						{/* EL CONTADOR SÓLO APARECE CUANDO IMPORTA. Enseñar «0 / 500» sobre un campo
                 vacío es ruido: convierte en tarea lo que todavía no lo es. */}
@@ -130,6 +147,7 @@ export function CompositorDePublicacion({
 							{publicando ? "Publicando…" : "Publicar"}
 						</Button>
 					</div>
+					)}
 
 					{error && (
 						<Text as="p" role="alert" size="xs" weight="semibold" tone="danger">
