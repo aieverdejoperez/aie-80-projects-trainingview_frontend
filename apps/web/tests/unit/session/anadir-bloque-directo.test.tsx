@@ -69,7 +69,7 @@ describe('El composer «Añadir bloque» · un clic construye', () => {
 
     // (b) …y el formulario del paso ya está en pantalla: ni un clic más.
     expect(screen.getByRole('heading', { name: 'Nuevo paso' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Añadir paso/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Guardar paso/ })).toBeInTheDocument();
   });
 
   it('el botón anuncia el tipo ANTES de pulsarlo, y el anuncio cambia con la sesión', async () => {

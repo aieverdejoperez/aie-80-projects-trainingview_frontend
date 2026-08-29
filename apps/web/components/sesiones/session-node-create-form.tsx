@@ -59,6 +59,29 @@ function FormSection({
   );
 }
 
+/**
+ * Lo contrario de `withUnit`: `"4km"` → `{ cifra: '4', unidad: 'km' }`. Sirve para reabrir un
+ * paso ya escrito con su unidad correcta, no con la primera del catálogo.
+ *
+ * La unidad se busca de la MÁS LARGA a la más corta a propósito: `reps` y `km` acaban en
+ * letras que también son unidades por sí solas, y comprobando en el orden del catálogo un
+ * `12reps` casaría con `m` y se leería como `12re` metros.
+ */
+function partirVolumen(
+  volumen: string | undefined,
+  unidades: readonly VolumeUnit[],
+): { cifra: string; unidad: VolumeUnit } {
+  const porDefecto = unidades[0] ?? 'm';
+  if (!volumen) return { cifra: '', unidad: porDefecto };
+  const porLongitud = [...unidades].sort((a, b) => b.length - a.length);
+  for (const u of porLongitud) {
+    if (volumen.endsWith(u)) {
+      return { cifra: volumen.slice(0, -u.length).trim(), unidad: u };
+    }
+  }
+  return { cifra: volumen.replace(/[^\d.]/g, ''), unidad: porDefecto };
+}
+
 /** `"4"` + unidad → `"4m"`/`"4km"`/`"4'"`/`"4''"`/`"4reps"`, o `undefined` si está vacío. */
 function withUnit(raw: string, unit: VolumeUnit): string | undefined {
   const n = raw.trim();
@@ -69,31 +92,51 @@ export function SessionNodeCreateForm({
   blockId,
   parentNodeId,
   sportId,
+  nodeToEdit,
   onDone,
 }: {
   blockId: string;
   parentNodeId: string | null;
   sportId: ActivityType;
+  /**
+   * Paso que se está REESCRIBIENDO. Cuando llega, el formulario nace con sus valores puestos
+   * y al guardar escribe ENCIMA (`updateNodeField`) en vez de crear uno nuevo.
+   *
+   * Es lo que faltaba: cada dato se podía retocar con su popover, pero no había forma de
+   * volver a ver el paso entero y rehacerlo de una vez. Las dos formas conviven — el popover
+   * para cambiar una cosa, esto para cambiarlas todas.
+   */
+  nodeToEdit?: V6ExerciseNode;
   onDone: () => void;
 }) {
   const addNode = useSessionEditorStore((s) => s.addNode);
+  const updateNodeField = useSessionEditorStore((s) => s.updateNodeField);
   const catalog = resolveSportFieldConfig(sportId);
+  const editando = nodeToEdit !== undefined;
 
-  const [shape, setShape] = useState<NodeShape>('series');
-  const [multiplier, setMultiplier] = useState<string | undefined>(undefined);
-  const [restOn, setRestOn] = useState(false);
-  const [rest, setRest] = useState<{ mode: V6RestMode; value: string }>({
-    mode: 'd',
-    value: '',
-  });
-  const [zone, setZone] = useState<string | undefined>(undefined);
-  const [volumeUnit, setVolumeUnit] = useState<VolumeUnit>(catalog.volumeUnits[0]);
-  const [volumeRaw, setVolumeRaw] = useState('');
-  const [detail, setDetail] = useState('');
-  const [gear, setGear] = useState<string[]>([]);
-  const [pace, setPace] = useState('');
-  const [intent, setIntent] = useState<V6ExerciseType | undefined>(undefined);
-  const [note, setNote] = useState('');
+  // El volumen viaja pegado a su unidad (`100m`, `4km`, `12reps`): para reabrirlo hay que
+  // partirlo, y la unidad que traiga MANDA sobre la primera del catálogo — si no, reabrir
+  // un `4km` lo enseñaría como `4` con la unidad de otro deporte al lado.
+  const volumenGuardado = partirVolumen(nodeToEdit?.volume, catalog.volumeUnits);
+  const notaGuardada =
+    nodeToEdit?.children?.find((c) => c.kind === 'info' && c.prefix === 'Nota')?.text ?? '';
+
+  const [shape, setShape] = useState<NodeShape>(
+    nodeToEdit?.children && nodeToEdit.children.some((c) => c.kind !== 'info') ? 'round' : 'series',
+  );
+  const [multiplier, setMultiplier] = useState<string | undefined>(nodeToEdit?.multiplier);
+  const [restOn, setRestOn] = useState(Boolean(nodeToEdit?.rest?.value));
+  const [rest, setRest] = useState<{ mode: V6RestMode; value: string }>(
+    nodeToEdit?.rest ?? { mode: 'd', value: '' },
+  );
+  const [zone, setZone] = useState<string | undefined>(nodeToEdit?.zone);
+  const [volumeUnit, setVolumeUnit] = useState<VolumeUnit>(volumenGuardado.unidad);
+  const [volumeRaw, setVolumeRaw] = useState(volumenGuardado.cifra);
+  const [detail, setDetail] = useState(nodeToEdit?.style ?? '');
+  const [gear, setGear] = useState<string[]>([...(nodeToEdit?.material ?? [])]);
+  const [pace, setPace] = useState(nodeToEdit?.pace ?? '');
+  const [intent, setIntent] = useState<V6ExerciseType | undefined>(nodeToEdit?.exerciseType);
+  const [note, setNote] = useState(notaGuardada);
 
   const handleSave = () => {
     const children: V6ExerciseNode[] | undefined = note.trim()
@@ -116,6 +159,29 @@ export function SessionNodeCreateForm({
       zone,
       rest: restOn && rest.value.trim() ? rest : undefined,
     };
+
+    if (editando && nodeToEdit) {
+      // Se escribe ENCIMA del nodo. Los hijos que NO son la nota se conservan tal cual: una
+      // Ronda puede tener series dentro, y reescribir su cabecera no puede borrarlas.
+      const hijosQueNoSonNota = (nodeToEdit.children ?? []).filter(
+        (c) => !(c.kind === 'info' && c.prefix === 'Nota'),
+      );
+      updateNodeField(blockId, nodeToEdit.id, {
+        ...base,
+        ...(shape === 'round'
+          ? {}
+          : {
+              volume: withUnit(volumeRaw, volumeUnit),
+              style: detail.trim() || undefined,
+              material: gear.length > 0 ? gear : undefined,
+              pace: catalog.showPace && pace.trim() ? pace.trim() : undefined,
+              exerciseType: intent,
+            }),
+        children: [...hijosQueNoSonNota, ...(children ?? [])],
+      });
+      onDone();
+      return;
+    }
 
     if (shape === 'round') {
       addNode(blockId, parentNodeId, {
@@ -154,7 +220,7 @@ export function SessionNodeCreateForm({
     <div className="flex w-full flex-col gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3.5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-bold leading-none text-[color:var(--color-text-strong)]">
-          {esRonda ? 'Nuevo grupo' : 'Nuevo paso'}
+          {editando ? 'Editar paso' : esRonda ? 'Nuevo grupo' : 'Nuevo paso'}
         </h3>
         <button
           type="button"
@@ -202,7 +268,7 @@ export function SessionNodeCreateForm({
               title={opt.hint}
               onClick={() => setShape(opt.id)}
               className={cn(
-                'flex flex-col items-center gap-1 rounded-[var(--radius-sm)] px-2 py-2 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
+                'flex flex-col items-center gap-1 rounded-[var(--radius-sm)] px-2 py-2 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-text-strong)]',
                 activo
                   ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
                   : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
@@ -353,7 +419,7 @@ export function SessionNodeCreateForm({
         <button
           type="button"
           onClick={onDone}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-sm font-bold text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-sm font-bold text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-text-strong)]"
         >
           <X className="h-3.5 w-3.5" aria-hidden />
           Cancelar
@@ -361,10 +427,10 @@ export function SessionNodeCreateForm({
         <button
           type="button"
           onClick={handleSave}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-text-strong)] px-4 text-sm font-bold text-[color:var(--color-surface)] outline-none transition-opacity duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] focus-visible:ring-offset-2"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-text-strong)] px-4 text-sm font-bold text-[color:var(--color-surface)] outline-none transition-opacity duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-primary)]"
         >
           <Check className="h-3.5 w-3.5" aria-hidden />
-          {esRonda ? 'Añadir grupo' : 'Añadir paso'}
+          {editando ? 'Guardar cambios' : esRonda ? 'Guardar grupo' : 'Guardar paso'}
         </button>
       </div>
     </div>

@@ -19,6 +19,7 @@ import {
   parseMetricValue,
 } from '@/shared/athlete-profile/zone-mapping';
 import { resolveSportFieldConfig } from '@/shared/session-format';
+import { interpretarDuracion } from '@/shared/session-format/duracion';
 import { getZoneColorInfo } from '@/shared/ui';
 import * as Popover from '@radix-ui/react-popover';
 import { Check } from 'lucide-react';
@@ -166,9 +167,9 @@ export function ZoneEditor({
               aria-label={`${z.id} · ${z.label}`}
               className={cn(
                 'relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] transition-[box-shadow,outline] duration-100',
-                'hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
+                'hover:brightness-95 focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-[color:var(--color-text-strong)]',
                 active
-                  ? 'ring-2 ring-[color:var(--color-text-strong)] ring-offset-2 ring-offset-[color:var(--color-surface)]'
+                  ? 'ring-[3px] ring-inset ring-[color:var(--color-text-strong)]'
                   : 'ring-1 ring-inset ring-black/10',
               )}
               style={{ backgroundColor: c.bg, color: c.fg }}
@@ -293,7 +294,23 @@ export function NumberEditor({
   );
 }
 
-/** Editor de descanso · toggle d./c. + valor en seg/min. */
+/**
+ * Editor de descanso · toggle d./c. + el tiempo, que ahora AVISA.
+ *
+ * Laurent: «error al introducir en el tiempo letras, o si ponen solo números que avise que
+ * falta indicar tiempo con comillas». Antes era un `<input type="text">` a pelo: `treinta` se
+ * guardaba tal cual y `30` se guardaba sin unidad, así que el árbol pintaba `d./30` — que no
+ * dice si son 30 segundos o 30 minutos.
+ *
+ * Ahora `interpretarDuracion` lee lo escrito y pasan tres cosas distintas:
+ *   · se entiende y ya estaba bien  → nada, silencio;
+ *   · se entiende pero hay que completarlo (`30`) → se dice qué se ha entendido, en verde
+ *     oliva, y al salir del campo se escribe la forma buena;
+ *   · no se entiende (`treinta`)   → borde de aviso y el motivo debajo, y NO se guarda.
+ *
+ * Se avisa mientras se teclea pero sólo se ESCRIBE al salir del campo o con Intro: avisar al
+ * vuelo ayuda; reescribirle el texto a alguien que está a mitad de teclear, no.
+ */
 export function RestEditor({
   current,
   onChange,
@@ -303,26 +320,45 @@ export function RestEditor({
 }) {
   const [mode, setMode] = useState<V6RestMode>(current.mode);
   const [value, setValue] = useState(current.value);
+  const lectura = interpretarDuracion(value);
+  const hayError = lectura.estado === 'error';
+  const seVaANormalizar = lectura.estado === 'ok' && lectura.valor !== value.trim();
+
   const commit = (next: { mode?: V6RestMode; value?: string }) => {
     const m = next.mode ?? mode;
-    const v = next.value ?? value;
     if (next.mode !== undefined) setMode(next.mode);
     if (next.value !== undefined) setValue(next.value);
-    onChange({ mode: m, value: v });
+    const crudo = next.value ?? value;
+    const leido = interpretarDuracion(crudo);
+    // Un valor que no se entiende NO viaja al modelo: se queda en pantalla, en rojo, para
+    // que se arregle. Guardar «treinta» y seguir es exactamente el fallo que esto arregla.
+    if (leido.estado === 'error') return;
+    const limpio = leido.estado === 'ok' ? leido.valor : '';
+    if (leido.estado === 'ok' && limpio !== crudo) setValue(limpio);
+    onChange({ mode: m, value: limpio });
   };
-  // Tres pisos (toggle · input · pie de formato) para dos datos: en media columna eso era
-  // el campo mas alto del formulario. Ahora el `d./c.` va DENTRO de la caja, pegado al
-  // valor, que es como se lee ("d./30''"), y el formato baja al `placeholder`.
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <p className={FIELD_LABEL_CLASS}>Descanso</p>
-      <div className={cn(FIELD_BOX_CLASS, 'max-w-[220px]')}>
+      <div
+        className={cn(
+          FIELD_BOX_CLASS,
+          'max-w-[220px]',
+          // El aviso se marca OSCURECIENDO EL PROPIO BORDE, nunca con un aro suelto alrededor
+          // (norma de Laurent, 29-08-2026). Y el color no es la única señal: debajo va el
+          // motivo escrito, que es lo que exige WCAG 1.4.1.
+          hayError &&
+            'border-[color:var(--color-danger)] focus-within:border-[color:var(--color-danger)]',
+        )}
+      >
         <div className="ml-1 flex shrink-0 gap-0.5 rounded-[var(--radius-sm)] bg-[color:var(--color-surface-muted)] p-0.5">
           {(['d', 'c'] as const).map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => commit({ mode: m })}
+              aria-pressed={mode === m}
               className={cn(
                 'rounded-[var(--radius-sm)] px-1.5 py-1 font-mono text-2xs font-semibold transition-colors',
                 mode === m
@@ -343,11 +379,36 @@ export function RestEditor({
           type="text"
           value={value}
           aria-label="Descanso"
-          onChange={(e) => commit({ value: e.target.value })}
+          aria-invalid={hayError}
+          aria-describedby={hayError ? 'descanso-aviso' : undefined}
+          onChange={(e) => setValue(e.target.value)}
+          onBlur={() => commit({})}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commit({});
+            }
+          }}
           placeholder="30'' · 1' · 1'30''"
           className="min-w-0 w-full bg-transparent px-2 text-right font-mono text-sm font-semibold tabular-nums text-[color:var(--color-text-strong)] outline-none placeholder:font-normal placeholder:text-[color:var(--color-text-faint)]"
         />
       </div>
+      {hayError && (
+        <p
+          id="descanso-aviso"
+          role="alert"
+          className="text-xs font-medium leading-tight text-[color:var(--color-danger-strong)]"
+        >
+          {lectura.motivo}
+        </p>
+      )}
+      {!hayError && seVaANormalizar && lectura.estado === 'ok' && (
+        // Se dice lo que se ha ENTENDIDO antes de guardarlo. Sin esto, teclear «30» guarda
+        // algo distinto de lo escrito sin que nadie lo vea.
+        <p className="text-xs font-medium leading-tight text-[color:var(--color-olive)]">
+          Se guardará como <span className="font-mono font-bold">{lectura.valor}</span>
+        </p>
+      )}
     </div>
   );
 }
