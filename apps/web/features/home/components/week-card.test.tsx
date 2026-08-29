@@ -32,7 +32,7 @@ vi.mock('@/shared/sports-catalog/use-sports-catalog', () => ({
   useSportDisciplinesQuery: () => ({ data: [] }),
 }));
 
-import { WeekCard } from './home-view';
+import { WeekCard } from './inicio/week-card';
 
 const LUNES = 24;
 
