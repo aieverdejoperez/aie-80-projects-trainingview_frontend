@@ -93,15 +93,33 @@ export function SeasonCard({ season }: { season: HomeSeason }) {
                 key={`${phase.label}-${i}`}
                 style={{ width: `${(phase.weight / totalWeight) * 100}%` }}
                 className={cn(
-                  'flex items-center justify-center overflow-hidden rounded-[var(--radius-sm)] px-1 text-2xs font-bold',
+                  '@container flex items-center justify-center overflow-hidden rounded-[var(--radius-sm)] text-2xs font-bold',
                   current
                     ? 'bg-[color:var(--color-primary)] text-[var(--color-on-primary)]'
                     : i < season.phaseIndex
                       ? 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]'
                       : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-label)]',
                 )}
+                // El nombre completo siempre disponible, aunque el segmento vaya mudo.
+                title={phase.label}
               >
-                <span className="truncate">{phase.label}</span>
+                {/* EL RÓTULO SÓLO SI CABE — la misma regla que el raíl de zonas de «Tu
+                    rendimiento», y por el mismo motivo: el nodo la aplica. `19681:28612`
+                    dibuja cuatro segmentos y el cuarto, de 56 px, NO TIENE HIJO DE TEXTO;
+                    los de 111, 135 y 96 sí lo llevan. La regla no es recortar, es callar
+                    cuando no entra.
+
+                    Aquí las fases duran lo que duran, así que un segmento puede quedarse en
+                    nada —«Transición» sobre un 5 % de la temporada— y `truncate` a secas
+                    dejaba «Tra…» dentro de una astilla. Con la consulta de contenedor eso se
+                    resuelve a cualquier anchura, también en el móvil, donde la tarjeta mide
+                    332 px y los cuatro segmentos se quedan a 55-90.
+
+                    72 px es el umbral: por debajo el nodo calla (su mudo mide 56) y por
+                    encima rotula (el más estrecho que rotula mide 96). Se conserva
+                    `truncate` para los medianos: una etiqueta larga en un segmento justo se
+                    corta con puntos suspensivos en vez de desbordar. */}
+                <span className="hidden truncate px-1 @[72px]:inline-block">{phase.label}</span>
               </span>
             );
           })}

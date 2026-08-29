@@ -178,8 +178,20 @@ export function conDatos() {
       const fin = new Date(inicio);
       fin.setDate(inicio.getDate() + 16 * 7);
       return {
-        seasonId: 'bbbbbbbb-0000-4000-8000-000000000001',
-        name: 'Travesia de Menorca',
+        // EL MISMO ID Y EL MISMO NOMBRE QUE EL RESTO DE LA APLICACION.
+        //
+        // Aqui habia un id inventado (`bbbbbbbb-...-0001`) y un nombre propio, y ninguno de
+        // los dos existia en ningun otro sitio. El almacen de temporadas siembra
+        // `sample-1..5`, y de `sample-1` cuelga el plan con sus cuatro macrociclos
+        // (`plan-detail.json`). Consecuencia medida: el inicio pedia
+        // `GET season/bbbbbbbb-.../plan/active`, el mock creaba un plan maestro VACIO, y el
+        // rail de fases de la tarjeta «Temporada» no se pintaba nunca.
+        //
+        // El nombre tambien se alinea: «Planning anual triatlon 2026» es como llaman a esta
+        // temporada otros cinco fixtures y dos pruebas. El unico que se habia inventado uno
+        // distinto era este.
+        seasonId: 'sample-1',
+        name: 'Planning anual triatlón 2026',
         status: 'activa',
         startDate: inicio.toISOString().slice(0, 10),
         endDateExclusive: fin.toISOString().slice(0, 10),
