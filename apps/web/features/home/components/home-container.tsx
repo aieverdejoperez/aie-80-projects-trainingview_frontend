@@ -15,7 +15,11 @@ import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import type { HomeMessage, HomePerformance } from '../api/contracts/dashboard.contract';
+import type {
+  HomeMessage,
+  HomePerformance,
+  HomeTrainingLoad,
+} from '../api/contracts/dashboard.contract';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
 import { sendSikuDailyFeedback } from '../api/siku-feedback';
 import { deriveAthleteLoad, sendSikuLoad } from '../api/siku-load';
@@ -45,9 +49,18 @@ export interface HomeContainerProps {
    * de composición.
    */
   rendimiento?: HomePerformance;
+
+  /**
+   * «Carga de entrenamiento», y por tercera vez por la misma puerta.
+   *
+   * El backend declara `trainingLoad` en el DTO del home como `{"nullable": true}` SIN
+   * forma: está el campo y no hay contrato. La serie sí existe en
+   * `GET /api/v1/performance/summary` (`readiness`), que es otro dominio.
+   */
+  carga?: HomeTrainingLoad;
 }
 
-export function HomeContainer({ mensajes, rendimiento }: HomeContainerProps = {}) {
+export function HomeContainer({ mensajes, rendimiento, carga }: HomeContainerProps = {}) {
   const { isAthlete } = useViewerRole();
   const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
   const { data: daily } = useSikuDailyQuery();
@@ -66,10 +79,11 @@ export function HomeContainer({ mensajes, rendimiento }: HomeContainerProps = {}
     // EL RENDIMIENTO, SI LO HAY. Va ANTES del corte por `daily` a propósito: ese `return`
     // temprano ya se comió una vez los mensajes, y no vuelve a llevarse nada por delante.
     const conRendimiento = rendimiento ? { ...conMensajes, performance: rendimiento } : conMensajes;
+    const conCarga = carga ? { ...conRendimiento, trainingLoad: carga } : conRendimiento;
 
-    if (!daily) return conRendimiento;
+    if (!daily) return conCarga;
     return {
-      ...conRendimiento,
+      ...conCarga,
       siku: {
         message: daily.message,
         basis: daily.basis,
@@ -80,7 +94,7 @@ export function HomeContainer({ mensajes, rendimiento }: HomeContainerProps = {}
         turnId: daily.turn_id,
       },
     };
-  }, [dashboard, daily, mensajes, rendimiento]);
+  }, [dashboard, daily, mensajes, rendimiento, carga]);
 
   // [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
   // diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
