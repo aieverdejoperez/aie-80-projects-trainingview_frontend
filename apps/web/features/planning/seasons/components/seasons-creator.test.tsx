@@ -222,6 +222,7 @@ describe("SeasonsCreatorView — estados de error del detalle de plan", () => {
 	// prueba sigue siendo la misma promesa —la acción EXISTE y se puede alcanzar—, solo
 	// cambia el camino: abrir la flecha y encontrarla dentro.
 	it("la barra del plan ofrece guardar la planificación como plantilla", async () => {
+		testState.params.planId = "plan-store";
 		testState.planDetail = queryStub();
 
 		renderWithProviders(<SeasonsCreatorView userId="user-1" />);
@@ -239,6 +240,7 @@ describe("SeasonsCreatorView — estados de error del detalle de plan", () => {
 	// planificación ya guardada se plantilla igual. Es lo que justifica que cada mitad del
 	// botón partido tenga su propio `disabled` en vez de compartir uno.
 	it("sin cambios pendientes, Guardar se apaga pero la plantilla sigue alcanzable", async () => {
+		testState.params.planId = "plan-store";
 		testState.planDetail = queryStub();
 
 		renderWithProviders(<SeasonsCreatorView userId="user-1" />);

@@ -89,7 +89,7 @@ describe("TranslationWorkbench", () => {
 			screen.getByLabelText(/Valor traducido/i),
 			"  Nouvelle séance  ",
 		);
-		await user.click(screen.getByRole("button", { name: /Guardar/i }));
+		await user.click(screen.getAllByRole("button", { name: /Guardar/i })[0]!);
 
 		expect(onSaveTranslation).toHaveBeenCalledWith({
 			key: "planning.session.create",

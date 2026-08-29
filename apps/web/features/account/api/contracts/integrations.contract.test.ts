@@ -16,8 +16,8 @@
 
 import { describe, expect, it } from "vitest";
 
-import { conFechasVivas } from "../mocks/handlers";
 import integrationsFixture from "../mocks/fixtures/integrations.json";
+import { conFechasVivas } from "../mocks/handlers";
 import {
 	IntegrationSchema,
 	IntegrationsListSchema,

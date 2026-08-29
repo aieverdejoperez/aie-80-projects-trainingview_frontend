@@ -555,7 +555,9 @@ export type CrearGrupoRequest = z.infer<typeof CrearGrupoRequestSchema>;
  * nombre son indistinguibles en el selector de la invitacion, que es donde se acaba
  * mandando gente al que no era).
  */
-export async function crearGrupo(body: CrearGrupoRequest): Promise<AthleteGroup> {
+export async function crearGrupo(
+	body: CrearGrupoRequest,
+): Promise<AthleteGroup> {
 	const response = await apiClient
 		.post("athletes/groups", { json: CrearGrupoRequestSchema.parse(body) })
 		.json();

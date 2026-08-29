@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // Aviso EN PANTALLA de que algo se está sirviendo del fixture. Sólo en desarrollo.
 //
@@ -25,39 +25,43 @@
 //     desarrollando contra el fixture a propósito tiene que poder seguir trabajando.
 //   · NO se puede cerrar. Cerrarlo sería volver al `console.warn` que ya no funcionó.
 
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
 import {
-  endpointsConRespaldo,
-  suscribirseAlRespaldo,
-} from '@/features/social-training/api/respaldo-de-desarrollo';
+	endpointsConRespaldo,
+	suscribirseAlRespaldo,
+} from "@/features/social-training/api/respaldo-de-desarrollo";
 
 /** En el servidor no hay nada que avisar: el registro vive en el cliente. */
 const VACIO: readonly string[] = [];
 
 export function AvisoDeRespaldo() {
-  const caidos = useSyncExternalStore(suscribirseAlRespaldo, endpointsConRespaldo, () => VACIO);
+	const caidos = useSyncExternalStore(
+		suscribirseAlRespaldo,
+		endpointsConRespaldo,
+		() => VACIO,
+	);
 
-  if (process.env.NODE_ENV === 'production') return null;
-  if (caidos.length === 0) return null;
+	if (process.env.NODE_ENV === "production") return null;
+	if (caidos.length === 0) return null;
 
-  return (
-    <output
-      data-component-id="CMP-DEV-AvisoDeRespaldo"
-      aria-live="polite"
-      // Arriba de la burbuja de las devtools de Next, que se pone en la esquina de abajo a la
-      // izquierda en desarrollo y tapaba la mitad del aviso.
-      className="fixed bottom-20 left-3 z-[100] flex max-w-[min(92vw,380px)] flex-col gap-1 rounded-[var(--radius-lg)] border border-[color:var(--color-warn-strong)] bg-[color:var(--color-warn-soft)] px-3 py-2 shadow-lg"
-    >
-      <span className="text-2xs font-bold uppercase tracking-wide text-[color:var(--color-warn-strong)]">
-        Datos de mentira en pantalla
-      </span>
-      <span className="text-2xs leading-snug text-[color:var(--color-text-strong)]">
-        {caidos.length === 1
-          ? `«${caidos[0]}» ha fallado y se está sirviendo su fixture.`
-          : `${caidos.length} endpoints han fallado y se están sirviendo sus fixtures: ${caidos.join(', ')}.`}{' '}
-        En producción esto sería el estado de error de la pantalla.
-      </span>
-    </output>
-  );
+	return (
+		<output
+			data-component-id="CMP-DEV-AvisoDeRespaldo"
+			aria-live="polite"
+			// Arriba de la burbuja de las devtools de Next, que se pone en la esquina de abajo a la
+			// izquierda en desarrollo y tapaba la mitad del aviso.
+			className="fixed bottom-20 left-3 z-[100] flex max-w-[min(92vw,380px)] flex-col gap-1 rounded-[var(--radius-lg)] border border-[color:var(--color-warn-strong)] bg-[color:var(--color-warn-soft)] px-3 py-2 shadow-lg"
+		>
+			<span className="text-2xs font-bold uppercase tracking-wide text-[color:var(--color-warn-strong)]">
+				Datos de mentira en pantalla
+			</span>
+			<span className="text-2xs leading-snug text-[color:var(--color-text-strong)]">
+				{caidos.length === 1
+					? `«${caidos[0]}» ha fallado y se está sirviendo su fixture.`
+					: `${caidos.length} endpoints han fallado y se están sirviendo sus fixtures: ${caidos.join(", ")}.`}{" "}
+				En producción esto sería el estado de error de la pantalla.
+			</span>
+		</output>
+	);
 }

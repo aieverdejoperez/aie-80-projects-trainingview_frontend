@@ -21,15 +21,15 @@
 // El caso de CONTROL es el del 404: sin él, un helper que devolviera siempre la respuesta
 // del servicio pasaría las demás.
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { servicioRealORespaldo } from './servicio-real';
+import { servicioRealORespaldo } from "./servicio-real";
 
-const RESPALDO = () => new Response('respaldo', { status: 200 });
-const peticion = () => new Request('http://localhost:3300/api/siku/daily');
+const RESPALDO = () => new Response("respaldo", { status: 200 });
+const peticion = () => new Request("http://localhost:3300/api/siku/daily");
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+	vi.unstubAllGlobals();
 });
 
 /**
@@ -40,51 +40,55 @@ afterEach(() => {
  * nada. Se descubrió sabotéandola: quitar el `.clone()` no la ponía roja.
  */
 function conFetch(resultado: Response | Error) {
-  const espia = vi.fn(async (entrada: Request) => {
-    if (entrada.body) await entrada.text();
-    if (resultado instanceof Error) throw resultado;
-    return resultado;
-  });
-  vi.stubGlobal('fetch', espia);
-  return espia;
+	const espia = vi.fn(async (entrada: Request) => {
+		if (entrada.body) await entrada.text();
+		if (resultado instanceof Error) throw resultado;
+		return resultado;
+	});
+	vi.stubGlobal("fetch", espia);
+	return espia;
 }
 
-describe('servicioRealORespaldo', () => {
-  it('si el servicio ATIENDE, se devuelve lo suyo', async () => {
-    conFetch(new Response('del servicio', { status: 200 }));
-    const r = await servicioRealORespaldo(peticion(), RESPALDO);
-    expect(await r.text()).toBe('del servicio');
-  });
+describe("servicioRealORespaldo", () => {
+	it("si el servicio ATIENDE, se devuelve lo suyo", async () => {
+		conFetch(new Response("del servicio", { status: 200 }));
+		const r = await servicioRealORespaldo(peticion(), RESPALDO);
+		expect(await r.text()).toBe("del servicio");
+	});
 
-  it('CONTROL · un 404 NO es un error de red, y aun así cae al respaldo', async () => {
-    // Ésta es la que importa: es exactamente lo que pasaba en local, y el `.catch` no la
-    // veía porque `fetch` resuelve.
-    conFetch(new Response('<!DOCTYPE html>', { status: 404 }));
-    const r = await servicioRealORespaldo(peticion(), RESPALDO);
-    expect(await r.text()).toBe('respaldo');
-  });
+	it("CONTROL · un 404 NO es un error de red, y aun así cae al respaldo", async () => {
+		// Ésta es la que importa: es exactamente lo que pasaba en local, y el `.catch` no la
+		// veía porque `fetch` resuelve.
+		conFetch(new Response("<!DOCTYPE html>", { status: 404 }));
+		const r = await servicioRealORespaldo(peticion(), RESPALDO);
+		expect(await r.text()).toBe("respaldo");
+	});
 
-  it('un 503 tampoco pasa: el servicio contesta, pero no atiende', async () => {
-    conFetch(new Response('sin clave', { status: 503 }));
-    expect(await (await servicioRealORespaldo(peticion(), RESPALDO)).text()).toBe('respaldo');
-  });
+	it("un 503 tampoco pasa: el servicio contesta, pero no atiende", async () => {
+		conFetch(new Response("sin clave", { status: 503 }));
+		expect(
+			await (await servicioRealORespaldo(peticion(), RESPALDO)).text(),
+		).toBe("respaldo");
+	});
 
-  it('y si el `fetch` rechaza —sin red, DNS, CORS— también', async () => {
-    conFetch(new TypeError('Failed to fetch'));
-    expect(await (await servicioRealORespaldo(peticion(), RESPALDO)).text()).toBe('respaldo');
-  });
+	it("y si el `fetch` rechaza —sin red, DNS, CORS— también", async () => {
+		conFetch(new TypeError("Failed to fetch"));
+		expect(
+			await (await servicioRealORespaldo(peticion(), RESPALDO)).text(),
+		).toBe("respaldo");
+	});
 
-  it('CONTROL · el respaldo NO se construye cuando el servicio atiende', async () => {
-    // Es una función y no un valor a propósito: construirlo siempre significaría parsear su
-    // fixture contra el esquema en cada petición que el servicio sí contesta.
-    conFetch(new Response('del servicio', { status: 200 }));
-    const respaldo = vi.fn(RESPALDO);
-    await servicioRealORespaldo(peticion(), respaldo);
-    expect(respaldo).not.toHaveBeenCalled();
-  });
+	it("CONTROL · el respaldo NO se construye cuando el servicio atiende", async () => {
+		// Es una función y no un valor a propósito: construirlo siempre significaría parsear su
+		// fixture contra el esquema en cada petición que el servicio sí contesta.
+		conFetch(new Response("del servicio", { status: 200 }));
+		const respaldo = vi.fn(RESPALDO);
+		await servicioRealORespaldo(peticion(), respaldo);
+		expect(respaldo).not.toHaveBeenCalled();
+	});
 
-  // NO hay prueba del clonado, y es a propósito: se escribió una, se saboteó quitando el
-  // `.clone()`, y no se puso roja ni con este `fetch` que sí lee el cuerpo. `bypass()`
-  // construye su propia petición, así que no había nada que proteger. La prueba pasaba sin
-  // medir nada y el `.clone()` se ha quitado con ella.
+	// NO hay prueba del clonado, y es a propósito: se escribió una, se saboteó quitando el
+	// `.clone()`, y no se puso roja ni con este `fetch` que sí lee el cuerpo. `bypass()`
+	// construye su propia petición, así que no había nada que proteger. La prueba pasaba sin
+	// medir nada y el `.clone()` se ha quitado con ella.
 });

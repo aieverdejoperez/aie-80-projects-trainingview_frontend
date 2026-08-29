@@ -1,3 +1,5 @@
+"use client";
+
 import { ArticleCover } from "@/components/marketing/article-cover";
 import { BlogHubSchema } from "@/components/seo/BlogHubSchema";
 import { Icon } from "@/components/ui/icon";

@@ -311,6 +311,7 @@ export function SportGlyph({ name, size = 28, ...props }: SportGlyphProps) {
 			strokeLinecap="round"
 			strokeLinejoin="round"
 			aria-hidden="true"
+			data-sport-glyph={name || "generic"}
 			{...props}
 		>
 			{paths.map((d) => (

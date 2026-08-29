@@ -13,6 +13,7 @@
 // top-nav (NewSeasonModal + useCreateSeasonMutation).
 
 import { readSubject } from "@/lib/coaching/subject";
+import { useViewerRole } from "@/lib/coaching/use-viewer-role";
 import { PLANNING_DICTIONARIES } from "@/lib/i18n/dictionaries/planning";
 import { useLocalizedRouter } from "@/lib/i18n/navigation";
 import { useDict } from "@/lib/i18n/provider";
@@ -24,6 +25,7 @@ import { useState } from "react";
 import { useCreateSeasonMutation } from "../api/queries";
 import { buildSeasonSlug, withSeasonSlug } from "../lib/season-slug";
 import { useSeasonStore } from "../season-store";
+import { CoachOwnSeasonEmptyState } from "./coach-own-season-empty-state";
 import { NewSeasonModal } from "./new-season-modal";
 
 export function SeasonEmptyState() {
@@ -31,9 +33,14 @@ export function SeasonEmptyState() {
 	const router = useLocalizedRouter();
 	const searchParams = useSearchParams();
 	const subject = readSubject(searchParams);
+	const viewerRole = useViewerRole();
 	const [modalOpen, setModalOpen] = useState(false);
 	const upsertSeason = useSeasonStore((s) => s.upsertSeason);
 	const setActiveSeason = useSeasonStore((s) => s.setActiveSeason);
+
+	if (viewerRole.isCoach && subject.kind === "self") {
+		return <CoachOwnSeasonEmptyState />;
+	}
 
 	const createMutation = useCreateSeasonMutation({
 		onSuccess: (created) => {

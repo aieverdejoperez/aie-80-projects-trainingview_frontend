@@ -9,8 +9,12 @@ import { renderWithProviders, screen } from "@/tests/shared/render";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { INITIAL_BLOCKS } from "@/lib/data/session-editor-mocks";
+
 function reset() {
 	useSessionEditorStore.getState().reset();
+	// biome-ignore lint/suspicious/noExplicitAny: tests
+	useSessionEditorStore.getState().applyGeneratedBlocks(INITIAL_BLOCKS as any);
 }
 
 /** Vuelve a leer el bloque de la sesión de ejemplo tras cada acción — el store es la

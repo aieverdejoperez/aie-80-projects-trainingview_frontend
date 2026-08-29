@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 // El inicio, con los mensajes de verdad.
 //
@@ -20,40 +20,48 @@
 // `features/home` importe de `features/messaging` — con razón, son dos dominios. Es el
 // mismo patrón que `components/social/columna-del-muro.tsx`.
 
-import { HomeContainer } from '@/features/home';
-import { useThreadsQuery } from '@/features/messaging';
-import { usePerformanceQuery } from '@/features/performance';
-import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
-import { useDict } from '@/lib/i18n/provider';
-import { cargaDelInicio } from './carga-del-home';
-import { mensajesDelInicio } from './mensajes-del-home';
-import { rendimientoDelInicio } from './rendimiento-del-home';
+import { HomeContainer } from "@/features/home";
+import { useThreadsQuery } from "@/features/messaging";
+import { usePerformanceQuery } from "@/features/performance";
+import { HOME_DICTIONARIES } from "@/lib/i18n/dictionaries/home";
+import { useDict } from "@/lib/i18n/provider";
+import { cargaDelInicio } from "./carga-del-home";
+import { mensajesDelInicio } from "./mensajes-del-home";
+import { rendimientoDelInicio } from "./rendimiento-del-home";
 
 export function HomeConMensajes() {
-  const t = useDict(HOME_DICTIONARIES);
-  // SIN `enabled` NI CONDICIONES: la consulta de hilos ya vive en toda la aplicación (la
-  // campana de mensajes de la barra superior la usa), así que aquí no añade una petición
-  // nueva — comparte `queryKey` y sale de la caché.
-  const hilos = useThreadsQuery();
+	const t = useDict(HOME_DICTIONARIES);
+	// SIN `enabled` NI CONDICIONES: la consulta de hilos ya vive en toda la aplicación (la
+	// campana de mensajes de la barra superior la usa), así que aquí no añade una petición
+	// nueva — comparte `queryKey` y sale de la caché.
+	const hilos = useThreadsQuery();
 
-  // Mientras carga o si falla, NO se pasa nada: la tarjeta se queda con lo que traiga el
-  // DTO y pinta su propio vacío. Meter una lista a medias sería peor que esperar.
-  const mensajes = hilos.data ? mensajesDelInicio(hilos.data) : undefined;
+	// Mientras carga o si falla, NO se pasa nada: la tarjeta se queda con lo que traiga el
+	// DTO y pinta su propio vacío. Meter una lista a medias sería peor que esperar.
+	const mensajes = hilos.data ? mensajesDelInicio(hilos.data) : undefined;
 
-  // «Tu rendimiento», por la misma puerta y por la misma razón: la tarjeta está construida
-  // entera y `HomeDashboardDto` no trae ni un campo de rendimiento, así que el mapper deja
-  // `performance: null`. El dato vive en `GET /api/v1/performance/summary`.
-  const resumen = usePerformanceQuery();
-  const rendimiento = rendimientoDelInicio(resumen.data, {
-    marksLabel: t.performance_marks_label,
-    zonesLabel: t.performance_zones_label,
-    note: (suave, duro) =>
-      t.performance_zones_note.replace('{suave}', String(suave)).replace('{duro}', String(duro)),
-  });
+	// «Tu rendimiento», por la misma puerta y por la misma razón: la tarjeta está construida
+	// entera y `HomeDashboardDto` no trae ni un campo de rendimiento, así que el mapper deja
+	// `performance: null`. El dato vive en `GET /api/v1/performance/summary`.
+	const resumen = usePerformanceQuery();
+	const rendimiento = rendimientoDelInicio(resumen.data, {
+		marksLabel: t.performance_marks_label,
+		zonesLabel: t.performance_zones_label,
+		note: (suave, duro) =>
+			t.performance_zones_note
+				.replace("{suave}", String(suave))
+				.replace("{duro}", String(duro)),
+	});
 
-  // «Carga de entrenamiento», del mismo resumen: `readiness` son las tres curvas que la
-  // tarjeta pinta. No cuesta otra petición — es la misma `queryKey`.
-  const carga = cargaDelInicio(resumen.data, t.load_range_label);
+	// «Carga de entrenamiento», del mismo resumen: `readiness` son las tres curvas que la
+	// tarjeta pinta. No cuesta otra petición — es la misma `queryKey`.
+	const carga = cargaDelInicio(resumen.data, t.load_range_label);
 
-  return <HomeContainer mensajes={mensajes} rendimiento={rendimiento} carga={carga} />;
+	return (
+		<HomeContainer
+			mensajes={mensajes}
+			rendimiento={rendimiento}
+			carga={carga}
+		/>
+	);
 }

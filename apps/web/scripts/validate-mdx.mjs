@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-// biome-ignore lint/suspicious/noConsole: Script requires console output
 import matter from "gray-matter";
 import { z } from "zod";
 
@@ -10,10 +9,7 @@ const FrontmatterSchema = z.object({
 	author: z.string().min(1, "Author is required"),
 	date: z
 		.string()
-		.regex(
-			/^\d{1,2}\s+[a-z]+\s+\d{4}$/i,
-			"Invalid date format (e.g. 18 abril 2026)",
-		),
+		.regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (e.g. 2026-04-18)"),
 	category: z.string(),
 	featured: z.boolean().optional(),
 	published: z.boolean().default(true),
@@ -23,14 +19,16 @@ const CONTENT_DIR = path.join(process.cwd(), "content", "blog");
 
 function validateAllMdx() {
 	if (!fs.existsSync(CONTENT_DIR)) {
-		console.log(`Content directory not found at ${CONTENT_DIR}`);
+		// biome-ignore lint/suspicious/noConsole:
+console.log(`Content directory not found at ${CONTENT_DIR}`);
 		return;
 	}
 
 	const files = fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith(".mdx"));
 	let hasErrors = false;
 
-	console.log(`Found ${files.length} MDX files to validate.`);
+	// biome-ignore lint/suspicious/noConsole:
+console.log(`Found ${files.length} MDX files to validate.`);
 
 	for (const file of files) {
 		const filePath = path.join(CONTENT_DIR, file);
@@ -46,7 +44,8 @@ function validateAllMdx() {
 					console.error(`  - ${err.path.join(".")}: ${err.message}`);
 				}
 			} else {
-				console.log(`✅ ${file} is valid`);
+				// biome-ignore lint/suspicious/noConsole:
+console.log(`✅ ${file} is valid`);
 			}
 		} catch (e) {
 			hasErrors = true;
@@ -58,7 +57,8 @@ function validateAllMdx() {
 		console.error("\nMDX validation failed. Please fix the errors above.");
 		process.exit(1);
 	} else {
-		console.log("\nAll MDX files are valid! 🎉");
+		// biome-ignore lint/suspicious/noConsole:
+console.log("\nAll MDX files are valid! 🎉");
 	}
 }
 

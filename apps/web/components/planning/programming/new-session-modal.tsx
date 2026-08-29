@@ -48,7 +48,7 @@ import {
 	Zap,
 } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type LaneRestriction = 0 | 1 | 2;
 
@@ -285,9 +285,25 @@ export function NewSessionModal({
 	onClose,
 }: NewSessionModalProps) {
 	const queryClient = useQueryClient();
-	const { data: libraryData } = useLibraryQuery();
-	const { data: disciplines = [] } = useSportDisciplinesQuery();
-	const { data: sports = [] } = useSportsQuery();
+	const {
+		data: libraryData,
+		isPending: isLibraryPending,
+		isError: isLibraryError,
+		fetchStatus: libraryFetchStatus,
+	} = useLibraryQuery();
+	const {
+		data: disciplines = [],
+		isPending: isDisciplinesPending,
+		isError: isDisciplinesError,
+	} = useSportDisciplinesQuery();
+	const {
+		data: sports = [],
+		isPending: isSportsPending,
+		isError: isSportsError,
+	} = useSportsQuery();
+
+	const isCatalogPending = isSportsPending || isDisciplinesPending;
+	const isCatalogError = isSportsError || isDisciplinesError;
 
 	const params = useParams<{ seasonSlug?: string }>();
 	const subject = useSubject();
@@ -598,30 +614,50 @@ export function NewSessionModal({
 		}
 	};
 
-	const handlePickLibraryDirect = (
+	const handlePickLibraryDirect = async (
 		item: ApiLibraryItem,
 		statusFilter: string,
 	) => {
-		void runCreateFlow({
-			title: item.name.trim(),
-			durationMin:
-				item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
-			statusFilter,
-			description: item.description,
-		});
+		if (submittingRef.current || isSaving) return;
+		submittingRef.current = true;
+		setSubmitError(null);
+		try {
+			const seasonId = currentSeasonId;
+			const effectiveDisciplineId = selectedDisciplineId!;
+
+			await createActivityMutation.mutateAsync({
+				startAtUtc: `${date}T${START_HOUR_UTC}:00Z`,
+				seasonId,
+				sessionId: item.id,
+				sessionPlan: {
+					sportDisciplineId: effectiveDisciplineId,
+					name: item.name.trim(),
+					type: "training",
+					durationMinutes:
+						item.durationMin && item.durationMin > 0 ? item.durationMin : 60,
+					intensity: "moderate",
+					description: item.description ?? "",
+					category: "sport",
+					distanceKm: null,
+					zones: [],
+				},
+				status: statusFilter || "planificada",
+			});
+			onClose();
+		} catch (error) {
+			setSubmitError((error as Error).message);
+		} finally {
+			submittingRef.current = false;
+		}
 	};
 
-	const handleCreateBlank = () => {
+	const handleCreateBlank = useCallback(() => {
 		const sportObj = sportsList.find((s) => s.id === selectedDisciplineId);
 		const modalityName =
 			selectedDiscipline?.name ?? sportObj?.label ?? "Sesión de entrenamiento";
-
-		void runCreateFlow({
-			title: modalityName,
-			durationMin: 60,
-			description: "",
-		});
-	};
+		setTitle(modalityName);
+		setStep("form");
+	}, [selectedDiscipline?.name, sportsList, selectedDisciplineId]);
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
@@ -691,7 +727,7 @@ export function NewSessionModal({
 						<BrowseStep
 							selectedTipo={selectedTipo}
 							setSelectedTipo={setSelectedTipo}
-							selectedDisciplineId={selectedDiscipline?.id ?? null}
+							selectedDisciplineId={selectedDisciplineId}
 							selectedSport={selectedSport}
 							onSelectDiscipline={setSelectedDisciplineId}
 							sportsList={sportsList}
@@ -704,6 +740,12 @@ export function NewSessionModal({
 							puedeCrear={
 								selectedTipo === "deporte" && Boolean(selectedDiscipline)
 							}
+							isCatalogPending={isCatalogPending}
+							isCatalogError={isCatalogError}
+							isLibraryPending={
+								isLibraryPending && libraryFetchStatus === "fetching"
+							}
+							isLibraryError={isLibraryError}
 						/>
 					) : (
 						<FormStep
@@ -749,6 +791,10 @@ function BrowseStep({
 	onCreateBlank,
 	isSaving,
 	puedeCrear,
+	isCatalogPending,
+	isCatalogError,
+	isLibraryPending,
+	isLibraryError,
 }: {
 	selectedTipo: string;
 	setSelectedTipo: (t: string) => void;
@@ -768,11 +814,20 @@ function BrowseStep({
 	onCancel: () => void;
 	onCreateBlank: () => void;
 	isSaving?: boolean;
-	/** Falso mientras no haya deporte y modalidad: sin eso no se puede crear nada. */
 	puedeCrear: boolean;
+	isCatalogPending?: boolean;
+	isCatalogError?: boolean;
+	isLibraryPending?: boolean;
+	isLibraryError?: boolean;
 }) {
 	const [filterState, setFilterState] = useState<string>("mine");
-	const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
+	const [selectedSportId, setSelectedSportId] = useState<string | null>(() => {
+		if (selectedDisciplineId) {
+			const d = disciplines.find((d) => d.id === selectedDisciplineId);
+			if (d) return d.sportId;
+		}
+		return null;
+	});
 
 	const displaySports = useMemo(() => {
 		const isProfessionalOrService = (s: {
@@ -852,200 +907,236 @@ function BrowseStep({
 
 	return (
 		<div className="flex flex-1 flex-col overflow-hidden">
-			<div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6 pt-4">
-				{/* SECCIÓN 1: TIPO (5 opciones circulares 50x50) */}
-				<section>
-					<span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
-						TIPO
-					</span>
-					<div className="flex items-center justify-between">
-						{TIPOS.map((t) => {
-							const isSelected = selectedTipo === t.id;
-							const IconComp = t.icon;
-							return (
-								<button
-									key={t.id}
-									type="button"
-									onClick={() => setSelectedTipo(t.id)}
-									disabled={isSaving}
-									className="flex flex-col items-center gap-1.5 focus:outline-none group shrink-0"
-								>
-									<div
-										className={cn(
-											"w-12 h-12 rounded-full flex items-center justify-center transition-all",
-											isSelected
-												? "bg-[#F8FFD6] border-2 border-[#CCFF00]"
-												: "bg-[#F3F3F5] hover:bg-[#E2E2E7]",
-										)}
-									>
-										<IconComp
-											size={20}
-											className="text-[#1A1C1D]"
-											strokeWidth={2}
-										/>
-									</div>
-									<span
-										className={cn(
-											"text-xs transition-colors",
-											isSelected
-												? "font-bold text-[#1A1C1D]"
-												: "font-medium text-[#707582]",
-										)}
-									>
-										{t.label}
-									</span>
-								</button>
-							);
-						})}
-					</div>
-				</section>
-
-				{/* SECCIÓN 2: DEPORTE O PROFESIONAL (Exactamente 2 filas x 4 columnas, 8 totales sin borrar nada) */}
-				<section>
-					<span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
-						{selectedTipo === "deporte"
-							? "DEPORTE"
-							: TIPOS.find((t) => t.id === selectedTipo)?.label.toUpperCase()}
-					</span>
-					<div className="grid grid-cols-4 grid-rows-2 gap-2">
-						{displaySports.slice(0, 8).map((sport) => {
-							const isSelected = sport.id === selectedSportId;
-
-							return (
-								<button
-									key={sport.id}
-									type="button"
-									onClick={() => {
-										setSelectedSportId(sport.id);
-										const sportDisciplines = disciplines.filter(
-											(d) => d.sportId === sport.id,
-										);
-										if (sportDisciplines.length > 0) {
-											onSelectDiscipline(sportDisciplines[0]?.id ?? sport.id);
-										} else {
-											onSelectDiscipline(sport.id);
-										}
-									}}
-									disabled={isSaving}
-									// La seleccion no puede ir solo en el color: sin esto un lector de
-									// pantalla no distingue el deporte elegido de los otros siete.
-									aria-pressed={isSelected}
-									className={cn(
-										"flex h-[44px] items-center gap-2.5 rounded-[12px] border-2 px-2.5 transition-colors duration-150 ease-out outline-none text-left",
-										isSelected
-											? "bg-[#F8FFD6] border-[#CCFF00]"
-											: "bg-white border-[#E2E2E7] hover:bg-[#F3F3F5]",
-									)}
-								>
-									<span
-										className="flex size-7 shrink-0 items-center justify-center rounded-[8px] font-bold text-white shadow-xs"
-										style={{
-											backgroundColor: sport.color,
-										}}
-									>
-										<SportGlyph
-											name={getSportGlyphName(sport.mapsTo)}
-											size={16}
-											className="text-white"
-										/>
-									</span>
-									<span className="text-xs font-bold text-[#1A1C1D] truncate">
-										{sport.label}
-									</span>
-								</button>
-							);
-						})}
-					</div>
-
-					{selectedSportId &&
-						(() => {
-							const sportObj = displaySports.find(
-								(s) => s.id === selectedSportId,
-							);
-
-							if (!sportObj) return null;
-
-							return (
-								<ModalityPicker
-									sport={sportObj}
-									modalities={disciplines.filter(
-										(d) => d.sportId === selectedSportId,
-									)}
-									selectedDisciplineId={selectedDisciplineId}
-									onSelectDiscipline={onSelectDiscipline}
-									disabled={isSaving}
-								/>
-							);
-						})()}
-				</section>
-
-				{/* SECCIÓN 3: CONTENEDOR TARJETA BIBLIOTECA FIGMA AMPLIADA (Node 18652:19666 3-Estados de Sesión) */}
-				{(() => {
-					const currentSportKey = selectedSport || "running";
-					const defaultTheme: SportStateTheme = {
-						mainColor: "#2E7D32",
-						softBg: "#F8FFD6",
-					};
-					const sportTheme =
-						SPORT_STATE_THEMES[currentSportKey] ?? defaultTheme;
-
-					return (
-						<section className="flex flex-col rounded-[16px] border border-[#E2E2E7] bg-[#FAFAFC] p-4 flex-1">
-							<div className="mb-3 flex items-center gap-2">
-								<Layers size={18} className="text-[#1A1C1D]" />
-								<h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[#1A1C1D]">
-									Biblioteca Sesiones{" "}
-									{selectedTipo === "deporte"
-										? (sportsList.find((s) => s.id === selectedDisciplineId)
-												?.label ?? "Running")
-										: TIPOS.find((t) => t.id === selectedTipo)?.label}
-								</h3>
-							</div>
-
-							{/* Cápsulas de Filtro Centradas (Biblioteca Tabs) */}
-							<div className="mb-3 flex items-center justify-center gap-2.5 w-full">
-								{LIBRARY_TABS.map((chip) => (
+			{isCatalogError ? (
+				<div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-[#707582]">
+					No se han podido cargar los deportes.
+				</div>
+			) : (
+				<div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 pb-6 pt-4">
+					{/* SECCIÓN 1: TIPO (5 opciones circulares 50x50) */}
+					<section>
+						<span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
+							TIPO
+						</span>
+						<div className="flex items-center justify-between">
+							{TIPOS.map((t) => {
+								const isSelected = selectedTipo === t.id;
+								const IconComp = t.icon;
+								return (
 									<button
-										key={chip.id}
+										key={t.id}
 										type="button"
-										onClick={() => setFilterState(chip.id)}
+										onClick={() => setSelectedTipo(t.id)}
+										disabled={isSaving}
+										className="flex flex-col items-center gap-1.5 focus:outline-none group shrink-0"
+									>
+										<div
+											className={cn(
+												"w-12 h-12 rounded-full flex items-center justify-center transition-all",
+												isSelected
+													? "bg-[#F8FFD6] border-2 border-[#CCFF00]"
+													: "bg-[#F3F3F5] hover:bg-[#E2E2E7]",
+											)}
+										>
+											<IconComp
+												size={20}
+												className="text-[#1A1C1D]"
+												strokeWidth={2}
+											/>
+										</div>
+										<span
+											className={cn(
+												"text-xs transition-colors",
+												isSelected
+													? "font-bold text-[#1A1C1D]"
+													: "font-medium text-[#707582] group-hover:text-[#1A1C1D]",
+											)}
+										>
+											{t.label}
+										</span>
+									</button>
+								);
+							})}
+						</div>
+					</section>
+
+					{/* SECCIÓN 2: DEPORTES (Grid) */}
+					<section
+						className={cn(
+							"transition-all duration-300",
+							selectedTipo !== "deporte"
+								? "opacity-40 grayscale pointer-events-none"
+								: "",
+						)}
+					>
+						<span className="mb-2.5 block font-mono text-[10px] font-bold uppercase tracking-wider text-[#707582]">
+							DEPORTE
+						</span>
+						<div className="grid grid-cols-4 grid-rows-2 gap-2">
+							{displaySports.slice(0, 8).map((sport) => {
+								const isSelected = sport.id === selectedSportId;
+
+								return (
+									<button
+										key={sport.id}
+										type="button"
+										onClick={() => {
+											setSelectedSportId(sport.id);
+											const sportDisciplines = disciplines.filter(
+												(d) => d.sportId === sport.id,
+											);
+											if (sportDisciplines.length > 0) {
+												onSelectDiscipline(sportDisciplines[0]?.id ?? sport.id);
+											} else {
+												onSelectDiscipline(sport.id);
+											}
+										}}
+										disabled={isSaving}
+										// La seleccion no puede ir solo en el color: sin esto un lector de
+										// pantalla no distingue el deporte elegido de los otros siete.
+										aria-pressed={isSelected}
 										className={cn(
-											"h-[30px] rounded-full px-4 text-xs font-bold transition-all",
-											filterState === chip.id
-												? "bg-[#CCFF00] text-[#1A1C1D] shadow-xs"
-												: "bg-white text-[#707582] border border-[#E2E2E7] hover:bg-[#F3F3F5]",
+											"flex h-[44px] items-center gap-2.5 rounded-[12px] border-2 px-2.5 transition-colors duration-150 ease-out outline-none text-left",
+											isSelected
+												? "bg-[#F8FFD6] border-[#CCFF00]"
+												: "bg-white border-[#E2E2E7] hover:bg-[#F3F3F5]",
 										)}
 									>
-										{chip.label}
+										<span
+											className="flex size-7 shrink-0 items-center justify-center rounded-[8px] font-bold text-white shadow-xs"
+											style={{
+												backgroundColor: sport.color,
+											}}
+										>
+											<SportGlyph
+												glyph={
+													sport.type === "Deportiva"
+														? (sport.mapsTo as SportGlyphName)
+														: "generic"
+												}
+												size={16}
+												className="text-white"
+											/>
+										</span>
+										<span className="text-xs font-bold text-[#1A1C1D] truncate">
+											{sport.label}
+										</span>
 									</button>
-								))}
-							</div>
+								);
+							})}
+						</div>
 
-							{/* Lista de Filas de Biblioteca Ampliada (max-h-[250px] para mayor visibilidad y confort visual) */}
-							<div className="flex flex-col gap-2.5 max-h-[250px] overflow-y-auto pr-1">
-								{libraryItems.length === 0 ? (
-									<div className="flex min-h-[90px] items-center justify-center rounded-[12px] border border-dashed border-[#E2E2E7] bg-white p-4 text-center text-xs text-[#707582]">
-										Sin sesiones guardadas para esta categoría.
-									</div>
-								) : (
-									libraryItems.map((item) => (
-										<LibraryItemRow
-											key={item.id}
-											item={item}
-											filterState={filterState}
-											sportTheme={sportTheme}
-											isSaving={isSaving}
-											onPickLibrary={(item) => onPickLibrary(item, filterState)}
-										/>
-									))
-								)}
-							</div>
-						</section>
-					);
-				})()}
-			</div>
+						{selectedSportId &&
+							(() => {
+								const sportObj = displaySports.find(
+									(s) => s.id === selectedSportId,
+								);
 
-			{/* FOOTER 1:1 FIGMA (Línea #E2E2E7, Cancelar white 42px rx=21, + Crear sesión #CCFF00 42px rx=21) */}
+								if (!sportObj) return null;
+
+								return (
+									<ModalityPicker
+										sport={sportObj}
+										modalities={disciplines.filter(
+											(d) => d.sportId === selectedSportId,
+										)}
+										selectedDisciplineId={selectedDisciplineId}
+										onSelectDiscipline={onSelectDiscipline}
+										disabled={isSaving}
+									/>
+								);
+							})()}
+					</section>
+
+					{/* SECCIÓN 3: CONTENEDOR TARJETA BIBLIOTECA FIGMA AMPLIADA (Node 18652:19666 3-Estados de Sesin) */}
+					{(() => {
+						const currentSportKey = selectedSport || "running";
+						const defaultTheme: SportStateTheme = {
+							mainColor: "#2E7D32",
+							softBg: "#F8FFD6",
+						};
+						const sportTheme =
+							SPORT_STATE_THEMES[currentSportKey] ?? defaultTheme;
+
+						return (
+							<section className="flex flex-col rounded-[16px] border border-[#E2E2E7] bg-[#FAFAFC] p-4 flex-1">
+								<div className="mb-3 flex items-center gap-2">
+									<Layers size={18} className="text-[#1A1C1D]" />
+									<h3 className="font-[family-name:var(--font-display)] text-sm font-bold text-[#1A1C1D]">
+										Biblioteca Sesiones{" "}
+										{selectedTipo === "deporte"
+											? (sportsList.find((s) => s.id === selectedDisciplineId)
+													?.label ?? "Running")
+											: TIPOS.find((t) => t.id === selectedTipo)?.label}
+									</h3>
+								</div>
+
+								{/* Cpsulas de Filtro Centradas (Biblioteca Tabs) */}
+								<div className="mb-3 flex items-center justify-center gap-2.5 w-full">
+									{LIBRARY_TABS.map((chip) => (
+										<button
+											key={chip.id}
+											type="button"
+											onClick={() => setFilterState(chip.id)}
+											className={cn(
+												"rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ease-out outline-none",
+												filterState === chip.id
+													? "bg-white text-[#1A1C1D] shadow-sm ring-1 ring-inset ring-[#E2E2E7]"
+													: "text-[#707582] hover:text-[#1A1C1D]",
+											)}
+										>
+											{chip.label}
+										</button>
+									))}
+								</div>
+
+								{/* Lista de Sesines con Loader y Empty State */}
+								<div className="flex flex-col gap-2 relative min-h-[160px]">
+									{isLibraryError ? (
+										<div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+											<p className="text-sm font-semibold text-[#1A1C1D] mb-1">
+												Error al cargar sesiones
+											</p>
+											<p className="text-xs text-[#707582]">
+												No se han podido cargar las sesiones de la biblioteca.
+											</p>
+										</div>
+									) : isLibraryPending ? (
+										<div className="absolute inset-0 flex items-center justify-center">
+											<div className="h-6 w-6 animate-spin rounded-full border-2 border-[#E2E2E7] border-t-[#CCFF00]" />
+										</div>
+									) : libraryItems.length === 0 ? (
+										<div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+											<p className="text-sm font-semibold text-[#1A1C1D] mb-1">
+												No hay sesiones
+											</p>
+											<p className="text-xs text-[#707582]">
+												Esta modalidad todava no tiene sesiones en la
+												biblioteca.
+											</p>
+										</div>
+									) : (
+										libraryItems.map((item) => (
+											<LibraryItemRow
+												key={item.id}
+												item={item}
+												filterState={filterState}
+												sportTheme={sportTheme}
+												isSaving={isSaving}
+												onPickLibrary={(item) =>
+													onPickLibrary(item, filterState)
+												}
+											/>
+										))
+									)}
+								</div>
+							</section>
+						);
+					})()}
+				</div>
+			)}
+
+			{/* FOOTER 1:1 FIGMA (Lnea #E2E2E7, Cancelar white 42px rx=21, + Crear sesin #CCFF00 42px rx=21) */}
 			<footer className="flex items-center justify-end gap-3 border-t border-[#E2E2E7] bg-white px-6 py-3.5 shrink-0">
 				<button
 					type="button"

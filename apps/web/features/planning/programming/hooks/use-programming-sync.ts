@@ -135,6 +135,7 @@ export function useProgrammingSync({
 				});
 			} catch (err) {
 				console.error("[ProgrammingBoard] Error redimensionando evento:", err);
+				setMoveSyncFailed(true);
 			}
 		},
 		[queryClient],

@@ -41,7 +41,10 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 		) {
 			return null;
 		}
-		const totales = Math.max(1, Math.round((fin.getTime() - inicio.getTime()) / MS_SEMANA));
+		const totales = Math.max(
+			1,
+			Math.round((fin.getTime() - inicio.getTime()) / MS_SEMANA),
+		);
 		const ahora = dto.referenceDate ? new Date(dto.referenceDate) : new Date();
 		const actual = Math.min(
 			totales,
@@ -103,7 +106,8 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 		anterior: number | null | undefined,
 		unidad: "abs" | "pct",
 	): { delta: string | null; deltaTone: "up" | "down" | "neutral" } => {
-		if (actual == null || anterior == null) return { delta: null, deltaTone: "neutral" };
+		if (actual == null || anterior == null)
+			return { delta: null, deltaTone: "neutral" };
 		const diferencia = actual - anterior;
 		if (diferencia === 0) return { delta: "=", deltaTone: "neutral" };
 		const signo = diferencia > 0 ? "+" : "−";
@@ -146,7 +150,11 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 			value: period.durationMinutes
 				? `${Math.floor(period.durationMinutes / 60)}h ${period.durationMinutes % 60}m`
 				: "0h 0m",
-			...variacion(period.durationMinutes, period.previousDurationMinutes, "pct"),
+			...variacion(
+				period.durationMinutes,
+				period.previousDurationMinutes,
+				"pct",
+			),
 			// SIN BARRA. Aquí ponía `progressPct: 0`, y una barra vacía no dice «no hay
 			// objetivo», dice «vas por cero». El DTO no manda ningún objetivo de tiempo
 			// contra el que medir, así que no se pinta el filete.
@@ -163,7 +171,9 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 	// una barra a cero acusaría de no llevar racha a quien lleva veintitrés días.
 	const record = dto.streak?.bestDays ?? 0;
 	const rachaPct =
-		record > 0 ? Math.min(100, Math.round((streakDays / record) * 100)) : undefined;
+		record > 0
+			? Math.min(100, Math.round((streakDays / record) * 100))
+			: undefined;
 	stats.push({
 		key: "streak",
 		label: "Racha actual",
@@ -216,7 +226,9 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 					// entre «Z1» y «Z2», y el rango saldría al revés.
 					...(() => {
 						const numeros = (act.plan?.zones ?? [])
-							.map((z) => Number.parseInt((z.zone ?? "").replace(/\D/g, ""), 10))
+							.map((z) =>
+								Number.parseInt((z.zone ?? "").replace(/\D/g, ""), 10),
+							)
 							.filter((n) => Number.isFinite(n))
 							.sort((a, b) => a - b);
 						if (numeros.length === 0) return [];

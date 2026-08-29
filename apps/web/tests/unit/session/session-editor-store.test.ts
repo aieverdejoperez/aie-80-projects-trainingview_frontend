@@ -7,8 +7,12 @@
 import { useSessionEditorStore } from "@/lib/data/session-editor-store";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { INITIAL_BLOCKS } from "@/lib/data/session-editor-mocks";
+
 function reset() {
 	useSessionEditorStore.getState().resetBlocks();
+	// biome-ignore lint/suspicious/noExplicitAny: tests
+	useSessionEditorStore.getState().applyGeneratedBlocks(INITIAL_BLOCKS as any);
 }
 
 describe("editor de sesión · ids de bloque", () => {

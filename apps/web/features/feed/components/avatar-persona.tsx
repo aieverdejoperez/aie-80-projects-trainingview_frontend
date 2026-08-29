@@ -22,13 +22,13 @@
 // siguiente. Y en `oklch` con luminosidad fija, todos los tonos salen con el mismo
 // contraste contra tinta blanca — no hay que elegir tinta caso por caso.
 
-import { cn } from '@/shared/utils/cn';
+import { cn } from "@/shared/utils/cn";
 
 /** Tono estable a partir de una semilla. Mismo id ⇒ mismo color, siempre. */
 export function colorDePersona(semilla: string): string {
-  let hash = 0;
-  for (const ch of semilla) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
-  return `oklch(0.62 0.15 ${hash})`;
+	let hash = 0;
+	for (const ch of semilla) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+	return `oklch(0.62 0.15 ${hash})`;
 }
 
 /**
@@ -38,62 +38,68 @@ export function colorDePersona(semilla: string): string {
  * es media palabra.
  */
 export function inicialesDe(nombre: string): string {
-  const palabras = nombre.trim().split(/\s+/).filter(Boolean);
-  if (palabras.length === 0) return '?';
-  const primera = palabras[0]?.[0] ?? '';
-  const segunda = palabras.length > 1 ? (palabras[palabras.length - 1]?.[0] ?? '') : '';
-  return (primera + segunda).toUpperCase();
+	const palabras = nombre.trim().split(/\s+/).filter(Boolean);
+	if (palabras.length === 0) return "?";
+	const primera = palabras[0]?.[0] ?? "";
+	const segunda =
+		palabras.length > 1 ? (palabras[palabras.length - 1]?.[0] ?? "") : "";
+	return (primera + segunda).toUpperCase();
 }
 
 export interface AvatarPersonaProps {
-  nombre: string;
-  /** Semilla del color. El `id` del autor; si no hay, el nombre. */
-  semilla?: string;
-  avatarUrl?: string | null;
-  /** Lado en píxeles. El Figma usa 22, 30, 32, 36 y 46. */
-  size?: number;
-  /** Borde blanco de los avatares apilados del S1. */
-  apilado?: boolean;
-  className?: string;
+	nombre: string;
+	/** Semilla del color. El `id` del autor; si no hay, el nombre. */
+	semilla?: string;
+	avatarUrl?: string | null;
+	/** Lado en píxeles. El Figma usa 22, 30, 32, 36 y 46. */
+	size?: number;
+	/** Borde blanco de los avatares apilados del S1. */
+	apilado?: boolean;
+	className?: string;
 }
 
 export function AvatarPersona({
-  nombre,
-  semilla,
-  avatarUrl,
-  size = 36,
-  apilado = false,
-  className,
+	nombre,
+	semilla,
+	avatarUrl,
+	size = 36,
+	apilado = false,
+	className,
 }: AvatarPersonaProps) {
-  // La foto real gana siempre: el color es el respaldo para quien no tiene ninguna.
-  const fondo = colorDePersona(semilla ?? nombre);
-  // La inicial escala con el avatar. Sin esto, la misma letra que cabe en 46 px se sale
-  // en 22 px, que es el tamaño de los avatares apilados.
-  const cuerpo = Math.max(8, Math.round(size * 0.38));
+	// La foto real gana siempre: el color es el respaldo para quien no tiene ninguna.
+	const fondo = colorDePersona(semilla ?? nombre);
+	// La inicial escala con el avatar. Sin esto, la misma letra que cabe en 46 px se sale
+	// en 22 px, que es el tamaño de los avatares apilados.
+	const cuerpo = Math.max(8, Math.round(size * 0.38));
 
-  return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold leading-none text-[color:var(--color-surface)]',
-        apilado && 'border-2 border-[color:var(--color-surface)]',
-        className,
-      )}
-      style={{
-        width: size,
-        height: size,
-        fontSize: cuerpo,
-        background: avatarUrl ? undefined : fondo,
-      }}
-      // El nombre ya lo dice el texto de al lado en todos los sitios donde se usa; repetirlo
-      // aquí hace que un lector de pantalla lo lea dos veces seguidas.
-      aria-hidden="true"
-    >
-      {avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={avatarUrl} alt="" className="size-full object-cover" loading="lazy" />
-      ) : (
-        inicialesDe(nombre)
-      )}
-    </span>
-  );
+	return (
+		<span
+			className={cn(
+				"inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold leading-none text-[color:var(--color-surface)]",
+				apilado && "border-2 border-[color:var(--color-surface)]",
+				className,
+			)}
+			style={{
+				width: size,
+				height: size,
+				fontSize: cuerpo,
+				background: avatarUrl ? undefined : fondo,
+			}}
+			// El nombre ya lo dice el texto de al lado en todos los sitios donde se usa; repetirlo
+			// aquí hace que un lector de pantalla lo lea dos veces seguidas.
+			aria-hidden="true"
+		>
+			{avatarUrl ? (
+				// eslint-disable-next-line @next/next/no-img-element
+				<img
+					src={avatarUrl}
+					alt=""
+					className="size-full object-cover"
+					loading="lazy"
+				/>
+			) : (
+				inicialesDe(nombre)
+			)}
+		</span>
+	);
 }

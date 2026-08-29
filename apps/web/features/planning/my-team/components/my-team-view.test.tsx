@@ -523,7 +523,9 @@ describe("MyTeamView · la fila de una invitación pendiente", () => {
 	});
 
 	it("enseña los DEPORTES, que estaban en el contrato y no se pintaban", () => {
-		const { container } = render(<MyTeamView {...props({ members: [pauConTarea] })} />);
+		const { container } = render(
+			<MyTeamView {...props({ members: [pauConTarea] })} />,
+		);
 		expect(container.textContent).toContain("Triatlón");
 	});
 

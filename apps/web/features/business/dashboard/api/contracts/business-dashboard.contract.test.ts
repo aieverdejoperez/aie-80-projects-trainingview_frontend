@@ -18,7 +18,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const server = setupServer();
 
 type DashboardContract = typeof import("./business-dashboard.contract");
-type BillingLib = typeof import("../../../subscriptions/lib/subscription-billing");
+type BillingLib = typeof import(
+	"../../../subscriptions/lib/subscription-billing",
+);
 
 let api: DashboardContract;
 let billing: BillingLib;

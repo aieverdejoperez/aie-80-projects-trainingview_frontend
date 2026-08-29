@@ -8,12 +8,12 @@
 //
 // Cubre los 4 endpoints declarados en features/feed/api/contracts/.
 
-import { getApiBaseUrl } from '@/lib/api/base-url';
-import { http, HttpResponse } from 'msw';
-import feedCommentCreatedFx from './fixtures/feed-comment-created.json';
-import feedCommentsFx from './fixtures/feed-comments.json';
-import feedLikeFx from './fixtures/feed-like.json';
-import feedFx from './fixtures/feed.json';
+import { getApiBaseUrl } from "@/lib/api/base-url";
+import { http, HttpResponse } from "msw";
+import feedCommentCreatedFx from "./fixtures/feed-comment-created.json";
+import feedCommentsFx from "./fixtures/feed-comments.json";
+import feedLikeFx from "./fixtures/feed-like.json";
+import feedFx from "./fixtures/feed.json";
 
 const API = getApiBaseUrl();
 
@@ -44,81 +44,89 @@ const publicadas: unknown[] = [];
  * tiempo— quedan intactas.
  */
 function conFechasVivas(): unknown[] {
-  const items = (feedFx as { items: Array<{ createdAtUtc: string }> }).items;
-  const marcas = items
-    .map((i) => new Date(i.createdAtUtc).getTime())
-    .filter((t) => !Number.isNaN(t));
-  if (marcas.length === 0) return items;
+	const items = (feedFx as { items: Array<{ createdAtUtc: string }> }).items;
+	const marcas = items
+		.map((i) => new Date(i.createdAtUtc).getTime())
+		.filter((t) => !Number.isNaN(t));
+	if (marcas.length === 0) return items;
 
-  // La mas nueva del fixture pasa a ser HOY a las 08:30 locales. No «ahora mismo»: una
-  // publicacion fechada dentro del mismo segundo en que se pinta la pantalla saldria como
-  // «hace 0 min», que no se lee como un dato sino como un reloj roto.
-  const hoy = new Date();
-  hoy.setHours(8, 30, 0, 0);
-  const desplazamiento = hoy.getTime() - Math.max(...marcas);
+	// La mas nueva del fixture pasa a ser HOY a las 08:30 locales. No «ahora mismo»: una
+	// publicacion fechada dentro del mismo segundo en que se pinta la pantalla saldria como
+	// «hace 0 min», que no se lee como un dato sino como un reloj roto.
+	const hoy = new Date();
+	hoy.setHours(8, 30, 0, 0);
+	const desplazamiento = hoy.getTime() - Math.max(...marcas);
 
-  return items.map((item) => {
-    const t = new Date(item.createdAtUtc).getTime();
-    if (Number.isNaN(t)) return item;
-    return { ...item, createdAtUtc: new Date(t + desplazamiento).toISOString() };
-  });
+	return items.map((item) => {
+		const t = new Date(item.createdAtUtc).getTime();
+		if (Number.isNaN(t)) return item;
+		return {
+			...item,
+			createdAtUtc: new Date(t + desplazamiento).toISOString(),
+		};
+	});
 }
 
 export const feedHandlers = [
-  // GET feed?cursor → FeedResponse (items[] + nextCursor?)
-  // Mock transport: devuelve el fixture (no pagina por cursor; suficiente como spec).
-  // `publicadas` va DELANTE: lo que se acaba de escribir tiene que salir arriba, o el
-  // compositor parece que no ha hecho nada.
-  http.get(`${API}/feed`, () =>
-    HttpResponse.json({
-      ...feedFx,
-      items: [...publicadas, ...conFechasVivas()],
-    }),
-  ),
+	// GET feed?cursor → FeedResponse (items[] + nextCursor?)
+	// Mock transport: devuelve el fixture (no pagina por cursor; suficiente como spec).
+	// `publicadas` va DELANTE: lo que se acaba de escribir tiene que salir arriba, o el
+	// compositor parece que no ha hecho nada.
+	http.get(`${API}/feed`, () =>
+		HttpResponse.json({
+			...feedFx,
+			items: [...publicadas, ...conFechasVivas()],
+		}),
+	),
 
-  // POST feed → el item creado. Devolver el ITEM y no un 204 es lo que permite ponerlo
-  // arriba sin recargar y sin fabricarlo en el cliente: un item inventado en el navegador
-  // lleva un `id` y una fecha que el servidor no conoce, y el primer refresco lo desmiente.
-  http.post(`${API}/feed`, async ({ request }) => {
-    const body = (await request.json().catch(() => ({}))) as { text?: string };
-    const texto = (body.text ?? '').trim();
-    if (!texto) {
-      return HttpResponse.json({ error: 'El texto no puede estar vacío' }, { status: 400 });
-    }
-    const item = {
-      id: `pub-${publicadas.length + 1}-${Math.random().toString(36).slice(2, 8)}`,
-      author: (feedFx as { items: { author: unknown }[] }).items[0]?.author ?? {
-        id: 'yo',
-        name: 'Tú',
-        avatarUrl: null,
-      },
-      kind: 'post',
-      text: texto,
-      activitySummary: null,
-      createdAtUtc: new Date().toISOString(),
-      likeCount: 0,
-      commentCount: 0,
-      likedByMe: false,
-    };
-    publicadas.unshift(item);
-    return HttpResponse.json(item, { status: 201 });
-  }),
+	// POST feed → el item creado. Devolver el ITEM y no un 204 es lo que permite ponerlo
+	// arriba sin recargar y sin fabricarlo en el cliente: un item inventado en el navegador
+	// lleva un `id` y una fecha que el servidor no conoce, y el primer refresco lo desmiente.
+	http.post(`${API}/feed`, async ({ request }) => {
+		const body = (await request.json().catch(() => ({}))) as { text?: string };
+		const texto = (body.text ?? "").trim();
+		if (!texto) {
+			return HttpResponse.json(
+				{ error: "El texto no puede estar vacío" },
+				{ status: 400 },
+			);
+		}
+		const item = {
+			id: `pub-${publicadas.length + 1}-${Math.random().toString(36).slice(2, 8)}`,
+			author: (feedFx as { items: { author: unknown }[] }).items[0]?.author ?? {
+				id: "yo",
+				name: "Tú",
+				avatarUrl: null,
+			},
+			kind: "post",
+			text: texto,
+			activitySummary: null,
+			createdAtUtc: new Date().toISOString(),
+			likeCount: 0,
+			commentCount: 0,
+			likedByMe: false,
+		};
+		publicadas.unshift(item);
+		return HttpResponse.json(item, { status: 201 });
+	}),
 
-  // GET feed/{itemId}/comments → FeedCommentsResponse (comments[])
-  http.get(`${API}/feed/:itemId/comments`, () => HttpResponse.json(feedCommentsFx)),
+	// GET feed/{itemId}/comments → FeedCommentsResponse (comments[])
+	http.get(`${API}/feed/:itemId/comments`, () =>
+		HttpResponse.json(feedCommentsFx),
+	),
 
-  // POST feed/{itemId}/like → FeedLikeResponse ({ liked, likeCount })
-  http.post(`${API}/feed/:itemId/like`, () => HttpResponse.json(feedLikeFx)),
+	// POST feed/{itemId}/like → FeedLikeResponse ({ liked, likeCount })
+	http.post(`${API}/feed/:itemId/like`, () => HttpResponse.json(feedLikeFx)),
 
-  // POST feed/{itemId}/comment → FeedComment (el comentario creado)
-  // Refleja itemId de la ruta y el texto del body para una respuesta realista.
-  http.post(`${API}/feed/:itemId/comment`, async ({ params, request }) => {
-    const itemId = String(params.itemId);
-    const body = (await request.json().catch(() => ({}))) as { text?: string };
-    return HttpResponse.json({
-      ...feedCommentCreatedFx,
-      itemId,
-      text: body.text ?? feedCommentCreatedFx.text,
-    });
-  }),
+	// POST feed/{itemId}/comment → FeedComment (el comentario creado)
+	// Refleja itemId de la ruta y el texto del body para una respuesta realista.
+	http.post(`${API}/feed/:itemId/comment`, async ({ params, request }) => {
+		const itemId = String(params.itemId);
+		const body = (await request.json().catch(() => ({}))) as { text?: string };
+		return HttpResponse.json({
+			...feedCommentCreatedFx,
+			itemId,
+			text: body.text ?? feedCommentCreatedFx.text,
+		});
+	}),
 ];

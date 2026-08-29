@@ -7,13 +7,13 @@
 // en modo proxy MSW no intercepta si la base no coincide (ver CLAUDE.md §3).
 
 import { getApiBaseUrl } from "@/lib/api/base-url";
+import sportsFx from "@/shared/sports-catalog/fixtures/sports.json";
 // `msw` y el fixture de solicitudes desaparecieron de los imports cuando alguien comentó
 // el bloque de handlers: sin consumidores, el `noUnusedImports` de Biome los borró. Al
 // devolver los handlers hay que devolverlos también.
 import { http, HttpResponse } from "msw";
-import requestsFx from "./fixtures/athlete-requests.json";
-import sportsFx from "@/shared/sports-catalog/fixtures/sports.json";
 import groupsFx from "./fixtures/athlete-groups.json";
+import requestsFx from "./fixtures/athlete-requests.json";
 import athletesFx from "./fixtures/athletes.json";
 
 const API = getApiBaseUrl();
@@ -364,152 +364,165 @@ export const athletesHandlers = [
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	// GET athletes → { athletes, stats }
-  http.get(`${API}/athletes`, () =>
-    HttpResponse.json({
-      athletes: athletesFx.athletes.map(summaryOf),
-      stats: athletesFx.stats,
-    }),
-  ),
+	http.get(`${API}/athletes`, () =>
+		HttpResponse.json({
+			athletes: athletesFx.athletes.map(summaryOf),
+			stats: athletesFx.stats,
+		}),
+	),
 
-  // GET athletes/groups → { groups, totalMembers }
-  http.get(`${API}/athletes/groups`, () =>
-    HttpResponse.json({
-      // Los creados cuentan en el total: si no, creas un grupo, aparece en la lista y el
-      // contador de arriba sigue diciendo lo de antes.
-      totalMembers: groupsFx.totalMembers + gruposCreados.length,
-      // Y van DELANTE: lo que acabas de crear tiene que verse sin buscarlo.
-      groups: [
-        ...gruposCreados,
-        ...groupsFx.groups.map((g) => withDate(g, 'lastActivityAtUtc')),
-      ],
-    }),
-  ),
+	// GET athletes/groups → { groups, totalMembers }
+	http.get(`${API}/athletes/groups`, () =>
+		HttpResponse.json({
+			// Los creados cuentan en el total: si no, creas un grupo, aparece en la lista y el
+			// contador de arriba sigue diciendo lo de antes.
+			totalMembers: groupsFx.totalMembers + gruposCreados.length,
+			// Y van DELANTE: lo que acabas de crear tiene que verse sin buscarlo.
+			groups: [
+				...gruposCreados,
+				...groupsFx.groups.map((g) => withDate(g, "lastActivityAtUtc")),
+			],
+		}),
+	),
 
-  // POST athletes/groups → 201 con el grupo creado (ver el contrato).
-  http.post(`${API}/athletes/groups`, async ({ request }) => {
-    const body = (await request.json().catch(() => ({}))) as {
-      name?: string;
-      sport?: string;
-      description?: string | null;
-      visibility?: string;
-    };
+	// POST athletes/groups → 201 con el grupo creado (ver el contrato).
+	http.post(`${API}/athletes/groups`, async ({ request }) => {
+		const body = (await request.json().catch(() => ({}))) as {
+			name?: string;
+			sport?: string;
+			description?: string | null;
+			visibility?: string;
+		};
 
-    const nombre = (body.name ?? '').trim();
-    if (!nombre || !body.sport || !body.visibility) {
-      return HttpResponse.json({ code: 'invalid_body' }, { status: 400 });
-    }
+		const nombre = (body.name ?? "").trim();
+		if (!nombre || !body.sport || !body.visibility) {
+			return HttpResponse.json({ code: "invalid_body" }, { status: 400 });
+		}
 
-    // 409 por nombre repetido, la misma regla que el PATCH: dos grupos tuyos con el mismo
-    // nombre son indistinguibles en el selector de la invitacion, que es donde se acaba
-    // mandando gente al que no era. Se compara contra los del fixture Y contra los creados.
-    const yaExiste = [...gruposCreados, ...groupsFx.groups].some(
-      (g) => String((g as { name: string }).name).toLowerCase() === nombre.toLowerCase(),
-    );
-    if (yaExiste) return HttpResponse.json({ code: 'name_taken' }, { status: 409 });
+		// 409 por nombre repetido, la misma regla que el PATCH: dos grupos tuyos con el mismo
+		// nombre son indistinguibles en el selector de la invitacion, que es donde se acaba
+		// mandando gente al que no era. Se compara contra los del fixture Y contra los creados.
+		const yaExiste = [...gruposCreados, ...groupsFx.groups].some(
+			(g) =>
+				String((g as { name: string }).name).toLowerCase() ===
+				nombre.toLowerCase(),
+		);
+		if (yaExiste)
+			return HttpResponse.json({ code: "name_taken" }, { status: 409 });
 
-    const creado = {
-      id: `grp-${nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)}-${gruposCreados.length + 1}`,
-      name: nombre,
-      sport: body.sport,
-      // EL NOMBRE SALE DEL MISMO CATALOGO QUE SIRVE `GET sports-catalog/sports`, no del
-      // code. Repitiendo el code, la tarjeta recien creada salia con un chip que ponia
-      // «swimming» al lado de otras que ponen «Triatlón» — y el contrato dice, con estas
-      // palabras, que el code NO se enseña. Si el code no esta en el catalogo se cae al
-      // code en vez de inventar una traduccion, y se ve que falta.
-      sportLabel:
-        (sportsFx as Array<{ code: string; name: string }>).find(
-          (sp) => sp.code === body.sport,
-        )?.name ?? body.sport,
-      visibility: body.visibility,
-      // Quien lo crea es su propietario: es lo que decide si puede abrir «Ajustes».
-      membership: 'owner',
-      // UNO, no cero: el grupo nace contigo dentro. Un grupo recien creado con «0
-      // miembros» al lado de tu nombre como propietario se contradice a si mismo.
-      memberCount: 1,
-      lastActivityAtUtc: new Date().toISOString(),
-      previewInitials: [] as string[],
-    };
-    gruposCreados.unshift(creado);
-    return HttpResponse.json(creado, { status: 201 });
-  }),
+		const creado = {
+			id: `grp-${nombre
+				.toLowerCase()
+				.replace(/[^a-z0-9]+/g, "-")
+				.slice(0, 24)}-${gruposCreados.length + 1}`,
+			name: nombre,
+			sport: body.sport,
+			// EL NOMBRE SALE DEL MISMO CATALOGO QUE SIRVE `GET sports-catalog/sports`, no del
+			// code. Repitiendo el code, la tarjeta recien creada salia con un chip que ponia
+			// «swimming» al lado de otras que ponen «Triatlón» — y el contrato dice, con estas
+			// palabras, que el code NO se enseña. Si el code no esta en el catalogo se cae al
+			// code en vez de inventar una traduccion, y se ve que falta.
+			sportLabel:
+				(sportsFx as Array<{ code: string; name: string }>).find(
+					(sp) => sp.code === body.sport,
+				)?.name ?? body.sport,
+			visibility: body.visibility,
+			// Quien lo crea es su propietario: es lo que decide si puede abrir «Ajustes».
+			membership: "owner",
+			// UNO, no cero: el grupo nace contigo dentro. Un grupo recien creado con «0
+			// miembros» al lado de tu nombre como propietario se contradice a si mismo.
+			memberCount: 1,
+			lastActivityAtUtc: new Date().toISOString(),
+			previewInitials: [] as string[],
+		};
+		gruposCreados.unshift(creado);
+		return HttpResponse.json(creado, { status: 201 });
+	}),
 
-  // GET athletes/requests → { incoming, sent }
-  http.get(`${API}/athletes/requests`, () =>
-    HttpResponse.json({
-      incoming: requestsFx.incoming.map((r) => withDate(r, 'createdAtUtc')),
-      sent: requestsFx.sent.map((r) => withDate(r, 'createdAtUtc')),
-    }),
-  ),
+	// GET athletes/requests → { incoming, sent }
+	http.get(`${API}/athletes/requests`, () =>
+		HttpResponse.json({
+			incoming: requestsFx.incoming.map((r) => withDate(r, "createdAtUtc")),
+			sent: requestsFx.sent.map((r) => withDate(r, "createdAtUtc")),
+		}),
+	),
 
-  // GET athletes/groups/{id} → detalle con miembros. Va ANTES de `athletes/:athleteId`
-  // por el mismo motivo que las otras rutas fijas: el comodín se lo comería.
-  http.get(`${API}/athletes/groups/:groupId`, ({ params }) => {
-    const detail = groupDetail(String(params.groupId));
-    if (!detail) return new HttpResponse(null, { status: 404 });
-    return HttpResponse.json(detail);
-  }),
+	// GET athletes/groups/{id} → detalle con miembros. Va ANTES de `athletes/:athleteId`
+	// por el mismo motivo que las otras rutas fijas: el comodín se lo comería.
+	http.get(`${API}/athletes/groups/:groupId`, ({ params }) => {
+		const detail = groupDetail(String(params.groupId));
+		if (!detail) return new HttpResponse(null, { status: 404 });
+		return HttpResponse.json(detail);
+	}),
 
-  // PATCH athletes/groups/{id} → el grupo YA ACTUALIZADO, entero (ver el contrato).
-  http.patch(`${API}/athletes/groups/:groupId`, async ({ params, request }) => {
-    const groupId = String(params.groupId);
-    const group = groupsFx.groups.find((g) => g.id === groupId);
-    if (!group) return new HttpResponse(null, { status: 404 });
+	// PATCH athletes/groups/{id} → el grupo YA ACTUALIZADO, entero (ver el contrato).
+	http.patch(`${API}/athletes/groups/:groupId`, async ({ params, request }) => {
+		const groupId = String(params.groupId);
+		const group = groupsFx.groups.find((g) => g.id === groupId);
+		if (!group) return new HttpResponse(null, { status: 404 });
 
-    const patch = (await request.json()) as {
-      name?: string;
-      description?: string | null;
-      visibility?: string;
-    };
+		const patch = (await request.json()) as {
+			name?: string;
+			description?: string | null;
+			visibility?: string;
+		};
 
-    // 403 antes que nada: sólo el propietario ajusta el grupo. Un miembro que abre
-    // "Ajustes" no puede renombrarle el club a los demás.
-    if (group.membership !== 'owner') {
-      return HttpResponse.json({ code: 'not_owner' }, { status: 403 });
-    }
+		// 403 antes que nada: sólo el propietario ajusta el grupo. Un miembro que abre
+		// "Ajustes" no puede renombrarle el club a los demás.
+		if (group.membership !== "owner") {
+			return HttpResponse.json({ code: "not_owner" }, { status: 403 });
+		}
 
-    // 409 por nombre repetido: dos grupos tuyos con el mismo nombre son indistinguibles
-    // en el selector de la invitación, que es donde se acaba mandando gente al que no era.
-    const nombre = patch.name?.trim();
-    if (nombre && groupsFx.groups.some((g) => g.id !== groupId && g.name === nombre)) {
-      return HttpResponse.json({ code: 'name_taken' }, { status: 409 });
-    }
+		// 409 por nombre repetido: dos grupos tuyos con el mismo nombre son indistinguibles
+		// en el selector de la invitación, que es donde se acaba mandando gente al que no era.
+		const nombre = patch.name?.trim();
+		if (
+			nombre &&
+			groupsFx.groups.some((g) => g.id !== groupId && g.name === nombre)
+		) {
+			return HttpResponse.json({ code: "name_taken" }, { status: 409 });
+		}
 
-    const previo = groupOverrides[groupId] ?? {};
-    groupOverrides[groupId] = {
-      ...previo,
-      ...(nombre ? { name: nombre } : {}),
-      ...(patch.description !== undefined
-        ? { description: patch.description?.trim() || null }
-        : {}),
-      ...(patch.visibility ? { visibility: patch.visibility } : {}),
-    };
+		const previo = groupOverrides[groupId] ?? {};
+		groupOverrides[groupId] = {
+			...previo,
+			...(nombre ? { name: nombre } : {}),
+			...(patch.description !== undefined
+				? { description: patch.description?.trim() || null }
+				: {}),
+			...(patch.visibility ? { visibility: patch.visibility } : {}),
+		};
 
-    return HttpResponse.json(groupDetail(groupId));
-  }),
+		return HttpResponse.json(groupDetail(groupId));
+	}),
 
-  // POST athletes/requests/{id}/decision → solicitud resuelta
-  http.post(`${API}/athletes/requests/:requestId/decision`, async ({ params, request }) => {
-    const body = (await request.json()) as { decision?: 'accept' | 'reject' };
-    const all = [...requestsFx.incoming, ...requestsFx.sent];
-    const found = all.find((r) => r.id === params.requestId);
-    if (!found) return new HttpResponse(null, { status: 404 });
-    return HttpResponse.json({
-      ...withDate(found, 'createdAtUtc'),
-      status: body.decision === 'accept' ? 'accepted' : 'rejected',
-    });
-  }),
+	// POST athletes/requests/{id}/decision → solicitud resuelta
+	http.post(
+		`${API}/athletes/requests/:requestId/decision`,
+		async ({ params, request }) => {
+			const body = (await request.json()) as { decision?: "accept" | "reject" };
+			const all = [...requestsFx.incoming, ...requestsFx.sent];
+			const found = all.find((r) => r.id === params.requestId);
+			if (!found) return new HttpResponse(null, { status: 404 });
+			return HttpResponse.json({
+				...withDate(found, "createdAtUtc"),
+				status: body.decision === "accept" ? "accepted" : "rejected",
+			});
+		},
+	),
 
-  // GET athletes/{id} → detalle. Va DESPUÉS de las rutas fijas: `:athleteId` capturaría
-  // igualmente `groups` y `requests` y se comería sus handlers.
-  http.get(`${API}/athletes/:athleteId`, ({ params }) => {
-    const summary = athletesFx.athletes.find((a) => a.id === params.athleteId);
-    if (!summary) return new HttpResponse(null, { status: 404 });
-    const extras =
-      (athletesFx.details as Record<string, DetailExtras>)[summary.id] ?? fallbackDetail(summary);
-    return HttpResponse.json({
-      ...summaryOf(summary),
-      ...extras,
-      clientId: ATHLETE_CLIENT_ALIAS[summary.id] ?? null,
-    });
-  }),
+	// GET athletes/{id} → detalle. Va DESPUÉS de las rutas fijas: `:athleteId` capturaría
+	// igualmente `groups` y `requests` y se comería sus handlers.
+	http.get(`${API}/athletes/:athleteId`, ({ params }) => {
+		const summary = athletesFx.athletes.find((a) => a.id === params.athleteId);
+		if (!summary) return new HttpResponse(null, { status: 404 });
+		const extras =
+			(athletesFx.details as Record<string, DetailExtras>)[summary.id] ??
+			fallbackDetail(summary);
+		return HttpResponse.json({
+			...summaryOf(summary),
+			...extras,
+			clientId: ATHLETE_CLIENT_ALIAS[summary.id] ?? null,
+		});
+	}),
 ];
