@@ -140,3 +140,57 @@ describe('necesitaNormalizar · cuándo enseñar el aviso', () => {
     expect(necesitaNormalizar('')).toBe(false);
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Lo único de esta superficie que toca ENTRADA DE USUARIO son las tres expresiones
+// regulares de `interpretarDuracion`. Una regex con retroceso catastrófico (ReDoS) sobre un
+// campo de formulario cuelga la pestaña del entrenador con una cadena pegada, y es un fallo
+// silencioso perfecto: pasa todas las pruebas normales y sólo aparece con una entrada rara.
+//
+// No se opina: se MIDE el peor caso. Y se mide con un control, porque un temporizador que
+// devolviera siempre 0 haría pasar esto sin comprobar nada.
+describe('el intérprete de tiempo aguanta entradas hostiles (ReDoS)', () => {
+  const CASOS: ReadonlyArray<[string, string]> = [
+    ['un millón de dígitos', '9'.repeat(1_000_000)],
+    ['dígitos y comillas', `${'9'.repeat(200_000)}''`],
+    ['alternancia de separadores', '1:'.repeat(100_000)],
+    ['relleno de comillas', "'".repeat(500_000)],
+    ['dígitos árabes', '٠١٢'.repeat(50_000)],
+    ['nulos dentro', '30\u0000\u0000'],
+  ];
+
+  it('el medidor mide de verdad (control del instrumento)', () => {
+    const t0 = performance.now();
+    let x = 0;
+    for (let i = 0; i < 3e7; i++) x += i;
+    const ms = performance.now() - t0;
+    expect(x).toBeGreaterThan(0);
+    // Si esto diera ~0, el temporizador no estaría midiendo y los casos de abajo no
+    // significarían nada.
+    expect(ms).toBeGreaterThan(1);
+  });
+
+  it('un millón de espacios por delante NO es hostil: se recortan y queda «30»', () => {
+    // Lo puse en la lista de hostiles y me lo cazó la propia prueba: `.trim()` lo deja en
+    // «30», que es válido. La entrada es enorme, la respuesta correcta es aceptarla.
+    const t0 = performance.now();
+    const r = interpretarDuracion(`${' '.repeat(1_000_000)}30`);
+    const ms = performance.now() - t0;
+    expect(r).toEqual({ estado: 'ok', valor: "30''", segundos: 30 });
+    expect(ms).toBeLessThan(250);
+  });
+
+  for (const [nombre, entrada] of CASOS) {
+    it(`${nombre}: responde rápido y sin colgarse`, () => {
+      const t0 = performance.now();
+      const r = interpretarDuracion(entrada);
+      const ms = performance.now() - t0;
+      // Ninguna de estas entradas es una duración válida; lo que importa es que CONTESTE.
+      expect(['error', 'vacio']).toContain(r.estado);
+      expect(
+        ms,
+        `${nombre} tardó ${ms.toFixed(1)} ms — huele a retroceso catastrófico`,
+      ).toBeLessThan(250);
+    });
+  }
+});
