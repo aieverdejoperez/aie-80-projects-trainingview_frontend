@@ -126,7 +126,10 @@ export function HomeView(props: HomeViewProps) {
           recupera la proporción del Figma. */}
       <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
         <div className="flex min-w-0 flex-col gap-5">
-          <OnboardingCard isAthlete={props.isAthlete} />
+          {/* LA SESIÓN DE HOY VA PRIMERO, como en el nodo (`19681:28193`): su columna
+              izquierda empieza por `card-Sesión de hoy`. «Primeros pasos» iba delante y la
+              empujaba hacia abajo — y encima se pintaba siempre, incluso a quien ya tenía
+              el reloj conectado. Ahora va detrás, y sólo mientras tenga algo que proponer. */}
           {dashboard.todaySession ? (
             <TodaySessionCard {...props} />
           ) : (
@@ -139,6 +142,10 @@ export function HomeView(props: HomeViewProps) {
               href={ROUTES.app.season.programming()}
             />
           )}
+          {/* «Primeros pasos» va DESPUÉS de la sesión de hoy y sólo mientras tenga algo
+              que proponer: se marca con lo que el inicio ya sabe —dispositivos conectados y
+              entrenador— y desaparece cuando no queda ninguno pendiente. */}
+          <OnboardingCard isAthlete={props.isAthlete} dashboard={dashboard} />
           {dashboard.trainingLoad ? (
             <TrainingLoadCard load={dashboard.trainingLoad} />
           ) : (
