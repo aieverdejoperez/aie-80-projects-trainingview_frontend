@@ -5,6 +5,24 @@ export const dynamic = "force-dynamic";
 const FALLBACK_VERSION =
 	process.env.NODE_ENV === "development" ? "dev" : Date.now().toString();
 
+// LA BANDERA `isOffline` SE DECLARA DENTRO DEL SCRIPT QUE SE SIRVE, Y ANTES NO.
+//
+// `isOffline` es una constante de este fichero —lado servidor, sale de `?offline=true`— y
+// más abajo se usaba dentro de la plantilla SIN interpolar: al Service Worker le llegaba el
+// identificador crudo `isOffline`, que allí no existe.
+//
+// Consecuencias, las dos mudas:
+//   · en `activate`, el `ReferenceError` rechaza la promesa del `waitUntil`, así que
+//     `clients.claim()` NO SE EJECUTA NUNCA y el worker no toma el control de las pestañas
+//     que ya estaban abiertas;
+//   · en `fetch`, cada petición de la aplicación entra en un listener que lanza antes de
+//     llegar a su propio `return`.
+//
+// Nada de esto sale por la consola de la página —los errores de un Service Worker van a la
+// suya— y la aplicación se ve bien, así que llevaba ahí sin que nadie lo notara.
+//
+// Se declara como constante del script en vez de interpolar en cada uso: así el fichero
+// servido es autocoherente y el fallo no puede volver por olvidar un `$` en una de las dos.
 export async function GET(request: Request) {
 	const { searchParams } = new URL(request.url);
 	const isOffline = searchParams.get("offline") === "true";
@@ -15,6 +33,9 @@ export async function GET(request: Request) {
 ${isMswEnabled ? "importScripts('/mockServiceWorker.js');" : ""}
 
 const CACHE_NAME = "tv-pwa-cache-${version}";
+
+// La bandera de modo sin conexión, para el script de abajo.
+const isOffline = ${isOffline};
 
 self.addEventListener("install", () => {
 	self.skipWaiting();

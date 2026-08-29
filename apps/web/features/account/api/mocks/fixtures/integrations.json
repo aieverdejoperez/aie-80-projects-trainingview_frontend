@@ -6,9 +6,12 @@
 			"provider": "garmin",
 			"connected": true,
 			"available": true,
-			"connectedAt": "2024-03-01T10:00:00Z",
-			"lastSyncAt": "2024-05-15T08:30:00Z",
-			"scopes": ["activity:read", "profile:read"]
+			"scopes": [
+				"activity:read",
+				"profile:read"
+			],
+			"lastSyncMinutesAgo": 47,
+			"connectedDaysAgo": 132
 		},
 		{
 			"provider": "strava",

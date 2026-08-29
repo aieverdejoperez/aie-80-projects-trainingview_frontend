@@ -83,14 +83,37 @@ export function KpiStrip({ items, ariaLabel, className }: KpiStripProps) {
 		>
 			<div className="scrollbar-none flex min-w-full overflow-x-auto">
 				{items.map((item, i) => (
-					<KpiCell key={item.key} item={item} first={i === 0} />
+					<KpiCell
+						key={item.key}
+						item={item}
+						first={i === 0}
+						// EL CARRIL DE LA BARRA LO DECIDE LA BANDA, no la celda.
+						//
+						// Una celda no sabe si sus hermanas llevan filete, así que las que no lo
+						// llevaban subían su pie 3 px y la fila de pies quedaba en zigzag. Medido
+						// en el inicio: «Periodo actual» —el único indicador sin objetivo contra el
+						// que medir— quedaba más alto que «Cumplimiento · 78 %» y «Récord 34 días».
+						//
+						// Se reserva el hueco, no se pinta una barra a cero: un filete vacío diría
+						// «vas por cero», que es justo lo contrario de «aquí no hay meta».
+						reservaCarril={items.some((x) => typeof x.progressPct === "number")}
+					/>
 				))}
 			</div>
 		</section>
 	);
 }
 
-function KpiCell({ item, first }: { item: KpiItem; first: boolean }) {
+function KpiCell({
+	item,
+	first,
+	reservaCarril,
+}: {
+	item: KpiItem;
+	first: boolean;
+	/** Alguna celda de la banda lleva filete: ésta guarda su sitio aunque no lo pinte. */
+	reservaCarril: boolean;
+}) {
 	const down = item.deltaTone === "down";
 	const trendIcon =
 		item.deltaTone === "up" ? "trending" : down ? "trending-down" : null;
@@ -131,9 +154,9 @@ function KpiCell({ item, first }: { item: KpiItem; first: boolean }) {
 				)}
 			</span>
 
-			{(typeof item.progressPct === "number" || item.hint) && (
+			{(typeof item.progressPct === "number" || reservaCarril || item.hint) && (
 				<div className="mt-0.5 flex flex-col gap-1">
-					{typeof item.progressPct === "number" && (
+					{typeof item.progressPct === "number" ? (
 						<div
 							aria-hidden
 							className="h-[2px] w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
@@ -145,6 +168,8 @@ function KpiCell({ item, first }: { item: KpiItem; first: boolean }) {
 								}}
 							/>
 						</div>
+					) : (
+						reservaCarril && <div aria-hidden className="h-[2px] w-full" />
 					)}
 					{item.hint && (
 						<span className="truncate text-2xs leading-[13px] text-[color:var(--color-label)]">

@@ -1,9 +1,19 @@
+import { isoDate } from "@/lib/data/calendar-utils";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-export function isoDate(d: Date): string {
-	return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
-}
+// `isoDate` estaba DUPLICADA: esta copia usaba `getUTCFullYear/Month/Date` y la de
+// `lib/data/calendar-utils` usa las locales. Mismo nombre, dos resultados distintos, y las
+// dos vivas dentro de la misma pantalla: `new-session-modal.tsx` importaba la local y este
+// tablero la de UTC.
+//
+// Medido el 29-08-2026 a la 01:00 de Madrid (UTC+2, o sea todavía día 28 en UTC): el
+// calendario de Programación marcaba el 28 siendo día 29. Y no es sólo la bolita —
+// `todayISO` es el `referenceISO` con el que se crean las sesiones, así que durante las dos
+// primeras horas de cada día una sesión «de hoy» se guardaba en el día anterior.
+//
+// Un hecho vive en un sitio. Se reexporta para no romper a quien ya la importaba de aquí.
+export { isoDate };
 
 export function useProgrammingBoardState(
 	activeView: "programming" | "week" | "month" | "day",

@@ -24,9 +24,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 const server = setupServer();
 
-type SubscriptionsContract = typeof import(
-	"../contracts/business-subscriptions.contract",
-);
+type SubscriptionsContract = typeof import("../contracts/business-subscriptions.contract");
 type BillingLib = typeof import("../../lib/subscription-billing");
 type SubscriptionsMocks = typeof import("./business-subscriptions.handlers");
 

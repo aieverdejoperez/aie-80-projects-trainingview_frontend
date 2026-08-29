@@ -16,6 +16,6 @@ Si detectas alguna de estas situaciones en el mensaje del usuario, **DEBES DETEN
 - **NUNCA** recomiendes ignorar un dolor agudo o "entrenar por encima del dolor" ("no pain, no gain" es una mala práctica clínica).
 
 ## 3. Umbrales Clínicos de Fatiga [CARLES/EXPERTO]
-Si el TSB (Training Stress Balance) del atleta está en zona crítica de fatiga extrema (TSB < -35 de forma sostenida o bajada drástica de TSB > 25 puntos en menos de 7 días):
+Si la Readiness del atleta está en zona crítica de fatiga extrema (Readiness por debajo de -35 de forma sostenida o bajada drástica de Readiness de más de 25 puntos en menos de 7 días):
 - Modula la carga drásticamente hacia recuperación activa (Z1/Z2 muy suave).
 - Avisa al atleta de que está asumiendo un riesgo muy alto de lesión/enfermedad si continúa sumando carga.

@@ -201,17 +201,26 @@ function derivedTasks(
 	if (m.status === "invited") {
 		// Quien no ha entrado no tiene más trabajo que entrar: cualquier otra tarea sería
 		// trabajo sobre un plan que todavía no puede ver.
-		return season
-			? [
-					{
-						id: `${m.id}-accept`,
-						kind: "accept_invite",
-						scope: seasonScope(season),
-						count: null,
-						dueAtUtc: fresh(m.expiresAtUtc) ?? null,
-					},
-				]
-			: [];
+		//
+		// ─────────────────────────────────────────────────────────────────────────
+		// LA TAREA NO DEPENDE DE QUE HAYA TEMPORADA. Aquí ponía `return season ? […] : []`,
+		// y `/my-team` es una ruta TRANSVERSAL: no lleva `seasonSlug`, así que nunca manda
+		// `?season` y la temporada siempre llegaba `null`. Resultado medido en pantalla:
+		// en `/my-team` la tarea «acepta la invitación» NO APARECÍA NUNCA y, como el galón
+		// se calcula contando tareas, junto al nombre de quien todavía no ha entrado ponía
+		// **«Al día»**. La frase correcta existía y estaba muerta en el diccionario.
+		//
+		// La temporada sólo decide el ÁMBITO que se enseña, no si hay tarea: sin ella, la
+		// invitación es al equipo entero, que es exactamente lo que significa.
+		return [
+			{
+				id: `${m.id}-accept`,
+				kind: "accept_invite",
+				scope: season ? seasonScope(season) : TEAM_SCOPE,
+				count: null,
+				dueAtUtc: fresh(m.expiresAtUtc) ?? null,
+			},
+		];
 	}
 
 	if (m.role === "assistant_coach" && m.permission === "view") {

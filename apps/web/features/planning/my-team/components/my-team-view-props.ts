@@ -72,6 +72,13 @@ export interface MyTeamViewProps {
 	/** Abre el flujo de invitar a alguien al equipo. */
 	onInvite: () => void;
 	onResendInvite: (memberId: string) => void;
+	/**
+	 * Como fue el ULTIMO reenvio, y de quien.
+	 *
+	 * Entra por props y no vive en la vista porque quien conoce el resultado de la
+	 * mutacion es el contenedor. `null` = todavia no se ha reenviado nada en esta sesion.
+	 */
+	reenvio?: { memberId: string; estado: "ok" | "error" } | null;
 	/** Abre el panel de permisos de un coach asistente. */
 	onOpenPermissions: (memberId: string) => void;
 	/** Abre la confirmación de quitar del equipo / cancelar invitación. */

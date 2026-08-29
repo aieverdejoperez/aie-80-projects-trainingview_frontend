@@ -1,15 +1,22 @@
 // Test de CONTRATO — account/integrations.contract.ts (Garmin/Strava/AppleHealth/...).
 //
-// FE-first (transport-mock). integrations.json lleva `_mock_id` que el handler quita con
-// stripMeta() antes de responder → aquí replicamos stripMeta para validar la shape servida.
+// FE-first (transport-mock). El handler hace DOS cosas antes de responder: quita el
+// `_mock_id` con `stripMeta()` y convierte los «cuánto hace» del fixture en instantes con
+// `conFechasVivas()`. Aquí se recorren LAS DOS, porque lo que hay que validar es lo que
+// viaja, no lo que está escrito en el JSON.
 //
-//  · golden — stripMeta(integrations.json) parsea IntegrationsListSchema; cada item OK.
+// Antes esto parseaba el fixture crudo, y por eso se puso en rojo en cuanto el fixture dejó
+// de guardar `lastSyncAt` clavado en 2024: el test protegía la forma del fichero, no la del
+// contrato. Un golden que no pasa por el handler comprueba media cadena.
+//
+//  · golden — lo que el handler sirve parsea IntegrationsListSchema; cada item OK.
 //  · strict — clave extra lanza.
 // disconnect / oauth-start usan schemas privados (no exportados) → no se importan aquí.
 // LEAN, sin red/MSW.
 
 import { describe, expect, it } from "vitest";
 
+import { conFechasVivas } from "../mocks/handlers";
 import integrationsFixture from "../mocks/fixtures/integrations.json";
 import {
 	IntegrationSchema,
@@ -23,7 +30,7 @@ function stripMeta<T extends Record<string, unknown>>(
 	return rest;
 }
 
-const integrationsServed = stripMeta(integrationsFixture);
+const integrationsServed = conFechasVivas(stripMeta(integrationsFixture));
 
 describe("contrato account/integrations", () => {
 	it("golden: stripMeta(integrations.json) parsea IntegrationsListSchema", () => {

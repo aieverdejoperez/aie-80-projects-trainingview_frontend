@@ -101,14 +101,34 @@ const nextConfig = {
 		];
 	},
 	async rewrites() {
-		// Determinar la URL interna basada en el entorno de Railway para maximizar seguridad (evitar proxy público)
-		const internalSikuUrl =
-			process.env.SIKU_INTERNAL_URL || "http://siku-api.railway.internal:8080";
+		// EN MODO MOCK NO HAY PROXY, y hasta ahora sí lo había.
+		//
+		// El handler MSW de `/api/siku/daily` existe, está registrado en el barril y se
+		// auto-valida contra el mismo esquema que parsea el cliente. Y no se ha podido usar
+		// nunca: este `rewrite` se ejecuta en el servidor, ANTES de que el Service Worker
+		// vea la petición, así que se lleva `/api/siku/*` al servicio real y MSW no llega a
+		// enterarse.
+		//
+		// En local eso son 500 en cadena — `getaddrinfo ENOTFOUND siku-api.railway.internal`,
+		// un host que sólo resuelve dentro de Railway —, y la banda del consejo del inicio
+		// no aparece jamás. Medido el 29-08-2026: dos `GET /api/siku/daily` y un
+		// `/api/siku/conversations`, los tres a 500, en cada carga del inicio.
+		if (process.env.NEXT_PUBLIC_MOCK_API === "true") return [];
 
+		// Determinar la URL interna basada en el entorno de Railway para maximizar seguridad
+		// (evitar proxy público).
+		//
+		// El `|| "http://localhost:3300"` que había aquí era CÓDIGO MUERTO: la variable de
+		// arriba ya traía su propio respaldo al host de Railway, así que nunca era falsy y
+		// la tercera rama no se alcanzaba nunca. Quien lo escribió esperaba caer al servicio
+		// local en desarrollo, y lo que pasaba era irse al host interno de Railway. Ahora el
+		// respaldo de desarrollo va donde de verdad se puede alcanzar.
 		const destSiku =
 			process.env.NEXT_PUBLIC_SIKU_SERVICE_URL ||
-			internalSikuUrl ||
-			"http://localhost:3300";
+			process.env.SIKU_INTERNAL_URL ||
+			(process.env.NODE_ENV === "production"
+				? "http://siku-api.railway.internal:8080"
+				: "http://localhost:3300");
 
 		return [
 			{

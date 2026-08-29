@@ -15,6 +15,7 @@ import preferencesFx from "./fixtures/preferences.json";
 import privacyFx from "./fixtures/privacy.json";
 import profileExtrasFx from "./fixtures/profile-extras.json";
 import publicProfileFx from "./fixtures/public-profile.json";
+import publicProfilePostsFx from "./fixtures/public-profile-posts.json";
 import securityEventsFx from "./fixtures/security-events.json";
 import sessionsFx from "./fixtures/sessions.json";
 import subscriptionFx from "./fixtures/subscription.json";
@@ -30,6 +31,38 @@ function stripMeta<T extends Record<string, unknown>>(
 ): Omit<T, "_mock_id" | "_contract" | "_mockId"> {
 	const { _mock_id, _contract, _mockId, ...rest } = obj;
 	return rest;
+}
+
+/**
+ * Las fechas de las integraciones se calculan AL SERVIR, no viven en el fixture.
+ *
+ * Estaban clavadas: `lastSyncAt: "2024-05-15T08:30:00Z"`. En pantalla se leía «Última
+ * sincronización: 15 may 2024» — dos años atrás, en una tarjeta que dice CONECTADO. Un dato
+ * que envejece solo es el mismo fallo que tenía el día del inicio, y aquí encima contradice
+ * al estado que la propia tarjeta anuncia.
+ *
+ * El fixture guarda CUÁNTO HACE (`lastSyncMinutesAgo`, `connectedDaysAgo`) y aquí se
+ * convierte a instante. Se hace en cada petición y no al importar el módulo: calcularlo una
+ * sola vez volvería a congelarlo, sólo que en el arranque del proceso en vez de en 2024.
+ */
+export function conFechasVivas<T>(estado: T): T {
+	const ahora = Date.now();
+	const hace = (ms: number) => new Date(ahora - ms).toISOString();
+	const lista = (estado as { integrations?: Record<string, unknown>[] }).integrations;
+	if (!lista) return estado;
+	return {
+		...estado,
+		integrations: lista.map((i) => {
+			const { lastSyncMinutesAgo, connectedDaysAgo, ...resto } = i as Record<string, number>;
+			return {
+				...resto,
+				lastSyncAt:
+					typeof lastSyncMinutesAgo === "number" ? hace(lastSyncMinutesAgo * 60_000) : null,
+				connectedAt:
+					typeof connectedDaysAgo === "number" ? hace(connectedDaysAgo * 86_400_000) : null,
+			};
+		}),
+	} as T;
 }
 
 // ── State stateful en memoria ─────────────────────────────────────────────
@@ -395,9 +428,8 @@ export const accountHandlers = [
 	}),
 
 	// ─── Integraciones ────────────────────────────────────────────────────
-	// ─── Integraciones ────────────────────────────────────────────────────
 	http.get(`${API}/api/v1/integrations`, () =>
-		HttpResponse.json(stripMeta(integrationsState)),
+		HttpResponse.json(conFechasVivas(stripMeta(integrationsState))),
 	),
 	http.delete(`${API}/api/v1/integrations/:provider`, ({ params }) => {
 		const provider = String(params.provider);
@@ -501,6 +533,24 @@ export const accountHandlers = [
 			is_self: isSelf,
 		});
 	}),
+	// GET users/by-handle/{handle}/posts → las ultimas publicaciones de ese perfil.
+	//
+	// LA FECHA SE CALCULA, no viene clavada en el fixture. Un perfil cuya ultima salida es
+	// de hace tres meses no ejercita nada de lo que la pantalla hace con el tiempo, y
+	// ademas se lee como un perfil abandonado.
+	http.get(`${API}/users/by-handle/:handle/posts`, () =>
+		HttpResponse.json({
+			total: publicProfilePostsFx.total,
+			posts: publicProfilePostsFx.posts.map((post) => {
+				const { minutesAgo, ...resto } = post;
+				return {
+					...resto,
+					date: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+				};
+			}),
+		}),
+	),
+
 	http.post(`${API}/users/by-handle/:handle/follow`, () =>
 		HttpResponse.json({ ok: true, following: true }),
 	),
