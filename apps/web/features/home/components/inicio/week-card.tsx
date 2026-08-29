@@ -131,7 +131,7 @@ export function WeekCard({ week }: { week: HomeWeek }) {
                 hasSession && !d.today && 'bg-[color:var(--color-surface-muted)]',
               )}
             >
-              <span className="flex h-4 items-center" aria-hidden="true">
+              <span className="flex h-[18px] items-center" aria-hidden="true">
                 {iconName ? (
                   // EL ICONO DICE SI YA LO HICISTE. En el Figma (19681:28509) el sabado
                   // lleva el corredor en GRIS y el lunes la mancuerna en negro: la sesion
@@ -140,7 +140,7 @@ export function WeekCard({ week }: { week: HomeWeek }) {
                   // literalmente para lo que se mira.
                   <SportGlyph
                     name={iconName}
-                    size={15}
+                    size={18}
                     className={
                       d.done
                         ? 'text-[color:var(--color-text-strong)]'

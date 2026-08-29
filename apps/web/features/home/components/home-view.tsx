@@ -124,7 +124,14 @@ export function HomeView(props: HomeViewProps) {
           completo y su contenido se estiraba: los siete días de «Tu semana» ocupaban 190 px
           cada uno. El carril derecho se fija en 340 px desde `lg` y sólo a partir de `xl`
           recupera la proporción del Figma. */}
-      <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,898fr)_446fr]">
+      {/* LA COLUMNA DERECHA SE TOPA EN 446 px, que es lo que mide en el nodo.
+          Estaba en proporción (`898fr / 446fr`), así que crecía sin límite con la ventana.
+          Medido: a 1440 la tarjeta «Esta semana» salía de 457 px —bien—, pero a 1680 pasaba
+          a 537, a 1920 a 616 y a 2560 a 829. Cada celda de la tira de días, que el nodo pone
+          a 55 px, llegaba a 110: el doble. Eso es lo que se veía estirado y deformado.
+          Con la derecha fija, el ancho que sobra se lo queda la izquierda, que es la que
+          tiene contenido que se beneficia de él —el gráfico de carga, el feed—. */}
+      <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_446px]">
         <div className="flex min-w-0 flex-col gap-5">
           {/* LA SESIÓN DE HOY VA PRIMERO, como en el nodo (`19681:28193`): su columna
               izquierda empieza por `card-Sesión de hoy`. «Primeros pasos» iba delante y la
