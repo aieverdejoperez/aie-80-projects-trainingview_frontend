@@ -40,7 +40,7 @@ import type * as React from "react";
 
 import { cn } from "@/shared/utils/cn";
 
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 export interface KpiItem {
 	key: string;
@@ -55,12 +55,27 @@ export interface KpiItem {
 	deltaTone?: "up" | "down" | "flat";
 	/** Pie de celda, una línea. Se trunca. */
 	hint?: string;
-	/** 0–100. Filete de 2 px bajo la cifra; cuesta 2 px UNA vez, no por tarjeta. */
+	/** 0–100. Filete bajo la cifra. */
 	progressPct?: number;
+	/** Pictograma de la esquina, sólo en `variant="tarjetas"` (el nodo 19681:28100). */
+	icon?: IconName;
 }
 
 export interface KpiStripProps {
 	items: readonly KpiItem[];
+	/**
+	 * Cómo se dibuja la banda.
+	 *
+	 * `"banda"` (por defecto) es UNA caja con filetes: el criterio razonado arriba, y el que
+	 * usan Negocio, Monitorización y Rendimiento — diez pantallas.
+	 *
+	 * `"tarjetas"` es lo que dibuja el nodo del inicio (`19681:28097`): cada indicador en su
+	 * propia caja de 260×140, con el pictograma arriba a la izquierda y la variación arriba a
+	 * la derecha. Se añade como VARIANTE y no se cambia la forma por defecto porque el
+	 * criterio de la banda sigue valiendo donde se aplicó; lo que no vale es imponérselo al
+	 * inicio, que tiene su diseño hecho.
+	 */
+	variant?: "banda" | "tarjetas";
 	/**
 	 * Rótulo del GRUPO para lector de pantalla («Resumen de la semana»). Se llama
 	 * `ariaLabel` y no `label` porque no es copy visible —aterriza en el `aria-label` de la
@@ -71,9 +86,25 @@ export interface KpiStripProps {
 	className?: string;
 }
 
-export function KpiStrip({ items, ariaLabel, className }: KpiStripProps) {
+export function KpiStrip({ items, ariaLabel, className, variant = "banda" }: KpiStripProps) {
 	if (items.length === 0) return null;
 	return (
+		variant === "tarjetas" ? (
+		<section
+			aria-label={ariaLabel}
+			// UNA TARJETA POR INDICADOR, como el nodo. `auto-fit` con un mínimo de 220 px: con
+			// cinco caben en una fila a 1440 y bajan solas al estrechar, sin dejar la fila
+			// huérfana que dejaría un `grid-cols-5` fijo.
+			className={cn(
+				"grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3",
+				className,
+			)}
+		>
+			{items.map((item) => (
+				<KpiTarjeta key={item.key} item={item} />
+			))}
+		</section>
+		) : (
 		<section
 			aria-label={ariaLabel}
 			className={cn(
@@ -101,6 +132,97 @@ export function KpiStrip({ items, ariaLabel, className }: KpiStripProps) {
 				))}
 			</div>
 		</section>
+		)
+	);
+}
+
+/**
+ * UN indicador en su propia tarjeta — el nodo `19681:28098`, 260×140.
+ *
+ * De arriba abajo, con las medidas del nodo: fila de 16 px con el pictograma a la izquierda,
+ * un filete que ocupa el hueco y la variación a la derecha; el rótulo; la cifra a 30 px; y
+ * abajo la barra de 4 px con su pie.
+ *
+ * Lo que NO cambia respecto a la banda, porque son arreglos que costaron medirlos:
+ *   · la variación sólo se tiñe cuando BAJA — cinco flechas verdes seguidas son una
+ *     guirnalda y el color deja de señalar;
+ *   · la barra sólo aparece si hay meta contra la que medir. Un filete a cero no dice «no
+ *     hay objetivo», dice «vas por cero»;
+ *   · y si algún indicador de la banda lleva barra, los que no la llevan RESERVAN su carril,
+ *     para que la fila de pies no quede en zigzag.
+ */
+function KpiTarjeta({ item }: { item: KpiItem }) {
+	const down = item.deltaTone === "down";
+	const trendIcon =
+		item.deltaTone === "up" ? "trending" : down ? "trending-down" : null;
+	return (
+		<div className="flex flex-col rounded-[var(--radius-lg)] border border-[color:var(--color-card-border)] bg-[color:var(--color-surface)] px-[18px] py-4">
+			<div className="flex items-center gap-3">
+				{item.icon ? (
+					<Icon
+						name={item.icon}
+						size={16}
+						className="shrink-0 text-[color:var(--color-label)]"
+						aria-hidden
+					/>
+				) : null}
+				<span
+					className="h-px min-w-2 flex-1 bg-[color:var(--color-card-border)]"
+					aria-hidden="true"
+				/>
+				{item.delta ? (
+					<span
+						className={cn(
+							"inline-flex shrink-0 items-center gap-0.5 text-2xs font-semibold",
+							down
+								? "text-[color:var(--color-danger)]"
+								: "text-[color:var(--color-label)]",
+						)}
+					>
+						{trendIcon && <Icon name={trendIcon} size={9} aria-hidden />}
+						{item.delta}
+					</span>
+				) : null}
+			</div>
+
+			<span className="mt-[7px] truncate text-2xs font-medium uppercase tracking-[0.6px] text-[color:var(--color-label)]">
+				{item.label}
+			</span>
+
+			<span className="mt-2 flex items-baseline gap-1">
+				<span className="font-[family-name:var(--font-display)] text-[26px] font-bold leading-none tracking-[-0.5px] text-[color:var(--color-text-strong)]">
+					{item.value}
+				</span>
+				{item.unit && (
+					<span className="text-xs font-medium text-[color:var(--color-label)]">
+						{item.unit}
+					</span>
+				)}
+			</span>
+
+			<div className="mt-auto flex flex-col gap-1.5 pt-4">
+				{typeof item.progressPct === "number" ? (
+					<div
+						aria-hidden
+						className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
+					>
+						<div
+							className="h-full rounded-full bg-[color:var(--color-primary)]"
+							style={{
+								width: `${Math.max(0, Math.min(100, item.progressPct))}%`,
+							}}
+						/>
+					</div>
+				) : (
+					<div aria-hidden className="h-1 w-full" />
+				)}
+				{item.hint && (
+					<span className="truncate text-2xs leading-[15px] text-[color:var(--color-label)]">
+						{item.hint}
+					</span>
+				)}
+			</div>
+		</div>
 	);
 }
 

@@ -44,6 +44,58 @@ function celdas(container: HTMLElement) {
 	return [...(banda?.firstElementChild?.children ?? [])];
 }
 
+describe("KpiStrip · variante «tarjetas» (el nodo del inicio)", () => {
+	// El nodo del inicio (`19681:28097`) dibuja CINCO tarjetas con caja propia, no la banda
+	// de una sola caja con filetes. La banda sigue siendo la forma por defecto —la usan diez
+	// pantallas y su criterio no cambia—, pero al inicio no se le impone: tiene su diseño.
+
+	it("pinta una caja con borde POR indicador", () => {
+		const { container } = render(
+			<KpiStrip
+				ariaLabel="Indicadores"
+				variant="tarjetas"
+				items={[CON_BARRA, { ...SIN_BARRA, key: "b2" }]}
+			/>,
+		);
+		const cajas = [...(container.querySelector("section")?.children ?? [])];
+		expect(cajas).toHaveLength(2);
+		for (const c of cajas) expect(c.className).toContain("border");
+	});
+
+	it("CONTROL · la variante por defecto sigue siendo UNA caja con las celdas dentro", () => {
+		// Sin esto, una implementación que pintara tarjetas SIEMPRE pasaría la prueba
+		// anterior y se llevaría por delante las otras nueve pantallas.
+		const { container } = render(
+			<KpiStrip ariaLabel="Indicadores" items={[CON_BARRA, { ...SIN_BARRA, key: "b2" }]} />,
+		);
+		const section = container.querySelector("section");
+		expect(section?.className).toContain("border");
+		expect(section?.children).toHaveLength(1);
+	});
+
+	it("el pictograma del nodo se pinta, y sólo si viene", () => {
+		const { container } = render(
+			<KpiStrip
+				ariaLabel="Indicadores"
+				variant="tarjetas"
+				items={[{ ...CON_BARRA, icon: "calendar" as const }, { ...SIN_BARRA, key: "b2" }]}
+			/>,
+		);
+		const cajas = [...(container.querySelector("section")?.children ?? [])];
+		expect(cajas[0]?.querySelector("svg")).toBeTruthy();
+		expect(cajas[1]?.querySelector("svg")).toBeNull();
+	});
+
+	it("CONTROL · en tarjetas, la barra sigue sin pintarse cuando no hay meta", () => {
+		// Es el arreglo que costó medir y que no se puede perder al cambiar la forma: un
+		// filete a cero no dice «no hay objetivo», dice «vas por cero».
+		const { container } = render(
+			<KpiStrip ariaLabel="Indicadores" variant="tarjetas" items={[{ ...SIN_BARRA }]} />,
+		);
+		expect(container.querySelector('div[style*="width"]')).toBeNull();
+	});
+});
+
 describe("KpiStrip", () => {
 	it("una celda SIN barra reserva su carril cuando otra sí la lleva", () => {
 		const { container } = render(
