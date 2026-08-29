@@ -1,46 +1,46 @@
 {
-	"items": [
-		{
-			"id": "grp-trail-cat",
-			"name": "Trail Runners Catalunya",
-			"sport": "trail",
-			"memberCount": 248,
-			"isMember": true,
-			"description": "Salidas de montaña cada fin de semana por el Montseny y Collserola."
-		},
-		{
-			"id": "grp-run-bcn",
-			"name": "Barcelona Road Runners",
-			"sport": "running",
-			"memberCount": 512,
-			"isMember": false,
-			"coverUrl": "https://cdn.trainingview.test/groups/run-bcn.jpg",
-			"description": "Series en pista los martes y rodajes largos los domingos."
-		},
-		{
-			"id": "grp-cycle-maresme",
-			"name": "Maresme Cycling Club",
-			"sport": "cycling",
-			"memberCount": 187,
-			"isMember": false,
-			"description": "Rutas de carretera por la costa y subidas a Sant Marçal."
-		},
-		{
-			"id": "grp-swim-masters",
-			"name": "Masters Swim Diagonal",
-			"sport": "swimming",
-			"memberCount": 64,
-			"isMember": true
-		},
-		{
-			"id": "grp-tri-girona",
-			"name": "Girona Triathlon Squad",
-			"sport": "triathlon",
-			"memberCount": 93,
-			"isMember": false,
-			"coverUrl": "https://cdn.trainingview.test/groups/tri-girona.jpg"
-		}
-	],
-	"totalCount": 5,
-	"hasMore": false
+  "items": [
+    {
+      "id": "grp-trail-cat",
+      "name": "Trail Runners Catalunya",
+      "sport": "trail",
+      "memberCount": 248,
+      "isMember": true,
+      "description": "Salidas de montaña cada fin de semana por el Montseny y Collserola."
+    },
+    {
+      "id": "grp-run-bcn",
+      "name": "Barcelona Road Runners",
+      "sport": "running",
+      "memberCount": 512,
+      "isMember": false,
+      "coverUrl": "https://cdn.trainingview.test/groups/run-bcn.jpg",
+      "description": "Series en pista los martes y rodajes largos los domingos."
+    },
+    {
+      "id": "grp-cycle-maresme",
+      "name": "Maresme Cycling Club",
+      "sport": "cycling",
+      "memberCount": 187,
+      "isMember": false,
+      "description": "Rutas de carretera por la costa y subidas a Sant Marçal."
+    },
+    {
+      "id": "grp-swim-masters",
+      "name": "Masters Swim Diagonal",
+      "sport": "swimming",
+      "memberCount": 64,
+      "isMember": true
+    },
+    {
+      "id": "grp-tri-girona",
+      "name": "Girona Triathlon Squad",
+      "sport": "triathlon",
+      "memberCount": 93,
+      "isMember": false,
+      "coverUrl": "https://cdn.trainingview.test/groups/tri-girona.jpg"
+    }
+  ],
+  "totalCount": 5,
+  "hasMore": false
 }

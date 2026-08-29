@@ -17,17 +17,17 @@
 // Ya no hay respaldo mock: si falla, react-query lo marca como error y la pantalla lo
 // dice. El fixture se conserva para los tests, que es donde un mock tiene sentido.
 
-import { apiClient } from "@/lib/api/client";
-import { useQuery } from "@tanstack/react-query";
-import type { CoachTemplatesResponse } from "../contracts/coach.contract";
+import { apiClient } from '@/lib/api/client';
+import { useQuery } from '@tanstack/react-query';
+import type { CoachTemplatesResponse } from '../contracts/coach.contract';
 
 export function useCoachTemplatesQuery() {
-	return useQuery<CoachTemplatesResponse>({
-		queryKey: ["coach", "templates"],
-		queryFn: async () => {
-			return await apiClient
-				.get("coach/templates", { headers: { "X-Active-Role": "coach" } })
-				.json<CoachTemplatesResponse>();
-		},
-	});
+  return useQuery<CoachTemplatesResponse>({
+    queryKey: ['coach', 'templates'],
+    queryFn: async () => {
+      return await apiClient
+        .get('coach/templates', { headers: { 'X-Active-Role': 'coach' } })
+        .json<CoachTemplatesResponse>();
+    },
+  });
 }

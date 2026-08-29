@@ -16,9 +16,9 @@
 // sin identidad visual es un defecto menor; un deporte disfrazado de otro es una
 // mentira que el usuario no puede detectar.
 
-import { DEFAULT_SPORT_COLORS } from "@/shared/design/tokens";
-import type { SportGlyphName } from "@/shared/ui/primitives/sport-glyph";
-import type { Sport } from "./sports.contract";
+import { DEFAULT_SPORT_COLORS } from '@/shared/design/tokens';
+import type { SportGlyphName } from '@/shared/ui/primitives/sport-glyph';
+import type { Sport } from './sports.contract';
 
 /**
  * Color de un deporte del que no sabemos el color.
@@ -35,7 +35,7 @@ import type { Sport } from "./sports.contract";
  *
  * Token, nunca un hex: lo exige `tokens:audit`.
  */
-export const NEUTRAL_SPORT_COLOR = "var(--color-text-strong)";
+export const NEUTRAL_SPORT_COLOR = 'var(--color-text-strong)';
 
 /**
  * `code` del catálogo → pictograma del set Figma. Mapa de PRESENTACIÓN: que un
@@ -46,40 +46,40 @@ export const NEUTRAL_SPORT_COLOR = "var(--color-text-strong)";
  * backend se deriva del nombre del deporte y llega con acentos y mayúsculas.
  */
 const GLYPH_BY_SPORT_CODE: Record<string, SportGlyphName> = {
-	// ── Los 8 codes CANÓNICOS, tal cual los sirve el catálogo ──────────────────
-	// Decisión de producto 2026-07-28: el `code` canónico se deriva del nombre en
-	// ESPAÑOL (`CatalogCode.Slugify`), no de la lista en inglés que el handbook
-	// arrastraba del PRD. Estos ocho son los que devuelve hoy
-	// GET /api/v1/sports-catalog/sports en beta. Cubrirlos todos no es opcional: lo
-	// comprueba `sport-presentation.test.ts`.
-	ciclismo: "cycling",
-	// Ciclismo indoor ES ciclismo hecho sobre rodillo, no una aproximación a otro
-	// deporte: el pictograma de bici lo describe con precisión.
-	"ciclismo-indoor": "cycling",
-	gimnasio: "strength",
-	natacion: "swimming",
-	piraguismo: "kayak",
-	running: "running",
-	trailrunning: "trail",
-	triatlon: "triathlon",
+  // ── Los 8 codes CANÓNICOS, tal cual los sirve el catálogo ──────────────────
+  // Decisión de producto 2026-07-28: el `code` canónico se deriva del nombre en
+  // ESPAÑOL (`CatalogCode.Slugify`), no de la lista en inglés que el handbook
+  // arrastraba del PRD. Estos ocho son los que devuelve hoy
+  // GET /api/v1/sports-catalog/sports en beta. Cubrirlos todos no es opcional: lo
+  // comprueba `sport-presentation.test.ts`.
+  ciclismo: 'cycling',
+  // Ciclismo indoor ES ciclismo hecho sobre rodillo, no una aproximación a otro
+  // deporte: el pictograma de bici lo describe con precisión.
+  'ciclismo-indoor': 'cycling',
+  gimnasio: 'strength',
+  natacion: 'swimming',
+  piraguismo: 'kayak',
+  running: 'running',
+  trailrunning: 'trail',
+  triatlon: 'triathlon',
 
-	// ── Slugs en inglés — vocabulario de los fixtures MSW, no del catálogo real ──
-	// Se conservan para que el modo mock siga pintando iconos. No son canónicos.
-	swimming: "swimming",
-	trail: "trail",
-	cycling: "cycling",
-	strength: "strength",
-	triathlon: "triathlon",
-	kayak: "kayak",
-	// Kayak y canoa son deportes SEPARADOS en el catálogo, con color propio cada uno, y
-	// hasta hoy compartían pictograma. Ya no: el de kayak dibuja una pala de doble hoja
-	// (que es lo que define un kayak) y la canoa tiene el suyo, con casco abierto y pala
-	// de una hoja. Ver el comentario de `canoe` en sport-glyph.tsx.
-	canoe: "canoe",
-	canoa: "canoe",
+  // ── Slugs en inglés — vocabulario de los fixtures MSW, no del catálogo real ──
+  // Se conservan para que el modo mock siga pintando iconos. No son canónicos.
+  swimming: 'swimming',
+  trail: 'trail',
+  cycling: 'cycling',
+  strength: 'strength',
+  triathlon: 'triathlon',
+  kayak: 'kayak',
+  // Kayak y canoa son deportes SEPARADOS en el catálogo, con color propio cada uno, y
+  // hasta hoy compartían pictograma. Ya no: el de kayak dibuja una pala de doble hoja
+  // (que es lo que define un kayak) y la canoa tiene el suyo, con casco abierto y pala
+  // de una hoja. Ver el comentario de `canoe` en sport-glyph.tsx.
+  canoe: 'canoe',
+  canoa: 'canoe',
 
-	// Un deporte que no esté aquí se pinta NEUTRO. No se le asigna un glyph
-	// aproximado: disfrazar un deporte de otro es peor que dejarlo sin identidad.
+  // Un deporte que no esté aquí se pinta NEUTRO. No se le asigna un glyph
+  // aproximado: disfrazar un deporte de otro es peor que dejarlo sin identidad.
 };
 
 /**
@@ -93,13 +93,13 @@ const GLYPH_BY_SPORT_CODE: Record<string, SportGlyphName> = {
  * ("Natación") en vez del slug.
  */
 export function normalizeSportCode(code: string | null | undefined): string {
-	if (!code) return "";
-	return code
-		.normalize("NFD")
-		.replace(/\p{Diacritic}/gu, "")
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+  if (!code) return '';
+  return code
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 /**
@@ -107,10 +107,8 @@ export function normalizeSportCode(code: string | null | undefined): string {
  * respuesta legítima y los consumidores deben pintar entonces el icono genérico: NO
  * se sustituye por el glyph de otro deporte.
  */
-export function sportGlyphForCode(
-	code: string | null | undefined,
-): SportGlyphName | undefined {
-	return GLYPH_BY_SPORT_CODE[normalizeSportCode(code)];
+export function sportGlyphForCode(code: string | null | undefined): SportGlyphName | undefined {
+  return GLYPH_BY_SPORT_CODE[normalizeSportCode(code)];
 }
 
 /**
@@ -132,31 +130,31 @@ export function sportGlyphForCode(
  * enseñar el nombre crudo.
  */
 const LABEL_BY_SPORT_CODE: Record<string, string> = {
-	// Canónicos (los ocho que sirve GET /api/v1/sports-catalog/sports).
-	ciclismo: "Ciclismo",
-	"ciclismo-indoor": "Ciclismo indoor",
-	gimnasio: "Gimnasio",
-	natacion: "Natación",
-	piraguismo: "Piragüismo",
-	running: "Carrera",
-	trailrunning: "Trail",
-	triatlon: "Triatlón",
-	// Alias en inglés — vocabulario de los fixtures, no del catálogo.
-	swimming: "Natación",
-	cycling: "Ciclismo",
-	trail: "Trail",
-	strength: "Fuerza",
-	triathlon: "Triatlón",
-	kayak: "Kayak",
-	canoe: "Canoa",
-	canoa: "Canoa",
+  // Canónicos (los ocho que sirve GET /api/v1/sports-catalog/sports).
+  ciclismo: 'Ciclismo',
+  'ciclismo-indoor': 'Ciclismo indoor',
+  gimnasio: 'Gimnasio',
+  natacion: 'Natación',
+  piraguismo: 'Piragüismo',
+  running: 'Carrera',
+  trailrunning: 'Trail',
+  triatlon: 'Triatlón',
+  // Alias en inglés — vocabulario de los fixtures, no del catálogo.
+  swimming: 'Natación',
+  cycling: 'Ciclismo',
+  trail: 'Trail',
+  strength: 'Fuerza',
+  triathlon: 'Triatlón',
+  kayak: 'Kayak',
+  canoe: 'Canoa',
+  canoa: 'Canoa',
 };
 
 export function sportLabelForCode(code: string | null | undefined): string {
-	if (!code) return "";
-	const conocido = LABEL_BY_SPORT_CODE[normalizeSportCode(code)];
-	if (conocido) return conocido;
-	return code.charAt(0).toUpperCase() + code.slice(1);
+  if (!code) return '';
+  const conocido = LABEL_BY_SPORT_CODE[normalizeSportCode(code)];
+  if (conocido) return conocido;
+  return code.charAt(0).toUpperCase() + code.slice(1);
 }
 
 /** Hex CSS válido: #rgb, #rgba, #rrggbb o #rrggbbaa. */
@@ -169,26 +167,24 @@ const HEX_RE = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
  * jamás en un `style` inline sin validar).
  */
 export function sportColorFromHex(colorHex: string | null | undefined): string {
-	if (!colorHex) return NEUTRAL_SPORT_COLOR;
-	const value = colorHex.trim();
-	return HEX_RE.test(value) ? value : NEUTRAL_SPORT_COLOR;
+  if (!colorHex) return NEUTRAL_SPORT_COLOR;
+  const value = colorHex.trim();
+  return HEX_RE.test(value) ? value : NEUTRAL_SPORT_COLOR;
 }
 
 /** Atajo para el caso habitual: el color de un deporte del catálogo (o neutro si no hay). */
-export function sportColor(
-	sport: Pick<Sport, "colorHex"> | null | undefined,
-): string {
-	return sportColorFromHex(sport?.colorHex);
+export function sportColor(sport: Pick<Sport, 'colorHex'> | null | undefined): string {
+  return sportColorFromHex(sport?.colorHex);
 }
 
 export { DEFAULT_SPORT_COLORS };
 
 export function defaultSportColor(sport: string | null | undefined): string {
-	if (!sport) return NEUTRAL_SPORT_COLOR;
-	return DEFAULT_SPORT_COLORS[sport.toLowerCase()] ?? NEUTRAL_SPORT_COLOR;
+  if (!sport) return NEUTRAL_SPORT_COLOR;
+  return DEFAULT_SPORT_COLORS[sport.toLowerCase()] ?? NEUTRAL_SPORT_COLOR;
 }
 
 /** `true` si el color efectivo es el neutro (el deporte se pinta sin identidad propia). */
 export function isNeutralSportColor(color: string): boolean {
-	return color === NEUTRAL_SPORT_COLOR;
+  return color === NEUTRAL_SPORT_COLOR;
 }

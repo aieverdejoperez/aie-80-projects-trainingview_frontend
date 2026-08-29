@@ -19,25 +19,25 @@
 // `features/athletes/api/contracts/athlete-week.contract.ts` (`'athlete' | 'group'`):
 // no se inventa un segundo lenguaje para decir lo mismo.
 
-import { isEntityMatchSlug } from "@/lib/slug/entity-slug";
+import { isEntityMatchSlug } from '@/lib/slug/entity-slug';
 
 /** A quién pertenece lo que se está viendo. */
-export type SubjectKind = "self" | "athlete" | "group";
+export type SubjectKind = 'self' | 'athlete' | 'group';
 
 export type Subject =
-	/** El usuario autenticado. No lleva parámetros en la URL. */
-	| { kind: "self" }
-	/** Un atleta del roster del entrenador. */
-	| { kind: "athlete"; id: string }
-	/** Un grupo entero: la vista agrega a todos sus miembros. */
-	| { kind: "group"; id: string };
+  /** El usuario autenticado. No lleva parámetros en la URL. */
+  | { kind: 'self' }
+  /** Un atleta del roster del entrenador. */
+  | { kind: 'athlete'; id: string }
+  /** Un grupo entero: la vista agrega a todos sus miembros. */
+  | { kind: 'group'; id: string };
 
-export const SELF: Subject = { kind: "self" };
+export const SELF: Subject = { kind: 'self' };
 
 /** Nombre de los parámetros. En un solo sitio para que no se escriban a mano. */
 export const SUBJECT_PARAM = {
-	athlete: "athlete",
-	group: "group",
+  athlete: 'athlete',
+  group: 'group',
 } as const;
 
 /**
@@ -46,15 +46,13 @@ export const SUBJECT_PARAM = {
  * Si llegan los dos (URL manipulada a mano, o un enlace viejo), manda `athlete`:
  * es el caso más específico y el que el usuario esperaría ver.
  */
-export function readSubject(
-	params: URLSearchParams | null | undefined,
-): Subject {
-	if (!params) return SELF;
-	const athleteId = params.get(SUBJECT_PARAM.athlete);
-	if (athleteId) return { kind: "athlete", id: athleteId };
-	const groupId = params.get(SUBJECT_PARAM.group);
-	if (groupId) return { kind: "group", id: groupId };
-	return SELF;
+export function readSubject(params: URLSearchParams | null | undefined): Subject {
+  if (!params) return SELF;
+  const athleteId = params.get(SUBJECT_PARAM.athlete);
+  if (athleteId) return { kind: 'athlete', id: athleteId };
+  const groupId = params.get(SUBJECT_PARAM.group);
+  if (groupId) return { kind: 'group', id: groupId };
+  return SELF;
 }
 
 /**
@@ -64,33 +62,26 @@ export function readSubject(
  * rango y su modo ahí, y perderlos al cambiar de atleta devolvería al usuario a la
  * semana de hoy cada vez que pulsa una cara.
  */
-export function writeSubject(
-	current: URLSearchParams,
-	subject: Subject,
-): URLSearchParams {
-	const next = new URLSearchParams(current);
-	next.delete(SUBJECT_PARAM.athlete);
-	next.delete(SUBJECT_PARAM.group);
-	if (subject.kind === "athlete") next.set(SUBJECT_PARAM.athlete, subject.id);
-	if (subject.kind === "group") next.set(SUBJECT_PARAM.group, subject.id);
-	return next;
+export function writeSubject(current: URLSearchParams, subject: Subject): URLSearchParams {
+  const next = new URLSearchParams(current);
+  next.delete(SUBJECT_PARAM.athlete);
+  next.delete(SUBJECT_PARAM.group);
+  if (subject.kind === 'athlete') next.set(SUBJECT_PARAM.athlete, subject.id);
+  if (subject.kind === 'group') next.set(SUBJECT_PARAM.group, subject.id);
+  return next;
 }
 
 /** Construye el href de un pathname con el sujeto aplicado. */
-export function subjectHref(
-	pathname: string,
-	current: URLSearchParams,
-	subject: Subject,
-): string {
-	const qs = writeSubject(current, subject).toString();
-	return qs ? `${pathname}?${qs}` : pathname;
+export function subjectHref(pathname: string, current: URLSearchParams, subject: Subject): string {
+  const qs = writeSubject(current, subject).toString();
+  return qs ? `${pathname}?${qs}` : pathname;
 }
 
 /** ¿Son el mismo sujeto? Para marcar el seleccionado sin comparar a mano. */
 export function isSameSubject(a: Subject, b: Subject): boolean {
-	if (a.kind !== b.kind) return false;
-	if (a.kind === "self" || b.kind === "self") return true;
-	return isEntityMatchSlug((a as { id: string }).id, (b as { id: string }).id);
+  if (a.kind !== b.kind) return false;
+  if (a.kind === 'self' || b.kind === 'self') return true;
+  return isEntityMatchSlug((a as { id: string }).id, (b as { id: string }).id);
 }
 
 /**
@@ -98,7 +89,7 @@ export function isSameSubject(a: Subject, b: Subject): boolean {
  * Las queries reciben `null` y caen a su comportamiento de siempre.
  */
 export function subjectId(subject: Subject): string | null {
-	return subject.kind === "self" ? null : subject.id;
+  return subject.kind === 'self' ? null : subject.id;
 }
 
 /**
@@ -110,8 +101,8 @@ export function subjectId(subject: Subject): string | null {
  * respeta el nombre que el backend ya usa en vez de imponerle el de la URL.
  */
 export const SUBJECT_QUERY_PARAM = {
-	athlete: "athleteId",
-	group: "groupId",
+  athlete: 'athleteId',
+  group: 'groupId',
 } as const;
 
 /**
@@ -122,14 +113,10 @@ export const SUBJECT_QUERY_PARAM = {
  * misma petición que antes de que existiera el sujeto: sin parámetro no hay
  * cambio de comportamiento posible.
  */
-export function subjectSearchParams(
-	subject: Subject = SELF,
-): Record<string, string> {
-	if (subject.kind === "athlete")
-		return { [SUBJECT_QUERY_PARAM.athlete]: subject.id };
-	if (subject.kind === "group")
-		return { [SUBJECT_QUERY_PARAM.group]: subject.id };
-	return {};
+export function subjectSearchParams(subject: Subject = SELF): Record<string, string> {
+  if (subject.kind === 'athlete') return { [SUBJECT_QUERY_PARAM.athlete]: subject.id };
+  if (subject.kind === 'group') return { [SUBJECT_QUERY_PARAM.group]: subject.id };
+  return {};
 }
 
 /**
@@ -141,6 +128,6 @@ export function subjectSearchParams(
  * valor y así se lee de un vistazo en las devtools.
  */
 export function subjectKey(subject: Subject | undefined | null): string {
-	if (!subject || subject.kind === "self") return "self";
-	return `${subject.kind}:${subject.id}`;
+  if (!subject || subject.kind === 'self') return 'self';
+  return `${subject.kind}:${subject.id}`;
 }

@@ -10,143 +10,127 @@
 // (`sport-groups.ts`): un mapa de secciones escrito en la pantalla es justo la lista
 // suelta que el guard `audit-catalog-literals` existe para impedir.
 
-"use client";
-import { withSeasonSlug } from "@/features/planning/seasons/lib/season-slug";
-import { useLocalizedRouter } from "@/lib/i18n/navigation";
-import { ROUTES } from "@/lib/routes/gen";
+'use client';
+import { withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
+import { useLocalizedRouter } from '@/lib/i18n/navigation';
+import { ROUTES } from '@/lib/routes/gen';
 import {
-	SPORT_GROUPS,
-	normalizeSportCode,
-	sportGlyphForCode,
-	sportGroupIdForCode,
-	useSportsQuery,
-} from "@/shared/sports-catalog";
-import { useCallback, useMemo, useState } from "react";
-import { SessionAssistantPrompt } from "./session-assistant-prompt";
-import { SessionAssistantView } from "./session-assistant-view";
-import type {
-	AssistantSportGroup,
-	AssistantSportOption,
-} from "./session-assistant-view-props";
+  SPORT_GROUPS,
+  normalizeSportCode,
+  sportGlyphForCode,
+  sportGroupIdForCode,
+  useSportsQuery,
+} from '@/shared/sports-catalog';
+import { useCallback, useMemo, useState } from 'react';
+import { SessionAssistantPrompt } from './session-assistant-prompt';
+import { SessionAssistantView } from './session-assistant-view';
+import type { AssistantSportGroup, AssistantSportOption } from './session-assistant-view-props';
 
 interface SessionAssistantContainerProps {
-	seasonSlug: string;
+  seasonSlug: string;
 }
 
 /** Coincidencia del buscador sin tildes ni mayúsculas: "natacion" encuentra "Natación". */
 function matchesQuery(sport: AssistantSportOption, needle: string): boolean {
-	if (!needle) return true;
-	return (
-		normalizeSportCode(sport.name).includes(needle) ||
-		normalizeSportCode(sport.code).includes(needle)
-	);
+  if (!needle) return true;
+  return (
+    normalizeSportCode(sport.name).includes(needle) ||
+    normalizeSportCode(sport.code).includes(needle)
+  );
 }
 
-import { subjectId } from "@/lib/coaching/subject";
-import { useSubject } from "@/lib/coaching/use-subject";
-import { useAthleteZonesQuery } from "../api/queries/use-athlete-zones";
+import { subjectId } from '@/lib/coaching/subject';
+import { useSubject } from '@/lib/coaching/use-subject';
+import { useAthleteZonesQuery } from '../api/queries/use-athlete-zones';
 
-export function SessionAssistantContainer({
-	seasonSlug,
-}: SessionAssistantContainerProps) {
-	const router = useLocalizedRouter();
-	const sportsQuery = useSportsQuery();
-	const subject = useSubject();
+export function SessionAssistantContainer({ seasonSlug }: SessionAssistantContainerProps) {
+  const router = useLocalizedRouter();
+  const sportsQuery = useSportsQuery();
+  const subject = useSubject();
 
-	const [query, setQuery] = useState("");
-	const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
-	const [step, setStep] = useState<"sport" | "prompt">("sport");
+  const [query, setQuery] = useState('');
+  const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
+  const [step, setStep] = useState<'sport' | 'prompt'>('sport');
 
-	/** Deportes activos del catálogo, ya con su pictograma resuelto. */
-	const options = useMemo<AssistantSportOption[]>(
-		() =>
-			(sportsQuery.data ?? [])
-				.filter((sport) => sport.isActive)
-				.map((sport) => ({
-					id: sport.id,
-					code: sport.code,
-					name: sport.name,
-					glyph: sportGlyphForCode(sport.code),
-				})),
-		[sportsQuery.data],
-	);
+  /** Deportes activos del catálogo, ya con su pictograma resuelto. */
+  const options = useMemo<AssistantSportOption[]>(
+    () =>
+      (sportsQuery.data ?? [])
+        .filter((sport) => sport.isActive)
+        .map((sport) => ({
+          id: sport.id,
+          code: sport.code,
+          name: sport.name,
+          glyph: sportGlyphForCode(sport.code),
+        })),
+    [sportsQuery.data],
+  );
 
-	const groups = useMemo<AssistantSportGroup[]>(() => {
-		const needle = normalizeSportCode(query);
-		const visible = options.filter((sport) => matchesQuery(sport, needle));
-		// Se recorren las secciones en su orden fijo y se descartan las vacías: una
-		// cabecera "AGUA" sin tarjetas debajo sólo confunde.
-		return SPORT_GROUPS.map((group) => ({
-			id: group.id,
-			label: group.label,
-			sports: visible.filter(
-				(sport) => sportGroupIdForCode(sport.code) === group.id,
-			),
-		})).filter((group) => group.sports.length > 0);
-	}, [options, query]);
+  const groups = useMemo<AssistantSportGroup[]>(() => {
+    const needle = normalizeSportCode(query);
+    const visible = options.filter((sport) => matchesQuery(sport, needle));
+    // Se recorren las secciones en su orden fijo y se descartan las vacías: una
+    // cabecera "AGUA" sin tarjetas debajo sólo confunde.
+    return SPORT_GROUPS.map((group) => ({
+      id: group.id,
+      label: group.label,
+      sports: visible.filter((sport) => sportGroupIdForCode(sport.code) === group.id),
+    })).filter((group) => group.sports.length > 0);
+  }, [options, query]);
 
-	const selectedSport = useMemo(
-		() => options.find((sport) => sport.id === selectedSportId) ?? null,
-		[options, selectedSportId],
-	);
+  const selectedSport = useMemo(
+    () => options.find((sport) => sport.id === selectedSportId) ?? null,
+    [options, selectedSportId],
+  );
 
-	const { data: zonesProfile } = useAthleteZonesQuery(
-		subjectId(subject) || "self",
-		selectedSportId ?? "",
-	);
-	const topologicalBands = zonesProfile?.topological_bands ?? [];
+  const { data: zonesProfile } = useAthleteZonesQuery(
+    subjectId(subject) || 'self',
+    selectedSportId ?? '',
+  );
+  const topologicalBands = zonesProfile?.topological_bands ?? [];
 
-	const goToEditor = useCallback(
-		(sportCode?: string) => {
-			const editor = withSeasonSlug(
-				ROUTES.app.season.bySeason.sessions.editor(),
-				seasonSlug,
-			);
-			router.push(
-				sportCode ? `${editor}?sport=${encodeURIComponent(sportCode)}` : editor,
-			);
-		},
-		[router, seasonSlug],
-	);
+  const goToEditor = useCallback(
+    (sportCode?: string) => {
+      const editor = withSeasonSlug(ROUTES.app.season.bySeason.sessions.editor(), seasonSlug);
+      router.push(sportCode ? `${editor}?sport=${encodeURIComponent(sportCode)}` : editor);
+    },
+    [router, seasonSlug],
+  );
 
-	if (step === "prompt") {
-		return (
-			<SessionAssistantPrompt
-				seasonSlug={seasonSlug}
-				sport={selectedSport}
-				topologicalBands={topologicalBands}
-				onBack={() => setStep("sport")}
-				// Hasta que el backend devuelva el id de la sesión generada no se puede abrir
-				// el editor por id: se vuelve al listado de la temporada, que es donde acaba
-				// de aparecer. Inventarse un id sería peor.
-				onGenerated={() =>
-					router.push(
-						withSeasonSlug(ROUTES.app.season.bySeason.sessions(), seasonSlug),
-					)
-				}
-			/>
-		);
-	}
+  if (step === 'prompt') {
+    return (
+      <SessionAssistantPrompt
+        seasonSlug={seasonSlug}
+        sport={selectedSport}
+        topologicalBands={topologicalBands}
+        onBack={() => setStep('sport')}
+        // Hasta que el backend devuelva el id de la sesión generada no se puede abrir
+        // el editor por id: se vuelve al listado de la temporada, que es donde acaba
+        // de aparecer. Inventarse un id sería peor.
+        onGenerated={() =>
+          router.push(withSeasonSlug(ROUTES.app.season.bySeason.sessions(), seasonSlug))
+        }
+      />
+    );
+  }
 
-	return (
-		<SessionAssistantView
-			groups={groups}
-			selectedSportId={selectedSportId}
-			query={query}
-			isLoading={sportsQuery.isPending}
-			isError={sportsQuery.isError}
-			isEmpty={
-				!sportsQuery.isPending && !sportsQuery.isError && groups.length === 0
-			}
-			onQueryChange={setQuery}
-			onSelectSport={setSelectedSportId}
-			onBack={() => router.back()}
-			onSkip={() => goToEditor()}
-			onContinue={() => {
-				if (!selectedSport) return;
-				setStep("prompt");
-			}}
-			onRetry={() => void sportsQuery.refetch()}
-		/>
-	);
+  return (
+    <SessionAssistantView
+      groups={groups}
+      selectedSportId={selectedSportId}
+      query={query}
+      isLoading={sportsQuery.isPending}
+      isError={sportsQuery.isError}
+      isEmpty={!sportsQuery.isPending && !sportsQuery.isError && groups.length === 0}
+      onQueryChange={setQuery}
+      onSelectSport={setSelectedSportId}
+      onBack={() => router.back()}
+      onSkip={() => goToEditor()}
+      onContinue={() => {
+        if (!selectedSport) return;
+        setStep('prompt');
+      }}
+      onRetry={() => void sportsQuery.refetch()}
+    />
+  );
 }

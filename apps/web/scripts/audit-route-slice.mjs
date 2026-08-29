@@ -43,24 +43,24 @@
 // Uso:  node scripts/audit-route-slice.mjs [--strict] [--json]
 // ============================================================================
 
-import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { execSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const REPO_APP = resolve(__dirname, ".."); // .../apps/web
-const ROUTES_JSON = resolve(REPO_APP, "lib/routes/routes.json");
-const FEATURES_REL = "apps/web/features"; // relativo a la raíz git (igual que los otros audits)
+const REPO_APP = resolve(__dirname, '..'); // .../apps/web
+const ROUTES_JSON = resolve(REPO_APP, 'lib/routes/routes.json');
+const FEATURES_REL = 'apps/web/features'; // relativo a la raíz git (igual que los otros audits)
 
-const STRICT = process.argv.includes("--strict");
-const AS_JSON = process.argv.includes("--json");
+const STRICT = process.argv.includes('--strict');
+const AS_JSON = process.argv.includes('--json');
 
 // Glyphs de reporte.
-const OK = "✓";
-const BAD = "✗";
-const WARN = "⚠";
-const SKIP = "·";
+const OK = '✓';
+const BAD = '✗';
+const WARN = '⚠';
+const SKIP = '·';
 
 // ----------------------------------------------------------------------------
 // 0. Listado de ficheros del repo (una sola pasada, como audit-view-required).
@@ -71,43 +71,43 @@ const SKIP = "·";
 
 let GIT_ROOT;
 try {
-	GIT_ROOT = execSync("git rev-parse --show-toplevel", {
-		encoding: "utf8",
-	}).trim();
+  GIT_ROOT = execSync('git rev-parse --show-toplevel', {
+    encoding: 'utf8',
+  }).trim();
 } catch {
-	GIT_ROOT = process.cwd();
+  GIT_ROOT = process.cwd();
 }
 
 function lsFiles(pattern) {
-	try {
-		const out = execSync(`git ls-files "${pattern}"`, {
-			encoding: "utf8",
-			cwd: GIT_ROOT,
-		});
-		return out
-			.split("\n")
-			.map((s) => s.trim())
-			.filter(Boolean);
-	} catch {
-		return [];
-	}
+  try {
+    const out = execSync(`git ls-files "${pattern}"`, {
+      encoding: 'utf8',
+      cwd: GIT_ROOT,
+    });
+    return out
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 
 const ALL_FEATURE_FILES = new Set(lsFiles(`${FEATURES_REL}/**/*`));
 
 function fileExists(relPath) {
-	// Tracked-by-git primero (coherente con los demás audits), fallback a fs (raíz git).
-	if (ALL_FEATURE_FILES.has(relPath)) return true;
-	return existsSync(resolve(GIT_ROOT, relPath));
+  // Tracked-by-git primero (coherente con los demás audits), fallback a fs (raíz git).
+  if (ALL_FEATURE_FILES.has(relPath)) return true;
+  return existsSync(resolve(GIT_ROOT, relPath));
 }
 
 /** ¿La feature tiene al menos un fichero que case el sub-path glob dado? */
 function featureHasAny(feature, subGlob) {
-	const prefix = `${FEATURES_REL}/${feature}/`;
-	for (const f of ALL_FEATURE_FILES) {
-		if (f.startsWith(prefix) && subGlob.test(f)) return true;
-	}
-	return false;
+  const prefix = `${FEATURES_REL}/${feature}/`;
+  for (const f of ALL_FEATURE_FILES) {
+    if (f.startsWith(prefix) && subGlob.test(f)) return true;
+  }
+  return false;
 }
 
 const RE_CONTRACT = /\/api\/contracts\/[^/]+\.contract\.ts$/;
@@ -118,19 +118,19 @@ const RE_MOCK = /\/api\/mocks\/.+/;
 // ----------------------------------------------------------------------------
 
 function readFigmaMarker(viewRelPath) {
-	let src;
-	try {
-		src = readFileSync(resolve(GIT_ROOT, viewRelPath), "utf8");
-	} catch {
-		return null;
-	}
-	// Buscar SOLO en las primeras ~15 líneas un comentario líder `// figma-frame: ...`.
-	const head = src.split("\n").slice(0, 15);
-	for (const line of head) {
-		const m = line.match(/^\s*\/\/\s*figma-frame:\s*(.+?)\s*$/);
-		if (m) return m[1].trim();
-	}
-	return null;
+  let src;
+  try {
+    src = readFileSync(resolve(GIT_ROOT, viewRelPath), 'utf8');
+  } catch {
+    return null;
+  }
+  // Buscar SOLO en las primeras ~15 líneas un comentario líder `// figma-frame: ...`.
+  const head = src.split('\n').slice(0, 15);
+  for (const line of head) {
+    const m = line.match(/^\s*\/\/\s*figma-frame:\s*(.+?)\s*$/);
+    if (m) return m[1].trim();
+  }
+  return null;
 }
 
 /**
@@ -142,9 +142,9 @@ function readFigmaMarker(viewRelPath) {
  *   'missing'  — no hay marcador
  */
 function classifyMarker(marker, routePath) {
-	if (!marker) return "missing";
-	if (marker === routePath) return "match";
-	return "mismatch";
+  if (!marker) return 'missing';
+  if (marker === routePath) return 'match';
+  return 'mismatch';
 }
 
 // ----------------------------------------------------------------------------
@@ -154,106 +154,98 @@ function classifyMarker(marker, routePath) {
 // Esquema HOMOGÉNEO: toda ruta clasificada exige la trinidad view + container + view-props
 // (mismo esqueleto en toda la app, i18n incluido). Solo las rutas CON DATOS exigen además
 // contrato Zod + mock MSW.
-const DATA_KINDS = new Set([
-	"app-screen",
-	"auth-screen",
-	"admin",
-	"backoffice",
-]);
-const STATIC_KINDS = new Set(["marketing", "legal", "static"]);
+const DATA_KINDS = new Set(['app-screen', 'auth-screen', 'admin', 'backoffice']);
+const STATIC_KINDS = new Set(['marketing', 'legal', 'static']);
 
 // ----------------------------------------------------------------------------
 // 3. Auditar una page.
 // ----------------------------------------------------------------------------
 
 function auditPage(page) {
-	const { key, path: routePath, kind, slice, routeHandler } = page;
+  const { key, path: routePath, kind, slice, routeHandler } = page;
 
-	// route-handler = API/server route, no es pantalla → fuera del guard.
-	if (routeHandler)
-		return { key, routePath, kind, status: "skip", reason: "route-handler" };
-	// page sin kind → no clasificada (no debería pasar tras la anotación), se omite.
-	if (!kind)
-		return { key, routePath, kind, status: "skip", reason: "sin kind" };
+  // route-handler = API/server route, no es pantalla → fuera del guard.
+  if (routeHandler) return { key, routePath, kind, status: 'skip', reason: 'route-handler' };
+  // page sin kind → no clasificada (no debería pasar tras la anotación), se omite.
+  if (!kind) return { key, routePath, kind, status: 'skip', reason: 'sin kind' };
 
-	const requiresData = DATA_KINDS.has(kind);
-	const isStatic = STATIC_KINDS.has(kind);
+  const requiresData = DATA_KINDS.has(kind);
+  const isStatic = STATIC_KINDS.has(kind);
 
-	// Sin slice declarado: nodos de agrupación (app-screen padre, p.ej. /planning) o
-	// estáticas cuyas pages viven en app/(landing) y no en features/.
-	if (!slice) {
-		const reason = isStatic
-			? "estática sin slice (view en app/(landing), pendiente migrar a features/ para homogeneizar)"
-			: "nodo de agrupación / redirect (sin pantalla propia)";
-		return { key, routePath, kind, status: "no-slice", reason };
-	}
+  // Sin slice declarado: nodos de agrupación (app-screen padre, p.ej. /planning) o
+  // estáticas cuyas pages viven en app/(landing) y no en features/.
+  if (!slice) {
+    const reason = isStatic
+      ? 'estática sin slice (view en app/(landing), pendiente migrar a features/ para homogeneizar)'
+      : 'nodo de agrupación / redirect (sin pantalla propia)';
+    return { key, routePath, kind, status: 'no-slice', reason };
+  }
 
-	const base = `${FEATURES_REL}/${slice.feature}/components/${slice.screen}`;
-	const viewRel = `${base}-view.tsx`;
-	const containerRel = `${base}-container.tsx`;
-	const propsRel = `${base}-view-props.ts`;
+  const base = `${FEATURES_REL}/${slice.feature}/components/${slice.screen}`;
+  const viewRel = `${base}-view.tsx`;
+  const containerRel = `${base}-container.tsx`;
+  const propsRel = `${base}-view-props.ts`;
 
-	const hasView = fileExists(viewRel);
-	const hasContainer = fileExists(containerRel);
-	const hasProps = fileExists(propsRel);
-	const hasContract = featureHasAny(slice.feature, RE_CONTRACT);
-	const hasMock = featureHasAny(slice.feature, RE_MOCK);
+  const hasView = fileExists(viewRel);
+  const hasContainer = fileExists(containerRel);
+  const hasProps = fileExists(propsRel);
+  const hasContract = featureHasAny(slice.feature, RE_CONTRACT);
+  const hasMock = featureHasAny(slice.feature, RE_MOCK);
 
-	// Marker: leer del view (si existe) y comparar con la ruta.
-	const marker = hasView ? readFigmaMarker(viewRel) : null;
-	const markerState = classifyMarker(marker, routePath);
+  // Marker: leer del view (si existe) y comparar con la ruta.
+  const marker = hasView ? readFigmaMarker(viewRel) : null;
+  const markerState = classifyMarker(marker, routePath);
 
-	// Construir el estado por artefacto según la matriz.
-	const artifacts = {};
-	const hardGaps = [];
-	const softWarns = [];
+  // Construir el estado por artefacto según la matriz.
+  const artifacts = {};
+  const hardGaps = [];
+  const softWarns = [];
 
-	// Trinidad homogénea: view + container + view-props en TODA ruta clasificada.
-	artifacts.view = hasView ? OK : BAD;
-	if (!hasView) hardGaps.push("view");
+  // Trinidad homogénea: view + container + view-props en TODA ruta clasificada.
+  artifacts.view = hasView ? OK : BAD;
+  if (!hasView) hardGaps.push('view');
 
-	artifacts.container = hasContainer ? OK : BAD;
-	if (!hasContainer) hardGaps.push("container");
+  artifacts.container = hasContainer ? OK : BAD;
+  if (!hasContainer) hardGaps.push('container');
 
-	artifacts.viewProps = hasProps ? OK : WARN; // recomendado (aviso, no rompe)
-	if (!hasProps) softWarns.push("view-props");
+  artifacts.viewProps = hasProps ? OK : WARN; // recomendado (aviso, no rompe)
+  if (!hasProps) softWarns.push('view-props');
 
-	// Contrato Zod + mock MSW: solo rutas CON DATOS.
-	if (requiresData) {
-		artifacts.contract = hasContract ? OK : BAD;
-		if (!hasContract) hardGaps.push("contract");
+  // Contrato Zod + mock MSW: solo rutas CON DATOS.
+  if (requiresData) {
+    artifacts.contract = hasContract ? OK : BAD;
+    if (!hasContract) hardGaps.push('contract');
 
-		artifacts.mock = hasMock ? OK : BAD;
-		if (!hasMock) hardGaps.push("mock");
-	} else {
-		artifacts.contract = "—";
-		artifacts.mock = "—";
-	}
+    artifacts.mock = hasMock ? OK : BAD;
+    if (!hasMock) hardGaps.push('mock');
+  } else {
+    artifacts.contract = '—';
+    artifacts.mock = '—';
+  }
 
-	// marker: check (no hard gap; mismatch/missing son señales de migración).
-	artifacts.marker =
-		markerState === "match" ? OK : markerState === "mismatch" ? WARN : WARN;
+  // marker: check (no hard gap; mismatch/missing son señales de migración).
+  artifacts.marker = markerState === 'match' ? OK : markerState === 'mismatch' ? WARN : WARN;
 
-	const status =
-		hardGaps.length > 0
-			? "incomplete"
-			: softWarns.length > 0 || markerState !== "match"
-				? "warn"
-				: "complete";
+  const status =
+    hardGaps.length > 0
+      ? 'incomplete'
+      : softWarns.length > 0 || markerState !== 'match'
+        ? 'warn'
+        : 'complete';
 
-	return {
-		key,
-		routePath,
-		kind,
-		slice,
-		status,
-		artifacts,
-		hardGaps,
-		softWarns,
-		marker,
-		markerState,
-		viewRel,
-	};
+  return {
+    key,
+    routePath,
+    kind,
+    slice,
+    status,
+    artifacts,
+    hardGaps,
+    softWarns,
+    marker,
+    markerState,
+    viewRel,
+  };
 }
 
 // ----------------------------------------------------------------------------
@@ -261,93 +253,86 @@ function auditPage(page) {
 // ----------------------------------------------------------------------------
 
 function main() {
-	let routes;
-	try {
-		routes = JSON.parse(readFileSync(ROUTES_JSON, "utf8"));
-	} catch (e) {
-		console.error(`route-slice: no pude leer ${ROUTES_JSON} — ${e.message}`);
-		console.error("¿Corriste `npm run routes:gen`?");
-		process.exit(2);
-	}
+  let routes;
+  try {
+    routes = JSON.parse(readFileSync(ROUTES_JSON, 'utf8'));
+  } catch (e) {
+    console.error(`route-slice: no pude leer ${ROUTES_JSON} — ${e.message}`);
+    console.error('¿Corriste `npm run routes:gen`?');
+    process.exit(2);
+  }
 
-	const pages = Array.isArray(routes.pages) ? routes.pages : [];
-	if (pages.length === 0) {
-		console.error(
-			"route-slice: routes.json no tiene `pages[]`. Regenera con `npm run routes:gen`.",
-		);
-		process.exit(2);
-	}
+  const pages = Array.isArray(routes.pages) ? routes.pages : [];
+  if (pages.length === 0) {
+    console.error(
+      'route-slice: routes.json no tiene `pages[]`. Regenera con `npm run routes:gen`.',
+    );
+    process.exit(2);
+  }
 
-	const results = pages.map(auditPage);
+  const results = pages.map(auditPage);
 
-	// Particiones para el resumen.
-	const audited = results.filter((r) => r.artifacts); // tienen slice + matriz
-	const incomplete = audited.filter((r) => r.status === "incomplete");
-	const complete = audited.filter((r) => r.status === "complete");
-	const warned = audited.filter((r) => r.status === "warn");
-	const noSlice = results.filter((r) => r.status === "no-slice");
-	const skipped = results.filter((r) => r.status === "skip");
+  // Particiones para el resumen.
+  const audited = results.filter((r) => r.artifacts); // tienen slice + matriz
+  const incomplete = audited.filter((r) => r.status === 'incomplete');
+  const complete = audited.filter((r) => r.status === 'complete');
+  const warned = audited.filter((r) => r.status === 'warn');
+  const noSlice = results.filter((r) => r.status === 'no-slice');
+  const skipped = results.filter((r) => r.status === 'skip');
 
-	const missingView = audited.filter((r) => r.hardGaps.includes("view"));
-	const missingContainer = audited.filter((r) =>
-		r.hardGaps.includes("container"),
-	);
-	const missingContract = audited.filter((r) =>
-		r.hardGaps.includes("contract"),
-	);
-	const missingMock = audited.filter((r) => r.hardGaps.includes("mock"));
-	const missingProps = audited.filter((r) =>
-		r.softWarns.includes("view-props"),
-	);
-	const markerMismatch = audited.filter((r) => r.markerState === "mismatch");
-	const markerMissing = audited.filter((r) => r.markerState === "missing");
+  const missingView = audited.filter((r) => r.hardGaps.includes('view'));
+  const missingContainer = audited.filter((r) => r.hardGaps.includes('container'));
+  const missingContract = audited.filter((r) => r.hardGaps.includes('contract'));
+  const missingMock = audited.filter((r) => r.hardGaps.includes('mock'));
+  const missingProps = audited.filter((r) => r.softWarns.includes('view-props'));
+  const markerMismatch = audited.filter((r) => r.markerState === 'mismatch');
+  const markerMissing = audited.filter((r) => r.markerState === 'missing');
 
-	if (AS_JSON) {
-		const hardTotal = incomplete.length;
-		process.exit(STRICT && hardTotal > 0 ? 1 : 0);
-	}
+  if (AS_JSON) {
+    const hardTotal = incomplete.length;
+    process.exit(STRICT && hardTotal > 0 ? 1 : 0);
+  }
 
-	const fmt = (a) =>
-		`view ${a.view}  cont ${a.container}  props ${a.viewProps}  contract ${a.contract}  mock ${a.mock}  marker ${a.marker}`;
+  const fmt = (a) =>
+    `view ${a.view}  cont ${a.container}  props ${a.viewProps}  contract ${a.contract}  mock ${a.mock}  marker ${a.marker}`;
 
-	// Agrupar por kind para legibilidad.
-	const byKind = {};
-	for (const r of audited) {
-		if (!byKind[r.kind]) byKind[r.kind] = [];
-		byKind[r.kind].push(r);
-	}
-	for (const kind of Object.keys(byKind).sort()) {
-		for (const r of byKind[kind].sort((a, b) => a.key.localeCompare(b.key))) {
-			const glyph =
-				r.status === "complete" ? OK : r.status === "warn" ? WARN : BAD;
-			if (r.markerState === "mismatch") {
-			} else if (r.markerState === "missing") {
-			}
-			if (r.hardGaps.length) {
-			}
-			if (r.softWarns.length) {
-			}
-		}
-	}
+  // Agrupar por kind para legibilidad.
+  const byKind = {};
+  for (const r of audited) {
+    if (!byKind[r.kind]) byKind[r.kind] = [];
+    byKind[r.kind].push(r);
+  }
+  for (const kind of Object.keys(byKind).sort()) {
+    for (const r of byKind[kind].sort((a, b) => a.key.localeCompare(b.key))) {
+      const glyph = r.status === 'complete' ? OK : r.status === 'warn' ? WARN : BAD;
+      if (r.markerState === 'mismatch') {
+      } else if (r.markerState === 'missing') {
+      }
+      if (r.hardGaps.length) {
+      }
+      if (r.softWarns.length) {
+      }
+    }
+  }
 
-	if (noSlice.length) {
-		for (const r of noSlice.sort((a, b) => a.key.localeCompare(b.key))) {
-		}
-	}
+  if (noSlice.length) {
+    for (const r of noSlice.sort((a, b) => a.key.localeCompare(b.key))) {
+    }
+  }
 
-	if (skipped.length) {
-		for (const r of skipped.sort((a, b) => a.key.localeCompare(b.key))) {
-		}
-	}
+  if (skipped.length) {
+    for (const r of skipped.sort((a, b) => a.key.localeCompare(b.key))) {
+    }
+  }
 
-	const hardTotal = incomplete.length;
-	if (hardTotal === 0) {
-	} else {
-		if (!STRICT) {
-		}
-	}
+  const hardTotal = incomplete.length;
+  if (hardTotal === 0) {
+  } else {
+    if (!STRICT) {
+    }
+  }
 
-	process.exit(STRICT && hardTotal > 0 ? 1 : 0);
+  process.exit(STRICT && hardTotal > 0 ? 1 : 0);
 }
 
 main();

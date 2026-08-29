@@ -1,4 +1,4 @@
-import { CommunityContainer } from "@/features/social-training/components/community-container";
+import { CommunityContainer } from '@/features/social-training/components/community-container';
 
 // «Descubrir» — Figma S5 (19147:10106).
 //
@@ -9,9 +9,9 @@ import { CommunityContainer } from "@/features/social-training/components/commun
 // El ancho y el margen los pone el `layout.tsx` de la sección.
 
 export const metadata = {
-	title: "Descubrir · TrainingView",
+  title: 'Descubrir · TrainingView',
 };
 
 export default function Page() {
-	return <CommunityContainer />;
+  return <CommunityContainer />;
 }

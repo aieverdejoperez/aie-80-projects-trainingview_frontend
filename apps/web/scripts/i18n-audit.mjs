@@ -12,99 +12,93 @@
 // Uso:  node scripts/i18n-audit.mjs            (reporta; exit 1 si hay FALTANTES)
 //       node scripts/i18n-audit.mjs --strict   (exit 1 también si hay FALLBACKS pendientes)
 
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-const SUPPORTED = ["es", "en", "ca", "fr", "de", "it", "pt"];
-const DIR = join(process.cwd(), "lib", "i18n", "dictionaries");
-const strict = process.argv.includes("--strict");
+const SUPPORTED = ['es', 'en', 'ca', 'fr', 'de', 'it', 'pt'];
+const DIR = join(process.cwd(), 'lib', 'i18n', 'dictionaries');
+const strict = process.argv.includes('--strict');
 
 const C = {
-	red: (s) => `\x1b[31m${s}\x1b[0m`,
-	green: (s) => `\x1b[32m${s}\x1b[0m`,
-	yellow: (s) => `\x1b[33m${s}\x1b[0m`,
-	dim: (s) => `\x1b[2m${s}\x1b[0m`,
-	bold: (s) => `\x1b[1m${s}\x1b[0m`,
+  red: (s) => `\x1b[31m${s}\x1b[0m`,
+  green: (s) => `\x1b[32m${s}\x1b[0m`,
+  yellow: (s) => `\x1b[33m${s}\x1b[0m`,
+  dim: (s) => `\x1b[2m${s}\x1b[0m`,
+  bold: (s) => `\x1b[1m${s}\x1b[0m`,
 };
 
 // Extrae el objeto `{ ... }` que sigue a `_DICTIONARIES ... =` por conteo de llaves.
 function extractDictObject(src) {
-	const marker = src.search(/_DICTIONARIES\b[^=]*=\s*\{/);
-	if (marker === -1) return null;
-	const start = src.indexOf("{", marker);
-	let depth = 0;
-	for (let i = start; i < src.length; i++) {
-		if (src[i] === "{") depth++;
-		else if (src[i] === "}") {
-			depth--;
-			if (depth === 0) return src.slice(start + 1, i);
-		}
-	}
-	return null;
+  const marker = src.search(/_DICTIONARIES\b[^=]*=\s*\{/);
+  if (marker === -1) return null;
+  const start = src.indexOf('{', marker);
+  let depth = 0;
+  for (let i = start; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    else if (src[i] === '}') {
+      depth--;
+      if (depth === 0) return src.slice(start + 1, i);
+    }
+  }
+  return null;
 }
 
 // Para cada locale: 'real' (shorthand `es`), 'fallback:<target>' (alias `ca: en`), o 'missing'.
 function classifyLocales(objBody) {
-	const out = {};
-	for (const loc of SUPPORTED) {
-		const alias = objBody.match(
-			new RegExp(`(?:^|[\\s,{])${loc}\\s*:\\s*([a-zA-Z_]\\w*)`),
-		);
-		if (alias) {
-			out[loc] = `fallback:${alias[1]}`;
-			continue;
-		}
-		const shorthand = objBody.match(
-			new RegExp(`(?:^|[\\s,{])${loc}\\s*(?:,|$|\\n)`),
-		);
-		out[loc] = shorthand ? "real" : "missing";
-	}
-	return out;
+  const out = {};
+  for (const loc of SUPPORTED) {
+    const alias = objBody.match(new RegExp(`(?:^|[\\s,{])${loc}\\s*:\\s*([a-zA-Z_]\\w*)`));
+    if (alias) {
+      out[loc] = `fallback:${alias[1]}`;
+      continue;
+    }
+    const shorthand = objBody.match(new RegExp(`(?:^|[\\s,{])${loc}\\s*(?:,|$|\\n)`));
+    out[loc] = shorthand ? 'real' : 'missing';
+  }
+  return out;
 }
 
-const files = readdirSync(DIR).filter(
-	(f) => f.endsWith(".ts") && f !== "index.ts",
-);
+const files = readdirSync(DIR).filter((f) => f.endsWith('.ts') && f !== 'index.ts');
 
 let missingTotal = 0;
 let fallbackTotal = 0;
 const rows = [];
 
 for (const file of files) {
-	const src = readFileSync(join(DIR, file), "utf8");
-	const body = extractDictObject(src);
-	if (!body) {
-		rows.push({ file, status: "skip", detail: "sin _DICTIONARIES (¿helper?)" });
-		continue;
-	}
-	const cls = classifyLocales(body);
-	const missing = SUPPORTED.filter((l) => cls[l] === "missing");
-	const fallback = SUPPORTED.filter((l) => cls[l].startsWith("fallback"));
-	missingTotal += missing.length;
-	fallbackTotal += fallback.length;
-	rows.push({
-		file,
-		status: missing.length ? "missing" : fallback.length ? "fallback" : "ok",
-		missing,
-		fallback,
-	});
+  const src = readFileSync(join(DIR, file), 'utf8');
+  const body = extractDictObject(src);
+  if (!body) {
+    rows.push({ file, status: 'skip', detail: 'sin _DICTIONARIES (¿helper?)' });
+    continue;
+  }
+  const cls = classifyLocales(body);
+  const missing = SUPPORTED.filter((l) => cls[l] === 'missing');
+  const fallback = SUPPORTED.filter((l) => cls[l].startsWith('fallback'));
+  missingTotal += missing.length;
+  fallbackTotal += fallback.length;
+  rows.push({
+    file,
+    status: missing.length ? 'missing' : fallback.length ? 'fallback' : 'ok',
+    missing,
+    fallback,
+  });
 }
 
 for (const r of rows) {
-	if (r.status === "ok") {
-	} else if (r.status === "skip") {
-	} else if (r.status === "fallback") {
-	} else {
-	}
+  if (r.status === 'ok') {
+  } else if (r.status === 'skip') {
+  } else if (r.status === 'fallback') {
+  } else {
+  }
 }
 if (missingTotal) {
-	process.exit(1);
+  process.exit(1);
 }
 if (fallbackTotal) {
-	const msg = `▲ ${fallbackTotal} locale(s) en fallback (pendiente traducción real desde es).`;
-	if (strict) {
-		process.exit(1);
-	}
-	process.exit(0);
+  const msg = `▲ ${fallbackTotal} locale(s) en fallback (pendiente traducción real desde es).`;
+  if (strict) {
+    process.exit(1);
+  }
+  process.exit(0);
 }
 process.exit(0);

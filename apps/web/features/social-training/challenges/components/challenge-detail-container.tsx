@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 // Cableado del detalle de un reto (S8).
 //
@@ -21,40 +21,38 @@
 // backend). Con más de 100 retos, uno que no esté en la primera página se leería como «no
 // existe». El día que eso pase hará falta `GET challenges/{id}` de verdad.
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from '@tanstack/react-query';
 
 import {
-	useJoinChallengeMutation,
-	useTrainingChallengesQuery,
-} from "../api/queries/use-challenges";
-import { ChallengeDetailView } from "./challenge-detail-view";
+  useJoinChallengeMutation,
+  useTrainingChallengesQuery,
+} from '../api/queries/use-challenges';
+import { ChallengeDetailView } from './challenge-detail-view';
 
-export function ChallengeDetailContainer({
-	challengeId,
-}: { challengeId: string }) {
-	const queryClient = useQueryClient();
-	const query = useTrainingChallengesQuery();
-	const unirse = useJoinChallengeMutation({
-		onSuccess: () =>
-			queryClient.invalidateQueries({
-				queryKey: ["social-training", "challenges"],
-			}),
-	});
+export function ChallengeDetailContainer({ challengeId }: { challengeId: string }) {
+  const queryClient = useQueryClient();
+  const query = useTrainingChallengesQuery();
+  const unirse = useJoinChallengeMutation({
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ['social-training', 'challenges'],
+      }),
+  });
 
-	const reto = query.data?.items.find((c) => c.id === challengeId);
+  const reto = query.data?.items.find((c) => c.id === challengeId);
 
-	return (
-		<ChallengeDetailView
-			reto={reto}
-			loading={query.isPending}
-			error={query.isError}
-			// NO ENCONTRADO sólo cuando la lista SÍ llegó y el reto no está. Mientras carga
-			// o si falla, `reto` también es `undefined` y decir «este reto ya no está» sería
-			// afirmar algo que todavía no se sabe.
-			noEncontrado={query.isSuccess && !reto}
-			uniendose={unirse.isPending}
-			onUnirse={(id) => unirse.mutate(id)}
-			onRetry={() => void query.refetch()}
-		/>
-	);
+  return (
+    <ChallengeDetailView
+      reto={reto}
+      loading={query.isPending}
+      error={query.isError}
+      // NO ENCONTRADO sólo cuando la lista SÍ llegó y el reto no está. Mientras carga
+      // o si falla, `reto` también es `undefined` y decir «este reto ya no está» sería
+      // afirmar algo que todavía no se sabe.
+      noEncontrado={query.isSuccess && !reto}
+      uniendose={unirse.isPending}
+      onUnirse={(id) => unirse.mutate(id)}
+      onRetry={() => void query.refetch()}
+    />
+  );
 }

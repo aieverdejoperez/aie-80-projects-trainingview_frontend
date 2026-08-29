@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { respaldoDeDesarrollo } from "../../../api/respaldo-de-desarrollo";
+import { z } from 'zod';
+import { respaldoDeDesarrollo } from '../../../api/respaldo-de-desarrollo';
 // API contract — SOCIAL TRAINING · GAMIFICACIÓN (R027).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -18,56 +18,50 @@ import { respaldoDeDesarrollo } from "../../../api/respaldo-de-desarrollo";
 // end-to-end. `rank` y los campos de insignia (iconUrl / earnedAtUtc) son
 // `.optional()` (rank puede no estar calculado; insignias no ganadas no llevan fecha).
 
-import { apiClient } from "@/lib/api/client";
+import { apiClient } from '@/lib/api/client';
 
-import fixture from "../mocks/fixtures/gamification.json";
+import fixture from '../mocks/fixtures/gamification.json';
 
 // ─── Insignia ───────────────────────────────────────────────────────
 export const GamificationBadgeSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		iconUrl: z.string().url().nullable().optional(),
-		/** Fecha de obtención; ausente si la insignia aún no se ha ganado. */
-		earnedAtUtc: z.string().datetime({ offset: true }).optional(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    iconUrl: z.string().url().nullable().optional(),
+    /** Fecha de obtención; ausente si la insignia aún no se ha ganado. */
+    earnedAtUtc: z.string().datetime({ offset: true }).optional(),
+  })
+  .strict();
 export type GamificationBadge = z.infer<typeof GamificationBadgeSchema>;
 
 // ─── GET social-training/gamification ───────────────────────────────
 export const GamificationSummaryResponseSchema = z
-	.object({
-		level: z.number().int().min(0),
-		xp: z.number().int().min(0),
-		/**
-		 * XP que falta para el siguiente nivel.
-		 *
-		 * `.nullish()` y no requerido porque el backend NO LO MANDA: su respuesta
-		 * (`SocialTrainingEndpoints.cs:26-34`) trae `level, xp, badges, streakDays, rank` y
-		 * nada mas. Exigirlo hacia que el `.parse()` lanzara SIEMPRE, y con el respaldo
-		 * silencioso que habia, esta pantalla llevaba desde el primer dia sirviendo el
-		 * fixture — en beta tambien, sin que saltara nada.
-		 */
-		xpToNext: z.number().int().min(0).nullish(),
-		badges: z.array(GamificationBadgeSchema),
-		streakDays: z.number().int().min(0),
-		/** Posición en el ranking social; opcional si no está calculada. */
-		rank: z.number().int().min(1).optional(),
-	})
-	.strict();
-export type GamificationSummaryResponse = z.infer<
-	typeof GamificationSummaryResponseSchema
->;
+  .object({
+    level: z.number().int().min(0),
+    xp: z.number().int().min(0),
+    /**
+     * XP que falta para el siguiente nivel.
+     *
+     * `.nullish()` y no requerido porque el backend NO LO MANDA: su respuesta
+     * (`SocialTrainingEndpoints.cs:26-34`) trae `level, xp, badges, streakDays, rank` y
+     * nada mas. Exigirlo hacia que el `.parse()` lanzara SIEMPRE, y con el respaldo
+     * silencioso que habia, esta pantalla llevaba desde el primer dia sirviendo el
+     * fixture — en beta tambien, sin que saltara nada.
+     */
+    xpToNext: z.number().int().min(0).nullish(),
+    badges: z.array(GamificationBadgeSchema),
+    streakDays: z.number().int().min(0),
+    /** Posición en el ranking social; opcional si no está calculada. */
+    rank: z.number().int().min(1).optional(),
+  })
+  .strict();
+export type GamificationSummaryResponse = z.infer<typeof GamificationSummaryResponseSchema>;
 
 export async function getGamificationSummary(): Promise<GamificationSummaryResponse> {
-	try {
-		const response = await apiClient.get("social-training/gamification").json();
-		return GamificationSummaryResponseSchema.parse(response);
-	} catch (error) {
-		return respaldoDeDesarrollo(
-			error,
-			fixture as GamificationSummaryResponse,
-			"gamification",
-		);
-	}
+  try {
+    const response = await apiClient.get('social-training/gamification').json();
+    return GamificationSummaryResponseSchema.parse(response);
+  } catch (error) {
+    return respaldoDeDesarrollo(error, fixture as GamificationSummaryResponse, 'gamification');
+  }
 }

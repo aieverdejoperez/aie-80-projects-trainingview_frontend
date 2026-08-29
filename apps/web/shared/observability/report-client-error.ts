@@ -21,23 +21,13 @@
 // `sessionId`/`deviceId` pseudonimizados que ya usa la analítica (device_data,
 // retención 90 días — `handbook/specs/03-constraints/rgpd-compliance.md` §5.1).
 
-import { getContext, track } from "@/shared/analytics";
+import { getContext, track } from '@/shared/analytics';
 
-import type {
-	ClientErrorReport,
-	ErrorApp,
-	ErrorMethod,
-	ErrorScope,
-} from "./client-error-payload";
-import {
-	sanitizeDigest,
-	sanitizeMessage,
-	sanitizeRoute,
-	sanitizeStack,
-} from "./redact";
+import type { ClientErrorReport, ErrorApp, ErrorMethod, ErrorScope } from './client-error-payload';
+import { sanitizeDigest, sanitizeMessage, sanitizeRoute, sanitizeStack } from './redact';
 
 /** Endpoint que recoge el reporte. Mismo path en web y en back-office. */
-export const CLIENT_ERROR_ENDPOINT = "/api/client-error";
+export const CLIENT_ERROR_ENDPOINT = '/api/client-error';
 
 /**
  * Tope de reportes por carga de página.
@@ -61,64 +51,54 @@ let reportsSent = 0;
 
 /** Solo para tests: reinicia el contador de anti-flood y el dedupe. */
 export function resetClientErrorThrottle(): void {
-	reportsSent = 0;
-	seenFingerprints.clear();
+  reportsSent = 0;
+  seenFingerprints.clear();
 }
 
 export interface ReportClientErrorInput {
-	error: unknown;
-	/** De dónde sale el reporte (boundary, fallo HTTP, query, rechazo no capturado…). */
-	scope: ErrorScope;
-	/** Qué app lo emite. */
-	app?: ErrorApp;
-	/** Contexto HTTP, cuando el error viene de una petición. */
-	http?: {
-		status?: number;
-		method?: string;
-		/** URL o path del endpoint; se guarda sin query string. */
-		endpoint?: string;
-		/** `errorCode` de negocio del backend. */
-		code?: string;
-	};
-	/** Clave de react-query que falló (se serializa a JSON acotado). */
-	queryKey?: readonly unknown[];
+  error: unknown;
+  /** De dónde sale el reporte (boundary, fallo HTTP, query, rechazo no capturado…). */
+  scope: ErrorScope;
+  /** Qué app lo emite. */
+  app?: ErrorApp;
+  /** Contexto HTTP, cuando el error viene de una petición. */
+  http?: {
+    status?: number;
+    method?: string;
+    /** URL o path del endpoint; se guarda sin query string. */
+    endpoint?: string;
+    /** `errorCode` de negocio del backend. */
+    code?: string;
+  };
+  /** Clave de react-query que falló (se serializa a JSON acotado). */
+  queryKey?: readonly unknown[];
 }
 
-const KNOWN_METHODS = new Set<string>([
-	"GET",
-	"POST",
-	"PUT",
-	"PATCH",
-	"DELETE",
-	"HEAD",
-	"OPTIONS",
-]);
+const KNOWN_METHODS = new Set<string>(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']);
 
 /** Verbo normalizado, o `undefined` si no es uno de los conocidos. */
 function toMethod(method: string | undefined): ErrorMethod | undefined {
-	const upper = method?.toUpperCase();
-	return upper && KNOWN_METHODS.has(upper) ? (upper as ErrorMethod) : undefined;
+  const upper = method?.toUpperCase();
+  return upper && KNOWN_METHODS.has(upper) ? (upper as ErrorMethod) : undefined;
 }
 
 /** Path del endpoint sin origen: el host ya lo sabe quien lee el log. */
 function toEndpointPath(endpoint: string | undefined): string | undefined {
-	if (!endpoint) return undefined;
-	try {
-		return new URL(endpoint, "http://x").pathname;
-	} catch {
-		return endpoint.split(/[?#]/)[0];
-	}
+  if (!endpoint) return undefined;
+  try {
+    return new URL(endpoint, 'http://x').pathname;
+  } catch {
+    return endpoint.split(/[?#]/)[0];
+  }
 }
 
-function toQueryKeyLabel(
-	queryKey: readonly unknown[] | undefined,
-): string | undefined {
-	if (!queryKey || queryKey.length === 0) return undefined;
-	try {
-		return JSON.stringify(queryKey).slice(0, 200);
-	} catch {
-		return undefined;
-	}
+function toQueryKeyLabel(queryKey: readonly unknown[] | undefined): string | undefined {
+  if (!queryKey || queryKey.length === 0) return undefined;
+  try {
+    return JSON.stringify(queryKey).slice(0, 200);
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -127,142 +107,133 @@ function toQueryKeyLabel(
  * problema aunque el mensaje varíe.
  */
 function fingerprint(report: ClientErrorReport): string {
-	return [
-		report.scope,
-		report.name,
-		report.status ?? "",
-		report.endpoint ?? "",
-		report.endpoint ? "" : report.message,
-	].join("|");
+  return [
+    report.scope,
+    report.name,
+    report.status ?? '',
+    report.endpoint ?? '',
+    report.endpoint ? '' : report.message,
+  ].join('|');
 }
 
 function toReport({
-	error,
-	scope,
-	app = "web",
-	http,
-	queryKey,
+  error,
+  scope,
+  app = 'web',
+  http,
+  queryKey,
 }: ReportClientErrorInput): ClientErrorReport {
-	const err = error instanceof Error ? error : undefined;
-	let digest =
-		typeof error === "object" && error !== null && "digest" in error
-			? (error as { digest?: unknown }).digest
-			: undefined;
+  const err = error instanceof Error ? error : undefined;
+  let digest =
+    typeof error === 'object' && error !== null && 'digest' in error
+      ? (error as { digest?: unknown }).digest
+      : undefined;
 
-	// Si el error no tiene digest (es de cliente), generamos una referencia nica
-	// para que el usuario pueda reportarla y podamos buscarla en el log.
-	if (!digest) {
-		digest = `c-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
-		if (error instanceof Error) {
-			(error as any).digest = digest;
-		}
-	}
+  // Si el error no tiene digest (es de cliente), generamos una referencia nica
+  // para que el usuario pueda reportarla y podamos buscarla en el log.
+  if (!digest) {
+    digest = `c-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+    if (error instanceof Error) {
+      (error as any).digest = digest;
+    }
+  }
 
-	const ctx = getContext();
+  const ctx = getContext();
 
-	return {
-		scope,
-		app,
-		name: err?.name ?? typeof error,
-		message: sanitizeMessage(
-			err?.message ?? (typeof error === "string" ? error : undefined),
-		),
-		digest: sanitizeDigest(digest),
-		route: sanitizeRoute(ctx.route),
-		stack: sanitizeStack(err?.stack),
-		sessionId: ctx.sessionId || undefined,
-		deviceId: ctx.deviceId || undefined,
-		status: typeof http?.status === "number" ? http.status : undefined,
-		method: toMethod(http?.method),
-		endpoint: sanitizeRoute(toEndpointPath(http?.endpoint)) || undefined,
-		code: http?.code ? sanitizeMessage(http.code).slice(0, 80) : undefined,
-		queryKey: toQueryKeyLabel(queryKey),
-	};
+  return {
+    scope,
+    app,
+    name: err?.name ?? typeof error,
+    message: sanitizeMessage(err?.message ?? (typeof error === 'string' ? error : undefined)),
+    digest: sanitizeDigest(digest),
+    route: sanitizeRoute(ctx.route),
+    stack: sanitizeStack(err?.stack),
+    sessionId: ctx.sessionId || undefined,
+    deviceId: ctx.deviceId || undefined,
+    status: typeof http?.status === 'number' ? http.status : undefined,
+    method: toMethod(http?.method),
+    endpoint: sanitizeRoute(toEndpointPath(http?.endpoint)) || undefined,
+    code: http?.code ? sanitizeMessage(http.code).slice(0, 80) : undefined,
+    queryKey: toQueryKeyLabel(queryKey),
+  };
 }
 
 /** Contexto HTTP en una línea, vacío si el error no viene de una petición. */
 function httpSuffix(report: ClientErrorReport): string {
-	if (!report.endpoint && report.status === undefined) return "";
-	const method = report.method ? `${report.method} ` : "";
-	const status = report.status === undefined ? "" : ` → ${report.status}`;
-	const code = report.code ? ` (${report.code})` : "";
-	return ` · ${method}${report.endpoint ?? ""}${status}${code}`;
+  if (!report.endpoint && report.status === undefined) return '';
+  const method = report.method ? `${report.method} ` : '';
+  const status = report.status === undefined ? '' : ` → ${report.status}`;
+  const code = report.code ? ` (${report.code})` : '';
+  return ` · ${method}${report.endpoint ?? ''}${status}${code}`;
 }
 
 function logToConsole(report: ClientErrorReport, error: unknown): void {
-	if (process.env.NODE_ENV !== "production") {
-		console.error("[tv-error]", report.scope, error);
-		return;
-	}
-	// Producción: se imprime el reporte saneado (nunca el objeto crudo).
-	const head = `[tv-error] ${report.scope} ${report.name}: ${report.message}`;
-	const digest = report.digest ? ` · digest=${report.digest}` : "";
-	const key = report.queryKey ? ` · key=${report.queryKey}` : "";
-	const stack = report.stack ? `\n${report.stack}` : "";
-	console.error(
-		`${head} · route=${report.route}${httpSuffix(report)}${key}${digest}${stack}`,
-	);
+  if (process.env.NODE_ENV !== 'production') {
+    console.error('[tv-error]', report.scope, error);
+    return;
+  }
+  // Producción: se imprime el reporte saneado (nunca el objeto crudo).
+  const head = `[tv-error] ${report.scope} ${report.name}: ${report.message}`;
+  const digest = report.digest ? ` · digest=${report.digest}` : '';
+  const key = report.queryKey ? ` · key=${report.queryKey}` : '';
+  const stack = report.stack ? `\n${report.stack}` : '';
+  console.error(`${head} · route=${report.route}${httpSuffix(report)}${key}${digest}${stack}`);
 }
 
 function sendToServer(report: ClientErrorReport): void {
-	if (typeof window === "undefined") return;
-	const body = JSON.stringify(report);
-	try {
-		if (
-			typeof navigator !== "undefined" &&
-			typeof navigator.sendBeacon === "function"
-		) {
-			const blob = new Blob([body], { type: "application/json" });
-			if (navigator.sendBeacon(CLIENT_ERROR_ENDPOINT, blob)) return;
-		}
-		void fetch(CLIENT_ERROR_ENDPOINT, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body,
-			keepalive: true,
-		}).catch(() => {
-			/* el reporte es best-effort: nunca puede romper la pantalla de error */
-		});
-	} catch {
-		/* idem */
-	}
+  if (typeof window === 'undefined') return;
+  const body = JSON.stringify(report);
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([body], { type: 'application/json' });
+      if (navigator.sendBeacon(CLIENT_ERROR_ENDPOINT, blob)) return;
+    }
+    void fetch(CLIENT_ERROR_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true,
+    }).catch(() => {
+      /* el reporte es best-effort: nunca puede romper la pantalla de error */
+    });
+  } catch {
+    /* idem */
+  }
 }
 
 /**
  * Deja rastro de un error de cliente en los tres canales. Nunca lanza: se llama
  * desde un error boundary, donde una excepción dejaría la pantalla en blanco.
  */
-export function reportClientError(
-	input: ReportClientErrorInput,
-): ClientErrorReport | null {
-	try {
-		if (reportsSent >= MAX_REPORTS_PER_PAGE) return null;
+export function reportClientError(input: ReportClientErrorInput): ClientErrorReport | null {
+  try {
+    if (reportsSent >= MAX_REPORTS_PER_PAGE) return null;
 
-		const report = toReport(input);
+    const report = toReport(input);
 
-		// El dedupe va DESPUÉS de construir el reporte y ANTES de gastar cuota: un
-		// endpoint que falla en bucle no debe consumir el tope y dejar sin sitio al
-		// siguiente error distinto, que es el que aporta información nueva.
-		const key = fingerprint(report);
-		if (seenFingerprints.has(key)) return null;
-		seenFingerprints.add(key);
-		reportsSent += 1;
+    // El dedupe va DESPUÉS de construir el reporte y ANTES de gastar cuota: un
+    // endpoint que falla en bucle no debe consumir el tope y dejar sin sitio al
+    // siguiente error distinto, que es el que aporta información nueva.
+    const key = fingerprint(report);
+    if (seenFingerprints.has(key)) return null;
+    seenFingerprints.add(key);
+    reportsSent += 1;
 
-		logToConsole(report, input.error);
-		track("app.error.boundary", {
-			scope: report.scope,
-			app: report.app,
-			name: report.name,
-			message: report.message,
-			digest: report.digest,
-			route: report.route,
-			status: report.status,
-			endpoint: report.endpoint,
-		});
-		sendToServer(report);
+    logToConsole(report, input.error);
+    track('app.error.boundary', {
+      scope: report.scope,
+      app: report.app,
+      name: report.name,
+      message: report.message,
+      digest: report.digest,
+      route: report.route,
+      status: report.status,
+      endpoint: report.endpoint,
+    });
+    sendToServer(report);
 
-		return report;
-	} catch {
-		return null;
-	}
+    return report;
+  } catch {
+    return null;
+  }
 }

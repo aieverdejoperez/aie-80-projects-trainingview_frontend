@@ -21,11 +21,11 @@
 // aparece cuando alguien abre la pantalla en el transporte equivocado. Esta prueba lo hace
 // ruidoso.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
-const RAIZ = join(process.cwd(), "lib", "api", "mocks");
+const RAIZ = join(process.cwd(), 'lib', 'api', 'mocks');
 
 /**
  * Los grupos de handlers que un fichero importa, leídos del TEXTO y no del módulo.
@@ -38,35 +38,35 @@ const RAIZ = join(process.cwd(), "lib", "api", "mocks");
  * una comparación por nombre metía como falso positivo.
  */
 function gruposDe(fichero: string): Set<string> {
-	const fuente = readFileSync(join(RAIZ, fichero), "utf8");
-	const grupos = new Set<string>();
-	for (const m of fuente.matchAll(/\.\.\.(\w+Handlers)\b/g)) {
-		grupos.add(m[1] as string);
-	}
-	return grupos;
+  const fuente = readFileSync(join(RAIZ, fichero), 'utf8');
+  const grupos = new Set<string>();
+  for (const m of fuente.matchAll(/\.\.\.(\w+Handlers)\b/g)) {
+    grupos.add(m[1] as string);
+  }
+  return grupos;
 }
 
-describe("MSW · el navegador y el servidor sirven lo mismo", () => {
-	const enNavegador = gruposDe("browser.ts");
-	const enServidor = gruposDe("server.ts");
+describe('MSW · el navegador y el servidor sirven lo mismo', () => {
+  const enNavegador = gruposDe('browser.ts');
+  const enServidor = gruposDe('server.ts');
 
-	it("la sonda encuentra grupos en los dos ficheros", () => {
-		// CONTROL. Sin esto, un cambio de sintaxis dejaría los dos conjuntos vacíos y la
-		// comparación de abajo pasaría siempre — que es exactamente el verde que no prueba
-		// nada.
-		expect(enNavegador.size).toBeGreaterThan(10);
-		expect(enServidor.size).toBeGreaterThan(10);
-	});
+  it('la sonda encuentra grupos en los dos ficheros', () => {
+    // CONTROL. Sin esto, un cambio de sintaxis dejaría los dos conjuntos vacíos y la
+    // comparación de abajo pasaría siempre — que es exactamente el verde que no prueba
+    // nada.
+    expect(enNavegador.size).toBeGreaterThan(10);
+    expect(enServidor.size).toBeGreaterThan(10);
+  });
 
-	it("a `server.ts` no le falta ningún grupo de `browser.ts`", () => {
-		const faltan = [...enNavegador].filter((g) => !enServidor.has(g)).sort();
-		expect(faltan, `server.ts no sirve: ${faltan.join(", ")}`).toEqual([]);
-	});
+  it('a `server.ts` no le falta ningún grupo de `browser.ts`', () => {
+    const faltan = [...enNavegador].filter((g) => !enServidor.has(g)).sort();
+    expect(faltan, `server.ts no sirve: ${faltan.join(', ')}`).toEqual([]);
+  });
 
-	it("a `browser.ts` no le falta ningún grupo de `server.ts`", () => {
-		// La dirección contraria importa igual: un handler sólo en el servidor haría que la
-		// pantalla funcionara en proxy y fallara en directo.
-		const faltan = [...enServidor].filter((g) => !enNavegador.has(g)).sort();
-		expect(faltan, `browser.ts no sirve: ${faltan.join(", ")}`).toEqual([]);
-	});
+  it('a `browser.ts` no le falta ningún grupo de `server.ts`', () => {
+    // La dirección contraria importa igual: un handler sólo en el servidor haría que la
+    // pantalla funcionara en proxy y fallara en directo.
+    const faltan = [...enServidor].filter((g) => !enNavegador.has(g)).sort();
+    expect(faltan, `browser.ts no sirve: ${faltan.join(', ')}`).toEqual([]);
+  });
 });

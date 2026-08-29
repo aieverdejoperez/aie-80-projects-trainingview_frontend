@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from '@tanstack/react-query';
 
 import {
-	type DisciplineSystemZones,
-	getDisciplineSystemZones,
-} from "../contracts/discipline-system-zones.contract";
+  type DisciplineSystemZones,
+  getDisciplineSystemZones,
+} from '../contracts/discipline-system-zones.contract';
 
 /**
  * Zonas de intensidad del catálogo del sistema para una disciplina.
@@ -19,19 +19,14 @@ import {
  *   activa sólo cuando `disciplineId` tiene valor.
  */
 export function useDisciplineSystemZonesQuery(
-	disciplineId: string | null | undefined,
-	options?: { enabled?: boolean },
+  disciplineId: string | null | undefined,
+  options?: { enabled?: boolean },
 ) {
-	return useQuery<DisciplineSystemZones | null>({
-		queryKey: [
-			"sports-catalog",
-			"disciplines",
-			disciplineId,
-			"intensity-zones",
-		] as const,
-		queryFn: () => getDisciplineSystemZones(disciplineId as string),
-		enabled: Boolean(disciplineId) && (options?.enabled ?? true),
-		staleTime: 5 * 60 * 1000, // Las zonas del catálogo cambian rara vez.
-		retry: 1,
-	});
+  return useQuery<DisciplineSystemZones | null>({
+    queryKey: ['sports-catalog', 'disciplines', disciplineId, 'intensity-zones'] as const,
+    queryFn: () => getDisciplineSystemZones(disciplineId as string),
+    enabled: Boolean(disciplineId) && (options?.enabled ?? true),
+    staleTime: 5 * 60 * 1000, // Las zonas del catálogo cambian rara vez.
+    retry: 1,
+  });
 }

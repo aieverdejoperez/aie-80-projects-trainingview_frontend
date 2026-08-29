@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { respaldoDeDesarrollo } from "../../../api/respaldo-de-desarrollo";
+import { z } from 'zod';
+import { respaldoDeDesarrollo } from '../../../api/respaldo-de-desarrollo';
 // API contract — SOCIAL TRAINING · GRUPOS (R023).
 //
 // ⚠️ FRONTEND-FIRST (social-training) · GAP BACKEND ⚠️
@@ -20,9 +20,9 @@ import { respaldoDeDesarrollo } from "../../../api/respaldo-de-desarrollo";
 // end-to-end. Los `.optional()` reflejan campos genuinamente ausentes en el fixture
 // (coverUrl / description no están en todos los grupos).
 
-import { apiClient } from "@/lib/api/client";
+import { apiClient } from '@/lib/api/client';
 
-import fixture from "../mocks/fixtures/groups.json";
+import fixture from '../mocks/fixtures/groups.json';
 
 // ─── Enums del dominio ──────────────────────────────────────────────
 // EL BACKEND MANDA `null` Y `.optional()` LO RECHAZA.
@@ -34,102 +34,74 @@ import fixture from "../mocks/fixtures/groups.json";
 // Por eso los campos que el backend puede dejar vacios van con `.nullish()`, que es
 // `.nullable().optional()`. Cuando el backend deje de mandar nulls esto sigue valiendo; al
 // reves no. La cura de verdad es esa linea del backend; esto es el cinturon.
-export const GroupSportSchema = z.enum([
-	"running",
-	"trail",
-	"cycling",
-	"swimming",
-	"triathlon",
-]);
+export const GroupSportSchema = z.enum(['running', 'trail', 'cycling', 'swimming', 'triathlon']);
 export type GroupSport = z.infer<typeof GroupSportSchema>;
 
 // ─── GET social-training/groups ─────────────────────────────────────
 export const TrainingGroupSchema = z
-	.object({
-		id: z.string().min(1),
-		name: z.string().min(1),
-		sport: GroupSportSchema,
-		memberCount: z.number().int().min(0),
-		isMember: z.boolean(),
-		coverUrl: z.string().url().nullable().optional(),
-		description: z.string().nullish(),
-	})
-	.strict();
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    sport: GroupSportSchema,
+    memberCount: z.number().int().min(0),
+    isMember: z.boolean(),
+    coverUrl: z.string().url().nullable().optional(),
+    description: z.string().nullish(),
+  })
+  .strict();
 export type TrainingGroup = z.infer<typeof TrainingGroupSchema>;
 
 export const TrainingGroupsResponseSchema = z
-	.object({
-		items: z.array(TrainingGroupSchema),
-		totalCount: z.number().int().min(0),
-		hasMore: z.boolean(),
-	})
-	.strict();
-export type TrainingGroupsResponse = z.infer<
-	typeof TrainingGroupsResponseSchema
->;
+  .object({
+    items: z.array(TrainingGroupSchema),
+    totalCount: z.number().int().min(0),
+    hasMore: z.boolean(),
+  })
+  .strict();
+export type TrainingGroupsResponse = z.infer<typeof TrainingGroupsResponseSchema>;
 
 export async function getTrainingGroups(
-	params: { limit?: number; offset?: number } = {},
+  params: { limit?: number; offset?: number } = {},
 ): Promise<TrainingGroupsResponse> {
-	try {
-		const searchParams = new URLSearchParams();
-		if (params.limit !== undefined)
-			searchParams.set("limit", String(params.limit));
-		if (params.offset !== undefined)
-			searchParams.set("offset", String(params.offset));
+  try {
+    const searchParams = new URLSearchParams();
+    if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+    if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
 
-		const response = await apiClient
-			.get("social-training/groups", { searchParams })
-			.json();
-		return TrainingGroupsResponseSchema.parse(response);
-	} catch (error) {
-		return respaldoDeDesarrollo(
-			error,
-			fixture as TrainingGroupsResponse,
-			"groups",
-		);
-	}
+    const response = await apiClient.get('social-training/groups', { searchParams }).json();
+    return TrainingGroupsResponseSchema.parse(response);
+  } catch (error) {
+    return respaldoDeDesarrollo(error, fixture as TrainingGroupsResponse, 'groups');
+  }
 }
 
 // ─── POST social-training/groups/{id}/join · /leave ─────────────────
 // Acción de membresía: el backend devuelve el grupo con el estado actualizado.
 export const GroupMembershipResponseSchema = z
-	.object({
-		group: TrainingGroupSchema,
-	})
-	.strict();
-export type GroupMembershipResponse = z.infer<
-	typeof GroupMembershipResponseSchema
->;
+  .object({
+    group: TrainingGroupSchema,
+  })
+  .strict();
+export type GroupMembershipResponse = z.infer<typeof GroupMembershipResponseSchema>;
 
-export async function joinTrainingGroup(
-	groupId: string,
-): Promise<GroupMembershipResponse> {
-	try {
-		const response = await apiClient
-			.post(`social-training/groups/${groupId}/join`)
-			.json();
-		return GroupMembershipResponseSchema.parse(response);
-	} catch (error) {
-		// Fallback al fixture: se devuelve el grupo pedido ya como miembro.
-		const base =
-			fixture.items.find((g) => g.id === groupId) ?? fixture.items[0];
-		return { group: { ...base, isMember: true } } as GroupMembershipResponse;
-	}
+export async function joinTrainingGroup(groupId: string): Promise<GroupMembershipResponse> {
+  try {
+    const response = await apiClient.post(`social-training/groups/${groupId}/join`).json();
+    return GroupMembershipResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture: se devuelve el grupo pedido ya como miembro.
+    const base = fixture.items.find((g) => g.id === groupId) ?? fixture.items[0];
+    return { group: { ...base, isMember: true } } as GroupMembershipResponse;
+  }
 }
 
-export async function leaveTrainingGroup(
-	groupId: string,
-): Promise<GroupMembershipResponse> {
-	try {
-		const response = await apiClient
-			.post(`social-training/groups/${groupId}/leave`)
-			.json();
-		return GroupMembershipResponseSchema.parse(response);
-	} catch (error) {
-		// Fallback al fixture: se devuelve el grupo pedido ya sin membresia.
-		const base =
-			fixture.items.find((g) => g.id === groupId) ?? fixture.items[0];
-		return { group: { ...base, isMember: false } } as GroupMembershipResponse;
-	}
+export async function leaveTrainingGroup(groupId: string): Promise<GroupMembershipResponse> {
+  try {
+    const response = await apiClient.post(`social-training/groups/${groupId}/leave`).json();
+    return GroupMembershipResponseSchema.parse(response);
+  } catch (error) {
+    // Fallback al fixture: se devuelve el grupo pedido ya sin membresia.
+    const base = fixture.items.find((g) => g.id === groupId) ?? fixture.items[0];
+    return { group: { ...base, isMember: false } } as GroupMembershipResponse;
+  }
 }

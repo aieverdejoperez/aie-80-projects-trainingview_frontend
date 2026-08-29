@@ -1,72 +1,72 @@
 {
-	"_mock_id": "MOCK-users-public-profile-posts",
-	"total": 87,
-	"posts": [
-		{
-			"id": "pp-sa-calobra",
-			"title": "Sa Calobra de una tirada",
-			"sport": "cycling",
-			"distance_m": 84000,
-			"duration_min": 213,
-			"elevation_m": 1980,
-			"like_count": 42,
-			"highlight": "personal_record",
-			"minutesAgo": 2880
-		},
-		{
-			"id": "pp-series-repecho",
-			"title": "Series en el repecho",
-			"sport": "cycling",
-			"distance_m": 44800,
-			"duration_min": 102,
-			"elevation_m": 640,
-			"like_count": 28,
-			"highlight": null,
-			"minutesAgo": 5760
-		},
-		{
-			"id": "pp-rodaje-domingo",
-			"title": "Rodaje suave de domingo",
-			"sport": "cycling",
-			"distance_m": 61200,
-			"duration_min": 148,
-			"elevation_m": 410,
-			"like_count": 19,
-			"highlight": null,
-			"minutesAgo": 8640
-		},
-		{
-			"id": "pp-trail-bellver",
-			"title": "Trail nocturno en Bellver",
-			"sport": "trail",
-			"distance_m": 12400,
-			"duration_min": 78,
-			"elevation_m": 380,
-			"like_count": 31,
-			"highlight": "new_sport",
-			"minutesAgo": 11520
-		},
-		{
-			"id": "pp-piscina-100x100",
-			"title": "Piscina: 100x100",
-			"sport": "swimming",
-			"distance_m": 3000,
-			"duration_min": 72,
-			"elevation_m": null,
-			"like_count": 12,
-			"highlight": null,
-			"minutesAgo": 14400
-		},
-		{
-			"id": "pp-quedada-club",
-			"title": "Quedada del club",
-			"sport": "cycling",
-			"distance_m": 72000,
-			"duration_min": 165,
-			"elevation_m": 890,
-			"like_count": 56,
-			"highlight": "group",
-			"minutesAgo": 17280
-		}
-	]
+  "_mock_id": "MOCK-users-public-profile-posts",
+  "total": 87,
+  "posts": [
+    {
+      "id": "pp-sa-calobra",
+      "title": "Sa Calobra de una tirada",
+      "sport": "cycling",
+      "distance_m": 84000,
+      "duration_min": 213,
+      "elevation_m": 1980,
+      "like_count": 42,
+      "highlight": "personal_record",
+      "minutesAgo": 2880
+    },
+    {
+      "id": "pp-series-repecho",
+      "title": "Series en el repecho",
+      "sport": "cycling",
+      "distance_m": 44800,
+      "duration_min": 102,
+      "elevation_m": 640,
+      "like_count": 28,
+      "highlight": null,
+      "minutesAgo": 5760
+    },
+    {
+      "id": "pp-rodaje-domingo",
+      "title": "Rodaje suave de domingo",
+      "sport": "cycling",
+      "distance_m": 61200,
+      "duration_min": 148,
+      "elevation_m": 410,
+      "like_count": 19,
+      "highlight": null,
+      "minutesAgo": 8640
+    },
+    {
+      "id": "pp-trail-bellver",
+      "title": "Trail nocturno en Bellver",
+      "sport": "trail",
+      "distance_m": 12400,
+      "duration_min": 78,
+      "elevation_m": 380,
+      "like_count": 31,
+      "highlight": "new_sport",
+      "minutesAgo": 11520
+    },
+    {
+      "id": "pp-piscina-100x100",
+      "title": "Piscina: 100x100",
+      "sport": "swimming",
+      "distance_m": 3000,
+      "duration_min": 72,
+      "elevation_m": null,
+      "like_count": 12,
+      "highlight": null,
+      "minutesAgo": 14400
+    },
+    {
+      "id": "pp-quedada-club",
+      "title": "Quedada del club",
+      "sport": "cycling",
+      "distance_m": 72000,
+      "duration_min": 165,
+      "elevation_m": 890,
+      "like_count": 56,
+      "highlight": "group",
+      "minutesAgo": 17280
+    }
+  ]
 }

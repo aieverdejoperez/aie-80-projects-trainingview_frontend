@@ -1,193 +1,174 @@
-"use client";
+'use client';
 
-import { getAccessToken, getAccessTokenUserId } from "@/lib/auth/session";
-import { useNavLayoutStore } from "@/lib/nav/layout-store";
-import { BrandLogo } from "@/shared/ui/primitives/brand-logo";
-import { cn } from "@/shared/utils/cn";
-import { BarChart3, ChevronLeft, Settings, X } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import type { SikuContext } from "../store";
-import { useSikuStore } from "../store";
-import { SikuAdminConfig } from "./siku-admin-config";
-import { SikuAdminDashboard } from "./siku-admin-dashboard";
-import { SikuChatInterface } from "./siku-chat-interface";
-import { SikuConversationList } from "./siku-conversation-list";
+import { getAccessToken, getAccessTokenUserId } from '@/lib/auth/session';
+import { useNavLayoutStore } from '@/lib/nav/layout-store';
+import { BrandLogo } from '@/shared/ui/primitives/brand-logo';
+import { cn } from '@/shared/utils/cn';
+import { BarChart3, ChevronLeft, Settings, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import type { SikuContext } from '../store';
+import { useSikuStore } from '../store';
+import { SikuAdminConfig } from './siku-admin-config';
+import { SikuAdminDashboard } from './siku-admin-dashboard';
+import { SikuChatInterface } from './siku-chat-interface';
+import { SikuConversationList } from './siku-conversation-list';
 
 export function SikuGlobalWidget() {
-	const {
-		isOpen,
-		context,
-		closeGlobalSiku,
-		openGlobalSiku,
-		activeConversationId,
-	} = useSikuStore();
-	const pathname = usePathname();
-	const [showMobileList, setShowMobileList] = useState(false);
-	const [activeTab, setActiveTab] = useState<"chat" | "config" | "dashboard">(
-		"chat",
-	);
+  const { isOpen, context, closeGlobalSiku, openGlobalSiku, activeConversationId } = useSikuStore();
+  const pathname = usePathname();
+  const [showMobileList, setShowMobileList] = useState(false);
+  const [activeTab, setActiveTab] = useState<'chat' | 'config' | 'dashboard'>('chat');
 
-	const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
-	const setIsSikuActive = useNavLayoutStore((s) => s.setIsSikuActive);
+  const hasSubNav = useNavLayoutStore((s) => s.hasSubNav);
+  const setIsSikuActive = useNavLayoutStore((s) => s.setIsSikuActive);
 
-	useEffect(() => {
-		setIsSikuActive(true);
-		return () => setIsSikuActive(false);
-	}, [setIsSikuActive]);
+  useEffect(() => {
+    setIsSikuActive(true);
+    return () => setIsSikuActive(false);
+  }, [setIsSikuActive]);
 
-	// Enriquecer el contexto del store con los campos obligatorios del backend
-	// (userId, sport, currentRoute) que el widget global no conocía hasta ahora.
-	const enrichedContext = useMemo<SikuContext>(() => {
-		const token = getAccessToken();
-		const userId = token
-			? (getAccessTokenUserId(token) ?? "unknown")
-			: "unknown";
-		return {
-			...context,
-			userId,
-			sport: (context.sport as string) || "running",
-			currentRoute: pathname ?? "",
-		};
-	}, [context, pathname]);
+  // Enriquecer el contexto del store con los campos obligatorios del backend
+  // (userId, sport, currentRoute) que el widget global no conocía hasta ahora.
+  const enrichedContext = useMemo<SikuContext>(() => {
+    const token = getAccessToken();
+    const userId = token ? (getAccessTokenUserId(token) ?? 'unknown') : 'unknown';
+    return {
+      ...context,
+      userId,
+      sport: (context.sport as string) || 'running',
+      currentRoute: pathname ?? '',
+    };
+  }, [context, pathname]);
 
-	return (
-		<>
-			{/* Floating Action Button */}
-			{!isOpen && (
-				<button
-					type="button"
-					onClick={() => openGlobalSiku()}
-					className={cn(
-						"fixed right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all",
-						hasSubNav
-							? "bottom-[calc(126px+env(safe-area-inset-bottom))]"
-							: "bottom-[calc(72px+env(safe-area-inset-bottom))]",
-					)}
-				>
-					<BrandLogo aria-label="Abrir SIKU" className="h-7 w-7" />
-				</button>
-			)}
+  return (
+    <>
+      {/* Floating Action Button */}
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={() => openGlobalSiku()}
+          className={cn(
+            'fixed right-4 sm:right-6 md:bottom-6 z-[90] flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--color-surface)] border border-[color:var(--color-border)] shadow-[var(--shadow-cta)] hover:scale-105 transition-all',
+            hasSubNav
+              ? 'bottom-[calc(126px+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(72px+env(safe-area-inset-bottom))]',
+          )}
+        >
+          <BrandLogo aria-label="Abrir SIKU" className="h-7 w-7" />
+        </button>
+      )}
 
-			{/* Backdrop */}
-			{isOpen && (
-				<div
-					className="fixed inset-0 z-[100] bg-black/40 transition-opacity md:hidden"
-					onClick={closeGlobalSiku}
-				/>
-			)}
+      {/* Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/40 transition-opacity md:hidden"
+          onClick={closeGlobalSiku}
+        />
+      )}
 
-			{/* Drawer */}
-			<div
-				className={`fixed inset-y-0 right-0 z-[100] w-full md:w-[800px] md:max-w-[calc(100vw-2rem)] transform bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] transition-transform duration-300 ease-in-out ${
-					isOpen ? "translate-x-0" : "translate-x-full"
-				} flex flex-col md:flex-row border-l border-[color:var(--color-border-soft)]`}
-			>
-				{activeTab === "chat" ? (
-					<>
-						{/* Left Column (Conversation List) - Only visible on PC (md:flex) */}
-						<div
-							className={
-								"hidden md:flex w-64 border-r border-[color:var(--color-border-soft)] flex-shrink-0 bg-[color:var(--color-surface-muted)] flex-col"
-							}
-						>
-							<div className="flex-1 overflow-hidden">
-								<SikuConversationList
-									onSelect={() => setShowMobileList(false)}
-								/>
-							</div>
-						</div>
+      {/* Drawer */}
+      <div
+        className={`fixed inset-y-0 right-0 z-[100] w-full md:w-[800px] md:max-w-[calc(100vw-2rem)] transform bg-[color:var(--color-surface)] shadow-[var(--shadow-lg)] transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0' : 'translate-x-full'
+        } flex flex-col md:flex-row border-l border-[color:var(--color-border-soft)]`}
+      >
+        {activeTab === 'chat' ? (
+          <>
+            {/* Left Column (Conversation List) - Only visible on PC (md:flex) */}
+            <div
+              className={
+                'hidden md:flex w-64 border-r border-[color:var(--color-border-soft)] flex-shrink-0 bg-[color:var(--color-surface-muted)] flex-col'
+              }
+            >
+              <div className="flex-1 overflow-hidden">
+                <SikuConversationList onSelect={() => setShowMobileList(false)} />
+              </div>
+            </div>
 
-						{/* Right Column (Chat) */}
-						<div className={"flex-1 flex flex-col min-w-0 flex"}>
-							{/* Header */}
-							<div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] p-3 md:p-4 bg-[color:var(--color-surface)]">
-								<div className="flex items-center gap-2.5 md:gap-3">
-									<div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
-										<BrandLogo className="h-5 w-5 md:h-6 md:w-6" />
-									</div>
-									<div>
-										<h2 className="font-extrabold text-[color:var(--color-text-strong)] text-[13px] md:text-sm">
-											SIKU Assistant
-										</h2>
-										<p className="text-[9px] md:text-3xs font-semibold text-[color:var(--color-text-faint)] uppercase tracking-wide flex items-center gap-1.5">
-											GLOBAL AI
-											{typeof navigator !== "undefined" &&
-												!navigator.onLine && (
-													<span className="bg-red-500/10 text-red-500 px-1 py-0.5 rounded text-[9px] md:text-[10px] normal-case">
-														Modo sin conexión
-													</span>
-												)}
-										</p>
-									</div>
-								</div>
-								<div className="flex items-center gap-1 md:gap-4">
-									<button
-										type="button"
-										onClick={() => setActiveTab("dashboard")}
-										className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
-										title="Métricas"
-									>
-										<BarChart3 size={18} />
-									</button>
-									<button
-										type="button"
-										onClick={() => setActiveTab("config")}
-										className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
-										title="Configuración"
-									>
-										<Settings size={18} />
-									</button>
-									<button
-										type="button"
-										onClick={closeGlobalSiku}
-										className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
-									>
-										<X size={18} />
-									</button>
-								</div>
-							</div>
+            {/* Right Column (Chat) */}
+            <div className={'flex-1 flex flex-col min-w-0 flex'}>
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] p-3 md:p-4 bg-[color:var(--color-surface)]">
+                <div className="flex items-center gap-2.5 md:gap-3">
+                  <div className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center rounded-xl border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] shadow-sm">
+                    <BrandLogo className="h-5 w-5 md:h-6 md:w-6" />
+                  </div>
+                  <div>
+                    <h2 className="font-extrabold text-[color:var(--color-text-strong)] text-[13px] md:text-sm">
+                      SIKU Assistant
+                    </h2>
+                    <p className="text-[9px] md:text-3xs font-semibold text-[color:var(--color-text-faint)] uppercase tracking-wide flex items-center gap-1.5">
+                      GLOBAL AI
+                      {typeof navigator !== 'undefined' && !navigator.onLine && (
+                        <span className="bg-red-500/10 text-red-500 px-1 py-0.5 rounded text-[9px] md:text-[10px] normal-case">
+                          Modo sin conexión
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 md:gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('dashboard')}
+                    className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
+                    title="Métricas"
+                  >
+                    <BarChart3 size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('config')}
+                    className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
+                    title="Configuración"
+                  >
+                    <Settings size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={closeGlobalSiku}
+                    className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
 
-							{/* Chat Interface */}
-							<div className="flex-1 overflow-hidden">
-								<SikuChatInterface context={enrichedContext} mode="global" />
-							</div>
-						</div>
-					</>
-				) : (
-					<div className="flex-1 flex flex-col w-full h-full">
-						<div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] p-4">
-							<div className="flex items-center gap-3">
-								<button
-									className="p-2 -ml-2 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
-									onClick={() => setActiveTab("chat")}
-								>
-									<ChevronLeft size={20} />
-								</button>
-								<h2 className="font-extrabold text-[color:var(--color-text-strong)] text-sm">
-									{activeTab === "config"
-										? "Configuración del Agente"
-										: "Dashboard SIKU"}
-								</h2>
-							</div>
-							<button
-								type="button"
-								onClick={closeGlobalSiku}
-								className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
-							>
-								<X size={18} />
-							</button>
-						</div>
-						<div className="flex-1 overflow-y-auto">
-							{activeTab === "config" ? (
-								<SikuAdminConfig />
-							) : (
-								<SikuAdminDashboard />
-							)}
-						</div>
-					</div>
-				)}
-			</div>
-		</>
-	);
+              {/* Chat Interface */}
+              <div className="flex-1 overflow-hidden">
+                <SikuChatInterface context={enrichedContext} mode="global" />
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex flex-col w-full h-full">
+            <div className="flex items-center justify-between border-b border-[color:var(--color-border-soft)] p-4">
+              <div className="flex items-center gap-3">
+                <button
+                  className="p-2 -ml-2 text-[color:var(--color-text-faint)] hover:text-[color:var(--color-text-strong)]"
+                  onClick={() => setActiveTab('chat')}
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <h2 className="font-extrabold text-[color:var(--color-text-strong)] text-sm">
+                  {activeTab === 'config' ? 'Configuración del Agente' : 'Dashboard SIKU'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeGlobalSiku}
+                className="rounded-full p-2 text-[color:var(--color-text-faint)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              {activeTab === 'config' ? <SikuAdminConfig /> : <SikuAdminDashboard />}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
 }

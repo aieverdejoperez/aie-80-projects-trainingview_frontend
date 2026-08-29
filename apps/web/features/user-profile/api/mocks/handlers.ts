@@ -40,29 +40,27 @@
 //
 // 📘 Semántica completa y códigos de error: apps/web/docs/specs/ZONES_BACKEND_ALIGNMENT.md
 
-import { getApiBaseUrl } from "@/lib/api/base-url";
-import { http, HttpResponse } from "msw";
+import { getApiBaseUrl } from '@/lib/api/base-url';
+import { http, HttpResponse } from 'msw';
 
-import sportZonesFx from "./fixtures/sport-zones.json";
+import sportZonesFx from './fixtures/sport-zones.json';
 
 const API = getApiBaseUrl();
 
 interface MockZone {
-	zoneId: string;
-	sportId: number;
-	metricCode: string;
-	zoneNumber: number;
-	subzoneIndex: number;
-	zoneName: string;
-	zoneColorHex: string;
-	lowerValue: number | null;
-	upperValue: number | null;
-	source: string;
+  zoneId: string;
+  sportId: number;
+  metricCode: string;
+  zoneNumber: number;
+  subzoneIndex: number;
+  zoneName: string;
+  zoneColorHex: string;
+  lowerValue: number | null;
+  upperValue: number | null;
+  source: string;
 }
 
-const zonesState: Record<string, MockZone[]> = JSON.parse(
-	JSON.stringify(sportZonesFx),
-);
+const zonesState: Record<string, MockZone[]> = JSON.parse(JSON.stringify(sportZonesFx));
 
 /**
  * Techos declarados por el frontend (ver ZONES_BACKEND_ALIGNMENT.md §5). No son
@@ -74,97 +72,89 @@ const MAX_SUBZONES_PER_ZONE = 6;
 
 /** Orden canónico: OrderBy(metricCode).ThenBy(zoneNumber).ThenBy(subzoneIndex). */
 function sortedZones(sportProfileId: string): MockZone[] {
-	return [...(zonesState[sportProfileId] ?? [])].sort(
-		(a, b) =>
-			a.metricCode.localeCompare(b.metricCode) ||
-			a.zoneNumber - b.zoneNumber ||
-			a.subzoneIndex - b.subzoneIndex,
-	);
+  return [...(zonesState[sportProfileId] ?? [])].sort(
+    (a, b) =>
+      a.metricCode.localeCompare(b.metricCode) ||
+      a.zoneNumber - b.zoneNumber ||
+      a.subzoneIndex - b.subzoneIndex,
+  );
 }
 
 function badRequest(errorCode: string, errorMessage: string) {
-	return HttpResponse.json({ errorCode, errorMessage }, { status: 400 });
+  return HttpResponse.json({ errorCode, errorMessage }, { status: 400 });
 }
 
-const zoneNotFound = () => badRequest("zone_not_found", "La zona no existe.");
-const profileNotFound = () =>
-	badRequest("sport_profile_not_found", "El deporte no existe.");
+const zoneNotFound = () => badRequest('zone_not_found', 'La zona no existe.');
+const profileNotFound = () => badRequest('sport_profile_not_found', 'El deporte no existe.');
 
 function toNullableNumber(value: unknown): number | null {
-	return typeof value === "number" && Number.isFinite(value) ? value : null;
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 /** Métricas presentes en el deporte, en orden estable: define las filas de un alta. */
 function metricsOf(zones: MockZone[]): string[] {
-	return [...new Set(zones.map((zone) => zone.metricCode))].sort();
+  return [...new Set(zones.map((zone) => zone.metricCode))].sort();
 }
 
 /** Id sintético estable dentro de la sesión del worker (el backend usará su UUID). */
 let syntheticSeq = 0;
 function nextZoneId(): string {
-	syntheticSeq += 1;
-	return `eeee${String(syntheticSeq).padStart(4, "0")}-0000-4000-8000-${String(syntheticSeq).padStart(12, "0")}`;
+  syntheticSeq += 1;
+  return `eeee${String(syntheticSeq).padStart(4, '0')}-0000-4000-8000-${String(syntheticSeq).padStart(12, '0')}`;
 }
 
 /** Valida nombre + hex igual que `UserProfileRepository.UpdateZoneAsync` (Z2). */
 function invalidNameOrHex(zoneName: string, zoneColorHex: string): boolean {
-	return (
-		zoneName.length === 0 ||
-		zoneColorHex.length !== 7 ||
-		!zoneColorHex.startsWith("#")
-	);
+  return zoneName.length === 0 || zoneColorHex.length !== 7 || !zoneColorHex.startsWith('#');
 }
 
 export const userProfileHandlers = [
-	// PUT /users/me/profile   200. La fn del contrato devuelve void; basta un 200 JSON.
-	http.put(`${API}/users/me/profile`, () => HttpResponse.json({ ok: true })),
+  // PUT /users/me/profile   200. La fn del contrato devuelve void; basta un 200 JSON.
+  http.put(`${API}/users/me/profile`, () => HttpResponse.json({ ok: true })),
 
-	// GET /users/me/sports/:sportProfileId/zones
-	http.get(`${API}/users/me/sports/:sportProfileId/zones`, ({ params }) => {
-		const sportProfileId = String(params.sportProfileId);
-		if (!zonesState[sportProfileId]) {
-			return HttpResponse.json(
-				{
-					errorCode: "sport_profile_not_found",
-					errorMessage: "El deporte no existe.",
-				},
-				{ status: 400 },
-			);
-		}
-		return HttpResponse.json(zonesState[sportProfileId]);
-	}),
+  // GET /users/me/sports/:sportProfileId/zones
+  http.get(`${API}/users/me/sports/:sportProfileId/zones`, ({ params }) => {
+    const sportProfileId = String(params.sportProfileId);
+    if (!zonesState[sportProfileId]) {
+      return HttpResponse.json(
+        {
+          errorCode: 'sport_profile_not_found',
+          errorMessage: 'El deporte no existe.',
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json(zonesState[sportProfileId]);
+  }),
 
-	// PUT /users/me/sports/:sportProfileId/zones
-	http.put(
-		`${API}/users/me/sports/:sportProfileId/zones`,
-		async ({ params, request }) => {
-			const sportProfileId = String(params.sportProfileId);
-			if (!zonesState[sportProfileId]) {
-				return HttpResponse.json(
-					{
-						errorCode: "sport_profile_not_found",
-						errorMessage: "El deporte no existe.",
-					},
-					{ status: 400 },
-				);
-			}
+  // PUT /users/me/sports/:sportProfileId/zones
+  http.put(`${API}/users/me/sports/:sportProfileId/zones`, async ({ params, request }) => {
+    const sportProfileId = String(params.sportProfileId);
+    if (!zonesState[sportProfileId]) {
+      return HttpResponse.json(
+        {
+          errorCode: 'sport_profile_not_found',
+          errorMessage: 'El deporte no existe.',
+        },
+        { status: 400 },
+      );
+    }
 
-			const body = await request.json().catch(() => ({}));
-			// biome-ignore lint/suspicious/noExplicitAny: type erasure for legacy api fallback
-			const rows = (body as any).rows || (body as any).zones;
+    const body = await request.json().catch(() => ({}));
+    // biome-ignore lint/suspicious/noExplicitAny: type erasure for legacy api fallback
+    const rows = (body as any).rows || (body as any).zones;
 
-			if (!Array.isArray(rows)) {
-				return HttpResponse.json(
-					{
-						errorCode: "validation_failed",
-						errorMessage: "El payload debe contener un array de zonas.",
-					},
-					{ status: 400 },
-				);
-			}
+    if (!Array.isArray(rows)) {
+      return HttpResponse.json(
+        {
+          errorCode: 'validation_failed',
+          errorMessage: 'El payload debe contener un array de zonas.',
+        },
+        { status: 400 },
+      );
+    }
 
-			zonesState[sportProfileId] = rows;
-			return HttpResponse.json(zonesState[sportProfileId]);
-		},
-	),
+    zonesState[sportProfileId] = rows;
+    return HttpResponse.json(zonesState[sportProfileId]);
+  }),
 ];

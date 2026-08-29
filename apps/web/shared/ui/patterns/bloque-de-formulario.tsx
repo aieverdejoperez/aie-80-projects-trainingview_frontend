@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
-import { cn } from "@/shared/utils/cn";
-import { EncabezadoSeccion } from "./encabezado-seccion";
+import { cn } from '@/shared/utils/cn';
+import { EncabezadoSeccion } from './encabezado-seccion';
 
 // Un bloque de preguntas dentro de un formulario largo.
 //
@@ -27,40 +27,38 @@ import { EncabezadoSeccion } from "./encabezado-seccion";
 // y el ritmo interno, que es lo único que el modal tenía de propio.
 
 export interface BloqueDeFormularioProps {
-	/** El antetítulo en versalitas. Es una pregunta, no una categoría: «A quién invitas». */
-	titulo: string;
-	/**
-	 * Una línea de ayuda bajo el título. Opcional y corta.
-	 *
-	 * Existe porque en el modal de invitar hay bloques cuyo sentido no cabe en el título:
-	 * «Qué cubre esta persona» necesita decir que es opcional y para qué se usa, o el que
-	 * invita marca chapas por si acaso.
-	 */
-	ayuda?: string;
-	children: ReactNode;
-	className?: string;
+  /** El antetítulo en versalitas. Es una pregunta, no una categoría: «A quién invitas». */
+  titulo: string;
+  /**
+   * Una línea de ayuda bajo el título. Opcional y corta.
+   *
+   * Existe porque en el modal de invitar hay bloques cuyo sentido no cabe en el título:
+   * «Qué cubre esta persona» necesita decir que es opcional y para qué se usa, o el que
+   * invita marca chapas por si acaso.
+   */
+  ayuda?: string;
+  children: ReactNode;
+  className?: string;
 }
 
 export function BloqueDeFormulario({
-	titulo,
-	ayuda,
-	children,
-	className,
+  titulo,
+  ayuda,
+  children,
+  className,
 }: BloqueDeFormularioProps) {
-	return (
-		<section
-			className={cn("flex flex-col gap-3", className)}
-			data-component-id="CMP-UI-BloqueDeFormulario"
-		>
-			<div className="flex flex-col gap-1">
-				<EncabezadoSeccion titulo={titulo} as="h3" />
-				{ayuda && (
-					<p className="pl-[14px] text-2xs text-[color:var(--color-text-muted)]">
-						{ayuda}
-					</p>
-				)}
-			</div>
-			{children}
-		</section>
-	);
+  return (
+    <section
+      className={cn('flex flex-col gap-3', className)}
+      data-component-id="CMP-UI-BloqueDeFormulario"
+    >
+      <div className="flex flex-col gap-1">
+        <EncabezadoSeccion titulo={titulo} as="h3" />
+        {ayuda && (
+          <p className="pl-[14px] text-2xs text-[color:var(--color-text-muted)]">{ayuda}</p>
+        )}
+      </div>
+      {children}
+    </section>
+  );
 }

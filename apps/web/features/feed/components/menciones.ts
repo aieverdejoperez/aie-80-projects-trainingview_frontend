@@ -18,10 +18,10 @@
 
 /** Alguien a quien se puede mencionar. */
 export interface Mencionable {
-	id: string;
-	nombre: string;
-	/** Sin la arroba. */
-	handle: string;
+  id: string;
+  nombre: string;
+  /** Sin la arroba. */
+  handle: string;
 }
 
 /**
@@ -33,11 +33,11 @@ export interface Mencionable {
  * esta función se cae y se usa el suyo: derivarlo es una apaño declarado, no un dato.
  */
 export function handleDesdeNombre(nombre: string): string {
-	return nombre
-		.normalize("NFD")
-		.replace(/\p{Diacritic}/gu, "")
-		.toLowerCase()
-		.replace(/[^a-z0-9]/g, "");
+  return nombre
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
 }
 
 /**
@@ -47,34 +47,26 @@ export function handleDesdeNombre(nombre: string): string {
  * Y se corta en cuanto hay un espacio, porque una mención no lleva espacios — sin eso, el
  * desplegable se queda abierto para siempre después de la primera arroba de la frase.
  */
-export function consultaDeMencion(
-	texto: string,
-	cursor: number,
-): string | null {
-	const hasta = texto.slice(0, cursor);
-	const arroba = hasta.lastIndexOf("@");
-	if (arroba < 0) return null;
+export function consultaDeMencion(texto: string, cursor: number): string | null {
+  const hasta = texto.slice(0, cursor);
+  const arroba = hasta.lastIndexOf('@');
+  if (arroba < 0) return null;
 
-	// La arroba tiene que abrir palabra: `correo@ejemplo` no es una mención.
-	const anterior = arroba > 0 ? hasta[arroba - 1] : " ";
-	if (anterior && !/\s/.test(anterior)) return null;
+  // La arroba tiene que abrir palabra: `correo@ejemplo` no es una mención.
+  const anterior = arroba > 0 ? hasta[arroba - 1] : ' ';
+  if (anterior && !/\s/.test(anterior)) return null;
 
-	const parcial = hasta.slice(arroba + 1);
-	if (/\s/.test(parcial)) return null;
-	return parcial;
+  const parcial = hasta.slice(arroba + 1);
+  if (/\s/.test(parcial)) return null;
+  return parcial;
 }
 
 /** Los mencionables que casan con lo tecleado. Máximo 5, como el Figma. */
-export function sugerencias(
-	gente: Mencionable[],
-	consulta: string,
-): Mencionable[] {
-	const q = handleDesdeNombre(consulta);
-	const casa = (p: Mencionable) =>
-		q.length === 0 ||
-		p.handle.startsWith(q) ||
-		handleDesdeNombre(p.nombre).includes(q);
-	return gente.filter(casa).slice(0, 5);
+export function sugerencias(gente: Mencionable[], consulta: string): Mencionable[] {
+  const q = handleDesdeNombre(consulta);
+  const casa = (p: Mencionable) =>
+    q.length === 0 || p.handle.startsWith(q) || handleDesdeNombre(p.nombre).includes(q);
+  return gente.filter(casa).slice(0, 5);
 }
 
 /**
@@ -84,21 +76,21 @@ export function sugerencias(
  * una mención en mitad de una frase te expulsa del sitio donde estabas.
  */
 export function insertarMencion(
-	texto: string,
-	cursor: number,
-	handle: string,
+  texto: string,
+  cursor: number,
+  handle: string,
 ): { texto: string; cursor: number } {
-	const hasta = texto.slice(0, cursor);
-	const arroba = hasta.lastIndexOf("@");
-	if (arroba < 0) return { texto, cursor };
+  const hasta = texto.slice(0, cursor);
+  const arroba = hasta.lastIndexOf('@');
+  if (arroba < 0) return { texto, cursor };
 
-	const antes = texto.slice(0, arroba);
-	const despues = texto.slice(cursor);
-	const insertado = `@${handle} `;
-	return {
-		texto: antes + insertado + despues,
-		cursor: arroba + insertado.length,
-	};
+  const antes = texto.slice(0, arroba);
+  const despues = texto.slice(cursor);
+  const insertado = `@${handle} `;
+  return {
+    texto: antes + insertado + despues,
+    cursor: arroba + insertado.length,
+  };
 }
 
 /**
@@ -108,35 +100,31 @@ export function insertarMencion(
  * escribe otro usuario es una inyección esperando a pasar, y este texto viene entero de
  * quien comenta.
  */
-export function trozosConMenciones(
-	texto: string,
-): Array<{ texto: string; mencion: boolean }> {
-	const trozos: Array<{ texto: string; mencion: boolean }> = [];
-	const re = /(^|\s)(@[a-z0-9_]+)/gi;
-	let ultimo = 0;
-	let m: RegExpExecArray | null = re.exec(texto);
-	while (m !== null) {
-		// Los dos grupos existen siempre que haya match —el patron no los declara opcionales—
-		// pero el tipo de `RegExpExecArray` es `string[]` indexado, asi que hay que decirlo.
-		const espacio = m[1] ?? "";
-		const arroba = m[2] ?? "";
-		const inicio = m.index + espacio.length;
-		if (inicio > ultimo)
-			trozos.push({ texto: texto.slice(ultimo, inicio), mencion: false });
-		trozos.push({ texto: arroba, mencion: true });
-		ultimo = inicio + arroba.length;
-		m = re.exec(texto);
-	}
-	if (ultimo < texto.length)
-		trozos.push({ texto: texto.slice(ultimo), mencion: false });
-	return trozos;
+export function trozosConMenciones(texto: string): Array<{ texto: string; mencion: boolean }> {
+  const trozos: Array<{ texto: string; mencion: boolean }> = [];
+  const re = /(^|\s)(@[a-z0-9_]+)/gi;
+  let ultimo = 0;
+  let m: RegExpExecArray | null = re.exec(texto);
+  while (m !== null) {
+    // Los dos grupos existen siempre que haya match —el patron no los declara opcionales—
+    // pero el tipo de `RegExpExecArray` es `string[]` indexado, asi que hay que decirlo.
+    const espacio = m[1] ?? '';
+    const arroba = m[2] ?? '';
+    const inicio = m.index + espacio.length;
+    if (inicio > ultimo) trozos.push({ texto: texto.slice(ultimo, inicio), mencion: false });
+    trozos.push({ texto: arroba, mencion: true });
+    ultimo = inicio + arroba.length;
+    m = re.exec(texto);
+  }
+  if (ultimo < texto.length) trozos.push({ texto: texto.slice(ultimo), mencion: false });
+  return trozos;
 }
 
 /** Las cinco respuestas rápidas del Figma S12. */
 export const RESPUESTAS_RAPIDAS = [
-	"Máquina",
-	"Bien ahí",
-	"Qué envidia",
-	"Nos vemos el sábado",
-	"Ese PR",
+  'Máquina',
+  'Bien ahí',
+  'Qué envidia',
+  'Nos vemos el sábado',
+  'Ese PR',
 ] as const;

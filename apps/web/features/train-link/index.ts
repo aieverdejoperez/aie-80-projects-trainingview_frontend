@@ -8,9 +8,9 @@
 // agregan aparte en `./mocks` (`trainLinkHandlers`) para NO arrastrar `msw` al
 // bundle de componentes. Los componentes consumen `@/features/train-link`; el
 // worker MSW importa de `@/features/train-link/mocks`.
-export * from "./network";
-export * from "./proposals";
-export * from "./contracts";
-export * from "./payments";
-export * from "./reviews";
-export * from "./config";
+export * from './network';
+export * from './proposals';
+export * from './contracts';
+export * from './payments';
+export * from './reviews';
+export * from './config';

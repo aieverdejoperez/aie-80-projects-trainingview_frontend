@@ -18,16 +18,14 @@
 // La URL se resuelve con `getApiBaseUrl()`, nunca leyendo `process.env` directo: sin
 // eso MSW no intercepta en modo proxy y las peticiones se escapan al backend real.
 
-import { getApiBaseUrl } from "@/lib/api/base-url";
-import { http, HttpResponse } from "msw";
-import sportsDisciplinesFx from "./fixtures/sports-disciplines.json";
-import sportsFx from "./fixtures/sports.json";
+import { getApiBaseUrl } from '@/lib/api/base-url';
+import { http, HttpResponse } from 'msw';
+import sportsDisciplinesFx from './fixtures/sports-disciplines.json';
+import sportsFx from './fixtures/sports.json';
 
 const API = getApiBaseUrl();
 
 export const sportsCatalogHandlers = [
-	http.get(`${API}/sports-catalog/sports`, () => HttpResponse.json(sportsFx)),
-	http.get(`${API}/sports-catalog/disciplines`, () =>
-		HttpResponse.json(sportsDisciplinesFx),
-	),
+  http.get(`${API}/sports-catalog/sports`, () => HttpResponse.json(sportsFx)),
+  http.get(`${API}/sports-catalog/disciplines`, () => HttpResponse.json(sportsDisciplinesFx)),
 ];

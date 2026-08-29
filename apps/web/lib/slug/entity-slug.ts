@@ -19,38 +19,35 @@ export const MAX_SLUG_NAME_LENGTH = 48;
  * - Sin guiones iniciales ni finales.
  */
 export function slugify(name: string): string {
-	if (!name) return "";
-	return (
-		name
-			.normalize("NFD")
-			// biome-ignore lint/suspicious/noMisleadingCharacterClass: borra diacríticos combinantes tras NFD
-			.replace(/[̀-ͯ]/g, "")
-			.toLowerCase()
-			.replace(/[^a-z0-9]+/g, "-")
-			.replace(/^-+|-+$/g, "")
-	);
+  if (!name) return '';
+  return (
+    name
+      .normalize('NFD')
+      // biome-ignore lint/suspicious/noMisleadingCharacterClass: borra diacríticos combinantes tras NFD
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+  );
 }
 
 /**
  * Extrae los últimos N caracteres alfanuméricos de un identificador (UUID, mock o string).
  */
 export function idSuffix(id: string, length = DEFAULT_HASH_LENGTH): string {
-	if (!id) return "";
-	const alnum = id.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-	return alnum.length >= length ? alnum.slice(-length) : alnum;
+  if (!id) return '';
+  const alnum = id.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  return alnum.length >= length ? alnum.slice(-length) : alnum;
 }
 
 /**
  * Recorta la parte de nombre a MAX_SLUG_NAME_LENGTH respetando límites de palabras.
  */
-export function truncateSlugName(
-	base: string,
-	maxLen = MAX_SLUG_NAME_LENGTH,
-): string {
-	if (base.length <= maxLen) return base;
-	const cut = base.slice(0, maxLen);
-	const lastHyphen = cut.lastIndexOf("-");
-	return (lastHyphen > 0 ? cut.slice(0, lastHyphen) : cut).replace(/-+$/g, "");
+export function truncateSlugName(base: string, maxLen = MAX_SLUG_NAME_LENGTH): string {
+  if (base.length <= maxLen) return base;
+  const cut = base.slice(0, maxLen);
+  const lastHyphen = cut.lastIndexOf('-');
+  return (lastHyphen > 0 ? cut.slice(0, lastHyphen) : cut).replace(/-+$/g, '');
 }
 
 /**
@@ -65,10 +62,10 @@ export function truncateSlugName(
  * - 'ath_marc_vidal' → 'ath_marc_vidal' (sin guiones)
  */
 export function extractSlugHash(slug: string): string {
-	if (!slug) return "";
-	const trimmed = slug.trim().toLowerCase();
-	const lastHyphenIndex = trimmed.lastIndexOf("-");
-	return lastHyphenIndex >= 0 ? trimmed.slice(lastHyphenIndex + 1) : trimmed;
+  if (!slug) return '';
+  const trimmed = slug.trim().toLowerCase();
+  const lastHyphenIndex = trimmed.lastIndexOf('-');
+  return lastHyphenIndex >= 0 ? trimmed.slice(lastHyphenIndex + 1) : trimmed;
 }
 
 /**
@@ -76,15 +73,15 @@ export function extractSlugHash(slug: string): string {
  * Si el nombre no está presente o queda vacío, devuelve únicamente el hash.
  */
 export function buildEntitySlug(
-	entity: { id: string; name?: string | null },
-	hashLen = DEFAULT_HASH_LENGTH,
+  entity: { id: string; name?: string | null },
+  hashLen = DEFAULT_HASH_LENGTH,
 ): string {
-	const suffix = idSuffix(entity.id, hashLen);
-	if (!entity.name || !entity.name.trim()) {
-		return suffix;
-	}
-	const base = truncateSlugName(slugify(entity.name));
-	return base ? `${base}-${suffix}` : suffix;
+  const suffix = idSuffix(entity.id, hashLen);
+  if (!entity.name || !entity.name.trim()) {
+    return suffix;
+  }
+  const base = truncateSlugName(slugify(entity.name));
+  return base ? `${base}-${suffix}` : suffix;
 }
 
 /**
@@ -92,31 +89,31 @@ export function buildEntitySlug(
  * Acepta coincidencia exacta de ID, coincidencia de sufijo o slug canónico terminado en sufijo.
  */
 export function isEntityMatchSlug(
-	entityId: string,
-	slugOrId: string,
-	hashLen = DEFAULT_HASH_LENGTH,
+  entityId: string,
+  slugOrId: string,
+  hashLen = DEFAULT_HASH_LENGTH,
 ): boolean {
-	if (!entityId || !slugOrId) return false;
-	const rawId = entityId.toLowerCase();
-	const rawTarget = slugOrId.trim().toLowerCase();
+  if (!entityId || !slugOrId) return false;
+  const rawId = entityId.toLowerCase();
+  const rawTarget = slugOrId.trim().toLowerCase();
 
-	// 1. Coincidencia exacta de ID completo
-	if (rawId === rawTarget) return true;
+  // 1. Coincidencia exacta de ID completo
+  if (rawId === rawTarget) return true;
 
-	// 2. Coincidencia por sufijo hash
-	const entitySuffix = idSuffix(rawId, hashLen);
-	const targetHash = extractSlugHash(rawTarget);
+  // 2. Coincidencia por sufijo hash
+  const entitySuffix = idSuffix(rawId, hashLen);
+  const targetHash = extractSlugHash(rawTarget);
 
-	if (entitySuffix && targetHash && entitySuffix === targetHash) {
-		return true;
-	}
+  if (entitySuffix && targetHash && entitySuffix === targetHash) {
+    return true;
+  }
 
-	// 3. El slug termina en `-suffix`
-	if (entitySuffix && rawTarget.endsWith(`-${entitySuffix}`)) {
-		return true;
-	}
+  // 3. El slug termina en `-suffix`
+  if (entitySuffix && rawTarget.endsWith(`-${entitySuffix}`)) {
+    return true;
+  }
 
-	return false;
+  return false;
 }
 
 /**
@@ -124,18 +121,18 @@ export function isEntityMatchSlug(
  * Devuelve el ID de la entidad coincidente o `null` si no hay coincidencias o si hay ambigüedad.
  */
 export function resolveEntityIdFromSlug<T extends { id: string }>(
-	slug: string,
-	candidates: ReadonlyArray<T>,
-	hashLen = DEFAULT_HASH_LENGTH,
+  slug: string,
+  candidates: ReadonlyArray<T>,
+  hashLen = DEFAULT_HASH_LENGTH,
 ): string | null {
-	if (!slug || !slug.trim()) return null;
-	const s = slug.trim().toLowerCase();
+  if (!slug || !slug.trim()) return null;
+  const s = slug.trim().toLowerCase();
 
-	// Búsqueda directa por ID completo primero
-	const exactMatch = candidates.find((c) => c.id.toLowerCase() === s);
-	if (exactMatch) return exactMatch.id;
+  // Búsqueda directa por ID completo primero
+  const exactMatch = candidates.find((c) => c.id.toLowerCase() === s);
+  if (exactMatch) return exactMatch.id;
 
-	// Búsqueda por coincidencia de slug/hash
-	const matches = candidates.filter((c) => isEntityMatchSlug(c.id, s, hashLen));
-	return matches.length === 1 ? (matches[0]?.id ?? null) : null;
+  // Búsqueda por coincidencia de slug/hash
+  const matches = candidates.filter((c) => isEntityMatchSlug(c.id, s, hashLen));
+  return matches.length === 1 ? (matches[0]?.id ?? null) : null;
 }

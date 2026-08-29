@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 
 // Fondo de las pantallas de acceso: un retrato de atleta distinto en cada visita.
 //
@@ -53,13 +53,13 @@ import { useEffect, useState } from "react";
 
 /** `code` del catálogo → cuántos retratos hay en `public/athletes/<code>-NN.png`. */
 const RETRATOS_POR_CODE: Record<string, number> = {
-	running: 2,
-	ciclismo: 2,
-	natacion: 2,
-	gimnasio: 2,
-	piraguismo: 2,
-	triatlon: 1,
-	trail: 1,
+  running: 2,
+  ciclismo: 2,
+  natacion: 2,
+  gimnasio: 2,
+  piraguismo: 2,
+  triatlon: 1,
+  trail: 1,
 };
 
 /**
@@ -71,12 +71,12 @@ const RETRATOS_POR_CODE: Record<string, number> = {
  * no hace falta un cast que tape el hueco en vez de cerrarlo.
  */
 function construirRetratos(): readonly [string, ...string[]] {
-	const lista = Object.entries(RETRATOS_POR_CODE).flatMap(([code, n]) =>
-		Array.from({ length: n }, (_, i) => `/athletes/${code}-0${i + 1}.png`),
-	);
-	const [primera, ...resto] = lista;
-	if (!primera) throw new Error("RETRATOS_POR_CODE no puede quedarse vacío");
-	return [primera, ...resto];
+  const lista = Object.entries(RETRATOS_POR_CODE).flatMap(([code, n]) =>
+    Array.from({ length: n }, (_, i) => `/athletes/${code}-0${i + 1}.png`),
+  );
+  const [primera, ...resto] = lista;
+  if (!primera) throw new Error('RETRATOS_POR_CODE no puede quedarse vacío');
+  return [primera, ...resto];
 }
 
 const RETRATOS = construirRetratos();
@@ -93,11 +93,10 @@ const RETRATOS = construirRetratos();
 let retratoElegido: string | null = null;
 
 function retratoDeEstaVisita(): string {
-	if (retratoElegido === null) {
-		retratoElegido =
-			RETRATOS[Math.floor(Math.random() * RETRATOS.length)] ?? RETRATOS[0];
-	}
-	return retratoElegido;
+  if (retratoElegido === null) {
+    retratoElegido = RETRATOS[Math.floor(Math.random() * RETRATOS.length)] ?? RETRATOS[0];
+  }
+  return retratoElegido;
 }
 
 /**
@@ -106,49 +105,49 @@ function retratoDeEstaVisita(): string {
  * No es un detalle de rendimiento: si una pide `50vw` y otra `100vw`, `next/image` genera
  * dos URLs distintas del mismo fichero y el navegador se descarga las dos.
  */
-const SIZES_RETRATO = "(min-width: 64rem) 50vw, 100vw";
+const SIZES_RETRATO = '(min-width: 64rem) 50vw, 100vw';
 
 export interface AthleteBackdropProps {
-	/** `mobile` usa alto fijo y ancla arriba; `desktop` rellena el panel del hero. */
-	variant: "mobile" | "desktop";
-	className: string;
+  /** `mobile` usa alto fijo y ancla arriba; `desktop` rellena el panel del hero. */
+  variant: 'mobile' | 'desktop';
+  className: string;
 }
 
 export function AthleteBackdrop({ variant, className }: AthleteBackdropProps) {
-	// `null` hasta montar: no se pinta una foto de relleno que luego haya que sustituir.
-	const [src, setSrc] = useState<string | null>(null);
-	const [pintada, setPintada] = useState(false);
+  // `null` hasta montar: no se pinta una foto de relleno que luego haya que sustituir.
+  const [src, setSrc] = useState<string | null>(null);
+  const [pintada, setPintada] = useState(false);
 
-	useEffect(() => {
-		setSrc(retratoDeEstaVisita());
-	}, []);
+  useEffect(() => {
+    setSrc(retratoDeEstaVisita());
+  }, []);
 
-	if (!src) return null;
+  if (!src) return null;
 
-	// `alt` vacío y `aria-hidden` a propósito: es decoración. Describir un fondo al 10 % de
-	// opacidad solo añade ruido a quien usa lector de pantalla.
-	//
-	// La opacidad va en `style` y no en una clase porque tiene que GANARLE a la del que nos
-	// llama, que trae `opacity-10` en su `className`. Arranca en 0 y, cuando el fichero ya
-	// está descargado (`onLoad`), se quita el estilo: entonces manda la clase y el navegador
-	// hace la transición de 0 a ese 10 %. Sin esto la foto entra de golpe al hidratar, que
-	// es el otro tirón que se veía.
-	const comunes = {
-		src,
-		alt: "",
-		"aria-hidden": true as const,
-		priority: true,
-		sizes: SIZES_RETRATO,
-		className,
-		onLoad: () => setPintada(true),
-		style: pintada
-			? { transition: "opacity 600ms ease-out" }
-			: { opacity: 0, transition: "opacity 600ms ease-out" },
-		"data-component-id": "CMP-AUTH-AthleteBackdrop",
-	};
+  // `alt` vacío y `aria-hidden` a propósito: es decoración. Describir un fondo al 10 % de
+  // opacidad solo añade ruido a quien usa lector de pantalla.
+  //
+  // La opacidad va en `style` y no en una clase porque tiene que GANARLE a la del que nos
+  // llama, que trae `opacity-10` en su `className`. Arranca en 0 y, cuando el fichero ya
+  // está descargado (`onLoad`), se quita el estilo: entonces manda la clase y el navegador
+  // hace la transición de 0 a ese 10 %. Sin esto la foto entra de golpe al hidratar, que
+  // es el otro tirón que se veía.
+  const comunes = {
+    src,
+    alt: '',
+    'aria-hidden': true as const,
+    priority: true,
+    sizes: SIZES_RETRATO,
+    className,
+    onLoad: () => setPintada(true),
+    style: pintada
+      ? { transition: 'opacity 600ms ease-out' }
+      : { opacity: 0, transition: 'opacity 600ms ease-out' },
+    'data-component-id': 'CMP-AUTH-AthleteBackdrop',
+  };
 
-	if (variant === "desktop") {
-		return <Image {...comunes} fill />;
-	}
-	return <Image {...comunes} width={480} height={600} />;
+  if (variant === 'desktop') {
+    return <Image {...comunes} fill />;
+  }
+  return <Image {...comunes} width={480} height={600} />;
 }

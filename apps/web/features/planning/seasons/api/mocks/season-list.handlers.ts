@@ -12,23 +12,21 @@
 // El store en memoria vive en `_seasons-store.ts`, compartido con los handlers de
 // plan para que una temporada creada tenga su plan activo abrible al instante.
 
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse } from 'msw';
 
-import { getApiBaseUrl } from "@/lib/api/base-url";
-import { addSeason, listSeasons } from "./_seasons-store";
+import { getApiBaseUrl } from '@/lib/api/base-url';
+import { addSeason, listSeasons } from './_seasons-store';
 
 const API = getApiBaseUrl();
 
 export const seasonListHandlers = [
-	// GET season/list → lista resumida de temporadas (cards + selector del top-nav).
-	http.get(`${API}/season/list`, () =>
-		HttpResponse.json({ seasons: listSeasons() }),
-	),
+  // GET season/list → lista resumida de temporadas (cards + selector del top-nav).
+  http.get(`${API}/season/list`, () => HttpResponse.json({ seasons: listSeasons() })),
 
-	// POST season/create → crea la temporada Y su planificación maestra vacía
-	// (active_planning_id apunta a ella), igual que hará el backend real.
-	http.post(`${API}/season/create`, async ({ request }) => {
-		const body = (await request.json()) as Record<string, unknown>;
-		return HttpResponse.json(addSeason(body), { status: 201 });
-	}),
+  // POST season/create → crea la temporada Y su planificación maestra vacía
+  // (active_planning_id apunta a ella), igual que hará el backend real.
+  http.post(`${API}/season/create`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    return HttpResponse.json(addSeason(body), { status: 201 });
+  }),
 ];

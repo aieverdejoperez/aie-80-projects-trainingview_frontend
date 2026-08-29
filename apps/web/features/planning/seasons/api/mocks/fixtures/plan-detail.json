@@ -1,1459 +1,1457 @@
 {
-	"id": "plan-sample-1",
-	"season_id": "sample-1",
-	"is_active": true,
-	"name": "Planning anual triatlón 2026",
-	"start_date": "2026-01-01",
-	"end_date": "2026-12-31",
-	"updated_at": "2026-06-05T09:00:00.000Z",
-	"status": "activa",
-	"athlete_id": "ath_001",
-	"athlete_name": "Laura Martín",
-	"periodization_model": "atr",
-	"target_event": "Ironman 70.3 Barcelona",
-	"target_date": "2026-09-27",
-	"discipline_summary": [
-		{
-			"sport_discipline_id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01",
-			"session_count": 3,
-			"total_minutes": 180
-		},
-		{
-			"sport_discipline_id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03",
-			"session_count": 5,
-			"total_minutes": 330
-		}
-	],
-	"summary": {
-		"duration_weeks": 52,
-		"volume_h": 620,
-		"distance_km": 9800,
-		"peak_load": 880
-	},
-	"load_series": [
-		{
-			"week": 27,
-			"label": "Jul",
-			"load": 540,
-			"micro_label": "S27·Base",
-			"zone_minutes": { "z1": 90, "z2": 180, "z3": 120, "z4": 40, "z5": 10 }
-		},
-		{
-			"week": 28,
-			"load": 600,
-			"micro_label": "S28·Intens",
-			"zone_minutes": { "z1": 70, "z2": 150, "z3": 150, "z4": 70, "z5": 20 }
-		},
-		{
-			"week": 29,
-			"load": 640,
-			"micro_label": "S29·Intens",
-			"zone_minutes": { "z1": 60, "z2": 130, "z3": 160, "z4": 90, "z5": 30 }
-		},
-		{
-			"week": 30,
-			"load": 420,
-			"micro_label": "S30·Desc",
-			"zone_minutes": { "z1": 120, "z2": 160, "z3": 80, "z4": 20, "z5": 0 }
-		},
-		{
-			"week": 31,
-			"label": "Ago",
-			"load": 660,
-			"micro_label": "S31·Carga",
-			"zone_minutes": { "z1": 70, "z2": 140, "z3": 150, "z4": 80, "z5": 30 }
-		},
-		{
-			"week": 32,
-			"load": 700,
-			"micro_label": "S32·Carga",
-			"zone_minutes": { "z1": 60, "z2": 120, "z3": 160, "z4": 100, "z5": 40 }
-		},
-		{
-			"week": 33,
-			"load": 740,
-			"micro_label": "S33·Pico",
-			"zone_minutes": { "z1": 50, "z2": 110, "z3": 170, "z4": 120, "z5": 50 }
-		},
-		{
-			"week": 34,
-			"load": 460,
-			"micro_label": "S34·Desc",
-			"zone_minutes": { "z1": 130, "z2": 170, "z3": 80, "z4": 20, "z5": 0 }
-		},
-		{
-			"week": 35,
-			"label": "Sep",
-			"load": 760,
-			"micro_label": "S35·Pico",
-			"zone_minutes": { "z1": 50, "z2": 100, "z3": 160, "z4": 130, "z5": 60 }
-		},
-		{
-			"week": 36,
-			"load": 800,
-			"micro_label": "S36·Pico",
-			"zone_minutes": { "z1": 40, "z2": 90, "z3": 160, "z4": 150, "z5": 70 }
-		},
-		{
-			"week": 37,
-			"load": 840,
-			"micro_label": "S37·Max",
-			"zone_minutes": { "z1": 30, "z2": 80, "z3": 150, "z4": 170, "z5": 90 }
-		},
-		{
-			"week": 38,
-			"load": 880,
-			"micro_label": "S38·Max",
-			"zone_minutes": { "z1": 25, "z2": 70, "z3": 140, "z4": 185, "z5": 100 }
-		},
-		{
-			"week": 39,
-			"load": 520,
-			"micro_label": "S39·Taper",
-			"zone_minutes": { "z1": 120, "z2": 160, "z3": 100, "z4": 60, "z5": 20 }
-		},
-		{
-			"week": 40,
-			"label": "Oct",
-			"load": 480,
-			"micro_label": "S40·Taper",
-			"zone_minutes": { "z1": 140, "z2": 170, "z3": 90, "z4": 40, "z5": 10 }
-		},
-		{
-			"week": 41,
-			"load": 360,
-			"micro_label": "S41·Recup",
-			"zone_minutes": { "z1": 160, "z2": 130, "z3": 50, "z4": 10, "z5": 0 }
-		},
-		{
-			"week": 42,
-			"load": 280,
-			"micro_label": "S42·Recup",
-			"zone_minutes": { "z1": 160, "z2": 90, "z3": 20, "z4": 5, "z5": 0 }
-		},
-		{
-			"week": 43,
-			"load": 220,
-			"micro_label": "S43·Base",
-			"zone_minutes": { "z1": 120, "z2": 70, "z3": 20, "z4": 5, "z5": 0 }
-		},
-		{
-			"week": 44,
-			"label": "Nov",
-			"load": 180,
-			"micro_label": "S44·Base",
-			"zone_minutes": { "z1": 100, "z2": 60, "z3": 15, "z4": 5, "z5": 0 }
-		}
-	],
-	"macrocycles": [
-		{
-			"id": "macro_base_2026",
-			"name": "Prep. General",
-			"start_date": "2026-01-01",
-			"end_date": "2026-04-19",
-			"objectives": ["Construir base aeróbica y técnica de natación."],
-			"color": "#3B82F6",
-			"mesocycles": [
-				{
-					"id": "meso_prep_gen_1",
-					"name": "Acumulación",
-					"type": "preparation_general",
-					"start_date": "2026-01-01",
-					"end_date": "2026-01-28",
-					"objectives": ["objetivo carga"],
-					"focus_label": "Acumulación",
-					"microcycles": [
-						{
-							"id": "micro_base_1",
-							"name": "Base",
-							"focus": "base",
-							"notes": "Semana de entrada progresiva.",
-							"start_date": "2026-01-01",
-							"end_date": "2026-01-07",
-							"target_tss": 480,
-							"sessions_count": 6,
-							"total_minutes": 425,
-							"zone_minutes": {
-								"Z1": 120,
-								"Z2": 200,
-								"Z3": 80,
-								"Z4": 20,
-								"Z5": 5
-							},
-							"days": [
-								{
-									"id": "day_0101",
-									"date": "2026-01-01",
-									"name": "Jueves",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s_b1_1",
-											"name": "Rodaje suave",
-											"type": "running",
-											"duration_min": 60,
-											"intensity": "low",
-											"description": "",
-											"category": "sport",
-											"distance_km": 10.0
-										}
-									]
-								},
-								{
-									"id": "day_0102",
-									"date": "2026-01-02",
-									"name": "Viernes",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s_b1_2",
-											"name": "Bici base",
-											"type": "cycling",
-											"duration_min": 70,
-											"intensity": "low",
-											"description": "",
-											"category": "sport",
-											"distance_km": 18.0
-										}
-									]
-								},
-								{
-									"id": "day_0103",
-									"date": "2026-01-03",
-									"name": "Sábado",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s_b1_3",
-											"name": "Salida larga bici",
-											"type": "cycling",
-											"duration_min": 90,
-											"intensity": "moderate",
-											"description": "",
-											"category": "sport",
-											"distance_km": 26.0
-										}
-									]
-								},
-								{
-									"id": "day_0105",
-									"date": "2026-01-05",
-									"name": "Lunes",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s_b1_4",
-											"name": "Natación técnica",
-											"type": "swimming",
-											"duration_min": 30,
-											"intensity": "low",
-											"description": "",
-											"category": "sport",
-											"distance_km": 1.5
-										}
-									]
-								},
-								{
-									"id": "day_0106",
-									"date": "2026-01-06",
-									"name": "Martes",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s_b1_5",
-											"name": "Fuerza general",
-											"type": "strength",
-											"duration_min": 40,
-											"intensity": "moderate",
-											"description": "",
-											"category": "sport"
-										}
-									]
-								},
-								{
-									"id": "day_0107",
-									"date": "2026-01-07",
-									"name": "Miércoles",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s_b1_6",
-											"name": "Rodaje fácil",
-											"type": "running",
-											"duration_min": 45,
-											"intensity": "low",
-											"description": "",
-											"category": "sport",
-											"distance_km": 8.0
-										}
-									]
-								}
-							]
-						},
-						{
-							"id": "micro_carga_1",
-							"name": "Carga",
-							"focus": "volume",
-							"notes": "Incremento de volumen aeróbico.",
-							"start_date": "2026-01-08",
-							"end_date": "2026-01-14",
-							"target_tss": 560,
-							"sessions_count": 7,
-							"total_minutes": 510,
-							"zone_minutes": {
-								"Z1": 110,
-								"Z2": 240,
-								"Z3": 110,
-								"Z4": 40,
-								"Z5": 10
-							},
-							"days": []
-						},
-						{
-							"id": "micro_impacto_1",
-							"name": "Impacto",
-							"focus": "intensity",
-							"notes": "Bloque de mayor intensidad del meso.",
-							"start_date": "2026-01-15",
-							"end_date": "2026-01-21",
-							"target_tss": 620,
-							"sessions_count": 7,
-							"total_minutes": 565,
-							"zone_minutes": {
-								"Z1": 100,
-								"Z2": 260,
-								"Z3": 130,
-								"Z4": 60,
-								"Z5": 15
-							},
-							"days": []
-						},
-						{
-							"id": "micro_recup_1",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "Descarga activa al 60% del volumen.",
-							"start_date": "2026-01-22",
-							"end_date": "2026-01-28",
-							"target_tss": 280,
-							"sessions_count": 4,
-							"total_minutes": 360,
-							"zone_minutes": {
-								"Z1": 160,
-								"Z2": 140,
-								"Z3": 50,
-								"Z4": 10,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				},
-				{
-					"id": "meso_prep_spec_1",
-					"name": "Intensificación",
-					"type": "preparation_specific",
-					"start_date": "2026-01-29",
-					"end_date": "2026-02-25",
-					"objectives": ["objetivo intensidad"],
-					"focus_label": "Intensificación",
-					"microcycles": [
-						{
-							"id": "micro_impacto_2",
-							"name": "Impacto",
-							"focus": "intensity",
-							"notes": "Entrada al bloque de umbral.",
-							"start_date": "2026-01-29",
-							"end_date": "2026-02-04",
-							"target_tss": 580,
-							"sessions_count": 7,
-							"total_minutes": 560,
-							"zone_minutes": {
-								"Z1": 90,
-								"Z2": 240,
-								"Z3": 140,
-								"Z4": 70,
-								"Z5": 20
-							},
-							"days": []
-						},
-						{
-							"id": "micro_carga_2",
-							"name": "Carga",
-							"focus": "capacity",
-							"notes": "Semana de mayor carga del meso.",
-							"start_date": "2026-02-05",
-							"end_date": "2026-02-11",
-							"target_tss": 650,
-							"sessions_count": 8,
-							"total_minutes": 570,
-							"zone_minutes": {
-								"Z1": 85,
-								"Z2": 230,
-								"Z3": 150,
-								"Z4": 80,
-								"Z5": 25
-							},
-							"days": []
-						},
-						{
-							"id": "micro_pico_1",
-							"name": "Pico",
-							"focus": "intensity",
-							"notes": "Pico de forma: mayor proporción Z3-Z4.",
-							"start_date": "2026-02-12",
-							"end_date": "2026-02-18",
-							"target_tss": 680,
-							"sessions_count": 8,
-							"total_minutes": 580,
-							"zone_minutes": {
-								"Z1": 80,
-								"Z2": 220,
-								"Z3": 160,
-								"Z4": 90,
-								"Z5": 30
-							},
-							"days": []
-						},
-						{
-							"id": "micro_recup_2",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "Descarga previa al macrociclo de competición.",
-							"start_date": "2026-02-19",
-							"end_date": "2026-02-25",
-							"target_tss": 260,
-							"sessions_count": 4,
-							"total_minutes": 318,
-							"zone_minutes": {
-								"Z1": 140,
-								"Z2": 130,
-								"Z3": 40,
-								"Z4": 8,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "macro_prep_esp_2026",
-			"name": "Prep. Específica",
-			"start_date": "2026-04-20",
-			"end_date": "2026-08-16",
-			"objectives": ["Desarrollo de capacidades específicas de triatlón."],
-			"color": "#F97316",
-			"mesocycles": [
-				{
-					"id": "meso_esp_acum_1",
-					"name": "Acumulación",
-					"type": "preparation_general",
-					"start_date": "2026-04-20",
-					"end_date": "2026-05-17",
-					"objectives": ["carga específica"],
-					"focus_label": "Acumulación",
-					"microcycles": [
-						{
-							"id": "mc_esp_a1",
-							"name": "Base",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-04-20",
-							"end_date": "2026-04-26",
-							"target_tss": 480,
-							"sessions_count": 5,
-							"total_minutes": 420,
-							"zone_minutes": {
-								"Z1": 95,
-								"Z2": 185,
-								"Z3": 90,
-								"Z4": 25,
-								"Z5": 5
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_a2",
-							"name": "Carga",
-							"focus": "volume",
-							"notes": "",
-							"start_date": "2026-04-27",
-							"end_date": "2026-05-03",
-							"target_tss": 560,
-							"sessions_count": 6,
-							"total_minutes": 500,
-							"zone_minutes": {
-								"Z1": 85,
-								"Z2": 195,
-								"Z3": 110,
-								"Z4": 40,
-								"Z5": 10
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_a3",
-							"name": "Impacto",
-							"focus": "intensity",
-							"notes": "",
-							"start_date": "2026-05-04",
-							"end_date": "2026-05-10",
-							"target_tss": 620,
-							"sessions_count": 7,
-							"total_minutes": 555,
-							"zone_minutes": {
-								"Z1": 75,
-								"Z2": 210,
-								"Z3": 145,
-								"Z4": 70,
-								"Z5": 20
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_a4",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-05-11",
-							"end_date": "2026-05-17",
-							"target_tss": 280,
-							"sessions_count": 4,
-							"total_minutes": 320,
-							"zone_minutes": {
-								"Z1": 155,
-								"Z2": 120,
-								"Z3": 35,
-								"Z4": 8,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				},
-				{
-					"id": "meso_esp_intens_1",
-					"name": "Intensificación",
-					"type": "preparation_specific",
-					"start_date": "2026-05-18",
-					"end_date": "2026-06-14",
-					"objectives": ["umbral láctico"],
-					"focus_label": "Intensificación",
-					"microcycles": [
-						{
-							"id": "mc_esp_i1",
-							"name": "Impacto",
-							"focus": "intensity",
-							"notes": "",
-							"start_date": "2026-05-18",
-							"end_date": "2026-05-24",
-							"target_tss": 580,
-							"sessions_count": 7,
-							"total_minutes": 550,
-							"zone_minutes": {
-								"Z1": 80,
-								"Z2": 215,
-								"Z3": 150,
-								"Z4": 80,
-								"Z5": 25
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_i2",
-							"name": "Carga",
-							"focus": "capacity",
-							"notes": "",
-							"start_date": "2026-05-25",
-							"end_date": "2026-05-31",
-							"target_tss": 650,
-							"sessions_count": 8,
-							"total_minutes": 575,
-							"zone_minutes": {
-								"Z1": 70,
-								"Z2": 205,
-								"Z3": 165,
-								"Z4": 95,
-								"Z5": 30
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_i3",
-							"name": "Pico",
-							"focus": "intensity",
-							"notes": "",
-							"start_date": "2026-06-01",
-							"end_date": "2026-06-07",
-							"target_tss": 680,
-							"sessions_count": 8,
-							"total_minutes": 590,
-							"zone_minutes": {
-								"Z1": 60,
-								"Z2": 195,
-								"Z3": 175,
-								"Z4": 110,
-								"Z5": 35
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_i4",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-06-08",
-							"end_date": "2026-06-14",
-							"target_tss": 260,
-							"sessions_count": 4,
-							"total_minutes": 325,
-							"zone_minutes": {
-								"Z1": 145,
-								"Z2": 115,
-								"Z3": 38,
-								"Z4": 8,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				},
-				{
-					"id": "meso_esp_realiz_1",
-					"name": "Realización",
-					"type": "pre_competition",
-					"start_date": "2026-06-15",
-					"end_date": "2026-07-12",
-					"objectives": ["pico de rendimiento"],
-					"focus_label": "Realización",
-					"microcycles": [
-						{
-							"id": "mc_esp_r1",
-							"name": "Carga",
-							"focus": "volume",
-							"notes": "",
-							"start_date": "2026-06-15",
-							"end_date": "2026-06-21",
-							"target_tss": 600,
-							"sessions_count": 6,
-							"total_minutes": 540,
-							"zone_minutes": {
-								"Z1": 75,
-								"Z2": 200,
-								"Z3": 155,
-								"Z4": 90,
-								"Z5": 25
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_r2",
-							"name": "Impacto",
-							"focus": "intensity",
-							"notes": "",
-							"start_date": "2026-06-22",
-							"end_date": "2026-06-28",
-							"target_tss": 650,
-							"sessions_count": 7,
-							"total_minutes": 570,
-							"zone_minutes": {
-								"Z1": 65,
-								"Z2": 185,
-								"Z3": 175,
-								"Z4": 110,
-								"Z5": 35
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_r3",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-06-29",
-							"end_date": "2026-07-05",
-							"target_tss": 240,
-							"sessions_count": 3,
-							"total_minutes": 230,
-							"zone_minutes": {
-								"Z1": 120,
-								"Z2": 75,
-								"Z3": 20,
-								"Z4": 5,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_r4",
-							"name": "Activación",
-							"focus": "taper",
-							"notes": "",
-							"start_date": "2026-07-06",
-							"end_date": "2026-07-12",
-							"target_tss": 300,
-							"sessions_count": 4,
-							"total_minutes": 270,
-							"zone_minutes": {
-								"Z1": 105,
-								"Z2": 100,
-								"Z3": 40,
-								"Z4": 15,
-								"Z5": 5
-							},
-							"days": []
-						}
-					]
-				},
-				{
-					"id": "meso_esp_desc_1",
-					"name": "Descarga",
-					"type": "transition",
-					"start_date": "2026-07-13",
-					"end_date": "2026-08-16",
-					"objectives": ["transición activa"],
-					"focus_label": "Descarga",
-					"microcycles": [
-						{
-							"id": "mc_esp_d1",
-							"name": "Taper",
-							"focus": "taper",
-							"notes": "",
-							"start_date": "2026-07-13",
-							"end_date": "2026-07-19",
-							"target_tss": 380,
-							"sessions_count": 4,
-							"total_minutes": 340,
-							"zone_minutes": {
-								"Z1": 110,
-								"Z2": 145,
-								"Z3": 55,
-								"Z4": 18,
-								"Z5": 5
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_d2",
-							"name": "Base",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-07-20",
-							"end_date": "2026-07-26",
-							"target_tss": 320,
-							"sessions_count": 4,
-							"total_minutes": 290,
-							"zone_minutes": {
-								"Z1": 115,
-								"Z2": 110,
-								"Z3": 40,
-								"Z4": 12,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_d3",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-07-27",
-							"end_date": "2026-08-02",
-							"target_tss": 260,
-							"sessions_count": 3,
-							"total_minutes": 250,
-							"zone_minutes": {
-								"Z1": 120,
-								"Z2": 90,
-								"Z3": 25,
-								"Z4": 8,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_esp_d4",
-							"name": "Base",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-08-03",
-							"end_date": "2026-08-16",
-							"target_tss": 300,
-							"sessions_count": 4,
-							"total_minutes": 270,
-							"zone_minutes": {
-								"Z1": 115,
-								"Z2": 100,
-								"Z3": 35,
-								"Z4": 10,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "macro_competicion_2026",
-			"name": "Competición",
-			"start_date": "2026-08-17",
-			"end_date": "2026-10-25",
-			"objectives": [
-				"Pico de forma para el triatlón de media distancia objetivo."
-			],
-			"color": "#EF4444",
-			"objective_id": "obj-s1-a",
-			"mesocycles": [
-				{
-					"id": "meso_comp_acum_1",
-					"name": "Acumulación",
-					"type": "preparation_general",
-					"start_date": "2026-03-23",
-					"end_date": "2026-04-19",
-					"objectives": ["objetivo carga"],
-					"focus_label": "Acumulación",
-					"microcycles": [
-						{
-							"id": "mc_a1",
-							"name": "Carga",
-							"focus": "volume",
-							"notes": "",
-							"start_date": "2026-03-23",
-							"end_date": "2026-03-27",
-							"target_tss": 480,
-							"sessions_count": 5,
-							"total_minutes": 420,
-							"zone_minutes": {
-								"Z1": 90,
-								"Z2": 180,
-								"Z3": 80,
-								"Z4": 20,
-								"Z5": 5
-							},
-							"days": []
-						},
-						{
-							"id": "mc_a2",
-							"name": "Choque",
-							"focus": "intensity",
-							"notes": "",
-							"start_date": "2026-03-30",
-							"end_date": "2026-04-04",
-							"target_tss": 620,
-							"sessions_count": 6,
-							"total_minutes": 520,
-							"zone_minutes": {
-								"Z1": 80,
-								"Z2": 200,
-								"Z3": 120,
-								"Z4": 50,
-								"Z5": 10
-							},
-							"days": []
-						},
-						{
-							"id": "mc_a3",
-							"name": "Recuperación",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-04-06",
-							"end_date": "2026-04-08",
-							"target_tss": 240,
-							"sessions_count": 3,
-							"total_minutes": 240,
-							"zone_minutes": {
-								"Z1": 120,
-								"Z2": 80,
-								"Z3": 20,
-								"Z4": 5,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_a4",
-							"name": "Activación",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-04-09",
-							"end_date": "2026-04-12",
-							"target_tss": 310,
-							"sessions_count": 4,
-							"total_minutes": 300,
-							"zone_minutes": {
-								"Z1": 100,
-								"Z2": 140,
-								"Z3": 40,
-								"Z4": 10,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				},
-				{
-					"id": "meso_comp_intens_1",
-					"name": "Intensificación",
-					"type": "preparation_specific",
-					"start_date": "2026-04-20",
-					"end_date": "2026-05-17",
-					"objectives": ["objetivo intensidad"],
-					"focus_label": "Intensificación",
-					"microcycles": [
-						{
-							"id": "mc_i1",
-							"name": "Carga",
-							"focus": "volume",
-							"notes": "",
-							"start_date": "2026-09-07",
-							"end_date": "2026-09-11",
-							"target_tss": 480,
-							"sessions_count": 5,
-							"total_minutes": 460,
-							"zone_minutes": {
-								"Z1": 95,
-								"Z2": 200,
-								"Z3": 90,
-								"Z4": 25,
-								"Z5": 5
-							},
-							"days": [
-								{
-									"id": "day_0907",
-									"date": "2026-09-07",
-									"name": "Lunes",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s1",
-											"name": "Salida bici",
-											"type": "cycling",
-											"duration_min": 60,
-											"intensity": "moderate",
-											"description": "",
-											"category": "sport",
-											"distance_km": 12.0
-										}
-									]
-								},
-								{
-									"id": "day_0908",
-									"date": "2026-09-08",
-									"name": "Martes",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s2",
-											"name": "Rodaje suave",
-											"type": "running",
-											"duration_min": 75,
-											"intensity": "low",
-											"description": "",
-											"category": "sport",
-											"distance_km": 14.0
-										}
-									]
-								},
-								{
-									"id": "day_0909",
-									"date": "2026-09-09",
-									"name": "Miércoles",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s3",
-											"name": "Fuerza",
-											"type": "strength",
-											"duration_min": 45,
-											"intensity": "moderate",
-											"description": "",
-											"category": "sport"
-										},
-										{
-											"id": "s4",
-											"name": "Natación técnica",
-											"type": "swimming",
-											"duration_min": 20,
-											"intensity": "low",
-											"description": "",
-											"category": "sport",
-											"distance_km": 1.2
-										}
-									]
-								},
-								{
-									"id": "day_0910",
-									"date": "2026-09-10",
-									"name": "Jueves",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s5",
-											"name": "Rodaje largo",
-											"type": "running",
-											"duration_min": 70,
-											"intensity": "high",
-											"description": "",
-											"category": "sport",
-											"distance_km": 32.0
-										}
-									]
-								},
-								{
-									"id": "day_0911",
-									"date": "2026-09-11",
-									"name": "Viernes",
-									"notes": "Descanso activo.",
-									"sessions": []
-								},
-								{
-									"id": "day_0912",
-									"date": "2026-09-12",
-									"name": "Sábado",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s6",
-											"name": "Bici media",
-											"type": "cycling",
-											"duration_min": 80,
-											"intensity": "moderate",
-											"description": "",
-											"category": "sport",
-											"distance_km": 16.0
-										}
-									]
-								},
-								{
-									"id": "day_0913",
-									"date": "2026-09-13",
-									"name": "Domingo",
-									"notes": "",
-									"sessions": [
-										{
-											"id": "s7",
-											"name": "Salida larga bici",
-											"type": "cycling",
-											"duration_min": 130,
-											"intensity": "moderate",
-											"description": "",
-											"category": "sport",
-											"distance_km": 28.0
-										}
-									]
-								}
-							]
-						},
-						{
-							"id": "mc_i2",
-							"name": "Choque",
-							"focus": "intensity",
-							"notes": "",
-							"start_date": "2026-05-04",
-							"end_date": "2026-05-09",
-							"target_tss": 620,
-							"sessions_count": 6,
-							"total_minutes": 530,
-							"zone_minutes": {
-								"Z1": 80,
-								"Z2": 210,
-								"Z3": 140,
-								"Z4": 65,
-								"Z5": 15
-							},
-							"days": []
-						},
-						{
-							"id": "mc_i3",
-							"name": "Recuperación",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-05-10",
-							"end_date": "2026-05-12",
-							"target_tss": 240,
-							"sessions_count": 3,
-							"total_minutes": 230,
-							"zone_minutes": {
-								"Z1": 110,
-								"Z2": 75,
-								"Z3": 20,
-								"Z4": 5,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_i4",
-							"name": "Activación",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-05-13",
-							"end_date": "2026-05-17",
-							"target_tss": 310,
-							"sessions_count": 4,
-							"total_minutes": 300,
-							"zone_minutes": {
-								"Z1": 95,
-								"Z2": 140,
-								"Z3": 40,
-								"Z4": 10,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				},
-				{
-					"id": "meso_comp_realiz_1",
-					"name": "Realización",
-					"type": "pre_competition",
-					"start_date": "2026-05-18",
-					"end_date": "2026-06-14",
-					"objectives": ["pico de forma"],
-					"focus_label": "Realización",
-					"microcycles": [
-						{
-							"id": "mc_r1",
-							"name": "Carga",
-							"focus": "volume",
-							"notes": "",
-							"start_date": "2026-05-18",
-							"end_date": "2026-05-22",
-							"target_tss": 500,
-							"sessions_count": 5,
-							"total_minutes": 440,
-							"zone_minutes": {
-								"Z1": 80,
-								"Z2": 190,
-								"Z3": 110,
-								"Z4": 45,
-								"Z5": 12
-							},
-							"days": []
-						},
-						{
-							"id": "mc_r2",
-							"name": "Impacto",
-							"focus": "intensity",
-							"notes": "",
-							"start_date": "2026-05-25",
-							"end_date": "2026-05-30",
-							"target_tss": 640,
-							"sessions_count": 6,
-							"total_minutes": 550,
-							"zone_minutes": {
-								"Z1": 70,
-								"Z2": 200,
-								"Z3": 150,
-								"Z4": 80,
-								"Z5": 20
-							},
-							"days": []
-						},
-						{
-							"id": "mc_r3",
-							"name": "Recuperación",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-06-01",
-							"end_date": "2026-06-03",
-							"target_tss": 220,
-							"sessions_count": 3,
-							"total_minutes": 220,
-							"zone_minutes": {
-								"Z1": 100,
-								"Z2": 70,
-								"Z3": 15,
-								"Z4": 4,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_r4",
-							"name": "Competición",
-							"focus": "taper",
-							"notes": "",
-							"start_date": "2026-06-08",
-							"end_date": "2026-06-14",
-							"target_tss": 290,
-							"sessions_count": 4,
-							"total_minutes": 260,
-							"zone_minutes": {
-								"Z1": 90,
-								"Z2": 100,
-								"Z3": 40,
-								"Z4": 20,
-								"Z5": 5
-							},
-							"days": []
-						}
-					]
-				},
-				{
-					"id": "meso_comp_descarga_1",
-					"name": "Descarga",
-					"type": "transition",
-					"start_date": "2026-06-15",
-					"end_date": "2026-07-12",
-					"objectives": ["tapering pre A"],
-					"focus_label": "Descarga",
-					"microcycles": [
-						{
-							"id": "mc_d1",
-							"name": "Taper",
-							"focus": "taper",
-							"notes": "",
-							"start_date": "2026-06-15",
-							"end_date": "2026-06-19",
-							"target_tss": 350,
-							"sessions_count": 4,
-							"total_minutes": 320,
-							"zone_minutes": {
-								"Z1": 95,
-								"Z2": 140,
-								"Z3": 45,
-								"Z4": 12,
-								"Z5": 3
-							},
-							"days": []
-						},
-						{
-							"id": "mc_d2",
-							"name": "Activación",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-06-22",
-							"end_date": "2026-06-26",
-							"target_tss": 280,
-							"sessions_count": 4,
-							"total_minutes": 270,
-							"zone_minutes": {
-								"Z1": 100,
-								"Z2": 110,
-								"Z3": 30,
-								"Z4": 8,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_d3",
-							"name": "Recuperación",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-06-29",
-							"end_date": "2026-07-03",
-							"target_tss": 200,
-							"sessions_count": 3,
-							"total_minutes": 200,
-							"zone_minutes": {
-								"Z1": 110,
-								"Z2": 65,
-								"Z3": 15,
-								"Z4": 3,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_d4",
-							"name": "Base",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-07-06",
-							"end_date": "2026-07-12",
-							"target_tss": 250,
-							"sessions_count": 4,
-							"total_minutes": 240,
-							"zone_minutes": {
-								"Z1": 105,
-								"Z2": 90,
-								"Z3": 25,
-								"Z4": 5,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "macro_trans_2026",
-			"name": "Transición",
-			"start_date": "2026-10-26",
-			"end_date": "2026-12-31",
-			"objectives": ["Recuperación y mantenimiento post-temporada."],
-			"color": "#22C55E",
-			"mesocycles": [
-				{
-					"id": "meso_trans_1",
-					"name": "Transición",
-					"type": "transition",
-					"start_date": "2026-10-26",
-					"end_date": "2026-12-31",
-					"objectives": ["recuperación activa"],
-					"focus_label": "Trans",
-					"microcycles": [
-						{
-							"id": "mc_t1",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-10-26",
-							"end_date": "2026-11-01",
-							"target_tss": 200,
-							"sessions_count": 3,
-							"total_minutes": 200,
-							"zone_minutes": {
-								"Z1": 120,
-								"Z2": 60,
-								"Z3": 15,
-								"Z4": 3,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_t2",
-							"name": "Base",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-11-02",
-							"end_date": "2026-11-08",
-							"target_tss": 220,
-							"sessions_count": 3,
-							"total_minutes": 210,
-							"zone_minutes": {
-								"Z1": 115,
-								"Z2": 65,
-								"Z3": 18,
-								"Z4": 4,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_t3",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-11-09",
-							"end_date": "2026-11-15",
-							"target_tss": 180,
-							"sessions_count": 3,
-							"total_minutes": 180,
-							"zone_minutes": {
-								"Z1": 110,
-								"Z2": 50,
-								"Z3": 12,
-								"Z4": 3,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_t4",
-							"name": "Base",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-11-16",
-							"end_date": "2026-11-22",
-							"target_tss": 200,
-							"sessions_count": 3,
-							"total_minutes": 195,
-							"zone_minutes": {
-								"Z1": 115,
-								"Z2": 55,
-								"Z3": 15,
-								"Z4": 4,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_t5",
-							"name": "Base",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-11-23",
-							"end_date": "2026-11-29",
-							"target_tss": 200,
-							"sessions_count": 3,
-							"total_minutes": 200,
-							"zone_minutes": {
-								"Z1": 115,
-								"Z2": 60,
-								"Z3": 15,
-								"Z4": 4,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_t6",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-11-30",
-							"end_date": "2026-12-06",
-							"target_tss": 180,
-							"sessions_count": 3,
-							"total_minutes": 185,
-							"zone_minutes": {
-								"Z1": 110,
-								"Z2": 50,
-								"Z3": 12,
-								"Z4": 3,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_t7",
-							"name": "Base",
-							"focus": "base",
-							"notes": "",
-							"start_date": "2026-12-07",
-							"end_date": "2026-12-13",
-							"target_tss": 200,
-							"sessions_count": 3,
-							"total_minutes": 195,
-							"zone_minutes": {
-								"Z1": 112,
-								"Z2": 55,
-								"Z3": 15,
-								"Z4": 4,
-								"Z5": 0
-							},
-							"days": []
-						},
-						{
-							"id": "mc_t8",
-							"name": "Recovery",
-							"focus": "recovery",
-							"notes": "",
-							"start_date": "2026-12-14",
-							"end_date": "2026-12-31",
-							"target_tss": 160,
-							"sessions_count": 3,
-							"total_minutes": 175,
-							"zone_minutes": {
-								"Z1": 100,
-								"Z2": 45,
-								"Z3": 10,
-								"Z4": 2,
-								"Z5": 0
-							},
-							"days": []
-						}
-					]
-				}
-			]
-		}
-	]
+  "id": "plan-sample-1",
+  "season_id": "sample-1",
+  "is_active": true,
+  "name": "Planning anual triatlón 2026",
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-31",
+  "updated_at": "2026-06-05T09:00:00.000Z",
+  "status": "activa",
+  "athlete_id": "ath_001",
+  "athlete_name": "Laura Martín",
+  "periodization_model": "atr",
+  "target_event": "Ironman 70.3 Barcelona",
+  "target_date": "2026-09-27",
+  "discipline_summary": [
+    {
+      "sport_discipline_id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01",
+      "session_count": 3,
+      "total_minutes": 180
+    },
+    {
+      "sport_discipline_id": "5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c03",
+      "session_count": 5,
+      "total_minutes": 330
+    }
+  ],
+  "summary": {
+    "duration_weeks": 52,
+    "volume_h": 620,
+    "distance_km": 9800,
+    "peak_load": 880
+  },
+  "load_series": [
+    {
+      "week": 27,
+      "label": "Jul",
+      "load": 540,
+      "micro_label": "S27·Base",
+      "zone_minutes": { "z1": 90, "z2": 180, "z3": 120, "z4": 40, "z5": 10 }
+    },
+    {
+      "week": 28,
+      "load": 600,
+      "micro_label": "S28·Intens",
+      "zone_minutes": { "z1": 70, "z2": 150, "z3": 150, "z4": 70, "z5": 20 }
+    },
+    {
+      "week": 29,
+      "load": 640,
+      "micro_label": "S29·Intens",
+      "zone_minutes": { "z1": 60, "z2": 130, "z3": 160, "z4": 90, "z5": 30 }
+    },
+    {
+      "week": 30,
+      "load": 420,
+      "micro_label": "S30·Desc",
+      "zone_minutes": { "z1": 120, "z2": 160, "z3": 80, "z4": 20, "z5": 0 }
+    },
+    {
+      "week": 31,
+      "label": "Ago",
+      "load": 660,
+      "micro_label": "S31·Carga",
+      "zone_minutes": { "z1": 70, "z2": 140, "z3": 150, "z4": 80, "z5": 30 }
+    },
+    {
+      "week": 32,
+      "load": 700,
+      "micro_label": "S32·Carga",
+      "zone_minutes": { "z1": 60, "z2": 120, "z3": 160, "z4": 100, "z5": 40 }
+    },
+    {
+      "week": 33,
+      "load": 740,
+      "micro_label": "S33·Pico",
+      "zone_minutes": { "z1": 50, "z2": 110, "z3": 170, "z4": 120, "z5": 50 }
+    },
+    {
+      "week": 34,
+      "load": 460,
+      "micro_label": "S34·Desc",
+      "zone_minutes": { "z1": 130, "z2": 170, "z3": 80, "z4": 20, "z5": 0 }
+    },
+    {
+      "week": 35,
+      "label": "Sep",
+      "load": 760,
+      "micro_label": "S35·Pico",
+      "zone_minutes": { "z1": 50, "z2": 100, "z3": 160, "z4": 130, "z5": 60 }
+    },
+    {
+      "week": 36,
+      "load": 800,
+      "micro_label": "S36·Pico",
+      "zone_minutes": { "z1": 40, "z2": 90, "z3": 160, "z4": 150, "z5": 70 }
+    },
+    {
+      "week": 37,
+      "load": 840,
+      "micro_label": "S37·Max",
+      "zone_minutes": { "z1": 30, "z2": 80, "z3": 150, "z4": 170, "z5": 90 }
+    },
+    {
+      "week": 38,
+      "load": 880,
+      "micro_label": "S38·Max",
+      "zone_minutes": { "z1": 25, "z2": 70, "z3": 140, "z4": 185, "z5": 100 }
+    },
+    {
+      "week": 39,
+      "load": 520,
+      "micro_label": "S39·Taper",
+      "zone_minutes": { "z1": 120, "z2": 160, "z3": 100, "z4": 60, "z5": 20 }
+    },
+    {
+      "week": 40,
+      "label": "Oct",
+      "load": 480,
+      "micro_label": "S40·Taper",
+      "zone_minutes": { "z1": 140, "z2": 170, "z3": 90, "z4": 40, "z5": 10 }
+    },
+    {
+      "week": 41,
+      "load": 360,
+      "micro_label": "S41·Recup",
+      "zone_minutes": { "z1": 160, "z2": 130, "z3": 50, "z4": 10, "z5": 0 }
+    },
+    {
+      "week": 42,
+      "load": 280,
+      "micro_label": "S42·Recup",
+      "zone_minutes": { "z1": 160, "z2": 90, "z3": 20, "z4": 5, "z5": 0 }
+    },
+    {
+      "week": 43,
+      "load": 220,
+      "micro_label": "S43·Base",
+      "zone_minutes": { "z1": 120, "z2": 70, "z3": 20, "z4": 5, "z5": 0 }
+    },
+    {
+      "week": 44,
+      "label": "Nov",
+      "load": 180,
+      "micro_label": "S44·Base",
+      "zone_minutes": { "z1": 100, "z2": 60, "z3": 15, "z4": 5, "z5": 0 }
+    }
+  ],
+  "macrocycles": [
+    {
+      "id": "macro_base_2026",
+      "name": "Prep. General",
+      "start_date": "2026-01-01",
+      "end_date": "2026-04-19",
+      "objectives": ["Construir base aeróbica y técnica de natación."],
+      "color": "#3B82F6",
+      "mesocycles": [
+        {
+          "id": "meso_prep_gen_1",
+          "name": "Acumulación",
+          "type": "preparation_general",
+          "start_date": "2026-01-01",
+          "end_date": "2026-01-28",
+          "objectives": ["objetivo carga"],
+          "focus_label": "Acumulación",
+          "microcycles": [
+            {
+              "id": "micro_base_1",
+              "name": "Base",
+              "focus": "base",
+              "notes": "Semana de entrada progresiva.",
+              "start_date": "2026-01-01",
+              "end_date": "2026-01-07",
+              "target_tss": 480,
+              "sessions_count": 6,
+              "total_minutes": 425,
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 200,
+                "Z3": 80,
+                "Z4": 20,
+                "Z5": 5
+              },
+              "days": [
+                {
+                  "id": "day_0101",
+                  "date": "2026-01-01",
+                  "name": "Jueves",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_1",
+                      "name": "Rodaje suave",
+                      "type": "running",
+                      "duration_min": 60,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 10.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0102",
+                  "date": "2026-01-02",
+                  "name": "Viernes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_2",
+                      "name": "Bici base",
+                      "type": "cycling",
+                      "duration_min": 70,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 18.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0103",
+                  "date": "2026-01-03",
+                  "name": "Sábado",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_3",
+                      "name": "Salida larga bici",
+                      "type": "cycling",
+                      "duration_min": 90,
+                      "intensity": "moderate",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 26.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0105",
+                  "date": "2026-01-05",
+                  "name": "Lunes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_4",
+                      "name": "Natación técnica",
+                      "type": "swimming",
+                      "duration_min": 30,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 1.5
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0106",
+                  "date": "2026-01-06",
+                  "name": "Martes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_5",
+                      "name": "Fuerza general",
+                      "type": "strength",
+                      "duration_min": 40,
+                      "intensity": "moderate",
+                      "description": "",
+                      "category": "sport"
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0107",
+                  "date": "2026-01-07",
+                  "name": "Miércoles",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s_b1_6",
+                      "name": "Rodaje fácil",
+                      "type": "running",
+                      "duration_min": 45,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 8.0
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "micro_carga_1",
+              "name": "Carga",
+              "focus": "volume",
+              "notes": "Incremento de volumen aeróbico.",
+              "start_date": "2026-01-08",
+              "end_date": "2026-01-14",
+              "target_tss": 560,
+              "sessions_count": 7,
+              "total_minutes": 510,
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 240,
+                "Z3": 110,
+                "Z4": 40,
+                "Z5": 10
+              },
+              "days": []
+            },
+            {
+              "id": "micro_impacto_1",
+              "name": "Impacto",
+              "focus": "intensity",
+              "notes": "Bloque de mayor intensidad del meso.",
+              "start_date": "2026-01-15",
+              "end_date": "2026-01-21",
+              "target_tss": 620,
+              "sessions_count": 7,
+              "total_minutes": 565,
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 260,
+                "Z3": 130,
+                "Z4": 60,
+                "Z5": 15
+              },
+              "days": []
+            },
+            {
+              "id": "micro_recup_1",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "Descarga activa al 60% del volumen.",
+              "start_date": "2026-01-22",
+              "end_date": "2026-01-28",
+              "target_tss": 280,
+              "sessions_count": 4,
+              "total_minutes": 360,
+              "zone_minutes": {
+                "Z1": 160,
+                "Z2": 140,
+                "Z3": 50,
+                "Z4": 10,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        },
+        {
+          "id": "meso_prep_spec_1",
+          "name": "Intensificación",
+          "type": "preparation_specific",
+          "start_date": "2026-01-29",
+          "end_date": "2026-02-25",
+          "objectives": ["objetivo intensidad"],
+          "focus_label": "Intensificación",
+          "microcycles": [
+            {
+              "id": "micro_impacto_2",
+              "name": "Impacto",
+              "focus": "intensity",
+              "notes": "Entrada al bloque de umbral.",
+              "start_date": "2026-01-29",
+              "end_date": "2026-02-04",
+              "target_tss": 580,
+              "sessions_count": 7,
+              "total_minutes": 560,
+              "zone_minutes": {
+                "Z1": 90,
+                "Z2": 240,
+                "Z3": 140,
+                "Z4": 70,
+                "Z5": 20
+              },
+              "days": []
+            },
+            {
+              "id": "micro_carga_2",
+              "name": "Carga",
+              "focus": "capacity",
+              "notes": "Semana de mayor carga del meso.",
+              "start_date": "2026-02-05",
+              "end_date": "2026-02-11",
+              "target_tss": 650,
+              "sessions_count": 8,
+              "total_minutes": 570,
+              "zone_minutes": {
+                "Z1": 85,
+                "Z2": 230,
+                "Z3": 150,
+                "Z4": 80,
+                "Z5": 25
+              },
+              "days": []
+            },
+            {
+              "id": "micro_pico_1",
+              "name": "Pico",
+              "focus": "intensity",
+              "notes": "Pico de forma: mayor proporción Z3-Z4.",
+              "start_date": "2026-02-12",
+              "end_date": "2026-02-18",
+              "target_tss": 680,
+              "sessions_count": 8,
+              "total_minutes": 580,
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 220,
+                "Z3": 160,
+                "Z4": 90,
+                "Z5": 30
+              },
+              "days": []
+            },
+            {
+              "id": "micro_recup_2",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "Descarga previa al macrociclo de competición.",
+              "start_date": "2026-02-19",
+              "end_date": "2026-02-25",
+              "target_tss": 260,
+              "sessions_count": 4,
+              "total_minutes": 318,
+              "zone_minutes": {
+                "Z1": 140,
+                "Z2": 130,
+                "Z3": 40,
+                "Z4": 8,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro_prep_esp_2026",
+      "name": "Prep. Específica",
+      "start_date": "2026-04-20",
+      "end_date": "2026-08-16",
+      "objectives": ["Desarrollo de capacidades específicas de triatlón."],
+      "color": "#F97316",
+      "mesocycles": [
+        {
+          "id": "meso_esp_acum_1",
+          "name": "Acumulación",
+          "type": "preparation_general",
+          "start_date": "2026-04-20",
+          "end_date": "2026-05-17",
+          "objectives": ["carga específica"],
+          "focus_label": "Acumulación",
+          "microcycles": [
+            {
+              "id": "mc_esp_a1",
+              "name": "Base",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-04-20",
+              "end_date": "2026-04-26",
+              "target_tss": 480,
+              "sessions_count": 5,
+              "total_minutes": 420,
+              "zone_minutes": {
+                "Z1": 95,
+                "Z2": 185,
+                "Z3": 90,
+                "Z4": 25,
+                "Z5": 5
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_a2",
+              "name": "Carga",
+              "focus": "volume",
+              "notes": "",
+              "start_date": "2026-04-27",
+              "end_date": "2026-05-03",
+              "target_tss": 560,
+              "sessions_count": 6,
+              "total_minutes": 500,
+              "zone_minutes": {
+                "Z1": 85,
+                "Z2": 195,
+                "Z3": 110,
+                "Z4": 40,
+                "Z5": 10
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_a3",
+              "name": "Impacto",
+              "focus": "intensity",
+              "notes": "",
+              "start_date": "2026-05-04",
+              "end_date": "2026-05-10",
+              "target_tss": 620,
+              "sessions_count": 7,
+              "total_minutes": 555,
+              "zone_minutes": {
+                "Z1": 75,
+                "Z2": 210,
+                "Z3": 145,
+                "Z4": 70,
+                "Z5": 20
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_a4",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-05-11",
+              "end_date": "2026-05-17",
+              "target_tss": 280,
+              "sessions_count": 4,
+              "total_minutes": 320,
+              "zone_minutes": {
+                "Z1": 155,
+                "Z2": 120,
+                "Z3": 35,
+                "Z4": 8,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        },
+        {
+          "id": "meso_esp_intens_1",
+          "name": "Intensificación",
+          "type": "preparation_specific",
+          "start_date": "2026-05-18",
+          "end_date": "2026-06-14",
+          "objectives": ["umbral láctico"],
+          "focus_label": "Intensificación",
+          "microcycles": [
+            {
+              "id": "mc_esp_i1",
+              "name": "Impacto",
+              "focus": "intensity",
+              "notes": "",
+              "start_date": "2026-05-18",
+              "end_date": "2026-05-24",
+              "target_tss": 580,
+              "sessions_count": 7,
+              "total_minutes": 550,
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 215,
+                "Z3": 150,
+                "Z4": 80,
+                "Z5": 25
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_i2",
+              "name": "Carga",
+              "focus": "capacity",
+              "notes": "",
+              "start_date": "2026-05-25",
+              "end_date": "2026-05-31",
+              "target_tss": 650,
+              "sessions_count": 8,
+              "total_minutes": 575,
+              "zone_minutes": {
+                "Z1": 70,
+                "Z2": 205,
+                "Z3": 165,
+                "Z4": 95,
+                "Z5": 30
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_i3",
+              "name": "Pico",
+              "focus": "intensity",
+              "notes": "",
+              "start_date": "2026-06-01",
+              "end_date": "2026-06-07",
+              "target_tss": 680,
+              "sessions_count": 8,
+              "total_minutes": 590,
+              "zone_minutes": {
+                "Z1": 60,
+                "Z2": 195,
+                "Z3": 175,
+                "Z4": 110,
+                "Z5": 35
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_i4",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-06-08",
+              "end_date": "2026-06-14",
+              "target_tss": 260,
+              "sessions_count": 4,
+              "total_minutes": 325,
+              "zone_minutes": {
+                "Z1": 145,
+                "Z2": 115,
+                "Z3": 38,
+                "Z4": 8,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        },
+        {
+          "id": "meso_esp_realiz_1",
+          "name": "Realización",
+          "type": "pre_competition",
+          "start_date": "2026-06-15",
+          "end_date": "2026-07-12",
+          "objectives": ["pico de rendimiento"],
+          "focus_label": "Realización",
+          "microcycles": [
+            {
+              "id": "mc_esp_r1",
+              "name": "Carga",
+              "focus": "volume",
+              "notes": "",
+              "start_date": "2026-06-15",
+              "end_date": "2026-06-21",
+              "target_tss": 600,
+              "sessions_count": 6,
+              "total_minutes": 540,
+              "zone_minutes": {
+                "Z1": 75,
+                "Z2": 200,
+                "Z3": 155,
+                "Z4": 90,
+                "Z5": 25
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_r2",
+              "name": "Impacto",
+              "focus": "intensity",
+              "notes": "",
+              "start_date": "2026-06-22",
+              "end_date": "2026-06-28",
+              "target_tss": 650,
+              "sessions_count": 7,
+              "total_minutes": 570,
+              "zone_minutes": {
+                "Z1": 65,
+                "Z2": 185,
+                "Z3": 175,
+                "Z4": 110,
+                "Z5": 35
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_r3",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-06-29",
+              "end_date": "2026-07-05",
+              "target_tss": 240,
+              "sessions_count": 3,
+              "total_minutes": 230,
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 75,
+                "Z3": 20,
+                "Z4": 5,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_r4",
+              "name": "Activación",
+              "focus": "taper",
+              "notes": "",
+              "start_date": "2026-07-06",
+              "end_date": "2026-07-12",
+              "target_tss": 300,
+              "sessions_count": 4,
+              "total_minutes": 270,
+              "zone_minutes": {
+                "Z1": 105,
+                "Z2": 100,
+                "Z3": 40,
+                "Z4": 15,
+                "Z5": 5
+              },
+              "days": []
+            }
+          ]
+        },
+        {
+          "id": "meso_esp_desc_1",
+          "name": "Descarga",
+          "type": "transition",
+          "start_date": "2026-07-13",
+          "end_date": "2026-08-16",
+          "objectives": ["transición activa"],
+          "focus_label": "Descarga",
+          "microcycles": [
+            {
+              "id": "mc_esp_d1",
+              "name": "Taper",
+              "focus": "taper",
+              "notes": "",
+              "start_date": "2026-07-13",
+              "end_date": "2026-07-19",
+              "target_tss": 380,
+              "sessions_count": 4,
+              "total_minutes": 340,
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 145,
+                "Z3": 55,
+                "Z4": 18,
+                "Z5": 5
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_d2",
+              "name": "Base",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-07-20",
+              "end_date": "2026-07-26",
+              "target_tss": 320,
+              "sessions_count": 4,
+              "total_minutes": 290,
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 110,
+                "Z3": 40,
+                "Z4": 12,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_d3",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-07-27",
+              "end_date": "2026-08-02",
+              "target_tss": 260,
+              "sessions_count": 3,
+              "total_minutes": 250,
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 90,
+                "Z3": 25,
+                "Z4": 8,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_esp_d4",
+              "name": "Base",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-08-03",
+              "end_date": "2026-08-16",
+              "target_tss": 300,
+              "sessions_count": 4,
+              "total_minutes": 270,
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 100,
+                "Z3": 35,
+                "Z4": 10,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro_competicion_2026",
+      "name": "Competición",
+      "start_date": "2026-08-17",
+      "end_date": "2026-10-25",
+      "objectives": ["Pico de forma para el triatlón de media distancia objetivo."],
+      "color": "#EF4444",
+      "objective_id": "obj-s1-a",
+      "mesocycles": [
+        {
+          "id": "meso_comp_acum_1",
+          "name": "Acumulación",
+          "type": "preparation_general",
+          "start_date": "2026-03-23",
+          "end_date": "2026-04-19",
+          "objectives": ["objetivo carga"],
+          "focus_label": "Acumulación",
+          "microcycles": [
+            {
+              "id": "mc_a1",
+              "name": "Carga",
+              "focus": "volume",
+              "notes": "",
+              "start_date": "2026-03-23",
+              "end_date": "2026-03-27",
+              "target_tss": 480,
+              "sessions_count": 5,
+              "total_minutes": 420,
+              "zone_minutes": {
+                "Z1": 90,
+                "Z2": 180,
+                "Z3": 80,
+                "Z4": 20,
+                "Z5": 5
+              },
+              "days": []
+            },
+            {
+              "id": "mc_a2",
+              "name": "Choque",
+              "focus": "intensity",
+              "notes": "",
+              "start_date": "2026-03-30",
+              "end_date": "2026-04-04",
+              "target_tss": 620,
+              "sessions_count": 6,
+              "total_minutes": 520,
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 200,
+                "Z3": 120,
+                "Z4": 50,
+                "Z5": 10
+              },
+              "days": []
+            },
+            {
+              "id": "mc_a3",
+              "name": "Recuperación",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-04-06",
+              "end_date": "2026-04-08",
+              "target_tss": 240,
+              "sessions_count": 3,
+              "total_minutes": 240,
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 80,
+                "Z3": 20,
+                "Z4": 5,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_a4",
+              "name": "Activación",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-04-09",
+              "end_date": "2026-04-12",
+              "target_tss": 310,
+              "sessions_count": 4,
+              "total_minutes": 300,
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 140,
+                "Z3": 40,
+                "Z4": 10,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        },
+        {
+          "id": "meso_comp_intens_1",
+          "name": "Intensificación",
+          "type": "preparation_specific",
+          "start_date": "2026-04-20",
+          "end_date": "2026-05-17",
+          "objectives": ["objetivo intensidad"],
+          "focus_label": "Intensificación",
+          "microcycles": [
+            {
+              "id": "mc_i1",
+              "name": "Carga",
+              "focus": "volume",
+              "notes": "",
+              "start_date": "2026-09-07",
+              "end_date": "2026-09-11",
+              "target_tss": 480,
+              "sessions_count": 5,
+              "total_minutes": 460,
+              "zone_minutes": {
+                "Z1": 95,
+                "Z2": 200,
+                "Z3": 90,
+                "Z4": 25,
+                "Z5": 5
+              },
+              "days": [
+                {
+                  "id": "day_0907",
+                  "date": "2026-09-07",
+                  "name": "Lunes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s1",
+                      "name": "Salida bici",
+                      "type": "cycling",
+                      "duration_min": 60,
+                      "intensity": "moderate",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 12.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0908",
+                  "date": "2026-09-08",
+                  "name": "Martes",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s2",
+                      "name": "Rodaje suave",
+                      "type": "running",
+                      "duration_min": 75,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 14.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0909",
+                  "date": "2026-09-09",
+                  "name": "Miércoles",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s3",
+                      "name": "Fuerza",
+                      "type": "strength",
+                      "duration_min": 45,
+                      "intensity": "moderate",
+                      "description": "",
+                      "category": "sport"
+                    },
+                    {
+                      "id": "s4",
+                      "name": "Natación técnica",
+                      "type": "swimming",
+                      "duration_min": 20,
+                      "intensity": "low",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 1.2
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0910",
+                  "date": "2026-09-10",
+                  "name": "Jueves",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s5",
+                      "name": "Rodaje largo",
+                      "type": "running",
+                      "duration_min": 70,
+                      "intensity": "high",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 32.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0911",
+                  "date": "2026-09-11",
+                  "name": "Viernes",
+                  "notes": "Descanso activo.",
+                  "sessions": []
+                },
+                {
+                  "id": "day_0912",
+                  "date": "2026-09-12",
+                  "name": "Sábado",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s6",
+                      "name": "Bici media",
+                      "type": "cycling",
+                      "duration_min": 80,
+                      "intensity": "moderate",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 16.0
+                    }
+                  ]
+                },
+                {
+                  "id": "day_0913",
+                  "date": "2026-09-13",
+                  "name": "Domingo",
+                  "notes": "",
+                  "sessions": [
+                    {
+                      "id": "s7",
+                      "name": "Salida larga bici",
+                      "type": "cycling",
+                      "duration_min": 130,
+                      "intensity": "moderate",
+                      "description": "",
+                      "category": "sport",
+                      "distance_km": 28.0
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mc_i2",
+              "name": "Choque",
+              "focus": "intensity",
+              "notes": "",
+              "start_date": "2026-05-04",
+              "end_date": "2026-05-09",
+              "target_tss": 620,
+              "sessions_count": 6,
+              "total_minutes": 530,
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 210,
+                "Z3": 140,
+                "Z4": 65,
+                "Z5": 15
+              },
+              "days": []
+            },
+            {
+              "id": "mc_i3",
+              "name": "Recuperación",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-05-10",
+              "end_date": "2026-05-12",
+              "target_tss": 240,
+              "sessions_count": 3,
+              "total_minutes": 230,
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 75,
+                "Z3": 20,
+                "Z4": 5,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_i4",
+              "name": "Activación",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-05-13",
+              "end_date": "2026-05-17",
+              "target_tss": 310,
+              "sessions_count": 4,
+              "total_minutes": 300,
+              "zone_minutes": {
+                "Z1": 95,
+                "Z2": 140,
+                "Z3": 40,
+                "Z4": 10,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        },
+        {
+          "id": "meso_comp_realiz_1",
+          "name": "Realización",
+          "type": "pre_competition",
+          "start_date": "2026-05-18",
+          "end_date": "2026-06-14",
+          "objectives": ["pico de forma"],
+          "focus_label": "Realización",
+          "microcycles": [
+            {
+              "id": "mc_r1",
+              "name": "Carga",
+              "focus": "volume",
+              "notes": "",
+              "start_date": "2026-05-18",
+              "end_date": "2026-05-22",
+              "target_tss": 500,
+              "sessions_count": 5,
+              "total_minutes": 440,
+              "zone_minutes": {
+                "Z1": 80,
+                "Z2": 190,
+                "Z3": 110,
+                "Z4": 45,
+                "Z5": 12
+              },
+              "days": []
+            },
+            {
+              "id": "mc_r2",
+              "name": "Impacto",
+              "focus": "intensity",
+              "notes": "",
+              "start_date": "2026-05-25",
+              "end_date": "2026-05-30",
+              "target_tss": 640,
+              "sessions_count": 6,
+              "total_minutes": 550,
+              "zone_minutes": {
+                "Z1": 70,
+                "Z2": 200,
+                "Z3": 150,
+                "Z4": 80,
+                "Z5": 20
+              },
+              "days": []
+            },
+            {
+              "id": "mc_r3",
+              "name": "Recuperación",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-06-01",
+              "end_date": "2026-06-03",
+              "target_tss": 220,
+              "sessions_count": 3,
+              "total_minutes": 220,
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 70,
+                "Z3": 15,
+                "Z4": 4,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_r4",
+              "name": "Competición",
+              "focus": "taper",
+              "notes": "",
+              "start_date": "2026-06-08",
+              "end_date": "2026-06-14",
+              "target_tss": 290,
+              "sessions_count": 4,
+              "total_minutes": 260,
+              "zone_minutes": {
+                "Z1": 90,
+                "Z2": 100,
+                "Z3": 40,
+                "Z4": 20,
+                "Z5": 5
+              },
+              "days": []
+            }
+          ]
+        },
+        {
+          "id": "meso_comp_descarga_1",
+          "name": "Descarga",
+          "type": "transition",
+          "start_date": "2026-06-15",
+          "end_date": "2026-07-12",
+          "objectives": ["tapering pre A"],
+          "focus_label": "Descarga",
+          "microcycles": [
+            {
+              "id": "mc_d1",
+              "name": "Taper",
+              "focus": "taper",
+              "notes": "",
+              "start_date": "2026-06-15",
+              "end_date": "2026-06-19",
+              "target_tss": 350,
+              "sessions_count": 4,
+              "total_minutes": 320,
+              "zone_minutes": {
+                "Z1": 95,
+                "Z2": 140,
+                "Z3": 45,
+                "Z4": 12,
+                "Z5": 3
+              },
+              "days": []
+            },
+            {
+              "id": "mc_d2",
+              "name": "Activación",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-06-22",
+              "end_date": "2026-06-26",
+              "target_tss": 280,
+              "sessions_count": 4,
+              "total_minutes": 270,
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 110,
+                "Z3": 30,
+                "Z4": 8,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_d3",
+              "name": "Recuperación",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-06-29",
+              "end_date": "2026-07-03",
+              "target_tss": 200,
+              "sessions_count": 3,
+              "total_minutes": 200,
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 65,
+                "Z3": 15,
+                "Z4": 3,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_d4",
+              "name": "Base",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-07-06",
+              "end_date": "2026-07-12",
+              "target_tss": 250,
+              "sessions_count": 4,
+              "total_minutes": 240,
+              "zone_minutes": {
+                "Z1": 105,
+                "Z2": 90,
+                "Z3": 25,
+                "Z4": 5,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro_trans_2026",
+      "name": "Transición",
+      "start_date": "2026-10-26",
+      "end_date": "2026-12-31",
+      "objectives": ["Recuperación y mantenimiento post-temporada."],
+      "color": "#22C55E",
+      "mesocycles": [
+        {
+          "id": "meso_trans_1",
+          "name": "Transición",
+          "type": "transition",
+          "start_date": "2026-10-26",
+          "end_date": "2026-12-31",
+          "objectives": ["recuperación activa"],
+          "focus_label": "Trans",
+          "microcycles": [
+            {
+              "id": "mc_t1",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-10-26",
+              "end_date": "2026-11-01",
+              "target_tss": 200,
+              "sessions_count": 3,
+              "total_minutes": 200,
+              "zone_minutes": {
+                "Z1": 120,
+                "Z2": 60,
+                "Z3": 15,
+                "Z4": 3,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_t2",
+              "name": "Base",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-11-02",
+              "end_date": "2026-11-08",
+              "target_tss": 220,
+              "sessions_count": 3,
+              "total_minutes": 210,
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 65,
+                "Z3": 18,
+                "Z4": 4,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_t3",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-11-09",
+              "end_date": "2026-11-15",
+              "target_tss": 180,
+              "sessions_count": 3,
+              "total_minutes": 180,
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 50,
+                "Z3": 12,
+                "Z4": 3,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_t4",
+              "name": "Base",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-11-16",
+              "end_date": "2026-11-22",
+              "target_tss": 200,
+              "sessions_count": 3,
+              "total_minutes": 195,
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 55,
+                "Z3": 15,
+                "Z4": 4,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_t5",
+              "name": "Base",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-11-23",
+              "end_date": "2026-11-29",
+              "target_tss": 200,
+              "sessions_count": 3,
+              "total_minutes": 200,
+              "zone_minutes": {
+                "Z1": 115,
+                "Z2": 60,
+                "Z3": 15,
+                "Z4": 4,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_t6",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-11-30",
+              "end_date": "2026-12-06",
+              "target_tss": 180,
+              "sessions_count": 3,
+              "total_minutes": 185,
+              "zone_minutes": {
+                "Z1": 110,
+                "Z2": 50,
+                "Z3": 12,
+                "Z4": 3,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_t7",
+              "name": "Base",
+              "focus": "base",
+              "notes": "",
+              "start_date": "2026-12-07",
+              "end_date": "2026-12-13",
+              "target_tss": 200,
+              "sessions_count": 3,
+              "total_minutes": 195,
+              "zone_minutes": {
+                "Z1": 112,
+                "Z2": 55,
+                "Z3": 15,
+                "Z4": 4,
+                "Z5": 0
+              },
+              "days": []
+            },
+            {
+              "id": "mc_t8",
+              "name": "Recovery",
+              "focus": "recovery",
+              "notes": "",
+              "start_date": "2026-12-14",
+              "end_date": "2026-12-31",
+              "target_tss": 160,
+              "sessions_count": 3,
+              "total_minutes": 175,
+              "zone_minutes": {
+                "Z1": 100,
+                "Z2": 45,
+                "Z3": 10,
+                "Z4": 2,
+                "Z5": 0
+              },
+              "days": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -7,17 +7,14 @@
 // schema and answers 202 (fire-and-forget contract) or 400. Persistence is server-side
 // only — nothing to mock beyond the acknowledgment.
 
-import { http, HttpResponse } from "msw";
-import { servicioRealORespaldo } from "./servicio-real";
+import { http, HttpResponse } from 'msw';
+import { servicioRealORespaldo } from './servicio-real';
 
 // Mismo fallback que use-siku-stream.ts / feedback.ts.
-const SIKU_SERVICE_URL = "";
+const SIKU_SERVICE_URL = '';
 
 export const sikuFeedbackHandlers = [
-	http.post(`${SIKU_SERVICE_URL}/api/siku/feedback`, async ({ request }) => {
-		return servicioRealORespaldo(
-			request,
-			() => new HttpResponse(null, { status: 202 }),
-		);
-	}),
+  http.post(`${SIKU_SERVICE_URL}/api/siku/feedback`, async ({ request }) => {
+    return servicioRealORespaldo(request, () => new HttpResponse(null, { status: 202 }));
+  }),
 ];

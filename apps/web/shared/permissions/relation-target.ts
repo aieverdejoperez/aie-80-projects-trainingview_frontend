@@ -24,30 +24,30 @@
 // qué te invitaron sin volver a pedir la lista de temporadas. Sin eso, una bandeja de
 // invitaciones tendría que hacer N peticiones para poder pintarse.
 
-import { z } from "zod";
+import { z } from 'zod';
 
-export const RelationTargetKindSchema = z.enum(["all", "season", "group"]);
+export const RelationTargetKindSchema = z.enum(['all', 'season', 'group']);
 export type RelationTargetKind = z.infer<typeof RelationTargetKindSchema>;
 
 export const RelationTargetSchema = z
-	.object({
-		kind: RelationTargetKindSchema,
-		/** Obligatorio con `kind: 'season'`; `null` en los demás casos. */
-		seasonId: z.string().min(1).nullable().default(null),
-		seasonName: z.string().min(1).nullable().default(null),
-		/** Obligatorio con `kind: 'group'`; `null` en los demás casos. */
-		groupId: z.string().min(1).nullable().default(null),
-		groupName: z.string().min(1).nullable().default(null),
-	})
-	.strict()
-	.refine((target) => target.kind !== "season" || Boolean(target.seasonId), {
-		message: "Un destino de temporada tiene que decir a qué temporada",
-		path: ["seasonId"],
-	})
-	.refine((target) => target.kind !== "group" || Boolean(target.groupId), {
-		message: "Un destino de grupo tiene que decir a qué grupo",
-		path: ["groupId"],
-	});
+  .object({
+    kind: RelationTargetKindSchema,
+    /** Obligatorio con `kind: 'season'`; `null` en los demás casos. */
+    seasonId: z.string().min(1).nullable().default(null),
+    seasonName: z.string().min(1).nullable().default(null),
+    /** Obligatorio con `kind: 'group'`; `null` en los demás casos. */
+    groupId: z.string().min(1).nullable().default(null),
+    groupName: z.string().min(1).nullable().default(null),
+  })
+  .strict()
+  .refine((target) => target.kind !== 'season' || Boolean(target.seasonId), {
+    message: 'Un destino de temporada tiene que decir a qué temporada',
+    path: ['seasonId'],
+  })
+  .refine((target) => target.kind !== 'group' || Boolean(target.groupId), {
+    message: 'Un destino de grupo tiene que decir a qué grupo',
+    path: ['groupId'],
+  });
 export type RelationTarget = z.infer<typeof RelationTargetSchema>;
 
 /**
@@ -58,7 +58,7 @@ export type RelationTarget = z.infer<typeof RelationTargetSchema>;
  * cuanto ese switch se escribe dos veces, una de las dos se queda atrás.
  */
 export function relationTargetName(target: RelationTarget): string | null {
-	if (target.kind === "season") return target.seasonName ?? target.seasonId;
-	if (target.kind === "group") return target.groupName ?? target.groupId;
-	return null;
+  if (target.kind === 'season') return target.seasonName ?? target.seasonId;
+  if (target.kind === 'group') return target.groupName ?? target.groupId;
+  return null;
 }

@@ -4,19 +4,19 @@
 // pantalla de lectura: no hay mutaciones. Envuelve la función tipada del contrato
 // gamification.
 
-"use client";
+'use client';
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from '@tanstack/react-query';
 
 import {
-	type GamificationSummaryResponse,
-	getGamificationSummary,
-} from "../contracts/gamification.contract";
+  type GamificationSummaryResponse,
+  getGamificationSummary,
+} from '../contracts/gamification.contract';
 
 export function useGamificationSummaryQuery() {
-	return useQuery<GamificationSummaryResponse>({
-		queryKey: ["social-training", "gamification"],
-		queryFn: getGamificationSummary,
-		staleTime: 60 * 1000,
-	});
+  return useQuery<GamificationSummaryResponse>({
+    queryKey: ['social-training', 'gamification'],
+    queryFn: getGamificationSummary,
+    staleTime: 60 * 1000,
+  });
 }

@@ -17,113 +17,109 @@
 // que se mueve y no guarda nada es peor que no tenerlo: quien lo usa cree haber elegido
 // quién ve su salida.
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
-import { CompositorDePublicacion } from "@/features/feed/components/compositor-de-publicacion";
+import { CompositorDePublicacion } from '@/features/feed/components/compositor-de-publicacion';
 
-function pintar(
-	props: Partial<Parameters<typeof CompositorDePublicacion>[0]> = {},
-) {
-	const onPublicar = vi.fn();
-	const r = render(
-		<CompositorDePublicacion
-			iniciales="TU"
-			publicando={false}
-			error={false}
-			onPublicar={onPublicar}
-			{...props}
-		/>,
-	);
-	return { ...r, onPublicar };
+function pintar(props: Partial<Parameters<typeof CompositorDePublicacion>[0]> = {}) {
+  const onPublicar = vi.fn();
+  const r = render(
+    <CompositorDePublicacion
+      iniciales="TU"
+      publicando={false}
+      error={false}
+      onPublicar={onPublicar}
+      {...props}
+    />,
+  );
+  return { ...r, onPublicar };
 }
 
 const campo = () => screen.getByLabelText(/escribe una publicación/i);
-const boton = () => screen.getByRole("button", { name: /publicar/i });
+const boton = () => screen.getByRole('button', { name: /publicar/i });
 
-describe("compositor · publicar en el muro", () => {
-	it("con el campo vacío no se puede publicar", () => {
-		pintar();
-		expect(boton()).toBeDisabled();
-	});
+describe('compositor · publicar en el muro', () => {
+  it('con el campo vacío no se puede publicar', () => {
+    pintar();
+    expect(boton()).toBeDisabled();
+  });
 
-	it("con sólo espacios TAMPOCO", () => {
-		// El caso que se escapa siempre: `value.length > 0` da verdadero con «   », y se
-		// publica una fila en blanco en el muro de todo el mundo.
-		pintar();
-		fireEvent.change(campo(), { target: { value: "     " } });
-		expect(boton()).toBeDisabled();
-	});
+  it('con sólo espacios TAMPOCO', () => {
+    // El caso que se escapa siempre: `value.length > 0` da verdadero con «   », y se
+    // publica una fila en blanco en el muro de todo el mundo.
+    pintar();
+    fireEvent.change(campo(), { target: { value: '     ' } });
+    expect(boton()).toBeDisabled();
+  });
 
-	it("con texto se habilita y publica el texto RECORTADO", () => {
-		const { onPublicar } = pintar();
-		fireEvent.change(campo(), {
-			target: { value: "  Rodaje suave por el paseo  " },
-		});
+  it('con texto se habilita y publica el texto RECORTADO', () => {
+    const { onPublicar } = pintar();
+    fireEvent.change(campo(), {
+      target: { value: '  Rodaje suave por el paseo  ' },
+    });
 
-		expect(boton()).not.toBeDisabled();
-		fireEvent.click(boton());
-		expect(onPublicar).toHaveBeenCalledWith("Rodaje suave por el paseo");
-	});
+    expect(boton()).not.toBeDisabled();
+    fireEvent.click(boton());
+    expect(onPublicar).toHaveBeenCalledWith('Rodaje suave por el paseo');
+  });
 
-	it("el campo se vacía tras publicar", () => {
-		pintar();
-		fireEvent.change(campo(), { target: { value: "Piernas nuevas" } });
-		fireEvent.click(boton());
+  it('el campo se vacía tras publicar', () => {
+    pintar();
+    fireEvent.change(campo(), { target: { value: 'Piernas nuevas' } });
+    fireEvent.click(boton());
 
-		expect((campo() as HTMLTextAreaElement).value).toBe("");
-	});
+    expect((campo() as HTMLTextAreaElement).value).toBe('');
+  });
 
-	it("mientras publica no se puede volver a pulsar", () => {
-		pintar({ publicando: true });
-		// El rótulo cambia a «Publicando…», que NO casa con /publicar/i: se busca por el
-		// rótulo real. Que el texto cambie es parte de lo que se comprueba — un botón que no
-		// dice que está trabajando invita a pulsarlo otra vez.
-		const enVuelo = screen.getByRole("button", { name: /publicando/i });
-		expect(enVuelo).toBeDisabled();
-		expect(campo()).toBeDisabled();
-	});
+  it('mientras publica no se puede volver a pulsar', () => {
+    pintar({ publicando: true });
+    // El rótulo cambia a «Publicando…», que NO casa con /publicar/i: se busca por el
+    // rótulo real. Que el texto cambie es parte de lo que se comprueba — un botón que no
+    // dice que está trabajando invita a pulsarlo otra vez.
+    const enVuelo = screen.getByRole('button', { name: /publicando/i });
+    expect(enVuelo).toBeDisabled();
+    expect(campo()).toBeDisabled();
+  });
 
-	it("si falla, lo dice — y no en silencio", () => {
-		pintar({ error: true });
-		expect(screen.getByRole("alert").textContent).toMatch(
-			/no se ha podido publicar/i,
-		);
-	});
+  it('si falla, lo dice — y no en silencio', () => {
+    pintar({ error: true });
+    expect(screen.getByRole('alert').textContent).toMatch(/no se ha podido publicar/i);
+  });
 
-	it("el contador aparece SÓLO cerca del límite", () => {
-		const { container } = pintar();
-		fireEvent.change(campo(), { target: { value: "a".repeat(10) } });
-		expect(container.textContent).not.toContain("/ 500");
+  it('el contador aparece SÓLO cerca del límite', () => {
+    const { container } = pintar();
+    fireEvent.change(campo(), { target: { value: 'a'.repeat(10) } });
+    expect(container.textContent).not.toContain('/ 500');
 
-		fireEvent.change(campo(), { target: { value: "a".repeat(430) } });
-		expect(container.textContent).toContain("430 / 500");
-	});
+    fireEvent.change(campo(), { target: { value: 'a'.repeat(430) } });
+    expect(container.textContent).toContain('430 / 500');
+  });
 
-	it("NO pinta ningún control que el backend no guarde", () => {
-		// El control que de verdad importa. Si alguien añade el conmutador de privacidad del
-		// Figma sobre un backend que sólo acepta `Content`, esto se pone rojo.
-		const { container } = pintar();
+  it('NO pinta ningún control que el backend no guarde', () => {
+    // El control que de verdad importa. Si alguien añade el conmutador de privacidad del
+    // Figma sobre un backend que sólo acepta `Content`, esto se pone rojo.
+    const { container } = pintar();
 
-		expect(container.querySelector('input[type="file"]')).toBeNull();
-		expect(container.querySelector('input[type="checkbox"]')).toBeNull();
-		expect(container.querySelector('[role="switch"]')).toBeNull();
-		for (const promesa of [
-			"Solo mis seguidores",
-			"Solo mi club",
-			"Todo el mundo",
-			"Etiquetar",
-			"momento de 12",
-		]) {
-			expect(container.textContent).not.toContain(promesa);
-		}
-	});
+    expect(container.querySelector('input[type="file"]')).toBeNull();
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(container.querySelector('[role="switch"]')).toBeNull();
+    for (const promesa of [
+      'Solo mis seguidores',
+      'Solo mi club',
+      'Todo el mundo',
+      'Etiquetar',
+      'momento de 12',
+    ]) {
+      expect(container.textContent).not.toContain(promesa);
+    }
+  });
 
-	it("dice en voz alta lo que todavía no se puede hacer", () => {
-		// La otra mitad del caso anterior: no basta con no pintarlo, hay que decirlo. Sin este
-		// caso, «no pinta controles» se cumpliría también con una caja de texto pelada que no
-		// explica nada.
-		const { container } = pintar();
-		expect(container.textContent).toMatch(/sólo se publica el texto/i);
-	});
+  it('dice en voz alta lo que todavía no se puede hacer', () => {
+    // La otra mitad del caso anterior: no basta con no pintarlo, hay que decirlo. Sin este
+    // caso, «no pinta controles» se cumpliría también con una caja de texto pelada que no
+    // explica nada.
+    const { container } = pintar();
+    expect(container.textContent).toMatch(/sólo se publica el texto/i);
+  });
 });

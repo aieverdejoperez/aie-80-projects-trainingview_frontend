@@ -41,26 +41,24 @@
 // módulo —`feed`— porque es el que la aplicación ya usa para leer; el día que el backend
 // exponga `POST /api/v1/feed`, esto funciona sin tocar una línea.
 
-import { apiClient } from "@/lib/api/client";
-import { z } from "zod";
+import { apiClient } from '@/lib/api/client';
+import { z } from 'zod';
 
-import { FeedItemSchema } from "./feed.contract";
+import { FeedItemSchema } from './feed.contract';
 
 /** Lo máximo que cabe en una publicación. El Figma enseña «168 / 500». */
 export const LIMITE_TEXTO_PUBLICACION = 500;
 
 export const CrearPublicacionRequestSchema = z
-	.object({
-		/**
-		 * El texto. Se recorta antes de mandarlo y no puede quedar vacío: una publicación en
-		 * blanco no es una publicación, es una fila fantasma en el muro de todo el mundo.
-		 */
-		text: z.string().trim().min(1).max(LIMITE_TEXTO_PUBLICACION),
-	})
-	.strict();
-export type CrearPublicacionRequest = z.infer<
-	typeof CrearPublicacionRequestSchema
->;
+  .object({
+    /**
+     * El texto. Se recorta antes de mandarlo y no puede quedar vacío: una publicación en
+     * blanco no es una publicación, es una fila fantasma en el muro de todo el mundo.
+     */
+    text: z.string().trim().min(1).max(LIMITE_TEXTO_PUBLICACION),
+  })
+  .strict();
+export type CrearPublicacionRequest = z.infer<typeof CrearPublicacionRequestSchema>;
 
 /**
  * Devuelve el item YA CREADO, no un `204`.
@@ -70,15 +68,13 @@ export type CrearPublicacionRequest = z.infer<
  * enseña un `id` y una fecha que el servidor no conoce, y el primer refresco lo desmiente.
  */
 export const CrearPublicacionRespuestaSchema = FeedItemSchema;
-export type CrearPublicacionRespuesta = z.infer<
-	typeof CrearPublicacionRespuestaSchema
->;
+export type CrearPublicacionRespuesta = z.infer<typeof CrearPublicacionRespuestaSchema>;
 
 /** POST feed — publica en el muro y devuelve el item creado. */
 export async function crearPublicacion(
-	body: CrearPublicacionRequest,
+  body: CrearPublicacionRequest,
 ): Promise<CrearPublicacionRespuesta> {
-	const parsed = CrearPublicacionRequestSchema.parse(body);
-	const response = await apiClient.post("feed", { json: parsed }).json();
-	return CrearPublicacionRespuestaSchema.parse(response);
+  const parsed = CrearPublicacionRequestSchema.parse(body);
+  const response = await apiClient.post('feed', { json: parsed }).json();
+  return CrearPublicacionRespuestaSchema.parse(response);
 }

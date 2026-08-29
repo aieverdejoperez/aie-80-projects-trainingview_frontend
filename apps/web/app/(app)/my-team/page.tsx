@@ -1,5 +1,5 @@
-import { MyCoachesWithMessaging } from "@/components/coaches/my-coaches-with-messaging";
-import { MyTeamContainer } from "@/features/planning/my-team";
+import { MyCoachesWithMessaging } from '@/components/coaches/my-coaches-with-messaging';
+import { MyTeamContainer } from '@/features/planning/my-team';
 
 // PAGE-R015 — pantalla partida: a la izquierda a quién entrenas tú, a la derecha quién te
 // entrena a ti.
@@ -25,7 +25,7 @@ import { MyTeamContainer } from "@/features/planning/my-team";
 // cabecera, que es lo único que hace falta para saber dónde estás.
 
 export const metadata = {
-	title: "Mi Equipo y Coaches · TrainingView",
+  title: 'Mi Equipo y Coaches · TrainingView',
 };
 
 /**
@@ -37,29 +37,29 @@ export const metadata = {
  * dos rectangulos dibujados encima del papel, no como dos superficies distintas.
  */
 const PANEL =
-	"flex min-w-0 flex-col rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)] lg:p-6";
+  'flex min-w-0 flex-col rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] p-5 shadow-[var(--shadow-sm)] lg:p-6';
 
 export default function Page() {
-	return (
-		<div className="-mx-4 -my-5 min-h-screen bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
-			<div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[1fr_1px_1fr] lg:gap-8">
-				<section className={PANEL} aria-labelledby="panel-equipo">
-					<MyTeamContainer />
-				</section>
+  return (
+    <div className="-mx-4 -my-5 min-h-screen bg-[color:var(--color-bg)] px-4 py-5 lg:-mx-6 lg:px-6">
+      <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-[1fr_1px_1fr] lg:gap-8">
+        <section className={PANEL} aria-labelledby="panel-equipo">
+          <MyTeamContainer />
+        </section>
 
-				{/* La regla vive en la propia rejilla como una columna de 1px: así llega hasta
+        {/* La regla vive en la propia rejilla como una columna de 1px: así llega hasta
             abajo del lado más alto sin depender de la altura de ninguno de los dos, y en
             móvil simplemente no se pinta. */}
-				<div
-					className="hidden bg-[color:var(--color-border-soft)] lg:block"
-					role="presentation"
-					aria-hidden="true"
-				/>
+        <div
+          className="hidden bg-[color:var(--color-border-soft)] lg:block"
+          role="presentation"
+          aria-hidden="true"
+        />
 
-				<section className={PANEL} aria-labelledby="panel-coaches">
-					<MyCoachesWithMessaging />
-				</section>
-			</div>
-		</div>
-	);
+        <section className={PANEL} aria-labelledby="panel-coaches">
+          <MyCoachesWithMessaging />
+        </section>
+      </div>
+    </div>
+  );
 }

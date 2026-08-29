@@ -20,95 +20,95 @@
 // Y el destino de cada tarjeta pasa a ser `/faq?cat=<id>`, que existe, filtra de verdad
 // y trae buscador con debounce ya implementado en `components/marketing/faq-accordion`.
 
-import { FAQ_ITEMS, type FaqCategory } from "./faq";
+import { FAQ_ITEMS, type FaqCategory } from './faq';
 
 export type HelpCategoryIcon =
-	| "start"
-	| "siku"
-	| "calendar"
-	| "performance"
-	| "integrations"
-	| "billing"
-	| "privacy"
-	| "support";
+  | 'start'
+  | 'siku'
+  | 'calendar'
+  | 'performance'
+  | 'integrations'
+  | 'billing'
+  | 'privacy'
+  | 'support';
 
 export interface HelpCategory {
-	/** Categoría real del dataset de FAQ. Es lo que se pasa como `?cat=`. */
-	cat: Exclude<FaqCategory, "all">;
-	icon: HelpCategoryIcon;
-	title: string;
-	desc: string;
-	/** Derivado de FAQ_ITEMS. Nunca se escribe a mano. */
-	count: number;
+  /** Categoría real del dataset de FAQ. Es lo que se pasa como `?cat=`. */
+  cat: Exclude<FaqCategory, 'all'>;
+  icon: HelpCategoryIcon;
+  title: string;
+  desc: string;
+  /** Derivado de FAQ_ITEMS. Nunca se escribe a mano. */
+  count: number;
 }
 
-function contarPorCategoria(cat: Exclude<FaqCategory, "all">): number {
-	return FAQ_ITEMS.filter((f) => f.category === cat).length;
+function contarPorCategoria(cat: Exclude<FaqCategory, 'all'>): number {
+  return FAQ_ITEMS.filter((f) => f.category === cat).length;
 }
 
-const DEFINICIONES: ReadonlyArray<Omit<HelpCategory, "count">> = [
-	{
-		cat: "cuenta",
-		icon: "start",
-		title: "Cuenta y primeros pasos",
-		desc: "Crea tu cuenta, verifica el email y completa el onboarding.",
-	},
-	{
-		cat: "siku-ai",
-		icon: "siku",
-		title: "SIKU AI",
-		desc: "Cómo generar sesiones con lenguaje natural y qué límites tiene.",
-	},
-	{
-		cat: "planes",
-		icon: "calendar",
-		title: "Entrenamientos",
-		desc: "Planifica, edita y comparte sesiones en tu calendario.",
-	},
-	{
-		cat: "integraciones",
-		icon: "integrations",
-		title: "Dispositivos y sensores",
-		desc: "Conecta Garmin y Strava, y resuelve problemas de sincronización.",
-	},
-	{
-		cat: "facturacion",
-		icon: "billing",
-		title: "Facturación y planes",
-		desc: "Planes, pagos, cambios de suscripción y facturas.",
-	},
-	{
-		cat: "train-link",
-		icon: "performance",
-		title: "Train-Link",
-		desc: "Encuentra profesionales verificados y entiende cómo se contratan.",
-	},
-	{
-		cat: "privacidad",
-		icon: "privacy",
-		title: "Privacidad y RGPD",
-		desc: "De quién son tus datos, cómo exportarlos y cómo borrarlos.",
-	},
-	{
-		cat: "soporte",
-		icon: "support",
-		title: "Soporte",
-		desc: "Cómo contactarnos y qué esperar de los tiempos de respuesta.",
-	},
+const DEFINICIONES: ReadonlyArray<Omit<HelpCategory, 'count'>> = [
+  {
+    cat: 'cuenta',
+    icon: 'start',
+    title: 'Cuenta y primeros pasos',
+    desc: 'Crea tu cuenta, verifica el email y completa el onboarding.',
+  },
+  {
+    cat: 'siku-ai',
+    icon: 'siku',
+    title: 'SIKU AI',
+    desc: 'Cómo generar sesiones con lenguaje natural y qué límites tiene.',
+  },
+  {
+    cat: 'planes',
+    icon: 'calendar',
+    title: 'Entrenamientos',
+    desc: 'Planifica, edita y comparte sesiones en tu calendario.',
+  },
+  {
+    cat: 'integraciones',
+    icon: 'integrations',
+    title: 'Dispositivos y sensores',
+    desc: 'Conecta Garmin y Strava, y resuelve problemas de sincronización.',
+  },
+  {
+    cat: 'facturacion',
+    icon: 'billing',
+    title: 'Facturación y planes',
+    desc: 'Planes, pagos, cambios de suscripción y facturas.',
+  },
+  {
+    cat: 'train-link',
+    icon: 'performance',
+    title: 'Train-Link',
+    desc: 'Encuentra profesionales verificados y entiende cómo se contratan.',
+  },
+  {
+    cat: 'privacidad',
+    icon: 'privacy',
+    title: 'Privacidad y RGPD',
+    desc: 'De quién son tus datos, cómo exportarlos y cómo borrarlos.',
+  },
+  {
+    cat: 'soporte',
+    icon: 'support',
+    title: 'Soporte',
+    desc: 'Cómo contactarnos y qué esperar de los tiempos de respuesta.',
+  },
 ];
 
 /** Solo se publican las categorías que tienen contenido de verdad. */
 export const HELP_CATEGORIES: HelpCategory[] = DEFINICIONES.map((d) => ({
-	...d,
-	count: contarPorCategoria(d.cat),
+  ...d,
+  count: contarPorCategoria(d.cat),
 })).filter((c) => c.count > 0);
 
 export interface PopularArticle {
-	/** `id` de una FaqItem real: se usa como ancla en /faq. */
-	id: string;
-	title: string;
-	category: string;
-	cat: Exclude<FaqCategory, "all">;
+  /** `id` de una FaqItem real: se usa como ancla en /faq. */
+  id: string;
+  title: string;
+  category: string;
+  cat: Exclude<FaqCategory, 'all'>;
 }
 
 /**
@@ -120,24 +120,22 @@ export interface PopularArticle {
  * artículos inexistentes, y no hay telemetría que los respalde.
  */
 const DESTACADAS: ReadonlyArray<{
-	id: string;
-	category: string;
-	cat: PopularArticle["cat"];
+  id: string;
+  category: string;
+  cat: PopularArticle['cat'];
 }> = [
-	{ id: "como-creo-cuenta", category: "Cuenta", cat: "cuenta" },
-	{
-		id: "dispositivos-soportados",
-		category: "Dispositivos",
-		cat: "integraciones",
-	},
-	{ id: "siku-que-es", category: "SIKU AI", cat: "siku-ai" },
-	{ id: "cancelar-suscripcion", category: "Facturación", cat: "facturacion" },
-	{ id: "propietario-datos", category: "Privacidad", cat: "privacidad" },
+  { id: 'como-creo-cuenta', category: 'Cuenta', cat: 'cuenta' },
+  {
+    id: 'dispositivos-soportados',
+    category: 'Dispositivos',
+    cat: 'integraciones',
+  },
+  { id: 'siku-que-es', category: 'SIKU AI', cat: 'siku-ai' },
+  { id: 'cancelar-suscripcion', category: 'Facturación', cat: 'facturacion' },
+  { id: 'propietario-datos', category: 'Privacidad', cat: 'privacidad' },
 ];
 
 export const POPULAR_ARTICLES: PopularArticle[] = DESTACADAS.map((d) => {
-	const item = FAQ_ITEMS.find((f) => f.id === d.id);
-	return item
-		? { id: d.id, title: item.question, category: d.category, cat: d.cat }
-		: null;
+  const item = FAQ_ITEMS.find((f) => f.id === d.id);
+  return item ? { id: d.id, title: item.question, category: d.category, cat: d.cat } : null;
 }).filter((a): a is PopularArticle => a !== null);

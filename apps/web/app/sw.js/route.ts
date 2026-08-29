@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
-const FALLBACK_VERSION =
-	process.env.NODE_ENV === "development" ? "dev" : Date.now().toString();
+const FALLBACK_VERSION = process.env.NODE_ENV === 'development' ? 'dev' : Date.now().toString();
 
 // LA BANDERA `isOffline` SE DECLARA DENTRO DEL SCRIPT QUE SE SIRVE, Y ANTES NO.
 //
@@ -24,13 +23,13 @@ const FALLBACK_VERSION =
 // Se declara como constante del script en vez de interpolar en cada uso: así el fichero
 // servido es autocoherente y el fallo no puede volver por olvidar un `$` en una de las dos.
 export async function GET(request: Request) {
-	const { searchParams } = new URL(request.url);
-	const isOffline = searchParams.get("offline") === "true";
-	const version = process.env.RAILWAY_GIT_COMMIT_SHA || FALLBACK_VERSION;
-	const isMswEnabled = process.env.NEXT_PUBLIC_MOCK_API === "true";
+  const { searchParams } = new URL(request.url);
+  const isOffline = searchParams.get('offline') === 'true';
+  const version = process.env.RAILWAY_GIT_COMMIT_SHA || FALLBACK_VERSION;
+  const isMswEnabled = process.env.NEXT_PUBLIC_MOCK_API === 'true';
 
-	const script = `// BUILD_VERSION: ${version}
-${isMswEnabled ? "importScripts('/mockServiceWorker.js');" : ""}
+  const script = `// BUILD_VERSION: ${version}
+${isMswEnabled ? "importScripts('/mockServiceWorker.js');" : ''}
 
 const CACHE_NAME = "tv-pwa-cache-${version}";
 
@@ -169,10 +168,10 @@ self.addEventListener("notificationclick", (event) => {
 });
 `;
 
-	return new NextResponse(script, {
-		headers: {
-			"Content-Type": "application/javascript; charset=utf-8",
-			"Cache-Control": "public, max-age=0, must-revalidate",
-		},
-	});
+  return new NextResponse(script, {
+    headers: {
+      'Content-Type': 'application/javascript; charset=utf-8',
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+    },
+  });
 }

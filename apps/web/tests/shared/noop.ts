@@ -8,10 +8,10 @@
  * tragado, así que se le da nombre una vez y se reutiliza.
  */
 export const noop = () => {
-	/* el test no ejercita este callback */
+  /* el test no ejercita este callback */
 };
 
 /** Variante asíncrona, para props que devuelven promesa (`onSubmit`, `onSave`…). */
 export const asyncNoop = async () => {
-	/* el test no ejercita este callback */
+  /* el test no ejercita este callback */
 };

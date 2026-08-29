@@ -22,52 +22,49 @@
 export type PersistMigration = (state: unknown) => unknown;
 
 export interface SafeMigrateConfig {
-	/** Key de localStorage del store (el mismo `name` del persist). */
-	name: string;
-	/** Versión ACTUAL del shape (el mismo `version` del persist). */
-	version: number;
-	/**
-	 * Pasos indexados por versión DESTINO: `migrations[2]` transforma v1→v2.
-	 * Una versión intermedia sin paso corta la cadena → valores por defecto
-	 * (con backup ya hecho), nunca un estado a medio migrar.
-	 */
-	migrations?: Readonly<Record<number, PersistMigration>>;
+  /** Key de localStorage del store (el mismo `name` del persist). */
+  name: string;
+  /** Versión ACTUAL del shape (el mismo `version` del persist). */
+  version: number;
+  /**
+   * Pasos indexados por versión DESTINO: `migrations[2]` transforma v1→v2.
+   * Una versión intermedia sin paso corta la cadena → valores por defecto
+   * (con backup ya hecho), nunca un estado a medio migrar.
+   */
+  migrations?: Readonly<Record<number, PersistMigration>>;
 }
 
 const MAX_BACKUPS_PER_STORE = 2;
 
 function backupTimestamp(key: string): number {
-	const ts = Number(key.slice(key.lastIndexOf(":") + 1));
-	return Number.isFinite(ts) ? ts : 0;
+  const ts = Number(key.slice(key.lastIndexOf(':') + 1));
+  return Number.isFinite(ts) ? ts : 0;
 }
 
 function pruneBackups(name: string): void {
-	const prefix = `${name}:bak:`;
-	const keys: string[] = [];
-	for (let i = 0; i < window.localStorage.length; i += 1) {
-		const key = window.localStorage.key(i);
-		if (key?.startsWith(prefix)) keys.push(key);
-	}
-	const byNewest = keys.sort((a, b) => backupTimestamp(b) - backupTimestamp(a));
-	for (const key of byNewest.slice(MAX_BACKUPS_PER_STORE)) {
-		window.localStorage.removeItem(key);
-	}
+  const prefix = `${name}:bak:`;
+  const keys: string[] = [];
+  for (let i = 0; i < window.localStorage.length; i += 1) {
+    const key = window.localStorage.key(i);
+    if (key?.startsWith(prefix)) keys.push(key);
+  }
+  const byNewest = keys.sort((a, b) => backupTimestamp(b) - backupTimestamp(a));
+  for (const key of byNewest.slice(MAX_BACKUPS_PER_STORE)) {
+    window.localStorage.removeItem(key);
+  }
 }
 
 function backupRaw(name: string, fromVersion: number): void {
-	if (typeof window === "undefined") return;
-	try {
-		const raw = window.localStorage.getItem(name);
-		if (raw === null) return;
-		window.localStorage.setItem(
-			`${name}:bak:v${fromVersion}:${Date.now()}`,
-			raw,
-		);
-		pruneBackups(name);
-	} catch {
-		// Cuota llena o storage inaccesible: el backup es best-effort; bloquear la
-		// hidratación por no poder copiar sería peor que seguir sin copia.
-	}
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = window.localStorage.getItem(name);
+    if (raw === null) return;
+    window.localStorage.setItem(`${name}:bak:v${fromVersion}:${Date.now()}`, raw);
+    pruneBackups(name);
+  } catch {
+    // Cuota llena o storage inaccesible: el backup es best-effort; bloquear la
+    // hidratación por no poder copiar sería peor que seguir sin copia.
+  }
 }
 
 /**
@@ -85,28 +82,28 @@ function backupRaw(name: string, fromVersion: number): void {
  *   })
  */
 export function safeMigrate<S>(config: SafeMigrateConfig) {
-	return (persistedState: unknown, fromVersion: number): S => {
-		if (fromVersion === config.version) return persistedState as S;
-		backupRaw(config.name, fromVersion);
-		if (fromVersion > config.version) {
-			// Downgrade (rollback de build): el shape del futuro es desconocido; el
-			// backup conserva el estado nuevo para cuando la build vuelva a subir.
-			return {} as S;
-		}
-		try {
-			let state = persistedState;
-			for (let v = fromVersion + 1; v <= config.version; v += 1) {
-				const step = config.migrations?.[v];
-				if (!step) return {} as S;
-				state = step(state);
-			}
-			return state as S;
-		} catch (error) {
-			console.error(
-				`[safe-persist] migración de ${config.name} v${fromVersion}→v${config.version} fallida; el store arranca con valores por defecto`,
-				error,
-			);
-			return {} as S;
-		}
-	};
+  return (persistedState: unknown, fromVersion: number): S => {
+    if (fromVersion === config.version) return persistedState as S;
+    backupRaw(config.name, fromVersion);
+    if (fromVersion > config.version) {
+      // Downgrade (rollback de build): el shape del futuro es desconocido; el
+      // backup conserva el estado nuevo para cuando la build vuelva a subir.
+      return {} as S;
+    }
+    try {
+      let state = persistedState;
+      for (let v = fromVersion + 1; v <= config.version; v += 1) {
+        const step = config.migrations?.[v];
+        if (!step) return {} as S;
+        state = step(state);
+      }
+      return state as S;
+    } catch (error) {
+      console.error(
+        `[safe-persist] migración de ${config.name} v${fromVersion}→v${config.version} fallida; el store arranca con valores por defecto`,
+        error,
+      );
+      return {} as S;
+    }
+  };
 }

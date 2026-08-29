@@ -8,14 +8,14 @@
 // Ninguno escribe una ruta literal: todos salen de los builders de `ROUTES` (regla B9),
 // incluidos los comentarios — el guard también los caza ahí (CLAUDE.md §2).
 
-import { subjectHref } from "@/lib/coaching/subject";
-import { ROUTES } from "@/lib/routes/gen";
-import { buildEntitySlug } from "@/lib/slug/entity-slug";
+import { subjectHref } from '@/lib/coaching/subject';
+import { ROUTES } from '@/lib/routes/gen';
+import { buildEntitySlug } from '@/lib/slug/entity-slug';
 
 export type AthleteSlugInput = string | { id: string; name?: string | null };
 
 function toSlug(input: AthleteSlugInput): string {
-	return typeof input === "string" ? input : buildEntitySlug(input);
+  return typeof input === 'string' ? input : buildEntitySlug(input);
 }
 
 /**
@@ -24,15 +24,13 @@ function toSlug(input: AthleteSlugInput): string {
  * en la query y no en el path.
  */
 export function athleteHref(athlete: AthleteSlugInput): string {
-	return `${ROUTES.app.athletes()}?athlete=${toSlug(athlete)}`;
+  return `${ROUTES.app.athletes()}?athlete=${toSlug(athlete)}`;
 }
 
 /** Detalle de un grupo. El builder da la raíz y el id se cuelga detrás. */
-export function groupHref(
-	group: string | { id: string; name?: string | null },
-): string {
-	const slug = typeof group === "string" ? group : buildEntitySlug(group);
-	return `${ROUTES.app.athletes.groups()}/${slug}`;
+export function groupHref(group: string | { id: string; name?: string | null }): string {
+  const slug = typeof group === 'string' ? group : buildEntitySlug(group);
+  return `${ROUTES.app.athletes.groups()}/${slug}`;
 }
 
 /**
@@ -42,7 +40,7 @@ export function groupHref(
  * identifica por `?id`, que es lo que lee el editor.
  */
 export function sessionHref(sessionId: string): string {
-	return `${ROUTES.app.season.sessions.editor()}?id=${encodeURIComponent(sessionId)}`;
+  return `${ROUTES.app.season.sessions.editor()}?id=${encodeURIComponent(sessionId)}`;
 }
 
 /**
@@ -57,18 +55,18 @@ export function sessionHref(sessionId: string): string {
  * a la temporada activa CONSERVANDO el query string, así que el sujeto sobrevive al salto.
  */
 function subjectSearchHref(
-	pathname: string,
-	athlete: AthleteSlugInput,
-	extra?: URLSearchParams,
+  pathname: string,
+  athlete: AthleteSlugInput,
+  extra?: URLSearchParams,
 ): string {
-	return subjectHref(pathname, extra ?? new URLSearchParams(), {
-		kind: "athlete",
-		id: toSlug(athlete),
-	});
+  return subjectHref(pathname, extra ?? new URLSearchParams(), {
+    kind: 'athlete',
+    id: toSlug(athlete),
+  });
 }
 
 export function assignPlanHref(athlete: AthleteSlugInput): string {
-	return subjectSearchHref(ROUTES.app.season.plan(), athlete);
+  return subjectSearchHref(ROUTES.app.season.plan(), athlete);
 }
 
 /**
@@ -77,19 +75,16 @@ export function assignPlanHref(athlete: AthleteSlugInput): string {
  * propio botón "+"). Se manda la fecha de hoy porque es la suposición que el calendario
  * hace igualmente cuando no la recibe, y así el modal abre con algo visible.
  */
-export function scheduleHref(
-	athlete: AthleteSlugInput,
-	todayISO: string,
-): string {
-	return subjectSearchHref(
-		ROUTES.app.season.programming(),
-		athlete,
-		new URLSearchParams({ new: "1", date: todayISO }),
-	);
+export function scheduleHref(athlete: AthleteSlugInput, todayISO: string): string {
+  return subjectSearchHref(
+    ROUTES.app.season.programming(),
+    athlete,
+    new URLSearchParams({ new: '1', date: todayISO }),
+  );
 }
 
 export function reportHref(athlete: AthleteSlugInput): string {
-	return subjectSearchHref(ROUTES.app.season.performance(), athlete);
+  return subjectSearchHref(ROUTES.app.season.performance(), athlete);
 }
 
 /**
@@ -110,7 +105,7 @@ export function reportHref(athlete: AthleteSlugInput): string {
  * otro Marc Ferrer.
  */
 export function invoicesHref(clientId: string): string {
-	return `${ROUTES.app.business.billing()}?client=${encodeURIComponent(clientId)}`;
+  return `${ROUTES.app.business.billing()}?client=${encodeURIComponent(clientId)}`;
 }
 
 /**
@@ -120,10 +115,8 @@ export function invoicesHref(clientId: string): string {
  * domingo por la noche en Madrid ya es lunes en UTC y la "semana siguiente" se saltaría una.
  */
 export function nextMondayISO(from: Date): string {
-	const d = new Date(
-		Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()),
-	);
-	const dow = (d.getUTCDay() + 6) % 7; // 0 = lunes
-	d.setUTCDate(d.getUTCDate() - dow + 7);
-	return d.toISOString().slice(0, 10);
+  const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate()));
+  const dow = (d.getUTCDay() + 6) % 7; // 0 = lunes
+  d.setUTCDate(d.getUTCDate() - dow + 7);
+  return d.toISOString().slice(0, 10);
 }

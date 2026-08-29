@@ -1,6 +1,6 @@
-import { withSeasonSlug } from "@/features/planning/seasons/lib/season-slug";
-import { ROUTES } from "@/lib/routes/gen";
-import { redirect } from "next/navigation";
+import { withSeasonSlug } from '@/features/planning/seasons/lib/season-slug';
+import { ROUTES } from '@/lib/routes/gen';
+import { redirect } from 'next/navigation';
 
 // El calendario "a secas" no es una pantalla: es el atajo a la vista de programación.
 //
@@ -10,23 +10,20 @@ import { redirect } from "next/navigation";
 // sesión. Sin esto, "Programar sesión" desde la ficha de un atleta aterrizaba en el
 // calendario del propio entrenador y sin modal — el salto se comía la intención entera.
 export default async function Page({
-	params,
-	searchParams,
+  params,
+  searchParams,
 }: {
-	params: Promise<{ seasonSlug: string }>;
-	searchParams: Promise<Record<string, string | string[] | undefined>>;
+  params: Promise<{ seasonSlug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-	const { seasonSlug } = await params;
-	const search = new URLSearchParams();
-	for (const [key, value] of Object.entries(await searchParams)) {
-		if (Array.isArray(value)) for (const v of value) search.append(key, v);
-		else if (value !== undefined) search.set(key, value);
-	}
+  const { seasonSlug } = await params;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (Array.isArray(value)) for (const v of value) search.append(key, v);
+    else if (value !== undefined) search.set(key, value);
+  }
 
-	const target = withSeasonSlug(
-		ROUTES.app.season.bySeason.programming.month(),
-		seasonSlug,
-	);
-	const qs = search.toString();
-	redirect(qs ? `${target}?${qs}` : target);
+  const target = withSeasonSlug(ROUTES.app.season.bySeason.programming.month(), seasonSlug);
+  const qs = search.toString();
+  redirect(qs ? `${target}?${qs}` : target);
 }

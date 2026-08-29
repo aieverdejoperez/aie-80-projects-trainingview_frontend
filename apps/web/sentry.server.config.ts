@@ -1,12 +1,12 @@
-import * as Sentry from "@sentry/nextjs";
+import * as Sentry from '@sentry/nextjs';
 
 Sentry.init({
-	dsn: process.env.SENTRY_DSN ?? "___DSN___",
+  dsn: process.env.SENTRY_DSN ?? '___DSN___',
 
-	dataCollection: {},
-	tracesSampleRate: process.env.NODE_ENV === "development" ? 1.0 : 0.1,
+  dataCollection: {},
+  tracesSampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.1,
 
-	includeLocalVariables: true,
+  includeLocalVariables: true,
 
-	enableLogs: true,
+  enableLogs: true,
 });

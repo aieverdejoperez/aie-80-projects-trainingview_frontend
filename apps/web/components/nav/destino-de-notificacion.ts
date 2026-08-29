@@ -27,7 +27,7 @@
 //   · `destinoDeNotificacion(group)` → el TIPO decide a dónde se va.
 //   · `bloqueDeFecha(createdAt)`     → la FECHA decide en qué separador cae.
 
-import { ROUTES } from "@/lib/routes/gen";
+import { ROUTES } from '@/lib/routes/gen';
 
 /**
  * Tipo de notificación → ruta.
@@ -46,28 +46,26 @@ import { ROUTES } from "@/lib/routes/gen";
  * el backend: solo existen `"team_invitation"` y `"Broadcast"`.
  */
 const RUTA_POR_TIPO: Record<string, (entityId: string | null) => string> = {
-	// La invitación a un equipo. El único caso con acción pendiente de verdad: hay que
-	// poder ver quién invita, a qué, y aceptar o rechazar.
-	team_invitation: () => ROUTES.app.invitations(),
+  // La invitación a un equipo. El único caso con acción pendiente de verdad: hay que
+  // poder ver quién invita, a qué, y aceptar o rechazar.
+  team_invitation: () => ROUTES.app.invitations(),
 
-	// Una sesión lleva al CALENDARIO, no a una pantalla por sesión: no existe ninguna ruta
-	// `sessions/[id]` (comprobado en `lib/routes/gen.ts`), y la sesión del día se ve en la
-	// programación. Por eso este tipo no necesita id.
-	session: () => ROUTES.app.season.programming(),
+  // Una sesión lleva al CALENDARIO, no a una pantalla por sesión: no existe ninguna ruta
+  // `sessions/[id]` (comprobado en `lib/routes/gen.ts`), y la sesión del día se ve en la
+  // programación. Por eso este tipo no necesita id.
+  session: () => ROUTES.app.season.programming(),
 
-	// Un reto lleva a SU detalle, que existe por id desde el PR #376. SIN id no se lleva a
-	// ninguna parte: mandar a la lista de retos a quien pulsa «Club Ciclista Palma ha
-	// lanzado un reto» es hacerle buscar a mano lo que la notificación ya sabía.
-	challenge: (entityId) =>
-		entityId
-			? ROUTES.app.socialTraining.challenges
-					.byChallenge()
-					.replace("[challengeId]", entityId)
-			: "",
+  // Un reto lleva a SU detalle, que existe por id desde el PR #376. SIN id no se lleva a
+  // ninguna parte: mandar a la lista de retos a quien pulsa «Club Ciclista Palma ha
+  // lanzado un reto» es hacerle buscar a mano lo que la notificación ya sabía.
+  challenge: (entityId) =>
+    entityId
+      ? ROUTES.app.socialTraining.challenges.byChallenge().replace('[challengeId]', entityId)
+      : '',
 
-	// Comunicados del back-office. No hay ningún sitio al que ir: el mensaje ES el
-	// contenido. Se declara explícitamente para que se vea que está pensado y no olvidado.
-	broadcast: () => "",
+  // Comunicados del back-office. No hay ningún sitio al que ir: el mensaje ES el
+  // contenido. Se declara explícitamente para que se vea que está pensado y no olvidado.
+  broadcast: () => '',
 };
 
 /**
@@ -76,19 +74,19 @@ const RUTA_POR_TIPO: Record<string, (entityId: string | null) => string> = {
  * @param group el campo `group` del backend, que en realidad es el TIPO.
  */
 export function destinoDeNotificacion(
-	group: string | null | undefined,
-	entityId?: string | null,
+  group: string | null | undefined,
+  entityId?: string | null,
 ): string | null {
-	if (!group) return null;
-	// `construirRuta` y no `constructor`: ese nombre pisa una propiedad global de JavaScript
-	// y Biome lo rechaza, con razón.
-	const construirRuta = RUTA_POR_TIPO[group.trim().toLowerCase()];
-	// UN TIPO DESCONOCIDO no lleva a ninguna parte, y no se cae a una ruta por defecto:
-	// mandar una notificación de un tipo que no conocemos a una pantalla cualquiera es peor
-	// que dejarla quieta.
-	if (!construirRuta) return null;
-	const ruta = construirRuta(entityId ?? null);
-	return ruta === "" ? null : ruta;
+  if (!group) return null;
+  // `construirRuta` y no `constructor`: ese nombre pisa una propiedad global de JavaScript
+  // y Biome lo rechaza, con razón.
+  const construirRuta = RUTA_POR_TIPO[group.trim().toLowerCase()];
+  // UN TIPO DESCONOCIDO no lleva a ninguna parte, y no se cae a una ruta por defecto:
+  // mandar una notificación de un tipo que no conocemos a una pantalla cualquiera es peor
+  // que dejarla quieta.
+  if (!construirRuta) return null;
+  const ruta = construirRuta(entityId ?? null);
+  return ruta === '' ? null : ruta;
 }
 
 /**
@@ -101,32 +99,21 @@ export function destinoDeNotificacion(
  * @param createdAt fecha ISO del backend.
  * @param ahora     inyectable para poder probarlo sin depender del reloj.
  */
-export function bloqueDeFecha(
-	createdAt: string | null | undefined,
-	ahora = new Date(),
-): string {
-	if (!createdAt) return "Antes";
-	const fecha = new Date(createdAt);
-	if (Number.isNaN(fecha.getTime())) return "Antes";
+export function bloqueDeFecha(createdAt: string | null | undefined, ahora = new Date()): string {
+  if (!createdAt) return 'Antes';
+  const fecha = new Date(createdAt);
+  if (Number.isNaN(fecha.getTime())) return 'Antes';
 
-	const aMedianoche = (d: Date) =>
-		new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-	const dias = Math.round(
-		(aMedianoche(ahora) - aMedianoche(fecha)) / 86_400_000,
-	);
+  const aMedianoche = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const dias = Math.round((aMedianoche(ahora) - aMedianoche(fecha)) / 86_400_000);
 
-	// El futuro se trata como «Hoy»: un reloj desajustado no debe mandar un aviso reciente
-	// al fondo de la lista, que es donde nadie lo ve.
-	if (dias <= 0) return "Hoy";
-	if (dias === 1) return "Ayer";
-	if (dias < 7) return "Esta semana";
-	return "Antes";
+  // El futuro se trata como «Hoy»: un reloj desajustado no debe mandar un aviso reciente
+  // al fondo de la lista, que es donde nadie lo ve.
+  if (dias <= 0) return 'Hoy';
+  if (dias === 1) return 'Ayer';
+  if (dias < 7) return 'Esta semana';
+  return 'Antes';
 }
 
 /** Orden de los bloques en el panel: de lo más reciente a lo más viejo. */
-export const ORDEN_DE_BLOQUES: readonly string[] = [
-	"Hoy",
-	"Ayer",
-	"Esta semana",
-	"Antes",
-];
+export const ORDEN_DE_BLOQUES: readonly string[] = ['Hoy', 'Ayer', 'Esta semana', 'Antes'];

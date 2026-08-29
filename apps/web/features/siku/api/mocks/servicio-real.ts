@@ -22,7 +22,7 @@
 // `stream.handlers.ts` ya lo hacía bien (`if (!res.ok || !res.body) throw`). Este helper es
 // ese mismo criterio, en un sitio, para los demás.
 
-import { bypass } from "msw";
+import { bypass } from 'msw';
 
 /**
  * La respuesta del servicio real si ATENDIÓ, y el respaldo en cualquier otro caso.
@@ -31,19 +31,19 @@ import { bypass } from "msw";
  * parsear su fixture— cuando el servicio sí contesta.
  */
 export async function servicioRealORespaldo(
-	request: Request,
-	respaldo: () => Response,
+  request: Request,
+  respaldo: () => Response,
 ): Promise<Response> {
-	try {
-		// SIN `.clone()`. Lo hubo, con un comentario que decía que hacía falta para no
-		// consumir el cuerpo original. Medido saboteándolo: quitarlo no pone roja ninguna
-		// prueba, ni siquiera con un `fetch` que sí lee el cuerpo — `bypass()` construye su
-		// propia petición y no toca la de entrada. Era un cinturón que no sujetaba nada y un
-		// comentario que justificaba algo que no pasaba.
-		const respuesta = await fetch(bypass(request));
-		return respuesta.ok ? respuesta : respaldo();
-	} catch {
-		// Aquí sólo entra lo que NO llegó: sin red, DNS que no resuelve, CORS.
-		return respaldo();
-	}
+  try {
+    // SIN `.clone()`. Lo hubo, con un comentario que decía que hacía falta para no
+    // consumir el cuerpo original. Medido saboteándolo: quitarlo no pone roja ninguna
+    // prueba, ni siquiera con un `fetch` que sí lee el cuerpo — `bypass()` construye su
+    // propia petición y no toca la de entrada. Era un cinturón que no sujetaba nada y un
+    // comentario que justificaba algo que no pasaba.
+    const respuesta = await fetch(bypass(request));
+    return respuesta.ok ? respuesta : respaldo();
+  } catch {
+    // Aquí sólo entra lo que NO llegó: sin red, DNS que no resuelve, CORS.
+    return respaldo();
+  }
 }

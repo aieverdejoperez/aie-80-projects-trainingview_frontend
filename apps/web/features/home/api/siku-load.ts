@@ -14,15 +14,12 @@
 // @tv/siku/schemas SÍ se puede importar (no es features/siku). Es el espejo emisor de
 // features/siku/api/*: se duplica deliberadamente en este bounded context.
 
-import { getAccessToken } from "@/lib/auth/session";
-import { type AthleteLoad, AthleteLoadIngestSchema } from "@tv/siku-contracts";
-import type {
-	HomeStat,
-	HomeTrainingLoad,
-} from "./contracts/dashboard.contract";
+import { getAccessToken } from '@/lib/auth/session';
+import { type AthleteLoad, AthleteLoadIngestSchema } from '@tv/siku-contracts';
+import type { HomeStat, HomeTrainingLoad } from './contracts/dashboard.contract';
 
 // Mismo fallback que siku-daily.contract.ts (puerto dev 3300 del servicio).
-const SIKU_SERVICE_URL = "";
+const SIKU_SERVICE_URL = '';
 
 /**
  * Empuja el snapshot de carga actual del atleta a SIKU sin bloquear jamás al caller.
@@ -31,30 +28,30 @@ const SIKU_SERVICE_URL = "";
  * con señal real. Un error de red se traga con warning (dev) — la ingesta es best-effort.
  */
 export function sendSikuLoad(load: AthleteLoad): void {
-	const parsed = AthleteLoadIngestSchema.safeParse(load);
-	if (!parsed.success) {
-		console.warn(
-			"[siku] carga del dashboard descartada — snapshot inválido/vacío:",
-			parsed.error.issues,
-		);
-		return;
-	}
+  const parsed = AthleteLoadIngestSchema.safeParse(load);
+  if (!parsed.success) {
+    console.warn(
+      '[siku] carga del dashboard descartada — snapshot inválido/vacío:',
+      parsed.error.issues,
+    );
+    return;
+  }
 
-	const token = getAccessToken();
+  const token = getAccessToken();
 
-	void fetch(`${SIKU_SERVICE_URL}/api/siku/ingest/load`, {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/json",
-			...(token ? { Authorization: `Bearer ${token}` } : {}),
-		},
-		body: JSON.stringify(parsed.data),
-		// La carga sobrevive a una navegación inmediata (mismo efecto que sendBeacon pero con
-		// header Authorization) — el dashboard puede desmontarse justo tras resolver.
-		keepalive: true,
-	}).catch((err) => {
-		console.warn("[siku] carga no enviada (ignorado):", err);
-	});
+  void fetch(`${SIKU_SERVICE_URL}/api/siku/ingest/load`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(parsed.data),
+    // La carga sobrevive a una navegación inmediata (mismo efecto que sendBeacon pero con
+    // header Authorization) — el dashboard puede desmontarse justo tras resolver.
+    keepalive: true,
+  }).catch((err) => {
+    console.warn('[siku] carga no enviada (ignorado):', err);
+  });
 }
 
 /**
@@ -62,45 +59,40 @@ export function sendSikuLoad(load: AthleteLoad): void {
  * Quita el "+" y espacios; cadena vacía o no numérica → null (no se asume 0).
  */
 function parseEstado(estado: string): number | null {
-	const cleaned = estado.replace(/\+/g, "").replace(/\s/g, "");
-	if (cleaned === "") return null;
-	const n = Number(cleaned);
-	return Number.isFinite(n) ? n : null;
+  const cleaned = estado.replace(/\+/g, '').replace(/\s/g, '');
+  if (cleaned === '') return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
 }
 
 /** Primer entero de un valor de stat (p.ej. "4/6" → 4, "420" → 420); null si no hay dígitos. */
 function parseStatInt(value: string | undefined): number | null {
-	if (!value) return null;
-	const match = value.replace(/[.\s]/g, "").match(/-?\d+/);
-	if (!match) return null;
-	const n = Number(match[0]);
-	return Number.isFinite(n) ? n : null;
+  if (!value) return null;
+  const match = value.replace(/[.\s]/g, '').match(/-?\d+/);
+  if (!match) return null;
+  const n = Number(match[0]);
+  return Number.isFinite(n) ? n : null;
 }
 
 const lastOf = (arr: number[] | undefined | null) =>
-	arr && arr.length > 0 ? arr[arr.length - 1] : null;
+  arr && arr.length > 0 ? arr[arr.length - 1] : null;
 
 /**
  * Convierte lo que el dashboard YA tiene (HomeTrainingLoad + opcionalmente los stat cards)
  * al shape AthleteLoad que ingesta SIKU.
  */
-export function deriveAthleteLoad(
-	trainingLoad: HomeTrainingLoad,
-	stats?: HomeStat[],
-): AthleteLoad {
-	const neuromuscular = lastOf(trainingLoad.neuromuscular) ?? null;
-	const cardiovascular = lastOf(trainingLoad.cardiovascular) ?? null;
-	const metabolic = lastOf(trainingLoad.metabolic) ?? null;
+export function deriveAthleteLoad(trainingLoad: HomeTrainingLoad, stats?: HomeStat[]): AthleteLoad {
+  const neuromuscular = lastOf(trainingLoad.neuromuscular) ?? null;
+  const cardiovascular = lastOf(trainingLoad.cardiovascular) ?? null;
+  const metabolic = lastOf(trainingLoad.metabolic) ?? null;
 
-	const sessions_7d = parseStatInt(
-		stats?.find((s) => s.key === "sessions_week")?.value,
-	);
+  const sessions_7d = parseStatInt(stats?.find((s) => s.key === 'sessions_week')?.value);
 
-	return {
-		neuromuscular,
-		cardiovascular,
-		metabolic,
-		sessions_7d,
-		last_session: null,
-	};
+  return {
+    neuromuscular,
+    cardiovascular,
+    metabolic,
+    sessions_7d,
+    last_session: null,
+  };
 }

@@ -5,11 +5,11 @@
 // `shared/observability/client-error-handler.ts` para compartirla con el
 // back-office, que expone el mismo endpoint en su propio dominio.
 
-import { handleClientErrorReport } from "@/shared/observability/client-error-handler";
+import { handleClientErrorReport } from '@/shared/observability/client-error-handler';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request): Promise<Response> {
-	return handleClientErrorReport(request);
+  return handleClientErrorReport(request);
 }

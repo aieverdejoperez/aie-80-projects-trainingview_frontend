@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 // Contenedor de toda la sección Social.
 //
@@ -21,8 +21,6 @@ import type { ReactNode } from "react";
 // El `pb-24` deja sitio al botón flotante y a la barra inferior del móvil, que si no tapan
 // la última tarjeta de la lista.
 
-export default function SocialTrainingLayout({
-	children,
-}: { children: ReactNode }) {
-	return <div className="mx-auto w-full max-w-[1100px] pb-24">{children}</div>;
+export default function SocialTrainingLayout({ children }: { children: ReactNode }) {
+  return <div className="mx-auto w-full max-w-[1100px] pb-24">{children}</div>;
 }
