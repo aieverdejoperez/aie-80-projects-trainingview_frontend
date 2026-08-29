@@ -158,7 +158,15 @@ export type HomeSiku = z.infer<typeof HomeSikuSchema>;
 /** Sesión de hoy (tarjeta principal con estructura). */
 export const HomeTodaySessionSchema = z
 	.object({
-		sport: z.string().min(1),
+		/**
+		 * GUID de la disciplina, o `null` si el backend no la manda.
+		 *
+		 * Era `z.string().min(1)`, y el mapper cumplía ese mínimo con un `|| "swimming"`:
+		 * la tarjeta enseñaba «Natación en piscina» —chip, color y pictograma— a quien no
+		 * había mandado ningún deporte. Un contrato que obliga a un valor obliga a
+		 * inventárselo cuando no lo hay. `null` deja decir la verdad.
+		 */
+		sport: z.string().min(1).nullable(),
 		/** Color del deporte (hex inmune al tema). */
 		sportColor: z.string().min(1),
 		/** Icono del deporte para el tag (Figma CMP-ICON-Sports). */
@@ -214,11 +222,9 @@ export const HomeSeasonSchema = z
 		 * Fases del macrociclo. `weight` da el ancho del segmento en el raíl: las fases
 		 * no duran lo mismo, así que repartirlas a partes iguales miente sobre el plan.
 		 */
-		phases: z
-			.array(
-				z.object({ label: z.string(), weight: z.number().positive() }).strict(),
-			)
-			.min(1),
+		phases: z.array(
+			z.object({ label: z.string(), weight: z.number().positive() }).strict(),
+		),
 		/** Índice 0-based de la fase actual dentro de `phases`. */
 		phaseIndex: z.number().int().min(0),
 		/** Semana del plan ("Semana 8 de 16"). */
@@ -251,10 +257,24 @@ export const HomeTrainingLoadSchema = z
 		neuromuscular: z.array(z.number()),
 		cardiovascular: z.array(z.number()),
 		metabolic: z.array(z.number()),
-		forma: z.string(),
-		fatiga: z.string(),
-		estado: z.string(),
-		estadoTag: z.string(),
+		/**
+		 * LAS CUATRO CIFRAS SON OPCIONALES, y es un hecho medido.
+		 *
+		 * El nodo `19681:28273` las escribe como «Forma (CTL)», «Fatiga (ATL)», «Estado
+		 * (TSB)» y «Ratio agudo/crónico»: los cuatro números del PMC. Ninguno de los cuatro
+		 * se puede calcular hoy — el DTO del home declara `trainingLoad` como
+		 * `{"nullable": true}` SIN forma, o sea sin contrato, y `performance/summary` manda
+		 * `readiness`, que es otra cosa: tres series de carga por sistema.
+		 *
+		 * Cuando eran obligatorias, montar la tarjeta exigía rellenarlas — y el mapper lo
+		 * hacía, con `"0"` de respaldo: cuatro ceros presentados como una medición.
+		 *
+		 * Lo que SÍ hay son las tres series, que es el gráfico entero.
+		 */
+		forma: z.string().optional(),
+		fatiga: z.string().optional(),
+		estado: z.string().optional(),
+		estadoTag: z.string().optional(),
 		/**
 		 * Ratio agudo/crónico (ACWR) y su lectura ("1,08" · "seguro"). Opcionales: un
 		 * backend que aún no calcule ACWR simplemente no los manda y la tarjeta enseña
@@ -275,16 +295,31 @@ export type HomeTrainingLoad = z.infer<typeof HomeTrainingLoadSchema>;
  */
 export const HomePerformanceSchema = z
 	.object({
-		/** Bloque de umbral: "Umbral actual (CSS)" · "1'32 /100 m" · "−2 s desde el último test". */
-		thresholdLabel: z.string(),
-		thresholdValue: z.string(),
-		thresholdDelta: z.string(),
-		lastTestLabel: z.string(),
-		lastTestValue: z.string(),
-		lastTestDetail: z.string(),
-		nextTestLabel: z.string(),
-		nextTestValue: z.string(),
-		nextTestDetail: z.string(),
+		/**
+		 * UMBRAL Y TESTS SON OPCIONALES, Y ESO ES UN HECHO MEDIDO, no una comodidad.
+		 *
+		 * El Figma (`19681:28297`) dibuja tres bloques —«Umbral actual (CSS)», «Último test»
+		 * y «Próximo test»— para los que NO HAY DATO en ninguna parte: barrido sobre
+		 * `api-spec/app-api.json` el 29-08-2026, cero resultados para `threshold`, `css`,
+		 * `ftp`, `lastTest` y `nextTest`. Y «Próximo test» además presupone una
+		 * planificación de tests que el producto no tiene.
+		 *
+		 * Cuando eran `z.string()` obligatorios, rellenarlos era la única forma de construir
+		 * la tarjeta: el contrato empujaba a inventarse tres bloques. Opcionales, la tarjeta
+		 * pinta lo que hay y calla lo que no.
+		 *
+		 * Lo que SÍ existe, y viene de `GET /api/v1/performance/summary`: `zoneDistribution`
+		 * (`ZoneSliceDto`) y `bestEfforts` (`BestEffortDto`).
+		 */
+		thresholdLabel: z.string().optional(),
+		thresholdValue: z.string().optional(),
+		thresholdDelta: z.string().optional(),
+		lastTestLabel: z.string().optional(),
+		lastTestValue: z.string().optional(),
+		lastTestDetail: z.string().optional(),
+		nextTestLabel: z.string().optional(),
+		nextTestValue: z.string().optional(),
+		nextTestDetail: z.string().optional(),
 		marksLabel: z.string(),
 		marks: z.array(z.string()),
 		zonesLabel: z.string(),
@@ -295,7 +330,16 @@ export const HomePerformanceSchema = z
 				z
 					.object({
 						zone: z.number().int().min(1).max(5),
+						/** Lo que se LEE dentro del segmento: «Z1 38 %», como el Figma. */
 						label: z.string(),
+						/**
+						 * El nombre completo de la zona («Z1 · Easy»), para el `title`.
+						 *
+						 * Va aparte del rótulo porque no caben en el mismo sitio: un segmento
+						 * puede medir el 3 % del ancho y catorce caracteres no entran. Opcional:
+						 * si el backend no manda nombre, el `title` cae al número de zona.
+						 */
+						name: z.string().optional(),
 						pct: z.number().min(0).max(100),
 					})
 					.strict(),
@@ -451,8 +495,18 @@ export const HomeWeekSchema = z
 				})
 				.strict(),
 		),
-		nextLabel: z.string(),
-		nextTitle: z.string(),
+		/**
+		 * LA PROXIMA SESION PUEDE NO EXISTIR, y el contrato tiene que poder decirlo.
+		 *
+		 * Eran `z.string()` obligatorios, asi que el mapper no tenia mas remedio que
+		 * inventarse «Próxima» y «Sesión» para cualquier semana: la fila se pintaba siempre
+		 * y era pulsable aunque no hubiera nada detras. `null` es la unica forma de que la
+		 * tarjeta pueda NO pintar esa fila.
+		 */
+		nextLabel: z.string().nullable(),
+		nextTitle: z.string().nullable(),
+		/** Disciplina de esa sesion, para pintar su pictograma en vez de uno fijo. */
+		nextDisciplineId: z.string().nullable().optional(),
 		/**
 		 * MINUTOS entrenados por día, crudos. No es un porcentaje.
 		 *
@@ -467,7 +521,20 @@ export const HomeWeekSchema = z
 		volumeMinutes: z.array(z.number().min(0)),
 		sessions: z.string(),
 		time: z.string(),
-		load: z.string(),
+		/**
+		 * TERCERA CIFRA DEL RESUMEN, y se llama por lo que ES.
+		 *
+		 * Se llamaba `load` y contenia `distanceMeters / 1000` con un « km» detras, o sea
+		 * DISTANCIA rotulada como «Carga». El dato era correcto; el nombre y el rotulo
+		 * mentian, y en una tarjeta cuya razon de ser es leerse de un vistazo eso es peor
+		 * que no poner nada.
+		 *
+		 * La carga semanal NO viaja en el DTO del home: `week` trae `activities`,
+		 * `plannedActivities`, `completedActivities`, `durationMinutes`, `distanceMeters`
+		 * y `sportDisciplineIds`, y nada mas. Anotado en §3 del plan. Mientras no exista,
+		 * la columna dice la distancia, que es el dato que si esta.
+		 */
+		distance: z.string(),
 		/**
 		 * Cumplimiento del plan semanal en %, o `null` cuando NO HABÍA NADA PLANIFICADO.
 		 *

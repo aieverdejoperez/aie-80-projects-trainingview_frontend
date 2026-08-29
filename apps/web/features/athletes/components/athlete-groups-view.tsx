@@ -45,6 +45,7 @@ export function AthleteGroupsView({
 	now,
 	onChangeScope,
 	onRetry,
+	onCrearGrupo,
 }: AthleteGroupsViewProps) {
 	const t = useDict(ATHLETES_DICTIONARIES).groups;
 	if (isLoading) {
@@ -94,11 +95,16 @@ export function AthleteGroupsView({
 						value={totalMembers}
 						label={t.stat_members}
 					/>
-					{/* PENDIENTE — "Crear grupo" no tiene a dónde ir: falta `POST athletes/groups`
-              (y con él la pantalla de alta: nombre, deporte, visibilidad e invitados).
-              El contrato de grupos de esta feature es hoy SOLO de lectura. */}
+					{/* YA TIENE A DONDE IR. Era un `<button>` sin `onClick` y sin `disabled`:
+              lima macizo, en la cabecera, el control que mas llama la atencion de la
+              pantalla, y no hacia absolutamente nada. Ahora abre el alta.
+              El backend sigue sin tener `POST athletes/groups` —los grupos los FABRICA
+              `GetAthleteGroupsComposer` con un hash del id del coach— y la peticion esta
+              abierta en el plan; MSW lo sirve mientras tanto, que es como funciona el
+              resto del repo. */}
 					<button
 						type="button"
+						onClick={onCrearGrupo}
 						data-event-id="athletes.groups.create"
 						className="flex items-center gap-1.5 rounded-full bg-[color:var(--color-primary)] px-4 py-2.5 text-xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90"
 					>
@@ -225,7 +231,9 @@ function GroupCard({
 				</div>
 
 				<p className="text-xs text-[color:var(--color-text-muted)]">
-					{group.memberCount} {t.members} · {t.active_since}{" "}
+					{/* «1 miembros» se veia en cuanto se creaba un grupo, que nace con uno. */}
+					{group.memberCount}{" "}
+					{group.memberCount === 1 ? t.members_one : t.members} · {t.active_since}{" "}
 					{formatRelative(group.lastActivityAtUtc, now)}
 				</p>
 

@@ -145,6 +145,8 @@ export type AthletesDict = {
 		visibility_public: string;
 		visibility_private: string;
 		members: string;
+		/** Singular. Un grupo recien creado tiene UN miembro y decia «1 miembros». */
+		members_one: string;
 		active_since: string;
 		action_create: string;
 		action_manage: string;
@@ -154,6 +156,31 @@ export type AthletesDict = {
 		empty_discover: string;
 		error_body: string;
 		retry: string;
+
+		/** Alta de un grupo. Antes «Crear grupo» era un botón sin `onClick`. */
+		create_title: string;
+		create_subtitle: string;
+		create_submit: string;
+		create_saving: string;
+		create_sport: string;
+		create_sport_hint: string;
+		create_sport_placeholder: string;
+		create_sport_loading: string;
+		create_sport_error: string;
+		create_needs_name: string;
+		create_needs_sport: string;
+		create_error: string;
+		create_error_name_taken: string;
+		/** Reutilizados del diálogo de ajustes: son literalmente los mismos campos. */
+		settings_cancel: string;
+		settings_name: string;
+		settings_description: string;
+		settings_description_hint: string;
+		settings_visibility: string;
+		settings_private: string;
+		settings_private_hint: string;
+		settings_public: string;
+		settings_public_hint: string;
 	};
 	group_detail: {
 		back: string;
@@ -442,6 +469,7 @@ const es: AthletesDict = {
 		visibility_public: "Público",
 		visibility_private: "Privado",
 		members: "miembros",
+		members_one: "miembro",
 		active_since: "activa",
 		action_create: "Crear grupo",
 		action_manage: "Gestionar",
@@ -451,6 +479,31 @@ const es: AthletesDict = {
 		empty_discover: "No hay grupos que descubrir",
 		error_body: "No se pudieron cargar los grupos.",
 		retry: "Reintentar",
+
+		create_title: "Crear un grupo",
+		create_subtitle:
+			"Un sitio donde entrenar con más gente. Podrás invitar después.",
+		create_submit: "Crear grupo",
+		create_saving: "Creando…",
+		create_sport: "Deporte",
+		create_sport_hint: "Sale del catálogo: si falta alguno, se añade ahí.",
+		create_sport_placeholder: "Elige un deporte",
+		create_sport_loading: "Cargando deportes…",
+		create_sport_error: "No se ha podido cargar el catálogo",
+		create_needs_name: "Ponle un nombre",
+		create_needs_sport: "Elige un deporte",
+		create_error: "No se ha podido crear el grupo. Vuelve a intentarlo.",
+		create_error_name_taken: "Ya tienes un grupo con ese nombre.",
+		settings_cancel: "Cancelar",
+		settings_name: "Nombre",
+		settings_description: "Descripción",
+		settings_description_hint:
+			"Opcional. Para qué es el grupo y a quién va dirigido.",
+		settings_visibility: "Quién puede verlo",
+		settings_private: "Privado",
+		settings_private_hint: "Sólo quien esté dentro",
+		settings_public: "Público",
+		settings_public_hint: "Aparece en «Descubre»",
 	},
 	group_detail: {
 		back: "Grupos",

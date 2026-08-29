@@ -79,7 +79,7 @@ const FEATURES = [
 		direction: "text-left" as const,
 		eyebrow: "Análisis de carga",
 		title: "Entiende tu forma, no solo tus datos",
-		body: "Fondo acumulado (CTL), fatiga reciente (ATL) y la forma que resulta de restarlas (TSB), sobre la misma curva. Comparativas entre periodos, zonas de intensidad por deporte y récords personales detectados solos.",
+		body: "Carga crónica acumulada, fatiga aguda reciente y la Readiness que resulta de restarlas, sobre la misma curva. Comparativas entre periodos, zonas de intensidad por deporte y récords personales detectados solos.",
 		bullets: [
 			"Curva de forma con fondo y fatiga",
 			"Zonas de intensidad propias de cada deporte",

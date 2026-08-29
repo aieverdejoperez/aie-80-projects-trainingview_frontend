@@ -204,12 +204,12 @@
 			{
 				"id": "c-summary",
 				"kind": "notes",
-				"label": "Resumen · 72 min · TSS 78",
+				"label": "Resumen · 72 min · carga 78",
 				"expanded": false,
 				"selected": false,
 				"preview": {
 					"title": "Distribucion por zonas",
-					"subtitle": "TSS estimado · 78",
+					"subtitle": "Carga estimada · 78",
 					"bars": [
 						{ "label": "Z1", "value": 18, "tone": "training" },
 						{ "label": "Z2", "value": 24, "tone": "primary" },

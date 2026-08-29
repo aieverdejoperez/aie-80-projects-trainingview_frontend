@@ -159,6 +159,7 @@ export function MyTeamView({
 	onRetry,
 	onInvite,
 	onResendInvite,
+	reenvio,
 	onOpenPermissions,
 	onRemove,
 }: MyTeamViewProps) {
@@ -172,6 +173,7 @@ export function MyTeamView({
 		calendarHref,
 		activityByMember,
 		onResendInvite,
+		reenvio,
 		onOpenPermissions,
 		onRetryActivity,
 	};
@@ -737,13 +739,28 @@ function PendingRow({
 	onToggle: (memberId: string) => void;
 	onCancel: (memberId: string) => void;
 }) {
-	const { t, now, onResendInvite } = work;
+	const { t, now, onResendInvite, reenvio } = work;
 	const roleLabel =
 		member.role === "athlete"
 			? t.role_athlete
 			: member.role === "assistant_coach"
 				? t.role_assistant_coach
 				: (member.specialty ?? t.role_staff);
+
+	/**
+	 * A qué se le invitó: al equipo entero o a una temporada concreta.
+	 *
+	 * El miembro NO lleva el ámbito; lo lleva su tarea de aceptar (`tasks[].scope`), que es
+	 * quien lo sabe. Si no hay tarea —no debería pasar en una invitación, pero el contrato
+	 * lo permite— no se escribe nada en vez de suponer «todo el equipo».
+	 */
+	const scopeInvitacion = member.tasks.find((task) => task.kind === "accept_invite")?.scope;
+	const ambito =
+		scopeInvitacion?.kind === "season"
+			? scopeInvitacion.seasonName
+			: scopeInvitacion?.kind === "team"
+				? t.scope_team
+				: null;
 
 	const days = daysUntil(member.expiresAtUtc, now);
 	const expiry =
@@ -767,45 +784,84 @@ function PendingRow({
 			onToggle={onToggle}
 			dense
 		>
-			<div className="flex flex-row flex-wrap items-center gap-x-4 gap-y-2">
-				<div className="pointer-events-none relative flex flex-1 basis-64 items-center gap-4">
+			<div className="flex flex-row flex-wrap items-start gap-x-4 gap-y-2">
+				<div className="pointer-events-none relative flex flex-1 basis-64 items-start gap-4">
 					<Avatar
 						name={member.name}
 						avatarUrl={member.avatarUrl ?? undefined}
-						size={34}
+						size={38}
 					/>
-					<div className="min-w-0 flex-1">
-						<div className="flex flex-wrap items-baseline gap-x-2">
+					<div className="flex min-w-0 flex-1 flex-col gap-1">
+						{/* NOMBRE Y CADUCIDAD EN LA MISMA LÍNEA, el correo debajo.
+						    Antes el correo iba pegado al nombre en la misma línea de base y
+						    la fila entera bailaba: un correo largo empujaba el galón fuera
+						    de sitio y la línea de abajo quedaba a otra altura que la de la
+						    invitación de al lado. */}
+						<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
 							<MemberHeadline member={member} t={t} expanded={expanded} />
-							{member.email && (
-								<Text as="span" size="xs" tone="faint" truncate>
-									{member.email}
-								</Text>
-							)}
+							{expiry && <ChipCaducidad expiry={expiry} />}
 						</div>
-						<div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+
+						{member.email && (
+							<Text as="span" size="xs" tone="faint" truncate>
+								{member.email}
+							</Text>
+						)}
+
+						{/* LO QUE FALTABA, Y ESTÁ EN EL CONTRATO DESDE SIEMPRE.
+						    Las filas de atleta y de asistente de arriba pintan los deportes
+						    y el permiso; ésta no pintaba ninguno de los dos, así que la
+						    misma persona se veía con menos información justo cuando aún se
+						    puede corregir la invitación. Se eligen al invitar
+						    (`invite-member-modal.tsx`) y luego desaparecían hasta que
+						    aceptaba. */}
+						<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
 							<Text as="span" size="xs" tone="muted">
 								{roleLabel}
 							</Text>
+
+							{"sports" in member && member.sports.length > 0 && (
+								<SportRow
+									sports={member.sports}
+									labels={"sportLabels" in member ? member.sportLabels : []}
+									compact
+								/>
+							)}
+
+							{member.role === "assistant_coach" && (
+								<span className="flex items-center gap-1 text-[color:var(--color-text-muted)]">
+									<Icon
+										name={member.permission === "edit" ? "session" : "privacy"}
+										size={13}
+									/>
+									<Text as="span" size="xs" tone="muted">
+										{member.permission === "edit"
+											? t.permission_edit
+											: t.permission_view}
+									</Text>
+								</span>
+							)}
+
 							<Text as="span" size="xs" tone="muted">
 								{interpolate(t.invited_on, {
 									date: formatDayMonth(member.invitedAtUtc, now),
 								})}
 							</Text>
-							{expiry && (
-								<Text
-									as="span"
-									size="xs"
-									weight={expiry.urgent ? "semibold" : "regular"}
-									tone={expiry.urgent ? "danger" : "muted"}
-								>
-									{expiry.label}
+
+							{/* EL ÁMBITO: a qué se le invitó. Sale de la tarea de aceptar, que
+							    es quien lo sabe. Sin esto, dos invitaciones idénticas en
+							    pantalla podían ser una al equipo entero y otra a una sola
+							    temporada, y no había forma de distinguirlas. */}
+							{ambito && (
+								<Text as="span" size="xs" tone="muted">
+									{ambito}
 								</Text>
 							)}
 						</div>
 					</div>
 				</div>
-				<div className="relative flex shrink-0 gap-2">
+				<div className="relative flex shrink-0 flex-col items-end gap-1.5">
+				<div className="flex gap-2">
 					<Button
 						eventId="planning.team.invite.resend"
 						variant="secondary"
@@ -825,8 +881,62 @@ function PendingRow({
 						{t.action_cancel}
 					</Button>
 				</div>
+
+					{/* EL RESULTADO DEL REENVIO, DICHO. Antes no se decia ni cuando iba bien
+					    ni cuando fallaba: el boton giraba, volvia a su sitio, y ya. El aviso
+					    es `role="status"` para que tambien lo oiga quien no ve la pantalla, y
+					    va pegado al boton que lo produjo, no en una barra global: con dos
+					    invitaciones en pantalla, un aviso arriba no dice a cual se refiere. */}
+					{reenvio?.memberId === member.id && (
+						<Text
+							as="p"
+							role="status"
+							size="xs"
+							weight="semibold"
+							tone={reenvio.estado === "ok" ? "success" : "danger"}
+							className="max-w-[26ch] text-right leading-snug"
+						>
+							{reenvio.estado === "ok" ? t.resend_ok : t.resend_error}
+						</Text>
+					)}
+				</div>
 			</div>
 		</ExpandableCard>
+	);
+}
+
+/**
+ * La caducidad de una invitación, como CHIP y no como texto rojo suelto.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * POR QUÉ UN CHIP
+ *
+ * «Caducada» y «Caduca en 8 d» se distinguían SÓLO por el color de un texto de 12 px, en
+ * una fila que ya tiene otros cuatro textos de 12 px en gris. Una invitación muerta y una
+ * recién enviada se leían igual salvo que te pararas a leer.
+ *
+ * Y el color solo no vale: quien no distingue el rojo no ve ninguna diferencia. El chip
+ * cambia FONDO, BORDE y PESO, y lleva su icono — tres señales además del color.
+ *
+ * Fondo `-soft` con tinta `-strong` del mismo tono, nunca color sobre color.
+ */
+function ChipCaducidad({
+	expiry,
+}: {
+	expiry: { label: string; urgent: boolean };
+}) {
+	return (
+		<span
+			className={cn(
+				"inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-pill)] px-2 py-0.5 text-2xs font-semibold",
+				expiry.urgent
+					? "bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger-strong)]"
+					: "bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]",
+			)}
+		>
+			<Icon name="clock" size={11} />
+			{expiry.label}
+		</span>
 	);
 }
 
@@ -840,6 +950,7 @@ interface WorkContext {
 	calendarHref: string;
 	activityByMember: ReadonlyMap<string, MemberActivity>;
 	onResendInvite: (memberId: string) => void;
+	reenvio?: { memberId: string; estado: "ok" | "error" } | null;
 	onOpenPermissions: (memberId: string) => void;
 	onRetryActivity: (memberId: string) => void;
 }

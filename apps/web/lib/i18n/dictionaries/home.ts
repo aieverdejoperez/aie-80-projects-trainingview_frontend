@@ -11,6 +11,7 @@ export interface HomeDict {
 	today_title: string;
 	action_view_plan: string;
 	action_start: string;
+	action_new_session: string;
 	action_details: string;
 	structure_title: string;
 	// Carga
@@ -24,6 +25,12 @@ export interface HomeDict {
 	load_metabolic: string;
 	// Rendimiento
 	performance_title: string;
+	performance_marks_label: string;
+	/** Rango del gráfico de carga: el nodo pone «6 semanas» en la cabecera. */
+	load_range_label: string;
+	performance_zones_label: string;
+	/** «polarizado: 73 % suave, 12 % duro» — se arma con los dos porcentajes calculados. */
+	performance_zones_note: string;
 	action_view_performance: string;
 	// Feed
 	feed_title: string;
@@ -43,7 +50,7 @@ export interface HomeDict {
 	week_title: string;
 	week_sessions: string;
 	week_time: string;
-	week_load: string;
+	week_distance: string;
 	week_plan_suffix: string;
 	week_volume_label: string;
 	action_view_month: string;
@@ -72,6 +79,8 @@ export interface HomeDict {
 	devices_title: string;
 	devices_add: string;
 	devices_manage: string;
+	/** «Última sincronización hace 6 min». `{when}` lo pone quien pinta. */
+	devices_last_sync: string;
 	// Genéricos
 	action_view_all: string;
 }
@@ -84,17 +93,22 @@ const es: HomeDict = {
 	today_title: "Sesión de hoy",
 	action_view_plan: "Ver plan",
 	action_start: "Iniciar sesión",
+	action_new_session: "Nueva sesión",
 	action_details: "Ver detalles",
 	structure_title: "Estructura",
 	load_title: "Carga de entrenamiento",
-	load_forma: "Forma (Carga Crónica)",
-	load_fatiga: "Fatiga (Fatiga Aguda)",
-	load_estado: "Estado (Readiness)",
+	load_forma: "Carga crónica",
+	load_fatiga: "Fatiga aguda",
+	load_estado: "Readiness",
 	load_ratio: "Ratio agudo/crónico",
 	load_neuromuscular: "Neuromuscular",
 	load_cardiovascular: "Cardiovascular",
 	load_metabolic: "Metabólico",
 	performance_title: "Tu rendimiento",
+	performance_marks_label: "Marcas recientes",
+	load_range_label: "6 semanas",
+	performance_zones_label: "Dónde has entrenado · últimas 4 semanas",
+	performance_zones_note: "polarizado: {suave} % suave, {duro} % duro",
 	action_view_performance: "Ver Performance",
 	feed_title: "Feed de entrenamiento",
 	feed_following: "Siguiendo",
@@ -106,7 +120,7 @@ const es: HomeDict = {
 	week_title: "Esta semana",
 	week_sessions: "Sesiones",
 	week_time: "Tiempo",
-	week_load: "Carga Carga",
+	week_distance: "Distancia",
 	week_plan_suffix: "del plan",
 	week_volume_label: "Volumen por día (min)",
 	action_view_month: "Ver mes",
@@ -130,6 +144,7 @@ const es: HomeDict = {
 	devices_title: "Dispositivos",
 	devices_add: "Añadir",
 	devices_manage: "Gestionar",
+	devices_last_sync: "Última sincronización {when}",
 	action_view_all: "Ver todos",
 };
 

@@ -35,36 +35,24 @@
 			"week": 27,
 			"label": "Jul",
 			"load": 540,
-			"ctl": 60,
-			"atl": 64,
-			"tsb": -4,
 			"micro_label": "S27·Base",
 			"zone_minutes": { "z1": 90, "z2": 180, "z3": 120, "z4": 40, "z5": 10 }
 		},
 		{
 			"week": 28,
 			"load": 600,
-			"ctl": 64,
-			"atl": 72,
-			"tsb": -8,
 			"micro_label": "S28·Intens",
 			"zone_minutes": { "z1": 70, "z2": 150, "z3": 150, "z4": 70, "z5": 20 }
 		},
 		{
 			"week": 29,
 			"load": 640,
-			"ctl": 68,
-			"atl": 80,
-			"tsb": -12,
 			"micro_label": "S29·Intens",
 			"zone_minutes": { "z1": 60, "z2": 130, "z3": 160, "z4": 90, "z5": 30 }
 		},
 		{
 			"week": 30,
 			"load": 420,
-			"ctl": 70,
-			"atl": 66,
-			"tsb": 4,
 			"micro_label": "S30·Desc",
 			"zone_minutes": { "z1": 120, "z2": 160, "z3": 80, "z4": 20, "z5": 0 }
 		},
@@ -72,36 +60,24 @@
 			"week": 31,
 			"label": "Ago",
 			"load": 660,
-			"ctl": 73,
-			"atl": 82,
-			"tsb": -9,
 			"micro_label": "S31·Carga",
 			"zone_minutes": { "z1": 70, "z2": 140, "z3": 150, "z4": 80, "z5": 30 }
 		},
 		{
 			"week": 32,
 			"load": 700,
-			"ctl": 77,
-			"atl": 90,
-			"tsb": -13,
 			"micro_label": "S32·Carga",
 			"zone_minutes": { "z1": 60, "z2": 120, "z3": 160, "z4": 100, "z5": 40 }
 		},
 		{
 			"week": 33,
 			"load": 740,
-			"ctl": 81,
-			"atl": 96,
-			"tsb": -15,
 			"micro_label": "S33·Pico",
 			"zone_minutes": { "z1": 50, "z2": 110, "z3": 170, "z4": 120, "z5": 50 }
 		},
 		{
 			"week": 34,
 			"load": 460,
-			"ctl": 83,
-			"atl": 72,
-			"tsb": 11,
 			"micro_label": "S34·Desc",
 			"zone_minutes": { "z1": 130, "z2": 170, "z3": 80, "z4": 20, "z5": 0 }
 		},
@@ -109,45 +85,30 @@
 			"week": 35,
 			"label": "Sep",
 			"load": 760,
-			"ctl": 86,
-			"atl": 98,
-			"tsb": -12,
 			"micro_label": "S35·Pico",
 			"zone_minutes": { "z1": 50, "z2": 100, "z3": 160, "z4": 130, "z5": 60 }
 		},
 		{
 			"week": 36,
 			"load": 800,
-			"ctl": 90,
-			"atl": 105,
-			"tsb": -15,
 			"micro_label": "S36·Pico",
 			"zone_minutes": { "z1": 40, "z2": 90, "z3": 160, "z4": 150, "z5": 70 }
 		},
 		{
 			"week": 37,
 			"load": 840,
-			"ctl": 94,
-			"atl": 112,
-			"tsb": -18,
 			"micro_label": "S37·Max",
 			"zone_minutes": { "z1": 30, "z2": 80, "z3": 150, "z4": 170, "z5": 90 }
 		},
 		{
 			"week": 38,
 			"load": 880,
-			"ctl": 98,
-			"atl": 118,
-			"tsb": -20,
 			"micro_label": "S38·Max",
 			"zone_minutes": { "z1": 25, "z2": 70, "z3": 140, "z4": 185, "z5": 100 }
 		},
 		{
 			"week": 39,
 			"load": 520,
-			"ctl": 99,
-			"atl": 84,
-			"tsb": 15,
 			"micro_label": "S39·Taper",
 			"zone_minutes": { "z1": 120, "z2": 160, "z3": 100, "z4": 60, "z5": 20 }
 		},
@@ -155,36 +116,24 @@
 			"week": 40,
 			"label": "Oct",
 			"load": 480,
-			"ctl": 98,
-			"atl": 76,
-			"tsb": 22,
 			"micro_label": "S40·Taper",
 			"zone_minutes": { "z1": 140, "z2": 170, "z3": 90, "z4": 40, "z5": 10 }
 		},
 		{
 			"week": 41,
 			"load": 360,
-			"ctl": 95,
-			"atl": 62,
-			"tsb": 33,
 			"micro_label": "S41·Recup",
 			"zone_minutes": { "z1": 160, "z2": 130, "z3": 50, "z4": 10, "z5": 0 }
 		},
 		{
 			"week": 42,
 			"load": 280,
-			"ctl": 90,
-			"atl": 52,
-			"tsb": 38,
 			"micro_label": "S42·Recup",
 			"zone_minutes": { "z1": 160, "z2": 90, "z3": 20, "z4": 5, "z5": 0 }
 		},
 		{
 			"week": 43,
 			"load": 220,
-			"ctl": 85,
-			"atl": 44,
-			"tsb": 41,
 			"micro_label": "S43·Base",
 			"zone_minutes": { "z1": 120, "z2": 70, "z3": 20, "z4": 5, "z5": 0 }
 		},
@@ -192,9 +141,6 @@
 			"week": 44,
 			"label": "Nov",
 			"load": 180,
-			"ctl": 80,
-			"atl": 38,
-			"tsb": 42,
 			"micro_label": "S44·Base",
 			"zone_minutes": { "z1": 100, "z2": 60, "z3": 15, "z4": 5, "z5": 0 }
 		}

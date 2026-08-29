@@ -1,0 +1,53 @@
+{
+  "_mock_id": "MOCK-users-me-in-app-notifications",
+  "items": [
+    {
+      "id": "6f1b1f2a-1111-4a11-8111-aaaaaaaaaaa1",
+      "userId": "11111111-1111-4111-8111-111111111111",
+      "title": "Toni Amengual te ha invitado a su equipo",
+      "description": "Quiere entrenarte esta temporada. Puedes aceptar o rechazar desde tus invitaciones.",
+      "group": "team_invitation",
+      "entityId": null,
+      "sportCode": null,
+      "icon": "users",
+      "isRead": false,
+      "minutesAgo": 35
+    },
+    {
+      "id": "6f1b1f2a-1111-4a11-8111-aaaaaaaaaaa2",
+      "userId": "11111111-1111-4111-8111-111111111111",
+      "title": "Tu sesión de natación está lista",
+      "description": "Técnica de brazada · 45 min. La tienes en el calendario de hoy.",
+      "group": "session",
+      "entityId": null,
+      "sportCode": "swimming",
+      "icon": null,
+      "isRead": false,
+      "minutesAgo": 190
+    },
+    {
+      "id": "6f1b1f2a-1111-4a11-8111-aaaaaaaaaaa3",
+      "userId": "11111111-1111-4111-8111-111111111111",
+      "title": "Mantenimiento el domingo por la noche",
+      "description": "Entre las 02:00 y las 04:00 la aplicación puede ir lenta. No se pierde nada de lo que guardes.",
+      "group": "broadcast",
+      "entityId": null,
+      "sportCode": null,
+      "icon": "bell",
+      "isRead": true,
+      "minutesAgo": 1500
+    },
+    {
+      "id": "6f1b1f2a-1111-4a11-8111-aaaaaaaaaaa4",
+      "userId": "11111111-1111-4111-8111-111111111111",
+      "title": "Club Ciclista Palma ha lanzado un reto",
+      "description": "200 km este mes. Ya hay 1.340 personas dentro.",
+      "group": "challenge",
+      "entityId": "chl-june-200k",
+      "sportCode": "cycling",
+      "icon": null,
+      "isRead": true,
+      "minutesAgo": 4300
+    }
+  ]
+}

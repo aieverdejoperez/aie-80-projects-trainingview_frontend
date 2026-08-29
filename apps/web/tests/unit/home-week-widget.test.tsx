@@ -156,12 +156,19 @@ function alturasDeBarra(container: HTMLElement): string[] {
 	).map((b) => (b as HTMLElement).style.height);
 }
 
-/** La rejilla de los siete días (la de arriba del todo, con techo de 420 px). */
+/**
+ * La tira de los siete días.
+ *
+ * Se busca por `data-component-id`, NO por una clase de maquetación. Estaba anclada en
+ * `max-w-[420px]`, y al ajustar la tira al Figma —que la quiere a ancho completo— esa
+ * clase desaparecio y los cuatro casos que la usan se cayeron con «no se ha encontrado la
+ * rejilla». Una prueba que se rompe al cambiar un `max-w` no estaba comprobando la tira:
+ * estaba comprobando una decision de estilo.
+ */
 function celdasDeDia(container: HTMLElement) {
-	const rejilla = container.querySelector('div[class*="max-w-[420px]"]');
-	if (!rejilla)
-		throw new Error("no se ha encontrado la rejilla de los siete días");
-	return Array.from(rejilla.children) as HTMLElement[];
+	const tira = container.querySelector('[data-component-id="CMP-HOME-TiraSemana"]');
+	if (!tira) throw new Error("no se ha encontrado la tira de los siete días");
+	return Array.from(tira.children) as HTMLElement[];
 }
 
 // ─── BUG 3 · adherencePct ────────────────────────────────────────────────────
@@ -215,7 +222,7 @@ describe("WeekCard · barras de volumen", () => {
 		expect(alturasDeBarra(container)).toEqual([]);
 	});
 
-	it("60 / 30 / 0 minutos → 100 %, 50 % y nada", () => {
+	it("60 / 30 / 0 minutos → 100 %, 50 % y la línea base", () => {
 		const dias: DiaDeSemana[] = [
 			{ minutos: 60, completadas: 1, disciplinas: [DISCIPLINA_NATACION] },
 			{ minutos: 30, completadas: 1, disciplinas: [DISCIPLINA_RUNNING] },
@@ -228,7 +235,25 @@ describe("WeekCard · barras de volumen", () => {
 		const { container } = pintarHome(semanaDto(dias, null));
 
 		// Normalizado contra el PICO de la semana, sin suelo de 10 %.
-		expect(alturasDeBarra(container)).toEqual(["100%", "50%"]);
+		//
+		// Los días de CERO ya no desaparecen: llevan la línea base de 6 px que dibuja el
+		// nodo 19681:28559. Antes no se pintaba nada y el gráfico perdía el eje — con
+		// cuatro días vacíos quedaban cuatro huecos y las barras flotando sin referencia
+		// de dónde empiezan. El mínimo va en PÍXELES y no en porcentaje: en porcentaje, un
+		// día de un minuto en una semana de doscientos se pintaría igual que uno de cero.
+		//
+		// Este caso se puso en rojo con ese cambio (PR #382) y no se vio, porque esta suite
+		// vive en `tests/unit/` y se corrió `features/home`. De ahí el criterio: correr los
+		// tests que TOCAN lo cambiado, no los que están cerca en el árbol.
+		expect(alturasDeBarra(container)).toEqual([
+			"max(6px, 100%)",
+			"max(6px, 50%)",
+			"6px",
+			"6px",
+			"6px",
+			"6px",
+			"6px",
+		]);
 	});
 
 	it("los minutos llegan crudos al contrato: 90 y 100 no son la misma barra", () => {
