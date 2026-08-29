@@ -273,11 +273,42 @@ export function conDatos() {
         activityId: 'aaaaaaaa-0000-4000-8000-000000000001',
         sessionId: 'aaaaaaaa-0000-4000-8000-000000000001',
         title: 'Técnica de brazada',
-        startAtUtc: `${new Date().toISOString().slice(0, 10)}T07:00:00Z`,
+        startAtUtc: `${hoyLocal()}T07:00:00Z`,
         durationMinutes: 45,
         status: 'scheduled',
         scheduled: true,
-        sportDisciplineId: null,
+        // LA DISCIPLINA, DE VERDAD. Iba `null`, y el mapper la tapaba con un
+        // `|| "swimming"` fijo: la tarjeta enseñaba «Natación en piscina» a quien no había
+        // mandado ningún deporte. Este GUID es el de natación en piscina del catálogo real
+        // (`shared/sports-catalog/fixtures/sports-disciplines.json`), el mismo que usa la
+        // tira de la semana.
+        sportDisciplineId: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c01',
+        // EL PLAN NO ESTABA, y por eso la caja «Estructura» salía vacía.
+        //
+        // `HomeActivityPlanDto` declara `category`, `description`, `distanceKm`,
+        // `durationMinutes`, `intensity`, `type` y `zones`; el contrato tiene `structure`,
+        // `structureLabel` y `structureSublabel` desde hace tiempo, y la vista los pinta.
+        // Otra pieza entera construida contra un dato que el mock nunca mandó.
+        //
+        // Las zonas son las del reparto real de una sesión de técnica: casi todo en Z1–Z2
+        // con un pico corto en Z3. NO son las ocho repeticiones que dibuja el Figma
+        // (`19681:28240`): el DTO manda reparto POR ZONA, no serie de series, y ocho barras
+        // sacadas de cinco zonas serían inventadas.
+        plan: {
+          type: 'swim_technique',
+          category: 'technique',
+          description: '8 × 200 m · pirámide',
+          intensity: 'Intensidad progresiva y descenso',
+          durationMinutes: 45,
+          distanceKm: 2,
+          zones: [
+            { zone: 'Z1', minutes: 12, distanceKm: 0.5 },
+            { zone: 'Z2', minutes: 18, distanceKm: 0.85 },
+            { zone: 'Z3', minutes: 9, distanceKm: 0.4 },
+            { zone: 'Z4', minutes: 4, distanceKm: 0.2 },
+            { zone: 'Z5', minutes: 2, distanceKm: 0.05 },
+          ],
+        },
       },
     ],
   };

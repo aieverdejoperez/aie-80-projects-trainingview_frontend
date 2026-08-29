@@ -881,7 +881,12 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
     (sp) => sp.id === discipline?.sportId || sp.code === s.sport || sp.id === s.sport,
   );
   const color = realSport ? sportColor(realSport) : s.sportColor;
-  const displayName = discipline ? discipline.name : realSport ? realSport.name : s.sport;
+  // SIN NOMBRE NO HAY CHIP.
+  //
+  // Aquí caía a `s.sport` —el GUID crudo— cuando la disciplina no estaba en el catálogo:
+  // un identificador de 36 caracteres pintado como si fuera el nombre de un deporte. Y con
+  // `sport: null` sería un chip vacío de color. Se pinta cuando hay algo que decir.
+  const displayName = discipline?.name ?? realSport?.name ?? null;
 
   return (
     <Card className="p-5">
@@ -894,15 +899,17 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
       <div className="flex flex-col gap-5 lg:flex-row">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center gap-3">
-            <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-bold"
-              style={{
-                background: `color-mix(in oklch, ${color} 14%, transparent)`,
-                color: color,
-              }}
-            >
-              {displayName}
-            </span>
+            {displayName ? (
+              <span
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-bold"
+                style={{
+                  background: `color-mix(in oklch, ${color} 14%, transparent)`,
+                  color: color,
+                }}
+              >
+                {displayName}
+              </span>
+            ) : null}
             <Micro>{s.timeLabel}</Micro>
           </div>
 
@@ -977,7 +984,14 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
         {/* Panel ESTRUCTURA — 242 de ancho en el Figma */}
         <aside className="flex w-full shrink-0 flex-col gap-2 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] p-4 lg:w-[242px]">
           <Micro>{t.structure_title}</Micro>
-          <div className="flex h-[74px] items-end justify-center gap-1.5" aria-hidden="true">
+          {/* LAS BARRAS SE REPARTEN EL ANCHO, sean las que sean.
+              El nodo 19681:28240 dibuja OCHO barras de 20 px llenando 212, pero el DTO no
+              manda ocho repeticiones: manda el reparto por ZONA, que son cinco como mucho.
+              Con `justify-center` y 11 px fijos, cinco barras ocupaban 79 px de 212 y la
+              caja quedaba con un tercio de dibujo y dos tercios de aire.
+              `flex-1` con techo de 20 px —el ancho del Figma— y `justify-between` reparte:
+              el gráfico llena la caja con cinco zonas igual que lo haría con ocho. */}
+          <div className="flex h-[74px] items-end justify-between gap-1.5" aria-hidden="true">
             {s.structure.map((v, i) => {
               const max = Math.max(...s.structure, 1);
               const peak = v >= max;
@@ -985,7 +999,7 @@ function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
                 <span
                   key={String(i)}
                   className={cn(
-                    'w-[11px] rounded-[var(--radius-sm)]',
+                    'min-w-[6px] max-w-[20px] flex-1 rounded-[var(--radius-sm)]',
                     peak
                       ? 'bg-[color:var(--color-primary)]'
                       : 'bg-[color:var(--color-text-strong)]',

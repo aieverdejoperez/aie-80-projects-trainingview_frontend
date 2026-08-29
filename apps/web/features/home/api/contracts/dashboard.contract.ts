@@ -158,7 +158,15 @@ export type HomeSiku = z.infer<typeof HomeSikuSchema>;
 /** Sesión de hoy (tarjeta principal con estructura). */
 export const HomeTodaySessionSchema = z
 	.object({
-		sport: z.string().min(1),
+		/**
+		 * GUID de la disciplina, o `null` si el backend no la manda.
+		 *
+		 * Era `z.string().min(1)`, y el mapper cumplía ese mínimo con un `|| "swimming"`:
+		 * la tarjeta enseñaba «Natación en piscina» —chip, color y pictograma— a quien no
+		 * había mandado ningún deporte. Un contrato que obliga a un valor obliga a
+		 * inventárselo cuando no lo hay. `null` deja decir la verdad.
+		 */
+		sport: z.string().min(1).nullable(),
 		/** Color del deporte (hex inmune al tema). */
 		sportColor: z.string().min(1),
 		/** Icono del deporte para el tag (Figma CMP-ICON-Sports). */
