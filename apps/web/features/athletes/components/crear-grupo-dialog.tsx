@@ -206,7 +206,6 @@ export function CrearGrupoDialog({ open, onClose, onCreado }: CrearGrupoDialogPr
             <Button
               type="button"
               variant="ghost"
-              tone="neutral"
               data-event-id="athletes.groups.create.cancel"
               onClick={onClose}
               className="px-3.5 py-2 text-xs font-bold"
@@ -215,8 +214,7 @@ export function CrearGrupoDialog({ open, onClose, onCreado }: CrearGrupoDialogPr
             </Button>
             <Button
               type="button"
-              variant="solid"
-              tone="brand"
+              variant="primary"
               data-event-id="athletes.groups.create.submit"
               onClick={enviar}
               disabled={!puedeCrear}

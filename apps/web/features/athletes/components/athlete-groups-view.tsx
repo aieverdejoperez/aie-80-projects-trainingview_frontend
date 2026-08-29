@@ -55,8 +55,7 @@ export function AthleteGroupsView({
         <Text className="text-sm text-[color:var(--color-danger)]">{t.error_body}</Text>
         <Button
           type="button"
-          variant="outline"
-          tone="neutral"
+          variant="secondary"
           data-event-id="athletes.groups.retry"
           onClick={onRetry}
         >
@@ -87,8 +86,7 @@ export function AthleteGroupsView({
               resto del repo. */}
           <Button
             type="button"
-            variant="solid"
-            tone="brand"
+            variant="primary"
             size="sm"
             onClick={onCrearGrupo}
             data-event-id="athletes.groups.create"
@@ -235,13 +233,7 @@ function GroupCard({
             // tarjeta tendría que enseñar: enviando, pendiente de aprobación y
             // rechazada. Sin eso el botón sólo puede mentir, así que se queda apagado
             // y el camino real es abrir el grupo y solicitarlo desde su detalle.
-            <Button
-              type="button"
-              variant="solid"
-              tone="brand"
-              size="sm"
-              data-event-id="athletes.groups.join"
-            >
+            <Button type="button" variant="primary" size="sm" data-event-id="athletes.groups.join">
               {t.action_join}
             </Button>
           ) : (
