@@ -55,7 +55,12 @@ export function DevicesStrip({
             key={d.id}
             title={d.detail}
             className={cn(
-              'inline-flex items-center gap-2 rounded-full border border-[color:var(--color-border)] py-1.5 pl-3 pr-2.5 text-2xs font-bold',
+              // ALTO FIJO DE 31 px, que es lo que mide la pastilla en el nodo
+              // (`19681:28895`). Iba por relleno (`py-1.5`) y salía a 26: cinco menos, y
+              // con ella la tira entera se quedaba en 49 contra los 55 del nodo. Un alto
+              // que depende del relleno cambia si cambia el cuerpo de letra; el del nodo
+              // no, así que aquí tampoco.
+              'inline-flex h-[31px] items-center gap-2 rounded-full border border-[color:var(--color-border)] pl-3 pr-2.5 text-2xs font-bold',
               d.connected
                 ? 'text-[color:var(--color-text-strong)]'
                 : 'text-[color:var(--color-label)]',
@@ -68,7 +73,11 @@ export function DevicesStrip({
             {d.name.charAt(0).toUpperCase() + d.name.slice(1)}
             <span
               className={cn(
-                'size-1.5 rounded-full',
+                // 7 px, los del nodo (`19681:28902`). Estaba en `size-1.5` = 6, y medido
+                // en pantalla salía a 5: es el único indicador de si el reloj está
+                // conectado, y a ese tamaño no se distingue del punto de puntuación de al
+                // lado.
+                'size-[7px] rounded-full',
                 d.connected ? 'bg-[color:var(--color-success)]' : 'bg-[color:var(--color-border)]',
               )}
               aria-hidden="true"
@@ -77,7 +86,10 @@ export function DevicesStrip({
         ))}
         <Link
           href={ROUTES.app.settings.integrations()}
-          className="inline-flex items-center gap-1 rounded-full border border-dashed border-[color:var(--color-border)] px-3 py-1.5 text-2xs font-bold text-[color:var(--color-text-muted)] transition-colors hover:text-[color:var(--color-text-strong)]"
+          // Mismo alto que las demás: en el nodo «+ Añadir» está en la misma línea de
+          // base que las pastillas de dispositivo, y con dos altos distintos la tira se ve
+          // escalonada.
+          className="inline-flex h-[31px] items-center gap-1 rounded-full border border-dashed border-[color:var(--color-border)] px-3 text-2xs font-bold text-[color:var(--color-text-muted)] transition-colors hover:text-[color:var(--color-text-strong)]"
         >
           <Icon name="plus" size={12} /> {t.devices_add}
         </Link>
