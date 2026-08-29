@@ -52,6 +52,7 @@ import { Button, Card, CardBody, SportTile, Text } from '@/shared/ui';
 import { hace } from '@/shared/utils/hace';
 import type { FeedItem } from '../api/contracts/feed.contract';
 import { AvatarPersona } from './avatar-persona';
+import { ModalCompartir } from './modal-compartir';
 
 interface WorkoutPostCardProps {
   item: FeedItem;
@@ -529,6 +530,13 @@ function Acciones({
  * ha copiado y no ha copiado nada.
  */
 function Compartir({ item, className }: { item: FeedItem; className: string }) {
+  // AHORA ABRE EL MODAL DEL NODO (`19078:7336`), no comparte a bocajarro.
+  //
+  // El boton hacia lo unico que se podia hacer sin servidor —menu del sistema, o copiar el
+  // enlace— y estaba bien, pero el Figma tiene una pantalla entera detras de este gesto:
+  // quien puede ver la actividad, el enlace, a donde compartirla. Con el boton suelto esa
+  // pantalla no existia en ninguna parte del producto.
+  const [abierto, setAbierto] = useState(false);
   const [estado, setEstado] = useState<'listo' | 'copiado' | 'fallo'>('listo');
 
   const compartir = async () => {
@@ -564,16 +572,19 @@ function Compartir({ item, className }: { item: FeedItem; className: string }) {
     estado === 'copiado' ? 'Enlace copiado' : estado === 'fallo' ? 'No se pudo' : 'Compartir';
 
   return (
-    <Button
-      eventId="feed.item.share"
-      eventProps={{ itemId: item.id, kind: item.kind }}
-      variant="ghost"
-      size="sm"
-      iconLeft={<Icon name={estado === 'copiado' ? 'check' : 'share'} size={14} />}
-      onClick={compartir}
-      className={className}
-    >
-      {rotulo}
-    </Button>
+    <>
+      <Button
+        eventId="feed.item.share"
+        eventProps={{ itemId: item.id, kind: item.kind }}
+        variant="ghost"
+        size="sm"
+        iconLeft={<Icon name={estado === 'copiado' ? 'check' : 'share'} size={14} />}
+        onClick={() => setAbierto(true)}
+        className={className}
+      >
+        {rotulo}
+      </Button>
+      {abierto && <ModalCompartir item={item} onCerrar={() => setAbierto(false)} />}
+    </>
   );
 }
