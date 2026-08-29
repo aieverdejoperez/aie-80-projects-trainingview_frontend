@@ -154,6 +154,18 @@ export const FeedItemSchema = z
     kind: FeedItemKindSchema,
     text: z.string().nullish(),
     activitySummary: FeedActivitySummarySchema.nullish(),
+    /**
+     * Fotos de la salida — el mosaico del nodo (`19136:7458`).
+     *
+     * Se declara como CAMPO, no como mecánica. La diferencia importa y es la misma regla que
+     * ya sigue este contrato: SUBIR una foto necesita almacenamiento y no existe; ENSEÑAR
+     * las que vengan con la publicación es un campo más, del mismo tipo que `avatarUrl` del
+     * autor, que ya viaja aquí como URL.
+     *
+     * El nodo dibuja tres huecos —uno grande y dos apilados— y «+N fotos» sobre el último
+     * cuando hay más. Por eso viaja la lista entera y no tres: el excedente es la cifra.
+     */
+    photos: z.array(z.string().min(1)).nullish(),
     /** Sólo en `kind: 'challenge'`. */
     challenge: FeedChallengeSchema.nullish(),
     /** Sólo en `kind: 'route'`. */
@@ -162,6 +174,15 @@ export const FeedItemSchema = z
     likeCount: z.number().int().min(0),
     commentCount: z.number().int().min(0),
     likedByMe: z.boolean(),
+    /**
+     * Si la tengo guardada — la cuarta acción del nodo (`19136:7503`).
+     *
+     * Antes se dejó fuera «porque no hay endpoint para guardar una publicación». Pero el muro
+     * es frontend-first y este contrato ES la especificación: `savedByMe` es exactamente la
+     * misma forma que `likedByMe`, que ya está, y que `savedByMe` de las rutas compartidas,
+     * que también. Lo que faltaba no era el dato: era declararlo.
+     */
+    savedByMe: z.boolean().nullish(),
   })
   .strict();
 export type FeedItem = z.infer<typeof FeedItemSchema>;
@@ -173,6 +194,34 @@ export const FeedResponseSchema = z
   .object({
     items: z.array(FeedItemSchema),
     nextCursor: z.string().nullish(),
+    /**
+     * A cuánta gente sigo — la mitad del subtítulo del nodo («Sigues a 128 personas · 14
+     * actividades nuevas hoy», `19135:7405`).
+     *
+     * Aquí se dijo que no se podía escribir «porque no hay endpoint de seguidos». Cierto que
+     * no lo hay COMO ENDPOINT PROPIO; pero quien compone el muro sabe de quién lo compone, y
+     * el recuento es un campo de la respuesta del muro, no una lista de personas. La lista
+     * seguiría sin poder pintarse; el número sí.
+     */
+    followingCount: z.number().int().min(0).nullish(),
+    /**
+     * Mi actividad social de la semana — el bloque «TU SEMANA EN SOCIAL» (`19137:7559`).
+     *
+     * Son tres agregados MÍOS, no de las publicaciones que veo: cuántos ánimos he dado,
+     * cuántos comentarios he escrito y cuánta gente me ha empezado a seguir. Contarlos desde
+     * los items del muro daría los de OTRA gente, que es un número distinto con el mismo
+     * nombre — la clase de error que se lee bien y miente.
+     */
+    weekInSocial: z
+      .object({
+        kudos: z.number().int().min(0),
+        comments: z.number().int().min(0),
+        followers: z.number().int().min(0),
+        /** «Tu mejor publicación: …». Ausente si esta semana no he publicado. */
+        topPost: z.string().min(1).nullish(),
+      })
+      .strict()
+      .nullish(),
   })
   .strict();
 export type FeedResponse = z.infer<typeof FeedResponseSchema>;

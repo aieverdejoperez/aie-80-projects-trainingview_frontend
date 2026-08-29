@@ -41,6 +41,29 @@ export async function postFeedLike(itemId: string): Promise<FeedLikeResponse> {
 	return FeedLikeResponseSchema.parse(response);
 }
 
+// ─── save (toggle) ───────────────────────────────────────────────────────────
+
+/** Resultado del toggle de guardado sobre un item. */
+export const FeedSaveResponseSchema = z
+	.object({ saved: z.boolean() })
+	.strict();
+export type FeedSaveResponse = z.infer<typeof FeedSaveResponseSchema>;
+
+/**
+ * POST feed/{itemId}/save — alterna si la publicación está guardada.
+ *
+ * Es la cuarta acción del nodo (`19136:7503`), y aquí se dejó fuera «porque no hay endpoint
+ * para guardar una publicación». El muro es frontend-first —este contrato y su mock SON la
+ * especificación que el backend debe implementar, y así lo dice `feed.contract.ts`—, así que
+ * lo que faltaba no era el endpoint: era declararlo. Tiene exactamente la misma forma que el
+ * `like` de aquí al lado.
+ */
+export async function postFeedSave(itemId: string): Promise<FeedSaveResponse> {
+	const id = z.string().min(1).parse(itemId);
+	const response = await apiClient.post(`feed/${id}/save`).json();
+	return FeedSaveResponseSchema.parse(response);
+}
+
 // ─── comment (create) ────────────────────────────────────────────────────────
 
 /** Comentario de un item del feed. */
