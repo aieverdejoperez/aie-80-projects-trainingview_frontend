@@ -22,6 +22,8 @@
 // Nada de eso existe, así que nada de eso se dibuja.
 
 import { EncabezadoSeccion, Text, WidgetVacio } from "@/shared/ui";
+import { useDict } from "@/lib/i18n/provider";
+import { SOCIAL_TRAINING_DICTIONARIES } from "@/lib/i18n/dictionaries/social-training";
 import { TarjetaQuedada } from "../../components/tarjetas-descubrir";
 import type { EventsViewProps } from "./events-view-props";
 
@@ -37,6 +39,7 @@ export function EventsView({
 	pendingId,
 	onRsvp,
 }: EventsViewProps) {
+	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	// Las pasadas van aparte. El orden que llega no está garantizado, así que se ordena:
 	// las próximas de más cerca a más lejos, y las pasadas de más reciente a más antigua.
 	const ahora = Date.now();
@@ -68,11 +71,10 @@ export function EventsView({
 					family="display"
 					className="tracking-tight"
 				>
-					Quedadas
+					{t.quedadas_titulo}
 				</Text>
 				<Text as="p" size="sm" tone="muted" className="max-w-[70ch]">
-					Carreras, salidas de grupo y clínicas. Apuntarte no cambia tu plan de
-					entrenamiento: es sólo decir que vas.
+					{t.quedadas_intro}
 				</Text>
 			</header>
 
