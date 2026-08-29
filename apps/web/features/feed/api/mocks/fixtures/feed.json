@@ -13,7 +13,27 @@
 				"sport": "running",
 				"distanceM": 21097,
 				"durationMin": 112,
-				"date": "2026-06-05"
+				"date": "2026-06-05",
+				"elevationGainM": 184,
+				"location": "Collserola, Barcelona",
+				"zones": [
+					{
+						"zone": 1,
+						"pct": 12
+					},
+					{
+						"zone": 2,
+						"pct": 46
+					},
+					{
+						"zone": 3,
+						"pct": 34
+					},
+					{
+						"zone": 4,
+						"pct": 8
+					}
+				]
 			},
 			"createdAtUtc": "2026-06-05T08:42:00Z",
 			"likeCount": 24,
@@ -59,7 +79,31 @@
 				"sport": "cycling",
 				"distanceM": 84300,
 				"durationMin": 168,
-				"date": "2026-06-04"
+				"date": "2026-06-04",
+				"elevationGainM": 1240,
+				"location": "Serra de Tramuntana",
+				"zones": [
+					{
+						"zone": 1,
+						"pct": 18
+					},
+					{
+						"zone": 2,
+						"pct": 41
+					},
+					{
+						"zone": 3,
+						"pct": 27
+					},
+					{
+						"zone": 4,
+						"pct": 11
+					},
+					{
+						"zone": 5,
+						"pct": 3
+					}
+				]
 			},
 			"createdAtUtc": "2026-06-04T16:20:00Z",
 			"likeCount": 41,
@@ -79,7 +123,26 @@
 				"sport": "swimming",
 				"distanceM": 3200,
 				"durationMin": 58,
-				"date": "2026-06-04"
+				"date": "2026-06-04",
+				"location": "Piscina Sant Jordi",
+				"zones": [
+					{
+						"zone": 1,
+						"pct": 22
+					},
+					{
+						"zone": 2,
+						"pct": 38
+					},
+					{
+						"zone": 3,
+						"pct": 30
+					},
+					{
+						"zone": 4,
+						"pct": 10
+					}
+				]
 			},
 			"createdAtUtc": "2026-06-04T12:10:00Z",
 			"likeCount": 13,

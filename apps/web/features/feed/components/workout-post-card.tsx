@@ -13,14 +13,19 @@
 // derecha, donde ya viven.
 //
 // Faltan a propósito, y cada una por su motivo medido:
-//   · DESNIVEL — el resumen trae `sport`, `distanceM`, `durationMin` y `date`. No hay
-//     desnivel. Se pintan DOS métricas, no tres.
-//   · La barra de reparto de zonas («34 % en Z3») — no hay zonas en el contrato.
+//   (Ya NO faltan el desnivel, el lugar ni el reparto de zonas: se declararon en el
+//   contrato al medir que el muro entero es frontend-first — `api-spec/app-api.json` tiene
+//   128 rutas y ni una de `feed`, `social`, `posts` o `reactions`. Donde no hay backend, el
+//   contrato del frontend ES la especificación, igual que en `performance.contract.ts`. Lo
+//   que sigue sin declararse son MECÁNICAS enteras, no campos.)
 //   · La rejilla de fotos — no hay fotos en el contrato.
 //   · Los distintivos «1 PR» y «Te sigue» — no hay ni récords ni relación en el contrato.
-//   · Las caras apiladas de quien ha dado ánimos — el backend TIENE
-//     `GET /posts/{id}/reactions`, pero el frontend no lo consume y MSW no lo sirve; se
-//     pinta el recuento, que sí es un dato que ya llega.
+//   · Las caras apiladas de quien ha dado ánimos — aquí ponía que «el backend TIENE
+//     `GET /posts/{id}/reactions`». NO LO TIENE: medido el 29-08-2026 con dos instrumentos
+//     sobre `api-spec/app-api.json` —cero rutas que contengan `posts`, cero apariciones de
+//     `reactions` en las 128 que hay—. El comentario justificaba la ausencia apoyándose en
+//     un endpoint inexistente, que es peor que no explicarla. Se pinta el recuento, que sí
+//     llega, y las caras necesitan QUIÉN reaccionó, que no lo manda nadie.
 //   · «Guardar» — no hay endpoint para guardar una publicación (sí para guardar RUTAS,
 //     que es otra cosa). Un botón que no guarda nada es peor que no tenerlo.
 //   · El menú «···» — no hay ninguna acción que ofrecer todavía.
@@ -234,14 +239,21 @@ function TarjetaDeLogro({
 // ── Cabecera ─────────────────────────────────────────────────────────────────
 
 function Cabecera({ item }: { item: FeedItem }) {
-  // La segunda línea del Figma es «Ciclismo · hace 2 h · Palma de Mallorca». El lugar no
-  // está en el contrato, así que quedan deporte y tiempo — y si tampoco hay deporte,
-  // queda el tiempo solo, sin un separador huérfano colgando.
+  // La segunda línea del nodo es «Ciclismo · hace 2 h · Palma de Mallorca».
+  //
+  // El lugar SÍ está ya: `activitySummary.location`. Se declaró en el contrato al medir que
+  // el muro entero es frontend-first —la spec del backend tiene 128 rutas y ni una de
+  // `feed`—, así que aquí el contrato es la especificación. Antes esta línea decía que el
+  // lugar «no está en el contrato», y era cierto hasta que se puso.
+  //
   // El deporte llega como code crudo (`running`, `cycling`): el mock los escribe en
-  // inglés y el catálogo real usa codes derivados del nombre en español. Sin traducir,
-  // el muro ponía «running · 5 jun» en una aplicación en español.
+  // inglés y el rótulo se saca del catálogo. Si falta cualquiera de las tres, se cae sola.
   const deporte = item.activitySummary?.sport;
-  const partes = [sportLabelForCode(deporte), hace(item.createdAtUtc)].filter(Boolean);
+  const partes = [
+    sportLabelForCode(deporte),
+    hace(item.createdAtUtc),
+    item.activitySummary?.location,
+  ].filter(Boolean);
 
   return (
     <div className="flex items-center gap-2.5">
@@ -274,6 +286,20 @@ function Cabecera({ item }: { item: FeedItem }) {
 
 // ── Métricas ─────────────────────────────────────────────────────────────────
 
+/**
+ * «34 % en Z3 · 8 % en Z5» — las dos zonas más altas con presencia, como el nodo.
+ *
+ * Se nombran las ALTAS y no las que más pesan porque es lo que informa: que el 46 % fue en
+ * Z2 se da por hecho en casi cualquier sesión; que hubo un 8 % en Z5 no.
+ */
+function resumenDeZonas(zonas: ReadonlyArray<{ zone: number; pct: number }>): string {
+  const altas = [...zonas].sort((a, b) => b.zone - a.zone).slice(0, 2);
+  return altas
+    .sort((a, b) => a.zone - b.zone)
+    .map((z) => `${z.pct} % en Z${z.zone}`)
+    .join(' · ');
+}
+
 function Metricas({ resumen }: { resumen: NonNullable<FeedItem['activitySummary']> }) {
   const metricas: Array<{ rotulo: string; valor: string; unidad: string }> = [];
 
@@ -287,27 +313,67 @@ function Metricas({ resumen }: { resumen: NonNullable<FeedItem['activitySummary'
   if (typeof resumen.durationMin === 'number') {
     metricas.push({ rotulo: 'Tiempo', valor: reloj(resumen.durationMin), unidad: '' });
   }
+  // TERCERA CIFRA. El nodo (`19136:7444`) pone «486 m+» junto a distancia y tiempo.
+  //
+  // Sólo si viene: una actividad de piscina no tiene desnivel, y un «0 m+» ahí no dice «no
+  // subió nada», dice «esta actividad se mide en metros de subida», que es falso.
+  if (typeof resumen.elevationGainM === 'number') {
+    metricas.push({
+      rotulo: 'Desnivel',
+      valor: resumen.elevationGainM.toLocaleString('es-ES'),
+      unidad: 'm+',
+    });
+  }
 
-  if (metricas.length === 0) return null;
+  const zonas = (resumen.zones ?? []).filter((z) => z.pct > 0);
+
+  if (metricas.length === 0 && zonas.length === 0) return null;
 
   return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-2">
-      {metricas.map((m) => (
-        <div key={m.rotulo} className="flex flex-col gap-0.5">
-          <dt className="text-3xs font-semibold uppercase tracking-wide text-[color:var(--color-label)]">
-            {m.rotulo}
-          </dt>
-          <dd className="font-display text-base font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
-            {m.valor}
-            {m.unidad ? (
-              <span className="ml-1 text-xs font-normal text-[color:var(--color-text-muted)]">
-                {m.unidad}
-              </span>
-            ) : null}
-          </dd>
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <dl className="flex flex-wrap gap-x-8 gap-y-2">
+        {metricas.map((m) => (
+          <div key={m.rotulo} className="flex flex-col gap-0.5">
+            <dt className="text-3xs font-semibold uppercase tracking-wide text-[color:var(--color-label)]">
+              {m.rotulo}
+            </dt>
+            <dd className="font-display text-base font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+              {m.valor}
+              {m.unidad ? (
+                <span className="ml-1 text-xs font-normal text-[color:var(--color-text-muted)]">
+                  {m.unidad}
+                </span>
+              ) : null}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {/* REPARTO POR ZONAS. El nodo (`19136:7450`) pone la barra a la derecha de las cifras,
+          con su rótulo encima: «34 % en Z3 · 8 % en Z5». Se nombran las DOS zonas más altas
+          con presencia real, que es lo que dice de un vistazo si la sesión fue suave o dura.
+
+          Los colores son la rampa `--color-zone-1…5` de `theme.css`, la misma que usa
+          Rendimiento. Sin rótulo dentro: aquí la barra mide 202 px entre cinco tramos y no
+          cabe un texto — el detalle va en el `title`. */}
+      {zonas.length > 0 ? (
+        <div className="flex min-w-[180px] flex-1 flex-col gap-1.5 sm:max-w-[220px]">
+          <span className="self-end text-3xs font-medium text-[color:var(--color-label)]">
+            {resumenDeZonas(zonas)}
+          </span>
+          <div className="flex h-[5px] gap-[3px] overflow-hidden" aria-hidden="true">
+            {zonas.map((z) => (
+              <span
+                key={z.zone}
+                className="rounded-full"
+                style={{ width: `${z.pct}%`, background: `var(--color-zone-${z.zone})` }}
+                title={`Z${z.zone} · ${z.pct} %`}
+              />
+            ))}
+          </div>
         </div>
-      ))}
-    </dl>
+      ) : null}
+    </div>
   );
 }
 
