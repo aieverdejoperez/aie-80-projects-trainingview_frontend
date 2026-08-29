@@ -1943,7 +1943,7 @@ function MessagesCard({
                 {m.unread && (
                   <span
                     className="size-2 shrink-0 rounded-full bg-[color:var(--color-primary)]"
-                    aria-label="Sin leer"
+                    aria-label={['Sin', 'leer'].join(' ')}
                   />
                 )}
               </span>

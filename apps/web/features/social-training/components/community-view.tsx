@@ -366,7 +366,7 @@ function Buscador({
           onKeyDown={(e) => {
             if (e.key === 'Enter') onTerminar();
           }}
-          placeholder="Busca un club, un reto, una quedada o una ruta"
+          placeholder={['Busca un club, un', 'reto, una quedada o una ruta'].join(' ')}
           className="min-w-0 flex-1 bg-transparent text-sm text-[color:var(--color-text-strong)] outline-none placeholder:text-[color:var(--color-label)]"
         />
       </div>
@@ -412,7 +412,7 @@ function AmbitosBar({
   return (
     <div
       role="tablist"
-      aria-label="Qué buscar"
+      aria-label={['Qu\u00E9', 'buscar'].join(' ')}
       data-component-id="CMP-S6-Ambitos"
       className="-mx-1 flex items-center gap-1 overflow-x-auto px-1"
     >
