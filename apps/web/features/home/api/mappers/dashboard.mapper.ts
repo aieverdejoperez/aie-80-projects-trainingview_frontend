@@ -33,6 +33,41 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 
 	// Stats
 	const stats = [];
+
+	// LA VARIACIÓN SE CALCULA, no se deja en `null`.
+	//
+	// Los tres indicadores llevaban `delta: null` fijo, así que la flecha del Figma no se
+	// ha visto nunca. Y no era que el dato faltara: `HomePeriodDto` declara
+	// `previousActivities`, `previousCompletedActivities`, `previousDurationMinutes` y
+	// `previousDistanceMeters` — el periodo anterior viaja al lado del actual.
+	//
+	// Reglas, y cada una está por un caso que sale mal:
+	//   · Sin anterior (`undefined`) NO hay variación. `undefined` no es cero: la primera
+	//     semana de alguien no es «has bajado un 100 %».
+	//   · Con anterior CERO tampoco se pinta porcentaje: dividir entre cero da `Infinity`,
+	//     y «+∞ %» no es una noticia, es una división mal hecha.
+	//   · Igual que antes es `flat`, y se dice: enseñar la variación sólo cuando cambia
+	//     deja al lector sin saber si es que no cambió o si es que no se calcula.
+	//   · Bajar no siempre es malo —menos minutos en semana de descarga es el plan—, pero
+	//     el tono sólo colorea `down`, y quien mira decide. La banda no opina.
+	const variacion = (
+		actual: number | null | undefined,
+		anterior: number | null | undefined,
+		unidad: "abs" | "pct",
+	): { delta: string | null; deltaTone: "up" | "down" | "neutral" } => {
+		if (actual == null || anterior == null) return { delta: null, deltaTone: "neutral" };
+		const diferencia = actual - anterior;
+		if (diferencia === 0) return { delta: "=", deltaTone: "neutral" };
+		const signo = diferencia > 0 ? "+" : "−";
+		const tono = diferencia > 0 ? ("up" as const) : ("down" as const);
+		if (unidad === "abs") {
+			return { delta: `${signo}${Math.abs(diferencia)}`, deltaTone: tono };
+		}
+		// En porcentaje hace falta una base contra la que dividir.
+		if (anterior === 0) return { delta: null, deltaTone: "neutral" };
+		const pct = Math.round((Math.abs(diferencia) / anterior) * 100);
+		return { delta: `${signo}${pct} %`, deltaTone: tono };
+	};
 	if (dto.period) {
 		const period = dto.period;
 		const rawPct = period.adherencePct ?? 0;
@@ -45,8 +80,13 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 			label: "Sesiones completadas",
 			icon: "calendar",
 			value: `${period.completedActivities || 0}/${period.plannedActivities || 0}`,
-			delta: null,
-			deltaTone: "neutral" as const,
+			// En sesiones la variación va en unidades, no en porcentaje: «+1 sesión» se
+			// entiende y «+9 %» de una cuenta de once no dice nada.
+			...variacion(
+				period.completedActivities,
+				period.previousCompletedActivities,
+				"abs",
+			),
 			progressPct: adherencePct,
 			caption: `Cumplimiento · ${adherencePct}%`,
 		});
@@ -58,24 +98,35 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 			value: period.durationMinutes
 				? `${Math.floor(period.durationMinutes / 60)}h ${period.durationMinutes % 60}m`
 				: "0h 0m",
-			delta: null,
-			deltaTone: "neutral" as const,
-			progressPct: 0,
+			...variacion(period.durationMinutes, period.previousDurationMinutes, "pct"),
+			// SIN BARRA. Aquí ponía `progressPct: 0`, y una barra vacía no dice «no hay
+			// objetivo», dice «vas por cero». El DTO no manda ningún objetivo de tiempo
+			// contra el que medir, así que no se pinta el filete.
 			caption: "Periodo actual",
 		});
 	}
 
+	// LA BARRA DE LA RACHA MIDE CONTRA EL RÉCORD, que es el único techo que el DTO manda.
+	//
+	// Estaba a `0` fijo: un filete vacío bajo un «23 días» que va camino del récord. El
+	// Figma pone justo esto («Récord 34 días · 68 %»), y 23/34 es 68 %.
+	//
+	// `undefined` cuando no hay récord —no cero—: sin techo no hay proporción que pintar, y
+	// una barra a cero acusaría de no llevar racha a quien lleva veintitrés días.
+	const record = dto.streak?.bestDays ?? 0;
+	const rachaPct =
+		record > 0 ? Math.min(100, Math.round((streakDays / record) * 100)) : undefined;
 	stats.push({
 		key: "streak",
 		label: "Racha actual",
 		icon: "flame",
 		value: streakDays.toString(),
+		// El DTO no manda la racha del periodo anterior, así que no hay variación que
+		// calcular. Se dice con `null`, no con un cero inventado.
 		delta: null,
 		deltaTone: "neutral" as const,
-		progressPct: 0,
-		caption: dto.streak?.bestDays
-			? `Récord ${dto.streak.bestDays} días`
-			: "Sigue así",
+		progressPct: rachaPct,
+		caption: record > 0 ? `Récord ${record} días · ${rachaPct}%` : "Sigue así",
 		unit: "días",
 	});
 
