@@ -25,59 +25,48 @@
 // medio: es lo que pasó el 29-08-2026 en Programación, donde un campo del backend contra un
 // `.strict()` dejó la pantalla en blanco sin un solo error visible.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from 'vitest';
 
-import { mapHomeDashboard } from "../mappers/dashboard.mapper";
-import { conDatos, primerDia } from "../mocks/dashboard.handlers";
-import {
-	HomeDashboardResponseSchema,
-	HomeStatSchema,
-} from "./dashboard.contract";
+import { mapHomeDashboard } from '../mappers/dashboard.mapper';
+import { conDatos, primerDia } from '../mocks/dashboard.handlers';
+import { HomeDashboardResponseSchema, HomeStatSchema } from './dashboard.contract';
 
 type DtoDelHome = Parameters<typeof mapHomeDashboard>[0];
 
 /** Lo que la pantalla acaba recibiendo: mock → mapper, igual que `getHomeDashboard()`. */
-const comoLlegaALaVista = (cuerpo: unknown) =>
-	mapHomeDashboard(cuerpo as DtoDelHome);
+const comoLlegaALaVista = (cuerpo: unknown) => mapHomeDashboard(cuerpo as DtoDelHome);
 
-describe("home · dashboard.contract", () => {
-	describe("lo que MSW sirve casa con el contrato", () => {
-		it("el usuario CON datos parsea sin lanzar", () => {
-			expect(() =>
-				HomeDashboardResponseSchema.parse(comoLlegaALaVista(conDatos())),
-			).not.toThrow();
-		});
+describe('home · dashboard.contract', () => {
+  describe('lo que MSW sirve casa con el contrato', () => {
+    it('el usuario CON datos parsea sin lanzar', () => {
+      expect(() => HomeDashboardResponseSchema.parse(comoLlegaALaVista(conDatos()))).not.toThrow();
+    });
 
-		it("el usuario del PRIMER DÍA parsea sin lanzar", () => {
-			// La otra mitad del mock. Es la que se sirve con `VACIO = true`, y si sólo se
-			// comprobara la primera, cambiar el interruptor rompería el inicio en silencio.
-			expect(() =>
-				HomeDashboardResponseSchema.parse(comoLlegaALaVista(primerDia())),
-			).not.toThrow();
-		});
+    it('el usuario del PRIMER DÍA parsea sin lanzar', () => {
+      // La otra mitad del mock. Es la que se sirve con `VACIO = true`, y si sólo se
+      // comprobara la primera, cambiar el interruptor rompería el inicio en silencio.
+      expect(() => HomeDashboardResponseSchema.parse(comoLlegaALaVista(primerDia()))).not.toThrow();
+    });
 
-		it("conserva todas las tarjetas de estadística", () => {
-			const servido = comoLlegaALaVista(conDatos());
-			const parseado = HomeDashboardResponseSchema.parse(servido);
-			expect(parseado.stats).toHaveLength(servido.stats.length);
-		});
-	});
+    it('conserva todas las tarjetas de estadística', () => {
+      const servido = comoLlegaALaVista(conDatos());
+      const parseado = HomeDashboardResponseSchema.parse(servido);
+      expect(parseado.stats).toHaveLength(servido.stats.length);
+    });
+  });
 
-	describe("strict", () => {
-		it("CONTROL · rechaza un campo inesperado en la respuesta", () => {
-			// Es el control de las tres de arriba: sin `.strict()` mordiendo, un esquema que
-			// aceptara cualquier cosa las pasaría las tres.
-			expect(() =>
-				HomeDashboardResponseSchema.parse({
-					...comoLlegaALaVista(conDatos()),
-					__extra: 1,
-				}),
-			).toThrow();
-		});
+  describe('strict', () => {
+    it('CONTROL · rechaza un campo inesperado en la respuesta', () => {
+      // Es el control de las tres de arriba: sin `.strict()` mordiendo, un esquema que
+      // aceptara cualquier cosa las pasaría las tres.
+      expect(() =>
+        HomeDashboardResponseSchema.parse({ ...comoLlegaALaVista(conDatos()), __extra: 1 }),
+      ).toThrow();
+    });
 
-		it("CONTROL · rechaza un campo inesperado en una tarjeta de estadística", () => {
-			const [primera] = comoLlegaALaVista(conDatos()).stats;
-			expect(() => HomeStatSchema.parse({ ...primera, __extra: 1 })).toThrow();
-		});
-	});
+    it('CONTROL · rechaza un campo inesperado en una tarjeta de estadística', () => {
+      const [primera] = comoLlegaALaVista(conDatos()).stats;
+      expect(() => HomeStatSchema.parse({ ...primera, __extra: 1 })).toThrow();
+    });
+  });
 });
