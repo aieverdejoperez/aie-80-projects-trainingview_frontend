@@ -72,6 +72,32 @@ export function hoyLocal() {
 export function primerDia() {
   return {
     referenceDate: hoyLocal(),
+    // NO ESTABAN, y por eso la banda de indicadores no se veia NUNCA.
+    //
+    // `HomeDashboardDto` declara `period` y `streak` en `api-spec/app-api.json`, el
+    // contrato los tiene, el mapper los mapea y `KpiStrip` los pinta. Lo unico que
+    // faltaba en toda la cadena era que el mock los mandara: sin `period` el mapper no
+    // empuja ninguna stat de sesiones, y la vista solo pinta la banda si existe
+    // `sessions_period`. Cuatro piezas construidas y ni una linea en pantalla.
+    //
+    // Un recien llegado tiene periodo (existe, con ceros) y racha a cero. No es `null`:
+    // `null` diria «no hay periodo», y si lo hay — esta vacio, que es otra cosa.
+    period: {
+      fromDate: hoyLocal(),
+      toDate: hoyLocal(),
+      activities: 0,
+      plannedActivities: 0,
+      completedActivities: 0,
+      durationMinutes: 0,
+      distanceMeters: 0,
+      adherencePct: 0,
+      days: [],
+      previousActivities: 0,
+      previousCompletedActivities: 0,
+      previousDurationMinutes: 0,
+      previousDistanceMeters: 0,
+    },
+    streak: { currentDays: 0, bestDays: 0 },
     activeSeason: null,
     coach: null,
     devices: [],
@@ -112,6 +138,35 @@ export function primerDia() {
 export function conDatos() {
   return {
     ...primerDia(),
+    // PERIODO CON DATOS, y con los `previous*` que el DTO declara.
+    //
+    // Los cuatro `previous*` de `HomePeriodDto` son el origen del delta que el Figma
+    // pinta en cada indicador («+1», «+8 %»). El mapper los tenia disponibles y ponia
+    // `delta: null` fijo, asi que la variacion no se ha visto nunca. Aqui van con
+    // valores DISTINTOS de los actuales a proposito: con los mismos, el delta saldria
+    // cero y no se podria distinguir «no varia» de «no se calcula».
+    period: {
+      fromDate: (() => {
+        const d = new Date();
+        d.setDate(d.getDate() - 27);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      })(),
+      toDate: hoyLocal(),
+      activities: 14,
+      plannedActivities: 18,
+      completedActivities: 14,
+      durationMinutes: 763,
+      distanceMeters: 128_400,
+      adherencePct: 78,
+      days: [],
+      previousActivities: 12,
+      previousCompletedActivities: 11,
+      previousDurationMinutes: 690,
+      previousDistanceMeters: 141_200,
+    },
+    // La racha: 23 dias con un record de 34. El mapper saca de aqui el «Record 34 dias»
+    // y el porcentaje de la barra, que es 23/34.
+    streak: { currentDays: 23, bestDays: 34 },
     // TEMPORADA ACTIVA. `PRIMER_DIA` la deja en `null`, asi que la tarjeta «Temporada»
     // tampoco se podia mirar con `VACIO = false`. Las fechas se calculan sobre hoy —16
     // semanas, empezada hace 8— para que la semana en curso y el porcentaje salgan de la
