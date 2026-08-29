@@ -93,17 +93,24 @@ export function PerformanceCard({ performance: p }: { performance: HomePerforman
             // en los temas claros: blanco sobre el verde de Z1 da 1,5:1 y el rótulo no se
             // lee. El guard `ink:audit` no lo cazaba porque aquí el fondo va por `style`
             // inline y una expresión regular no puede seguirlo; la regla vive escrita aquí.
-            // EL RÓTULO NO PARTE EL SEGMENTO.
-            // Sin `truncate`, a 360 px «Z4 9 %» se rompía en dos líneas dentro de un
-            // segmento de 30 px: el texto se salía por abajo y la barra dejaba de medir
-            // 26 px de alto. El Figma resuelve lo mismo dejando su segmento más estrecho
-            // (`19681:28342`, 25 px) SIN rótulo. Aquí se recorta, y el nombre completo
-            // sigue estando en el `title`.
-            className="flex items-center justify-center overflow-hidden truncate whitespace-nowrap rounded-[var(--radius-sm)] px-1 text-2xs font-bold text-[color:var(--color-on-zone)]"
+            // EL RÓTULO SÓLO SE PINTA SI CABE — que es lo que hace el nodo, literalmente.
+            //
+            // `19681:28333` dibuja cinco segmentos de 26 px de alto. Los cuatro primeros
+            // llevan su texto dentro (33 px de ancho: «Z1 42%»). **El quinto, de 25 px, NO
+            // TIENE HIJO DE TEXTO**: el diseñador lo quitó porque no cabe.
+            //
+            // Antes aquí se recortaba con `truncate`, y el resultado en pantalla era
+            // «Z5 3 %» cortado a media letra dentro de una astilla morada. Recortar no es
+            // la regla del nodo; la regla es rotular sólo cuando entra. Con la consulta de
+            // contenedor eso se dice una vez y vale a cualquier ancho de ventana, en vez de
+            // atarlo a un porcentaje que sólo acierta a 1440.
+            className="@container flex items-center justify-center overflow-hidden rounded-[var(--radius-sm)] text-2xs font-bold text-[color:var(--color-on-zone)]"
             style={{ width: `${z.pct}%`, background: ZONE_COLOR(z.zone) }}
             title={z.name || z.label || `Z${z.zone}`}
           >
-            {z.label}
+            {/* 46 px = el rótulo más ancho (33) más su aire a los lados. El más estrecho que
+                el nodo SÍ rotula mide 76 px, y el que deja mudo, 25. */}
+            <span className="hidden whitespace-nowrap px-1 @[46px]:inline">{z.label}</span>
           </span>
         ))}
       </div>

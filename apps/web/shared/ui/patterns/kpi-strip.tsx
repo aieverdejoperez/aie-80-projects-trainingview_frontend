@@ -92,11 +92,19 @@ export function KpiStrip({ items, ariaLabel, className, variant = "banda" }: Kpi
 		variant === "tarjetas" ? (
 		<section
 			aria-label={ariaLabel}
-			// UNA TARJETA POR INDICADOR, como el nodo. `auto-fit` con un mínimo de 220 px: con
-			// cinco caben en una fila a 1440 y bajan solas al estrechar, sin dejar la fila
-			// huérfana que dejaría un `grid-cols-5` fijo.
+			// UNA TARJETA POR INDICADOR, como el nodo. Mínimo de 260 px —lo que mide la tarjeta
+			// en el nodo `19681:28098`—, y bajan solas al estrechar sin dejar la fila huérfana
+			// que dejaría un `grid-cols-5` fijo.
+			//
+			// `auto-FILL`, no `auto-fit`, y la diferencia es la que se ve. `auto-fit` COLAPSA
+			// las pistas vacías, así que el ancho sobrante se lo reparten las tarjetas que hay:
+			// con los TRES indicadores del atleta (el nodo dibuja cinco porque es la home del
+			// entrenador, y dos son suyos) cada tarjeta medía 448 px para enseñar un número de
+			// 28 — medido a 1440, contra los 260 del nodo. Se veían vacías. `auto-fill` deja
+			// puestas las pistas vacías, así que la tarjeta conserva su tamaño y el hueco se
+			// queda a la derecha, que es donde el nodo lo tiene.
 			className={cn(
-				"grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3",
+				"grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-3",
 				className,
 			)}
 		>
