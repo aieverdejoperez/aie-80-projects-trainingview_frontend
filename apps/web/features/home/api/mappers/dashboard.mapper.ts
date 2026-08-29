@@ -137,7 +137,11 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 		const act = dto.todayActivities[0];
 		if (act) {
 			todaySession = {
-				sport: act.sportDisciplineId || "swimming",
+				// SIN `|| "swimming"`. Ese respaldo enseñaba «Natación en piscina» —chip, color y
+				// pictograma incluidos— a quien no había mandado ningún deporte. Un deporte
+				// inventado en la tarjeta de la sesión de hoy no es un detalle: es lo primero
+				// que se lee. Sin disciplina no se pinta chip.
+				sport: act.sportDisciplineId ?? null,
 				sportColor: "var(--color-primary-base)",
 				sportIcon: "session",
 				title: act.title || "Sesión programada",
@@ -154,12 +158,56 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 					...(act.plan?.distanceKm
 						? [{ label: "Distancia", value: `${act.plan.distanceKm} km` }]
 						: []),
+					// TERCERA CIFRA: el rango de zonas, sacado del propio plan.
+					//
+					// El Figma pone aquí cuatro («45 min», «2 km», «85» y «Z1–Z3»). La tercera
+					// suya es una carga con su sigla: ni el rótulo se copia ni el dato existe —
+					// `HomeActivityPlanDto` no manda ninguna carga. La de zonas sí sale del plan.
+					//
+					// Se ordenan por su NÚMERO, no alfabéticamente: con diez zonas «Z10» iría
+					// entre «Z1» y «Z2», y el rango saldría al revés.
+					...(() => {
+						const numeros = (act.plan?.zones ?? [])
+							.map((z) => Number.parseInt((z.zone ?? "").replace(/\D/g, ""), 10))
+							.filter((n) => Number.isFinite(n))
+							.sort((a, b) => a - b);
+						if (numeros.length === 0) return [];
+						const min = numeros[0];
+						const max = numeros[numeros.length - 1];
+						// Una sola zona no es un rango: «Z2–Z2» se lee como un error.
+						return [
+							{
+								label: "Zonas",
+								value: min === max ? `Z${min}` : `Z${min}–Z${max}`,
+							},
+						];
+					})(),
 				],
-				structure:
-					act.plan?.zones?.map((z) =>
-						Math.min(100, Math.max(0, z.minutes || 0)),
-					) || [],
-				structureLabel: "Estructura de sesión",
+				// ALTURA RELATIVA, no minutos topados a 100.
+				//
+				// Ponía `Math.min(100, z.minutes)`, y el contrato dice «alturas relativas
+				// 0–100». Con eso, una zona de 120 minutos y una de 100 se pintaban iguales, y
+				// una sesión entera por debajo de 100 minutos salía con las barras aplastadas
+				// contra el suelo. Se normaliza contra la zona más larga, que es lo que la
+				// vista espera.
+				structure: (() => {
+					const minutos = (act.plan?.zones ?? []).map((z) =>
+						Math.max(0, z.minutes || 0),
+					);
+					const pico = Math.max(0, ...minutos);
+					if (pico === 0) return [];
+					return minutos.map((m) => Math.round((m / pico) * 100));
+				})(),
+				// EL PIE LO ESCRIBE EL PLAN, no el mapper.
+				//
+				// Aquí ponía «Estructura de sesión» FIJO: el mismo rótulo para una pirámide de
+				// 8×200 que para unas series de fuerza. `plan.description` y `plan.intensity`
+				// vienen en el DTO y son exactamente las dos líneas que el Figma pone debajo
+				// del gráfico. Si no vienen, no se rellena con una frase de relleno.
+				structureLabel: act.plan?.description ?? "",
+				// Segunda línea del gráfico. Opcional en el contrato y opcional de verdad: sin
+				// `intensity` no se pinta, en vez de dejar una línea vacía bajo el pie.
+				structureSublabel: act.plan?.intensity ?? undefined,
 			};
 		}
 
