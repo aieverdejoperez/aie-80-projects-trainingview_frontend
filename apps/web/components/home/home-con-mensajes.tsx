@@ -23,10 +23,15 @@
 import { HomeContainer } from '@/features/home';
 import { useThreadsQuery } from '@/features/messaging';
 import { usePerformanceQuery } from '@/features/performance';
+import { useTrainingChallengesQuery } from '@/features/social-training/challenges';
+import { useTrainingEventsQuery } from '@/features/social-training/events';
+import { useTrainingGroupsQuery } from '@/features/social-training/groups';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { useDict } from '@/lib/i18n/provider';
 import { cargaDelInicio } from './carga-del-home';
+import { comunidadDelInicio } from './comunidad-del-home';
 import { mensajesDelInicio } from './mensajes-del-home';
+import { proximaQuedadaDelInicio } from './proxima-quedada-del-home';
 import { rendimientoDelInicio } from './rendimiento-del-home';
 
 export function HomeConMensajes() {
@@ -55,5 +60,28 @@ export function HomeConMensajes() {
   // tarjeta pinta. No cuesta otra petición — es la misma `queryKey`.
   const carga = cargaDelInicio(resumen.data, t.load_range_label);
 
-  return <HomeContainer mensajes={mensajes} rendimiento={rendimiento} carga={carga} />;
+  // LA BANDA INFERIOR, por la misma puerta. `dashboard.mapper.ts` escribe `nextEvent: null`
+  // y `community: null` a pelo porque `HomeDashboardDto` no manda ni quedadas ni retos ni
+  // clubes — el compositor del backend devuelve periodo, semana, temporada, objetivos,
+  // entrenador e integraciones, y nada más. Los tres SÍ existen en `social-training`, y la
+  // prueba de que el dato llega es que la barra derecha del muro ya los pinta.
+  //
+  // Las tres consultas comparten `queryKey` con las pantallas de social, así que en la
+  // mayoría de las visitas salen de la caché y no cuestan una petición nueva.
+  const quedadas = useTrainingEventsQuery();
+  const retos = useTrainingChallengesQuery();
+  const grupos = useTrainingGroupsQuery();
+
+  const proximaQuedada = proximaQuedadaDelInicio(quedadas.data?.items);
+  const comunidad = comunidadDelInicio(retos.data?.items, grupos.data?.items);
+
+  return (
+    <HomeContainer
+      mensajes={mensajes}
+      rendimiento={rendimiento}
+      carga={carga}
+      proximaQuedada={proximaQuedada}
+      comunidad={comunidad}
+    />
+  );
 }
