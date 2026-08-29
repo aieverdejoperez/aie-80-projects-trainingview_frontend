@@ -166,9 +166,7 @@ function alturasDeBarra(container: HTMLElement): string[] {
  * estaba comprobando una decision de estilo.
  */
 function celdasDeDia(container: HTMLElement) {
-	const tira = container.querySelector(
-		'[data-component-id="CMP-HOME-TiraSemana"]',
-	);
+	const tira = container.querySelector('[data-component-id="CMP-HOME-TiraSemana"]');
 	if (!tira) throw new Error("no se ha encontrado la tira de los siete días");
 	return Array.from(tira.children) as HTMLElement[];
 }
