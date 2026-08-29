@@ -42,7 +42,13 @@ export function SessionStructurePanel({
   useEffect(() => {
     if (!justCreatedId) return;
     const el = listRef.current?.querySelector(`#block-card-${CSS.escape(justCreatedId)}`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // `scrollIntoView` no existe en todos los entornos donde este panel se monta
+    // (jsdom no lo implementa). Sin esta comprobación un `TypeError` dentro de un
+    // efecto tumba el árbol entero de React — y lo hacía en el primer test que
+    // renderiza el panel, que es como se cuela un fallo así sin que se note.
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }, [justCreatedId]);
 
   const handleVisualMode = () => {

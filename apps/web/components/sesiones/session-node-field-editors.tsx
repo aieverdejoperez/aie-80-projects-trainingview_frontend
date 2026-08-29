@@ -150,6 +150,10 @@ export function ZoneEditor({
               onClick={() => handleSelect(z.id)}
               aria-pressed={active}
               title={`${z.id} · ${z.label}`}
+              // El nombre accesible NO puede ser solo «Z4»: el texto visible se quedo en la
+              // sigla al mover la descripcion a la linea de abajo, asi que un lector de
+              // pantalla oiria cinco botones llamados Z1..Z5 y nada mas.
+              aria-label={`${z.id} · ${z.label}`}
               className={cn(
                 'relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] transition-[box-shadow,outline] duration-100',
                 'hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-primary)]',
