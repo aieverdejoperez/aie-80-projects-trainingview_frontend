@@ -310,6 +310,36 @@ export function conDatos() {
           ],
         },
       },
+      {
+        // SEGUNDA SESION DEL DIA, y esta si hace falta para poder MIRAR la pieza.
+        //
+        // «Lo que te queda hoy» enseña las sesiones que la tarjeta principal no enseña —de
+        // la segunda en adelante—, asi que con una sola actividad no se ve nunca. Es el
+        // mismo agujero que ha aparecido siete veces esta semana: la pieza construida y el
+        // mock sin el dato que la enciende.
+        activityId: 'aaaaaaaa-0000-4000-8000-000000000002',
+        sessionId: 'aaaaaaaa-0000-4000-8000-000000000002',
+        title: 'Series de fuerza',
+        startAtUtc: `${hoyLocal()}T18:30:00Z`,
+        durationMinutes: 50,
+        status: 'scheduled',
+        scheduled: true,
+        // Fuerza en gimnasio, del catalogo real.
+        sportDisciplineId: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05',
+        plan: {
+          type: 'strength',
+          category: 'strength',
+          description: '5 × 5 · sentadilla y peso muerto',
+          intensity: 'Cargas altas, series cortas',
+          durationMinutes: 50,
+          distanceKm: null,
+          zones: [
+            { zone: 'Z1', minutes: 15, distanceKm: null },
+            { zone: 'Z2', minutes: 25, distanceKm: null },
+            { zone: 'Z4', minutes: 10, distanceKm: null },
+          ],
+        },
+      },
     ],
   };
 }

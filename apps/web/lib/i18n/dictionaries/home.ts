@@ -28,6 +28,8 @@ export interface HomeDict {
 	performance_marks_label: string;
 	/** Rango del gráfico de carga: el nodo pone «6 semanas» en la cabecera. */
 	load_range_label: string;
+	/** Cabecera de las sesiones de hoy que NO son la principal. */
+	schedule_rest_title: string;
 	performance_zones_label: string;
 	/** «polarizado: 73 % suave, 12 % duro» — se arma con los dos porcentajes calculados. */
 	performance_zones_note: string;
@@ -107,6 +109,7 @@ const es: HomeDict = {
 	performance_title: "Tu rendimiento",
 	performance_marks_label: "Marcas recientes",
 	load_range_label: "6 semanas",
+	schedule_rest_title: "Lo que te queda hoy",
 	performance_zones_label: "Dónde has entrenado · últimas 4 semanas",
 	performance_zones_note: "polarizado: {suave} % suave, {duro} % duro",
 	action_view_performance: "Ver Performance",
