@@ -346,6 +346,10 @@ export function buildDayDetail(
     kpis: [
       { value: formatDurationLong(volumeMin), label: 'VOLUMEN' },
       { value: '0', label: 'Carga' },
+      {
+        value: loadLevel === 'baja' ? 'Baja' : loadLevel === 'media' ? 'Media' : 'Alta',
+        label: 'CARGA',
+      },
       { value: '0 km', label: 'DISTANCIA' },
       { value: '0', label: 'CALORÍAS' },
       { value: '0 m', label: 'DESNIVEL' },

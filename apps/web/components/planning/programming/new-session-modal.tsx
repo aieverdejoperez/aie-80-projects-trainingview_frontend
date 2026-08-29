@@ -27,7 +27,7 @@ import {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog';
-import { SportGlyph, type SportGlyphName } from '@/shared/ui';
+import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
 import { Activity, Apple, ArrowLeft, Brain, HeartPulse, Layers, Plus, X, Zap } from 'lucide-react';
@@ -938,9 +938,10 @@ function BrowseStep({
                     >
                       <SportGlyph
                         name={
-                          sport.type === 'Deportiva'
-                            ? getSportGlyphName(sport.mapsTo)
-                            : getSportGlyphName('gym')
+                          sport.type === 'Deportiva' &&
+                          SPORT_GLYPH_NAMES.includes(sport.mapsTo as SportGlyphName)
+                            ? (sport.mapsTo as SportGlyphName)
+                            : undefined
                         }
                         size={16}
                         className="text-white"
