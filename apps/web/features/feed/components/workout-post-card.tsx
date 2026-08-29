@@ -278,7 +278,16 @@ function Cabecera({ item }: { item: FeedItem }) {
           salida en bici de una tirada a pie — hay que leer la línea pequeña de cada una.
           Sale de `activitySummary.sport`, que sí está en el contrato. */}
       {deporte ? (
-        <SportTile sport={deporte} size={30} label={sportLabelForCode(deporte) ?? deporte} />
+        <SportTile
+          sport={deporte}
+          size={30}
+          // REDONDA, como en el nodo. `19136:7426` es un circulo de 30 px, no una baldosa:
+          // al lado de un avatar —que tambien es redondo— un cuadrado de esquinas suaves
+          // rompe la linea. Las otras quince pantallas que usan `SportTile` siguen con la
+          // forma cuadrada, que es la suya.
+          forma="circulo"
+          label={sportLabelForCode(deporte) ?? deporte}
+        />
       ) : null}
     </div>
   );
@@ -334,13 +343,18 @@ function Metricas({ resumen }: { resumen: NonNullable<FeedItem['activitySummary'
       <dl className="flex flex-wrap gap-x-8 gap-y-2">
         {metricas.map((m) => (
           <div key={m.rotulo} className="flex flex-col gap-0.5">
-            <dt className="text-3xs font-semibold uppercase tracking-wide text-[color:var(--color-label)]">
+            {/* 11 px, los del nodo (`19136:7436`). `text-3xs` sale a 8 en la escala de este
+                proyecto y a ese tamano el rotulo deja de leerse de un vistazo. */}
+            <dt className="text-[11px] font-semibold uppercase leading-none tracking-wide text-[color:var(--color-label)]">
               {m.rotulo}
             </dt>
-            <dd className="font-display text-base font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
+            {/* 20 px, los del nodo. `19136:7438` dibuja «61,2» en una caja de 20 de alto y
+                aqui iba a 16: la cifra es lo unico que se lee de un vistazo al pasar el
+                muro, y cuatro pixeles menos la dejan al mismo peso que su propio rotulo. */}
+            <dd className="font-display text-[20px] font-bold leading-none tracking-tight text-[color:var(--color-text-strong)]">
               {m.valor}
               {m.unidad ? (
-                <span className="ml-1 text-xs font-normal text-[color:var(--color-text-muted)]">
+                <span className="ml-1 text-[12px] font-normal text-[color:var(--color-text-muted)]">
                   {m.unidad}
                 </span>
               ) : null}
