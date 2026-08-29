@@ -5,6 +5,7 @@ export {
 	useFeedCommentsQuery,
 	useFeedQuery,
 	useLikeFeedItemMutation,
+	useSaveFeedItemMutation,
 	usePublicarMutation,
 } from "./use-feed";
 export type {

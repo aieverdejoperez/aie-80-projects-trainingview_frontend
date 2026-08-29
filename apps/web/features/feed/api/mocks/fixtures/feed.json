@@ -38,7 +38,16 @@
 			"createdAtUtc": "2026-06-05T08:42:00Z",
 			"likeCount": 24,
 			"commentCount": 3,
-			"likedByMe": true
+			"likedByMe": true,
+			"savedByMe": false,
+			"photos": [
+				"https://picsum.photos/seed/tv-collserola-1/840/560",
+				"https://picsum.photos/seed/tv-collserola-2/420/280",
+				"https://picsum.photos/seed/tv-collserola-3/420/280",
+				"https://picsum.photos/seed/tv-collserola-4/420/280",
+				"https://picsum.photos/seed/tv-collserola-5/420/280",
+				"https://picsum.photos/seed/tv-collserola-6/420/280"
+			]
 		},
 		{
 			"id": "feed-002",
@@ -52,7 +61,8 @@
 			"createdAtUtc": "2026-06-05T07:15:00Z",
 			"likeCount": 58,
 			"commentCount": 9,
-			"likedByMe": false
+			"likedByMe": false,
+			"savedByMe": false
 		},
 		{
 			"id": "feed-010",
@@ -76,7 +86,8 @@
 				"participantCount": 18,
 				"endAtUtc": "2026-11-30T23:59:00Z",
 				"joined": true
-			}
+			},
+			"savedByMe": false
 		},
 		{
 			"id": "feed-003",
@@ -89,7 +100,8 @@
 			"createdAtUtc": "2026-06-04T19:03:00Z",
 			"likeCount": 7,
 			"commentCount": 5,
-			"likedByMe": false
+			"likedByMe": false,
+			"savedByMe": false
 		},
 		{
 			"id": "feed-011",
@@ -113,7 +125,8 @@
 				"surface": "road",
 				"savedByMe": false,
 				"thumbnailUrl": null
-			}
+			},
+			"savedByMe": false
 		},
 		{
 			"id": "feed-004",
@@ -156,7 +169,12 @@
 			"createdAtUtc": "2026-06-04T16:20:00Z",
 			"likeCount": 41,
 			"commentCount": 2,
-			"likedByMe": true
+			"likedByMe": true,
+			"savedByMe": false,
+			"photos": [
+				"https://picsum.photos/seed/tv-tramuntana-1/840/560",
+				"https://picsum.photos/seed/tv-tramuntana-2/420/280"
+			]
 		},
 		{
 			"id": "feed-005",
@@ -195,7 +213,8 @@
 			"createdAtUtc": "2026-06-04T12:10:00Z",
 			"likeCount": 13,
 			"commentCount": 1,
-			"likedByMe": false
+			"likedByMe": false,
+			"savedByMe": false
 		},
 		{
 			"id": "feed-006",
@@ -208,7 +227,8 @@
 			"createdAtUtc": "2026-06-03T21:48:00Z",
 			"likeCount": 92,
 			"commentCount": 14,
-			"likedByMe": true
+			"likedByMe": true,
+			"savedByMe": false
 		},
 		{
 			"id": "feed-007",
@@ -222,7 +242,8 @@
 			"createdAtUtc": "2026-06-03T18:30:00Z",
 			"likeCount": 33,
 			"commentCount": 6,
-			"likedByMe": false
+			"likedByMe": false,
+			"savedByMe": false
 		},
 		{
 			"id": "feed-008",
@@ -242,8 +263,16 @@
 			"createdAtUtc": "2026-06-03T06:05:00Z",
 			"likeCount": 19,
 			"commentCount": 0,
-			"likedByMe": false
+			"likedByMe": false,
+			"savedByMe": false
 		}
 	],
-	"nextCursor": "feed-008"
+	"nextCursor": "feed-008",
+	"followingCount": 128,
+	"weekInSocial": {
+		"kudos": 148,
+		"comments": 32,
+		"followers": 9,
+		"topPost": "la subida a Sa Calobra, 42 ánimos"
+	}
 }

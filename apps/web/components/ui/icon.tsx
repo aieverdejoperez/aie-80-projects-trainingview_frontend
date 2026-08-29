@@ -3,6 +3,8 @@
 
 import { cn } from "@/lib/utils/cn";
 import {
+	Bookmark,
+	BookmarkCheck,
 	Activity,
 	AlertTriangle,
 	Apple,
@@ -175,6 +177,10 @@ export const ICON_MAP = {
 	bell: Bell,
 	plug: Plug,
 	star: Star,
+	// «Guardar» del muro social (nodo `19136:7503`). No estaba: el boton se pinto con un
+	// cuadrado vacio la primera vez.
+	bookmark: Bookmark,
+	"bookmark-check": BookmarkCheck,
 	sliders: SlidersHorizontal,
 	// System / utility
 	search: Search,

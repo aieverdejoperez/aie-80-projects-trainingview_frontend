@@ -46,6 +46,8 @@ export function FeedView({
 	renderItem,
 	momentos,
 	compositor,
+
+	followingCount,
 }: FeedViewProps) {
 	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 	const hayLista = !loading && !error && items.length > 0;
@@ -56,7 +58,7 @@ export function FeedView({
 			data-figma-frame="19135:7401"
 			className="flex flex-col gap-4"
 		>
-			<Cabecera items={items} cargando={loading} />
+			<Cabecera items={items} cargando={loading} followingCount={followingCount} />
 
 			{momentos}
 			{compositor}
@@ -99,7 +101,12 @@ export function FeedView({
 function Cabecera({
 	items,
 	cargando,
-}: { items: FeedViewProps["items"]; cargando: boolean }) {
+	followingCount,
+}: {
+	items: FeedViewProps["items"];
+	cargando: boolean;
+	followingCount?: number | null;
+}) {
 	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
 
 	const total = items.length;
@@ -109,6 +116,18 @@ function Cabecera({
 	const deHoy = autoresDeHoy(items).length;
 
 	const partes: string[] = [];
+	// «SIGUES A N PERSONAS», lo primero del subtítulo en el nodo. Aquí se dijo que no se
+	// podía escribir «porque no hay endpoint de seguidos», y es verdad que no lo hay como
+	// endpoint propio — pero quien compone el muro sabe de quién lo compone, así que el
+	// RECUENTO viaja en la respuesta del muro. La lista de personas sigue sin poder
+	// pintarse; el número sí, y es la mitad de la frase.
+	if (typeof followingCount === "number" && followingCount > 0) {
+		partes.push(
+			followingCount === 1
+				? "Sigues a 1 persona"
+				: `Sigues a ${followingCount.toLocaleString("es-ES")} personas`,
+		);
+	}
 	if (total > 0) {
 		partes.push(
 			total === 1

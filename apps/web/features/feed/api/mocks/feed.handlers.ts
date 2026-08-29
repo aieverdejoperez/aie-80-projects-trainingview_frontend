@@ -118,6 +118,25 @@ export const feedHandlers = [
 	// POST feed/{itemId}/like → FeedLikeResponse ({ liked, likeCount })
 	http.post(`${API}/feed/:itemId/like`, () => HttpResponse.json(feedLikeFx)),
 
+	// POST feed/:itemId/save → { saved } y LO GUARDA.
+	//
+	// Persiste en el fixture a proposito. Ayer el rsvp de las quedadas devolvia el cambio y
+	// no lo guardaba: el boton se pulsaba, la peticion salia bien, y al recargar la lista
+	// todo seguia igual — sin ningun error que mirar. Un mock que no persiste no cumple la
+	// especificacion que dice ser.
+	http.post(`${API}/feed/:itemId/save`, ({ params }) => {
+		const id = String(params.itemId);
+		const items = (feedFx as { items: Array<{ id: string; savedByMe?: boolean }> }).items;
+		const item = items.find((i) => i.id === id);
+		const saved = !item?.savedByMe;
+		if (item) item.savedByMe = saved;
+		const publicada = (publicadas as Array<{ id: string; savedByMe?: boolean }>).find(
+			(i) => i.id === id,
+		);
+		if (publicada) publicada.savedByMe = saved;
+		return HttpResponse.json({ saved });
+	}),
+
 	// POST feed/{itemId}/comment → FeedComment (el comentario creado)
 	// Refleja itemId de la ruta y el texto del body para una respuesta realista.
 	http.post(`${API}/feed/:itemId/comment`, async ({ params, request }) => {
