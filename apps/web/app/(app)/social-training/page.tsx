@@ -36,7 +36,20 @@ export default function Page() {
 	// En pantalla estrecha se apila, y el ORDEN importa: primero el muro, despues la barra.
 	// Quien entra viene a leer el muro, no a mirar sus retos.
 	return (
-		<div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-7">
+		// EL MURO SE TOPA EN 1.000 px Y SE CENTRA, que es como esta dibujado.
+		//
+		// El marco del S1 mide 1.044 con 22 de aire a cada lado: 1.000 utiles, repartidos en
+		// LEFT 660 + hueco 12 + RAIL 328. Aqui la izquierda iba en `minmax(0,1fr)` y la barra
+		// en 320, con un hueco de 28: la publicacion salia a 756 px contra los 660 del nodo.
+		//
+		// MEDIDO, y NO es el fallo del inicio: 756 sale IGUAL a 1280, 1440, 1680, 1920 y 2560,
+		// porque el contenedor de la aplicacion ya topa el ancho mas arriba y `1fr` resolvia
+		// siempre al mismo numero. No crecia; estaba mal fijo. Se anota porque la sospecha
+		// razonable era la contraria y comprobarlo cuesta una medida.
+		//
+		// Con `max-w-[1000px]` y la barra en 328, la izquierda cae en 1000 - 328 - 12 = 660
+		// exactos, y por debajo de 1000 encoge sola sin necesitar otra regla.
+		<div className="mx-auto grid max-w-[1000px] grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_328px] lg:gap-3">
 			<FeedContainer />
 			<ColumnaDelMuro />
 		</div>
