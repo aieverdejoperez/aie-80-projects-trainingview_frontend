@@ -359,8 +359,16 @@ export const HomeAthleteAlertSchema = z
 		reason: z.string().min(1),
 		/** Color del avatar (deporte del atleta), hex del catálogo. */
 		color: z.string().min(1),
-		/** Mini-onda de 7 días, 0–100. */
-		spark: z.array(z.number().min(0).max(100)).min(1),
+		/**
+		 * Mini-onda de 7 días, 0–100. OPCIONAL desde el 29-08-2026.
+		 *
+		 * El nodo la dibuja, pero la lista de atletas (`GET athletes`) no trae serie diaria:
+		 * haría falta `useAthleteWeekQuery` POR ATLETA —una petición por fila— para adornar
+		 * una tarjeta de resumen. Sin ella la tarjeta sigue diciendo lo que importa (quién se
+		 * ha pasado de carga y cuánto); con un array inventado diría una forma que nadie ha
+		 * medido.
+		 */
+		spark: z.array(z.number().min(0).max(100)).min(1).nullish(),
 		actionLabel: z.string().min(1),
 		/** Qué hace el botón: ajustar carga (plan) o escribir (mensajes). */
 		action: z.enum(["adjust", "message"]),

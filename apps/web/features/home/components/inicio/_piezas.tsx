@@ -327,7 +327,13 @@ export function AlertRow({
         </Text>
         <span className="truncate text-2xs text-[color:var(--color-danger)]">{alert.reason}</span>
       </div>
-      <Sparkbars values={alert.spark} className="hidden h-[30px] w-[46px] shrink-0 sm:flex" />
+      {/* LA MINI-ONDA SOLO SI HAY SERIE. `spark` paso a opcional el 29-08: la lista de
+          atletas no trae serie diaria, y una onda inventada dibuja una forma que nadie ha
+          medido. Sin ella la fila sigue diciendo lo que importa —quien se ha pasado de
+          carga y cuanto—, que es lo que se lee. */}
+      {alert.spark && alert.spark.length > 0 ? (
+        <Sparkbars values={alert.spark} className="hidden h-[30px] w-[46px] shrink-0 sm:flex" />
+      ) : null}
       <button
         type="button"
         onClick={() => onAction(alert.id, alert.action)}
