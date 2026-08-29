@@ -72,7 +72,11 @@ export function CompositorDePublicacion({
 	// Cerrado es una linea. Al enfocarlo o al escribir algo se abre entero, con su contador
 	// y su boton. No se pierde nada: se deja de reservar sitio para lo que aun no pasa.
 	const [enfocado, setEnfocado] = useState(false);
-	const abierto = enfocado || texto.trim().length > 0;
+	// Y ABIERTO TAMBIEN MIENTRAS PUBLICA. Sin esto, si el campo pierde el foco justo al
+	// pulsar —que es lo que pasa al hacer clic en el boton en algunos navegadores—, el
+	// compositor se cerraba en pleno envio y escondia el «Publicando…»: la persona no veia
+	// nada moverse y volvia a pulsar. Lo cazo la prueba que ya existia, no yo.
+	const abierto = enfocado || texto.trim().length > 0 || publicando;
 
 	const limpio = texto.trim();
 	const restantes = LIMITE_TEXTO_PUBLICACION - texto.length;

@@ -20,6 +20,8 @@
 // `features/home` importe de `features/messaging` — con razón, son dos dominios. Es el
 // mismo patrón que `components/social/columna-del-muro.tsx`.
 
+import { useAthletesQuery } from '@/features/athletes';
+import { useBusinessDashboardQuery } from '@/features/business/dashboard';
 import { HomeContainer, useHomeDashboardQuery } from '@/features/home';
 import { useThreadsQuery } from '@/features/messaging';
 import { usePerformanceQuery } from '@/features/performance';
@@ -29,10 +31,12 @@ import { useTrainingEventsQuery } from '@/features/social-training/events';
 import { useTrainingGroupsQuery } from '@/features/social-training/groups';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { useDict } from '@/lib/i18n/provider';
+import { atletasDelInicio } from './atletas-del-home';
 import { cargaDelInicio } from './carga-del-home';
 import { comunidadDelInicio } from './comunidad-del-home';
 import { fasesDeLaTemporada } from './fases-de-la-temporada';
 import { mensajesDelInicio } from './mensajes-del-home';
+import { negocioDelInicio } from './negocio-del-home';
 import { proximaQuedadaDelInicio } from './proxima-quedada-del-home';
 import { rendimientoDelInicio } from './rendimiento-del-home';
 
@@ -93,6 +97,20 @@ export function HomeConMensajes() {
   const planActivo = useActivePlanQuery(panel.data?.season?.id ?? '');
   const fases = fasesDeLaTemporada(planActivo.data?.macrocycles);
 
+  // «NEGOCIO», la cuarta tarjeta de la columna derecha del nodo (`19681:28624`) y la unica
+  // que faltaba. `dashboard.mapper.ts` escribe `business: null` a pelo porque el DTO del
+  // home no manda facturacion; el panel de negocio SI existe y trae lo que la tarjeta pide.
+  //
+  // Un ATLETA no tiene negocio: la consulta devuelve vacio o falla, `negocioDelInicio` da
+  // `undefined` y la tarjeta no se pinta. No hace falta preguntar por el rol aqui.
+  const panelDeNegocio = useBusinessDashboardQuery();
+  const negocio = negocioDelInicio(panelDeNegocio.data);
+
+  // «MIS ATLETAS», la ultima tarjeta del nodo que faltaba. El plan la daba por imposible
+  // —«el DTO del home no tiene athletes»— y `GET athletes` existe con su hook hecho.
+  const listaDeAtletas = useAthletesQuery();
+  const atletas = atletasDelInicio(listaDeAtletas.data?.athletes);
+
   return (
     <HomeContainer
       mensajes={mensajes}
@@ -101,6 +119,8 @@ export function HomeConMensajes() {
       proximaQuedada={proximaQuedada}
       comunidad={comunidad}
       fases={fases}
+      negocio={negocio}
+      atletas={atletas}
     />
   );
 }

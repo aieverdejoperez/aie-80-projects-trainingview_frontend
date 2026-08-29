@@ -16,6 +16,8 @@ import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type {
+  HomeBusiness,
+  HomeCoachAthletes,
   HomeCommunity,
   HomeMessage,
   HomeNextEvent,
@@ -79,6 +81,14 @@ export interface HomeContainerProps {
    * (`GET season/{id}/plan/active`), y el contrato y el hook ya existen.
    */
   fases?: { phases: HomeSeason['phases']; phaseIndex: number };
+  /**
+   * «Negocio», la cuarta tarjeta de la columna derecha del nodo y la unica que faltaba.
+   * Misma puerta que las anteriores: el mapper escribe `business: null` a pelo y el panel
+   * de negocio SI existe, con su endpoint y su contrato.
+   */
+  negocio?: HomeBusiness;
+  /** «Mis atletas», la ultima tarjeta del nodo que faltaba. Misma puerta. */
+  atletas?: HomeCoachAthletes;
 }
 
 export function HomeContainer({
@@ -88,6 +98,8 @@ export function HomeContainer({
   proximaQuedada,
   comunidad,
   fases,
+  negocio,
+  atletas,
 }: HomeContainerProps = {}) {
   const { isAthlete } = useViewerRole();
   const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
@@ -132,9 +144,15 @@ export function HomeContainer({
     // exactamente cómo este componente se comió los mensajes una vez: el código se lee
     // bien, compila, y la tarjeta sigue vacía. Cada vez que se añada una prop hay que
     // mover los dos.
-    if (!daily) return conFases;
+    const conNegocio = negocio ? { ...conFases, business: negocio } : conFases;
+
+    // El campo del panel se llama `coachAthletes`, no `athletes`: lo escribi mal y `tsc`
+    // no lo vio porque el objeto admite claves de mas al esparcirse.
+    const conAtletas = atletas ? { ...conNegocio, coachAthletes: atletas } : conNegocio;
+
+    if (!daily) return conAtletas;
     return {
-      ...conFases,
+      ...conAtletas,
       siku: {
         message: daily.message,
         basis: daily.basis,
@@ -145,7 +163,18 @@ export function HomeContainer({
         turnId: daily.turn_id,
       },
     };
-  }, [dashboard, daily, mensajes, rendimiento, carga, proximaQuedada, comunidad, fases]);
+  }, [
+    dashboard,
+    daily,
+    mensajes,
+    rendimiento,
+    carga,
+    proximaQuedada,
+    comunidad,
+    fases,
+    negocio,
+    atletas,
+  ]);
 
   // [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
   // diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
