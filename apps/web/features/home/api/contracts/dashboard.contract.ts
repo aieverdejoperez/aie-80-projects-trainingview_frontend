@@ -281,16 +281,31 @@ export type HomeTrainingLoad = z.infer<typeof HomeTrainingLoadSchema>;
  */
 export const HomePerformanceSchema = z
 	.object({
-		/** Bloque de umbral: "Umbral actual (CSS)" · "1'32 /100 m" · "−2 s desde el último test". */
-		thresholdLabel: z.string(),
-		thresholdValue: z.string(),
-		thresholdDelta: z.string(),
-		lastTestLabel: z.string(),
-		lastTestValue: z.string(),
-		lastTestDetail: z.string(),
-		nextTestLabel: z.string(),
-		nextTestValue: z.string(),
-		nextTestDetail: z.string(),
+		/**
+		 * UMBRAL Y TESTS SON OPCIONALES, Y ESO ES UN HECHO MEDIDO, no una comodidad.
+		 *
+		 * El Figma (`19681:28297`) dibuja tres bloques —«Umbral actual (CSS)», «Último test»
+		 * y «Próximo test»— para los que NO HAY DATO en ninguna parte: barrido sobre
+		 * `api-spec/app-api.json` el 29-08-2026, cero resultados para `threshold`, `css`,
+		 * `ftp`, `lastTest` y `nextTest`. Y «Próximo test» además presupone una
+		 * planificación de tests que el producto no tiene.
+		 *
+		 * Cuando eran `z.string()` obligatorios, rellenarlos era la única forma de construir
+		 * la tarjeta: el contrato empujaba a inventarse tres bloques. Opcionales, la tarjeta
+		 * pinta lo que hay y calla lo que no.
+		 *
+		 * Lo que SÍ existe, y viene de `GET /api/v1/performance/summary`: `zoneDistribution`
+		 * (`ZoneSliceDto`) y `bestEfforts` (`BestEffortDto`).
+		 */
+		thresholdLabel: z.string().optional(),
+		thresholdValue: z.string().optional(),
+		thresholdDelta: z.string().optional(),
+		lastTestLabel: z.string().optional(),
+		lastTestValue: z.string().optional(),
+		lastTestDetail: z.string().optional(),
+		nextTestLabel: z.string().optional(),
+		nextTestValue: z.string().optional(),
+		nextTestDetail: z.string().optional(),
 		marksLabel: z.string(),
 		marks: z.array(z.string()),
 		zonesLabel: z.string(),
@@ -301,7 +316,16 @@ export const HomePerformanceSchema = z
 				z
 					.object({
 						zone: z.number().int().min(1).max(5),
+						/** Lo que se LEE dentro del segmento: «Z1 38 %», como el Figma. */
 						label: z.string(),
+						/**
+						 * El nombre completo de la zona («Z1 · Easy»), para el `title`.
+						 *
+						 * Va aparte del rótulo porque no caben en el mismo sitio: un segmento
+						 * puede medir el 3 % del ancho y catorce caracteres no entran. Opcional:
+						 * si el backend no manda nombre, el `title` cae al número de zona.
+						 */
+						name: z.string().optional(),
 						pct: z.number().min(0).max(100),
 					})
 					.strict(),

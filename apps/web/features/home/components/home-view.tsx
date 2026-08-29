@@ -1098,15 +1098,34 @@ function PerformanceCard({ performance: p }: { performance: HomePerformance }) {
         eventId="home.widget.action"
       />
 
+      {/* UN BLOQUE SIN DATO NO SE PINTA.
+          El Figma dibuja «Umbral actual», «Último test» y «Próximo test», y para los tres
+          no hay dato en ninguna parte —barrido sobre `api-spec/app-api.json`: cero
+          resultados para `threshold`, `css`, `ftp`, `lastTest` y `nextTest`—. Pintarlos
+          vacíos, o con un guion, es prometer una medición que nadie hace. */}
       <div className="flex flex-wrap gap-x-10 gap-y-5">
-        <PerfBlock
-          label={p.thresholdLabel}
-          value={p.thresholdValue}
-          detail={p.thresholdDelta}
-          highlight
-        />
-        <PerfBlock label={p.lastTestLabel} value={p.lastTestValue} detail={p.lastTestDetail} />
-        <PerfBlock label={p.nextTestLabel} value={p.nextTestValue} detail={p.nextTestDetail} />
+        {p.thresholdLabel && p.thresholdValue ? (
+          <PerfBlock
+            label={p.thresholdLabel}
+            value={p.thresholdValue}
+            detail={p.thresholdDelta ?? ''}
+            highlight
+          />
+        ) : null}
+        {p.lastTestLabel && p.lastTestValue ? (
+          <PerfBlock
+            label={p.lastTestLabel}
+            value={p.lastTestValue}
+            detail={p.lastTestDetail ?? ''}
+          />
+        ) : null}
+        {p.nextTestLabel && p.nextTestValue ? (
+          <PerfBlock
+            label={p.nextTestLabel}
+            value={p.nextTestValue}
+            detail={p.nextTestDetail ?? ''}
+          />
+        ) : null}
         <div className="flex flex-col gap-2">
           <Micro>{p.marksLabel}</Micro>
           <div className="flex flex-wrap gap-2">
@@ -1140,9 +1159,15 @@ function PerformanceCard({ performance: p }: { performance: HomePerformance }) {
             // en los temas claros: blanco sobre el verde de Z1 da 1,5:1 y el rótulo no se
             // lee. El guard `ink:audit` no lo cazaba porque aquí el fondo va por `style`
             // inline y una expresión regular no puede seguirlo; la regla vive escrita aquí.
-            className="flex items-center justify-center rounded-[var(--radius-sm)] text-2xs font-bold text-[color:var(--color-on-zone)]"
+            // EL RÓTULO NO PARTE EL SEGMENTO.
+            // Sin `truncate`, a 360 px «Z4 9 %» se rompía en dos líneas dentro de un
+            // segmento de 30 px: el texto se salía por abajo y la barra dejaba de medir
+            // 26 px de alto. El Figma resuelve lo mismo dejando su segmento más estrecho
+            // (`19681:28342`, 25 px) SIN rótulo. Aquí se recorta, y el nombre completo
+            // sigue estando en el `title`.
+            className="flex items-center justify-center overflow-hidden truncate whitespace-nowrap rounded-[var(--radius-sm)] px-1 text-2xs font-bold text-[color:var(--color-on-zone)]"
             style={{ width: `${z.pct}%`, background: ZONE_COLOR(z.zone) }}
-            title={z.label || `Z${z.zone}`}
+            title={z.name || z.label || `Z${z.zone}`}
           >
             {z.label}
           </span>

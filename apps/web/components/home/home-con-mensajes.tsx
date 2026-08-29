@@ -22,9 +22,14 @@
 
 import { HomeContainer } from '@/features/home';
 import { useThreadsQuery } from '@/features/messaging';
+import { usePerformanceQuery } from '@/features/performance';
+import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
+import { useDict } from '@/lib/i18n/provider';
 import { mensajesDelInicio } from './mensajes-del-home';
+import { rendimientoDelInicio } from './rendimiento-del-home';
 
 export function HomeConMensajes() {
+  const t = useDict(HOME_DICTIONARIES);
   // SIN `enabled` NI CONDICIONES: la consulta de hilos ya vive en toda la aplicación (la
   // campana de mensajes de la barra superior la usa), así que aquí no añade una petición
   // nueva — comparte `queryKey` y sale de la caché.
@@ -34,5 +39,16 @@ export function HomeConMensajes() {
   // DTO y pinta su propio vacío. Meter una lista a medias sería peor que esperar.
   const mensajes = hilos.data ? mensajesDelInicio(hilos.data) : undefined;
 
-  return <HomeContainer mensajes={mensajes} />;
+  // «Tu rendimiento», por la misma puerta y por la misma razón: la tarjeta está construida
+  // entera y `HomeDashboardDto` no trae ni un campo de rendimiento, así que el mapper deja
+  // `performance: null`. El dato vive en `GET /api/v1/performance/summary`.
+  const resumen = usePerformanceQuery();
+  const rendimiento = rendimientoDelInicio(resumen.data, {
+    marksLabel: t.performance_marks_label,
+    zonesLabel: t.performance_zones_label,
+    note: (suave, duro) =>
+      t.performance_zones_note.replace('{suave}', String(suave)).replace('{duro}', String(duro)),
+  });
+
+  return <HomeContainer mensajes={mensajes} rendimiento={rendimiento} />;
 }
