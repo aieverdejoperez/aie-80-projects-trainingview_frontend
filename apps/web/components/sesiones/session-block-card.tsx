@@ -58,9 +58,16 @@ interface Props {
   block: SessionBlock;
   index: number;
   total: number;
+  /**
+   * El bloque acaba de nacer del composer «Añadir bloque» y todavía está vacío: se le abre
+   * solo el formulario del primer paso, para que un clic lleve DIRECTO a construir en vez
+   * de dejar una caja vacía con otro botón dentro. Ver `AddBlockComposer` en
+   * `session-structure-panel.tsx`.
+   */
+  autoStartStep?: boolean;
 }
 
-export function SessionBlockCard({ block, index, total }: Props) {
+export function SessionBlockCard({ block, index, total, autoStartStep = false }: Props) {
   const toggleExpanded = useSessionEditorStore((s) => s.toggleBlockExpanded);
   const toggleSelected = useSessionEditorStore((s) => s.toggleBlockSelected);
   const remove = useSessionEditorStore((s) => s.removeBlock);
@@ -171,6 +178,7 @@ export function SessionBlockCard({ block, index, total }: Props) {
 
   return (
     <article
+      id={`block-card-${block.id}`}
       data-component-id="CMP-R012.C001-EDITOR-BlockCard"
       data-block-kind={block.kind}
       aria-expanded={block.expanded}
@@ -472,7 +480,13 @@ export function SessionBlockCard({ block, index, total }: Props) {
           */}
           {railNodes.length === 0 && !tieneVariaciones && !puedeAnadirRango && (
             <div className="p-1.5">
-              <AddStepControl blockId={block.id} parentNodeId={null} sportId={sportId} emptyBlock />
+              <AddStepControl
+                blockId={block.id}
+                parentNodeId={null}
+                sportId={sportId}
+                emptyBlock
+                defaultOpen={autoStartStep}
+              />
             </div>
           )}
 

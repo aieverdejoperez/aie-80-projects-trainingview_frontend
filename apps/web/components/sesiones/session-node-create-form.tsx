@@ -17,9 +17,10 @@ import { useSessionEditorStore } from '@/lib/data/session-editor-store';
 import type { V6ExerciseNode, V6ExerciseType, V6RestMode } from '@/lib/data/session-editor-types';
 import { cn } from '@/lib/utils/cn';
 import { type VolumeUnit, resolveSportFieldConfig } from '@/shared/session-format';
-import { Check, X } from 'lucide-react';
+import { Check, Repeat2, X } from 'lucide-react';
 import { useState } from 'react';
 import {
+  FIELD_LABEL_CLASS,
   GearEditor,
   IntentEditor,
   NoteEditor,
@@ -32,8 +33,31 @@ import {
 
 type NodeShape = 'series' | 'round';
 
-const FIELD_LABEL_CLASS =
-  'px-1 text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]';
+/**
+ * Separador con nombre entre grupos de campos. El formulario tenía catorce campos seguidos,
+ * todos con el mismo peso: la única forma de saber dónde acababa un asunto y empezaba otro
+ * era leerlos todos. Tres títulos —Cuánto · Cómo · Detalle— y una línea, que es lo que hace
+ * un formulario de Google para no parecer un impreso de Hacienda.
+ */
+function FormSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-2.5">
+      <div className="flex items-center gap-2">
+        <h4 className="shrink-0 text-xs font-bold uppercase tracking-wide text-[color:var(--color-text-faint)]">
+          {title}
+        </h4>
+        <span aria-hidden className="h-px flex-1 bg-[color:var(--color-border)]" />
+      </div>
+      {children}
+    </section>
+  );
+}
 
 /** `"4"` + unidad → `"4m"`/`"4km"`/`"4'"`/`"4''"`/`"4reps"`, o `undefined` si está vacío. */
 function withUnit(raw: string, unit: VolumeUnit): string | undefined {
@@ -115,111 +139,127 @@ export function SessionNodeCreateForm({
     onDone();
   };
 
+  const esRonda = shape === 'round';
+
   return (
-    <div className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-3">
-      <div className="flex items-center justify-between">
-        <p className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-          Añadir paso
-        </p>
+    /*
+		  La caja del formulario.
+
+		  Antes: borde DISCONTINUO sobre fondo blanco, dentro de una tarjeta que ya es blanca.
+		  El punteado no separaba nada —lo de dentro y lo de fuera eran el mismo color— y
+		  metía ruido justo donde más se mira. Ahora lo que separa es el FONDO (gris de
+		  sistema) y los campos van en blanco encima: se ve de un vistazo dónde empieza el
+		  formulario y qué es escribible, sin una sola línea de más.
+		*/
+    <div className="flex w-full flex-col gap-4 rounded-[var(--radius-lg)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-muted)] p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-bold leading-none text-[color:var(--color-text-strong)]">
+          {esRonda ? 'Nuevo grupo' : 'Nuevo paso'}
+        </h3>
         <button
           type="button"
           onClick={onDone}
-          className="rounded-full px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]"
+          aria-label="Cancelar"
+          title="Cancelar"
+          className="flex h-6 w-6 items-center justify-center rounded-full text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus-visible:bg-[color:var(--color-surface)]"
         >
-          Cancelar
+          <X className="h-3.5 w-3.5" aria-hidden />
         </button>
       </div>
 
-      {/* Tipo: Serie (una línea de trabajo) vs Ronda (grupo que repite y contiene series). */}
-      <div className="flex flex-col gap-2">
-        <p className={FIELD_LABEL_CLASS}>Tipo</p>
-        <div className="flex gap-1.5">
-          {(
-            [
-              {
-                id: 'series' as const,
-                label: 'Serie',
-                hint: 'Una línea de trabajo',
-              },
-              {
-                id: 'round' as const,
-                label: 'Grupo que se repite (Ronda)',
-                hint: 'Contiene series',
-              },
-            ] satisfies ReadonlyArray<{
-              id: NodeShape;
-              label: string;
-              hint: string;
-            }>
-          ).map((opt) => (
+      {/*
+			  Tipo. Eran dos botones con borde del mismo peso, así que no se veía cuál estaba
+			  elegido sin comparar los dos. Ahora la elegida va en onyx pleno: no hay forma de
+			  confundirse, y el rótulo largo «Grupo que se repite (Ronda)» —que no cabía— pasa
+			  a ser «Ronda» con su explicación debajo, sin perder la palabra.
+			*/}
+      <fieldset className="grid max-w-[420px] grid-cols-2 gap-1 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1">
+        <legend className="sr-only">Tipo de paso</legend>
+        {(
+          [
+            {
+              id: 'series' as const,
+              label: 'Serie',
+              hint: 'Una línea de trabajo',
+            },
+            {
+              id: 'round' as const,
+              label: 'Ronda',
+              hint: 'Un grupo que se repite',
+            },
+          ] satisfies ReadonlyArray<{
+            id: NodeShape;
+            label: string;
+            hint: string;
+          }>
+        ).map((opt) => {
+          const activo = shape === opt.id;
+          return (
             <button
               key={opt.id}
               type="button"
+              aria-pressed={activo}
               title={opt.hint}
               onClick={() => setShape(opt.id)}
               className={cn(
-                'flex-1 rounded-md border px-3 py-1.5 text-left text-xs font-bold transition-colors',
-                shape === opt.id
-                  ? 'border-[color:var(--color-text-strong)] bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)]'
-                  : 'border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-text-faint)]',
+                'flex flex-col items-center gap-1 rounded-[var(--radius-sm)] px-2 py-2 outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
+                activo
+                  ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+                  : 'text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)]',
               )}
             >
-              {opt.label}
+              <span className="flex items-center gap-1.5 text-sm font-bold leading-none">
+                {opt.id === 'round' && <Repeat2 className="h-3.5 w-3.5" aria-hidden />}
+                {opt.label}
+              </span>
+              <span
+                className={cn(
+                  'text-xs leading-none',
+                  activo ? 'opacity-70' : 'text-[color:var(--color-label)]',
+                )}
+              >
+                {opt.hint}
+              </span>
             </button>
-          ))}
-        </div>
-      </div>
+          );
+        })}
+      </fieldset>
 
-      {/* Comunes a Serie y Ronda: repeticiones, zona, recuperación. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <NumberEditor
-          label="Repeticiones"
-          current={multiplier ?? ''}
-          unit="x"
-          min={1}
-          max={50}
-          onChange={(v) => setMultiplier(v === '1x' ? undefined : v)}
-        />
-        <ZoneEditor
-          current={zone ?? ''}
-          onChange={(z, autoPace) => {
-            setZone(z);
-            if (autoPace && !pace) setPace(autoPace);
-          }}
-        />
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <p className={FIELD_LABEL_CLASS}>Recuperación</p>
-            <button
-              type="button"
-              onClick={() => setRestOn((v) => !v)}
-              className="text-2xs font-semibold text-[color:var(--color-text-muted)] underline-offset-2 hover:underline"
-            >
-              {restOn ? 'Quitar' : 'Añadir'}
-            </button>
-          </div>
-          {restOn && <RestEditor current={rest} onChange={setRest} />}
-        </div>
-      </div>
+      {/* ── CUÁNTO · las cifras. Repeticiones y volumen juntos porque se leen juntos
+			    («4 × 100 m»), y el descanso al lado porque es la otra mitad de la carga. ── */}
+      <FormSection title="Cuánto">
+        {/* Este panel se monta de DOS formas —suelto (~400 px) y empotrado a lo ancho de
+				    la pantalla—, asi que la rejilla no puede ser fija: 2 columnas cuando es
+				    estrecho, 4 cuando hay sitio. Con `grid-cols-2` fijo, empotrado salian cuatro
+				    cajas de 650 px para escribir numeros de dos cifras. */}
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 xl:grid-cols-4">
+          <NumberEditor
+            label="Repeticiones"
+            current={multiplier ?? ''}
+            unit="x"
+            min={1}
+            max={50}
+            onChange={(v) => setMultiplier(v === '1x' ? undefined : v)}
+          />
 
-      {shape === 'series' && (
-        <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {!esRonda && (
             <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className={FIELD_LABEL_CLASS}>Volumen</p>
                 {catalog.volumeUnits.length > 1 && (
-                  <div className="flex gap-1 rounded-md bg-[color:var(--color-surface-muted)] p-0.5">
+                  <div className="flex shrink-0 gap-0.5 rounded-[var(--radius-sm)] bg-[color:var(--color-surface)] p-0.5">
                     {catalog.volumeUnits.map((u) => (
                       <button
                         key={u}
                         type="button"
                         onClick={() => setVolumeUnit(u)}
+                        aria-pressed={volumeUnit === u}
+                        title={u === "'" ? 'Por minutos' : `Por ${u}`}
                         className={cn(
-                          'rounded-sm px-1.5 py-0.5 font-mono text-3xs font-semibold transition-colors',
+                          'rounded-[var(--radius-sm)] px-1.5 py-0.5 font-mono text-2xs font-semibold transition-colors duration-150',
                           volumeUnit === u
-                            ? 'bg-[color:var(--color-surface)] text-[color:var(--color-text-strong)] shadow-[var(--shadow-sm)]'
-                            : 'text-[color:var(--color-text-muted)]',
+                            ? 'bg-[color:var(--color-text-strong)] text-[color:var(--color-surface)]'
+                            : 'text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-strong)]',
                         )}
                       >
                         {u}
@@ -238,41 +278,82 @@ export function SessionNodeCreateForm({
                 onChange={(v) => setVolumeRaw(v.replace(volumeUnit, ''))}
               />
             </div>
+          )}
+
+          {/*
+					  Recuperación. Era un enlace «Añadir» que había que descubrir y pulsar para
+					  que apareciera el campo — lo contrario de «todo desplegado», y en un dato
+					  que se pone casi siempre. Ahora el campo ya está: vacío significa «sin
+					  descanso», y no hay nada que abrir.
+					*/}
+          <div className="flex flex-col gap-2">
+            <RestEditor
+              current={rest}
+              onChange={(r) => {
+                setRest(r);
+                setRestOn(Boolean(r.value.trim()));
+              }}
+            />
+          </div>
+
+          {!esRonda && catalog.showPace && (
+            <PaceEditor
+              label={catalog.paceLabel}
+              hint={catalog.paceHint}
+              current={pace}
+              onChange={(p, autoZone) => {
+                setPace(p);
+                if (autoZone && !zone) setZone(autoZone);
+              }}
+            />
+          )}
+        </div>
+      </FormSection>
+
+      {/* ── CÓMO · la intensidad y el matiz. La rampa Z1→Z5 es el control más visual del
+			    formulario, así que va a lo ancho y sin una cifra al lado compitiendo. ── */}
+      <FormSection title="Cómo">
+        <ZoneEditor
+          current={zone ?? ''}
+          onChange={(z, autoPace) => {
+            setZone(z);
+            if (autoPace && !pace) setPace(autoPace);
+          }}
+        />
+        {!esRonda && <IntentEditor current={intent} onChange={setIntent} />}
+      </FormSection>
+
+      {/* ── DETALLE · terreno/estilo, material y la indicación para el atleta. Una Ronda
+			    no los tiene (los lleva cada serie de dentro), pero la nota sí. ── */}
+      <FormSection title="Detalle">
+        {!esRonda && (
+          <>
             <StyleEditor
               label={catalog.detailLabel}
               current={detail}
               options={catalog.detailOptions}
               onChange={setDetail}
             />
-            {catalog.showPace && (
-              <PaceEditor
-                label={catalog.paceLabel}
-                hint={catalog.paceHint}
-                current={pace}
-                onChange={(p, autoZone) => {
-                  setPace(p);
-                  if (autoZone && !zone) setZone(autoZone);
-                }}
-              />
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {catalog.gearOptions.length > 0 && (
               <GearEditor current={gear} options={catalog.gearOptions} onChange={setGear} />
             )}
-            <IntentEditor current={intent} onChange={setIntent} />
-          </div>
-        </>
-      )}
+          </>
+        )}
+        <div className="max-w-[640px]">
+          <NoteEditor current={note} onChange={setNote} />
+        </div>
+      </FormSection>
 
-      <NoteEditor current={note} onChange={setNote} />
-
-      <div className="flex justify-end gap-2 border-t border-[color:var(--color-border)] pt-2.5">
+      {/*
+			  Pie. «Guardar» va en onyx pleno y no en lima: el lima es de la acción principal de
+			  la PANTALLA (guardar la sesión entera), y éste guarda un paso de dentro. El rótulo
+			  dice QUÉ guarda en vez de «Guardar» a secas.
+			*/}
+      <div className="flex items-center justify-end gap-2 border-t border-[color:var(--color-border)] pt-3">
         <button
           type="button"
           onClick={onDone}
-          className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface-muted)]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-sm font-bold text-[color:var(--color-text-muted)] outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
         >
           <X className="h-3.5 w-3.5" aria-hidden />
           Cancelar
@@ -280,10 +361,10 @@ export function SessionNodeCreateForm({
         <button
           type="button"
           onClick={handleSave}
-          className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-text-strong)] px-3 py-1.5 text-xs font-bold text-[color:var(--color-surface)] outline-none transition-colors hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-md)] bg-[color:var(--color-text-strong)] px-4 text-sm font-bold text-[color:var(--color-surface)] outline-none transition-opacity duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] focus-visible:ring-offset-2"
         >
           <Check className="h-3.5 w-3.5" aria-hidden />
-          Guardar
+          {esRonda ? 'Añadir grupo' : 'Añadir paso'}
         </button>
       </div>
     </div>

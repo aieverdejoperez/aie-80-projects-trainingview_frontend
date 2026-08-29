@@ -700,6 +700,7 @@ export function AddStepControl({
   parentNodeId,
   sportId,
   emptyBlock = false,
+  defaultOpen = false,
 }: {
   blockId: string;
   parentNodeId: string | null;
@@ -712,8 +713,14 @@ export function AddStepControl({
    * poblado) sigue siendo el botón compacto de siempre entre filas ya escritas.
    */
   emptyBlock?: boolean;
+  /**
+   * Arranca ya abierto. Lo pone la tarjeta de un bloque RECIÉN creado desde el composer
+   * (`autoStartStep`), para que «Añadir bloque» sea un solo gesto: el bloque nace y su
+   * primer paso está listo para escribirse, sin un segundo clic sobre una caja vacía.
+   */
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   if (!sportHasStepEditor(sportId)) return null;
 
   if (open) {

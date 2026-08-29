@@ -5,12 +5,13 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { selectTotals, useSessionEditorStore } from '@/lib/data/session-editor-store';
+import type { BlockKind } from '@/lib/data/session-editor-types';
 import { formatAmount } from '@/lib/data/session-volume';
 import { cn } from '@/lib/utils/cn';
 import { AlertTriangle, ChevronDown, Copy, Download, Plus, RefreshCcw, Share2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SessionBlockCard } from './session-block-card';
-import { KIND_PRESETS } from './session-block-kind-presets';
+import { KIND_PRESETS, blockKindLabel, nextBlockKind } from './session-block-kind-presets';
 
 function formatDuration(min: number): string {
   const h = Math.floor(min / 60);
@@ -23,13 +24,26 @@ export function SessionStructurePanel({
   variant = 'standalone',
 }: { variant?: 'standalone' | 'embedded' } = {}) {
   const draft = useSessionEditorStore((s) => s.draft);
-  const addBlock = useSessionEditorStore((s) => s.addBlock);
   const setRawText = useSessionEditorStore((s) => s.setRawText);
   const applyNotationText = useSessionEditorStore((s) => s.applyNotationText);
   const syncTextFromBlocks = useSessionEditorStore((s) => s.syncTextFromBlocks);
   const totals = useMemo(() => selectTotals(draft), [draft]);
-  const [addOpen, setAddOpen] = useState(false);
+  // Id del bloque recien creado desde el composer. Sirve para dos cosas que hacen que
+  // «anadir» se note: llevar la vista hasta el y abrirle solo el formulario del primer
+  // paso. Sin esto el bloque nace al fondo de una lista con scroll y el boton parece
+  // no haber hecho nada.
+  const [justCreatedId, setJustCreatedId] = useState<string | null>(null);
   const [mode, setMode] = useState<'visual' | 'text'>('visual');
+
+  // El bloque nuevo nace al FONDO de una lista con scroll: sin esto, en una sesión con
+  // cinco bloques el botón parece no haber hecho nada. `justCreatedId` se limpia después
+  // para que un re-render posterior no vuelva a arrastrar la vista.
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!justCreatedId) return;
+    const el = listRef.current?.querySelector(`#block-card-${CSS.escape(justCreatedId)}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [justCreatedId]);
 
   const handleVisualMode = () => {
     if (mode === 'text') {
@@ -101,7 +115,7 @@ export function SessionStructurePanel({
       {mode === 'visual' ? (
         <>
           {/* Lista bloques */}
-          <div className="flex-1 overflow-y-auto p-3">
+          <div ref={listRef} className="flex-1 overflow-y-auto p-3">
             <div className="flex flex-col gap-2">
               {draft.blocks.map((block, idx) => (
                 <SessionBlockCard
@@ -109,6 +123,7 @@ export function SessionStructurePanel({
                   block={block}
                   index={idx}
                   total={draft.blocks.length}
+                  autoStartStep={block.id === justCreatedId}
                 />
               ))}
 
@@ -125,80 +140,8 @@ export function SessionStructurePanel({
             </div>
           </div>
 
-          {/* Add block composer */}
-          <div className="border-t border-[color:var(--color-border)] p-3">
-            {addOpen ? (
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-2xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
-                    Añadir bloque
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setAddOpen(false)}
-                    className="rounded-full px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)] outline-none transition-colors hover:bg-[color:var(--color-surface)] hover:text-[color:var(--color-text-strong)] focus-visible:bg-[color:var(--color-surface)]"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-
-                {(['fase', 'estructura'] as const).map((group) => (
-                  <div key={group} className="flex flex-col gap-1.5">
-                    <p className="text-3xs font-bold uppercase tracking-widest text-[color:var(--color-text-faint)]">
-                      {group === 'fase' ? 'Fases de la sesión' : 'Estructura'}
-                    </p>
-                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-                      {KIND_PRESETS.filter((preset) => preset.group === group).map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => {
-                            addBlock(preset.id);
-                            setAddOpen(false);
-                          }}
-                          title={preset.hint}
-                          className={cn(
-                            'group/preset flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3 py-2.5 text-left',
-                            'transition-[border-color,box-shadow] duration-150 outline-none',
-                            'hover:border-[color:var(--color-text-strong)]',
-                            'focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]',
-                          )}
-                        >
-                          <span className="shrink-0 text-[color:var(--color-text-strong)]">
-                            {preset.icon}
-                          </span>
-                          <span className="flex min-w-0 flex-col gap-0.5">
-                            <span className="truncate text-xs font-bold leading-none text-[color:var(--color-text-strong)]">
-                              {preset.label}
-                            </span>
-                            <span className="truncate text-2xs leading-none text-[color:var(--color-text-muted)]">
-                              {preset.hint}
-                            </span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAddOpen(true)}
-                // Al pasar por encima se marca el BORDE, no se enciende el fondo en lima: el
-                // color de marca es para la acción principal de la pantalla (Guardar), no para
-                // un afijo de "añadir" que se pulsa cinco veces seguidas. El foco sí conserva
-                // el aro lima, que ahí es accesibilidad y no decoración.
-                className="group/add flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-3 py-2.5 text-xs font-bold text-[color:var(--color-text-muted)] outline-none transition-[border-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
-              >
-                <Plus
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover/add:rotate-90"
-                  aria-hidden
-                />
-                Añadir bloque
-              </button>
-            )}
-          </div>
+          {/* Composer de bloques — un solo gesto: crea el bloque y abre su formulario. */}
+          <AddBlockComposer onCreated={setJustCreatedId} />
         </>
       ) : (
         <div className="flex-1 p-3 flex flex-col gap-3 overflow-y-auto">
@@ -232,6 +175,115 @@ export function SessionStructurePanel({
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Composer de bloques — la pieza que Laurent pidio cambiar con el HTML delante:
+ * *«este bloque al apretar no deberia salir las fases de sesiones… deberia salir
+ * directamente como hacer el bloque»*.
+ *
+ * Antes: un boton de borde punteado que, al pulsarlo, SUSTITUIA el pie del panel por una
+ * rejilla de seis presets en dos grupos rotulados. Dos clics y una pantalla intermedia
+ * para lo que se hace cinco veces seguidas, y el formulario del paso todavia a un tercer
+ * clic dentro del bloque ya creado.
+ *
+ * Ahora: **un clic crea el bloque y abre su primer paso**. El tipo lo decide
+ * `nextBlockKind` con la escalera de una sesion (calentamiento → principal → calma) y el
+ * propio boton DICE cual va a crear antes de pulsarlo, asi que no sorprende. Los seis
+ * tipos no se han quitado de ningun sitio: siguen enteros en el desplegable del caret de
+ * al lado, y el tipo de un bloque ya creado se cambia desde su menu («Cambiar tipo»).
+ *
+ * El mas va en cuadro lima-suave y NO en lima plena: el lima pleno es de la accion
+ * principal de la pantalla (Guardar la sesion), no de un afijo que se pulsa cinco veces.
+ * Al pasar por encima si se enciende — es la unica pista de color de todo el pie.
+ */
+function AddBlockComposer({ onCreated }: { onCreated: (id: string) => void }) {
+  const blocks = useSessionEditorStore((s) => s.draft.blocks);
+  const addBlock = useSessionEditorStore((s) => s.addBlock);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const suggested = useMemo(() => nextBlockKind(blocks.map((b) => b.kind)), [blocks]);
+
+  // `addBlock` no devuelve el id del bloque que acaba de crear (es un `set` de zustand),
+  // asi que se lee del estado ya aplicado. `getState()` despues del `set` sincrono ve el
+  // bloque nuevo; el hook de arriba todavia tendria el array viejo en esta pasada.
+  const create = (kind: BlockKind) => {
+    addBlock(kind);
+    const creado = useSessionEditorStore.getState().draft.blocks.at(-1);
+    if (creado) onCreated(creado.id);
+    setPickerOpen(false);
+  };
+
+  return (
+    <div className="border-t border-[color:var(--color-border)] p-3">
+      <div className="flex items-stretch gap-1.5">
+        <button
+          type="button"
+          onClick={() => create(suggested)}
+          className="group/add flex min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-2.5 py-2 text-left outline-none transition-[border-color,background-color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)] transition-colors duration-150 group-hover/add:bg-[color:var(--color-primary)]">
+            <Plus
+              className="h-4 w-4 transition-transform duration-200 group-hover/add:rotate-90"
+              aria-hidden
+            />
+          </span>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-sm font-bold leading-none text-[color:var(--color-text-strong)]">
+              Añadir bloque
+            </span>
+            <span className="truncate text-xs leading-none text-[color:var(--color-label)]">
+              {blockKindLabel(suggested)} · el tipo se cambia dentro
+            </span>
+          </span>
+        </button>
+
+        <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label="Elegir otro tipo de bloque"
+              title="Elegir otro tipo de bloque"
+              className="group/pick flex w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-muted)] outline-none transition-[border-color,background-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)] data-[state=open]:border-[color:var(--color-text-strong)] data-[state=open]:bg-[color:var(--color-surface-muted)] data-[state=open]:text-[color:var(--color-text-strong)]"
+            >
+              <ChevronDown
+                className="h-4 w-4 transition-transform duration-150 group-data-[state=open]/pick:rotate-180"
+                aria-hidden
+              />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="end" side="top" sideOffset={8} className="w-[290px] p-1.5">
+            {(['fase', 'estructura'] as const).map((group) => (
+              <div key={group} className="flex flex-col gap-0.5 pb-1">
+                <p className="px-2 pb-0.5 pt-1.5 text-xs font-semibold text-[color:var(--color-label)]">
+                  {group === 'fase' ? 'Fases de la sesión' : 'Estructura'}
+                </p>
+                {KIND_PRESETS.filter((preset) => preset.group === group).map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => create(preset.id)}
+                    className="flex items-center gap-2.5 rounded-[var(--radius-sm)] px-2 py-1.5 text-left outline-none transition-colors duration-150 hover:bg-[color:var(--color-surface-muted)] focus-visible:bg-[color:var(--color-surface-muted)]"
+                  >
+                    <span className="shrink-0 text-[color:var(--color-text-strong)]">
+                      {preset.icon}
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate text-sm font-semibold leading-none text-[color:var(--color-text-strong)]">
+                        {preset.label}
+                      </span>
+                      <span className="truncate text-xs leading-none text-[color:var(--color-label)]">
+                        {preset.hint}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </PopoverContent>
+        </Popover>
+      </div>
+    </div>
   );
 }
 
