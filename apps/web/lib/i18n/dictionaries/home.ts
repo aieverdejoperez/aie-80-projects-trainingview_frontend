@@ -11,6 +11,7 @@ export interface HomeDict {
 	today_title: string;
 	action_view_plan: string;
 	action_start: string;
+	action_new_session: string;
 	action_details: string;
 	structure_title: string;
 	// Carga
@@ -90,6 +91,7 @@ const es: HomeDict = {
 	today_title: "Sesión de hoy",
 	action_view_plan: "Ver plan",
 	action_start: "Iniciar sesión",
+	action_new_session: "Nueva sesión",
 	action_details: "Ver detalles",
 	structure_title: "Estructura",
 	load_title: "Carga de entrenamiento",

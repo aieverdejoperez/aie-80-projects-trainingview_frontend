@@ -4,12 +4,51 @@ import type { HomeDashboardResponse } from "../contracts/dashboard.contract";
 
 type DtoType = z.infer<typeof GetApiV1HomeDashboardResponse>;
 
+/**
+ * «Buenos días» / «Buenas tardes» / «Buenas noches», por el reloj de quien mira.
+ *
+ * Se calcula con la hora LOCAL, no con la del servidor: quien abre la aplicación a las ocho
+ * de la mañana en Palma tiene que leer «Buenos días» aunque el proceso viva en otro huso.
+ */
+export function saludoPorLaHora(cuando: Date): string {
+	const hora = cuando.getHours();
+	if (hora < 6) return "Buenas noches";
+	if (hora < 14) return "Buenos días";
+	if (hora < 21) return "Buenas tardes";
+	return "Buenas noches";
+}
+
 export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 	const user = dto.user;
 	const userName = user?.firstName
 		? `${user.firstName} ${user.lastName || ""}`.trim()
 		: "Atleta";
 	const initials = user?.initials || "AT";
+
+	// LA SEMANA DE LA TEMPORADA SE CALCULA UNA VEZ, y la usan los dos sitios que la
+	// enseñan: la subcabecera del saludo y la tarjeta «Temporada». Estaba sólo dentro del
+	// bloque de la tarjeta, así que la subcabecera no podía llegar a ella.
+	const semanaDeTemporada = (() => {
+		const s = dto.activeSeason;
+		if (!s?.startDate || !s?.endDateExclusive) return null;
+		const MS_SEMANA = 7 * 24 * 60 * 60 * 1000;
+		const inicio = new Date(s.startDate);
+		const fin = new Date(s.endDateExclusive);
+		if (
+			Number.isNaN(inicio.getTime()) ||
+			Number.isNaN(fin.getTime()) ||
+			fin.getTime() <= inicio.getTime()
+		) {
+			return null;
+		}
+		const totales = Math.max(1, Math.round((fin.getTime() - inicio.getTime()) / MS_SEMANA));
+		const ahora = dto.referenceDate ? new Date(dto.referenceDate) : new Date();
+		const actual = Math.min(
+			totales,
+			Math.max(1, Math.ceil((ahora.getTime() - inicio.getTime()) / MS_SEMANA)),
+		);
+		return { actual, totales };
+	})();
 
 	// Formatear la fecha para el greeting ("Sábado 18 de abril")
 	const referenceDate = dto.referenceDate
@@ -24,9 +63,18 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 	// Capitalizar primer caracter (p.ej. "Sábado")
 	dateLabel = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
 
-	// Semana de la temporada, si aplica
-	if (dto.activeSeason?.name) {
-		dateLabel += ` · ${dto.activeSeason.name}`;
+	// LA SUBCABECERA DICE LA SEMANA, que es lo que el nodo 19681:28078 escribe: «Sábado 18
+	// de abril · Semana 16 de la temporada».
+	//
+	// Aquí ponía el NOMBRE de la temporada («… · Travesía de Menorca») bajo un comentario
+	// que decía «Semana de la temporada, si aplica»: el comentario describía una cosa y el
+	// código hacía otra. Y el nombre ya está dos veces en la pantalla —en la tarjeta
+	// «Temporada» y en su enlace—, mientras que en qué semana vas no estaba en ninguna.
+	//
+	// Sin fechas de temporada no hay semana que contar, y entonces no se añade nada: una
+	// «Semana 1 de 1» inventada es peor que una fecha a secas.
+	if (semanaDeTemporada) {
+		dateLabel += ` · Semana ${semanaDeTemporada.actual} de la temporada`;
 	}
 
 	const streakDays = dto.streak?.currentDays || 0;
@@ -262,28 +310,15 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 		 * Sin `startDate` no se puede calcular nada, y entonces se dice que no se sabe en
 		 * vez de enseñar una semana inventada.
 		 */
-		const MS_SEMANA = 7 * 24 * 60 * 60 * 1000;
+		// LA MISMA CUENTA QUE LA SUBCABECERA, no una copia. Estaba escrita dos veces —aquí
+		// y arriba— y dos copias de un cálculo acaban discrepando: bastaba con que una
+		// redondeara y la otra truncara para que la cabecera dijera «Semana 8» y la tarjeta
+		// «Semana 9 de 16» en la misma pantalla.
 		const inicio = s.startDate ? new Date(s.startDate) : null;
 		const fin = s.endDateExclusive ? new Date(s.endDateExclusive) : null;
-		const hayTramo =
-			inicio &&
-			fin &&
-			!Number.isNaN(inicio.getTime()) &&
-			!Number.isNaN(fin.getTime()) &&
-			fin.getTime() > inicio.getTime();
-
-		const semanasTotales = hayTramo
-			? Math.max(1, Math.round((fin.getTime() - inicio.getTime()) / MS_SEMANA))
-			: 0;
-		const semanaActual = hayTramo
-			? Math.min(
-					semanasTotales,
-					Math.max(
-						1,
-						Math.ceil((referenceDate.getTime() - inicio.getTime()) / MS_SEMANA),
-					),
-				)
-			: 0;
+		const hayTramo = semanaDeTemporada !== null;
+		const semanasTotales = semanaDeTemporada?.totales ?? 0;
+		const semanaActual = semanaDeTemporada?.actual ?? 0;
 		const avancePct = hayTramo
 			? Math.round((semanaActual / semanasTotales) * 100)
 			: 0;
@@ -534,7 +569,24 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
 		userName,
 		initials,
 		greeting: {
-			title: `Hola, ${user?.firstName || "Atleta"}`,
+			// EL SALUDO DEPENDE DE LA HORA, que es lo que el contrato lleva documentado desde
+			// siempre («Buenos días» / «Buenas tardes») y lo que escribe el nodo 19681:28077.
+			// Estaba clavado en «Hola», así que a las once de la noche saludaba igual que a
+			// las ocho de la mañana.
+			//
+			// Los cortes son los del castellano hablado, no los del reloj de 24 h partido en
+			// tres: la tarde empieza a comer y la noche cuando se cierra el día.
+			// LA HORA SALE DEL RELOJ, no de `referenceDate`.
+			//
+			// `referenceDate` es una fecha de calendario («2026-08-29»), así que
+			// `new Date(...)` la lee como medianoche y `getHours()` daba SIEMPRE 0: el saludo
+			// decía «Buenas noches» a cualquier hora del día. Lo cazó la sonda, que compara
+			// las nueve de la mañana con las once de la noche; sin ese segundo caso, «Buenas
+			// noches» a las 23:00 habría pasado por correcto.
+			//
+			// Y es lo que toca además de lo que funciona: un saludo mira el reloj de quien
+			// abre la pantalla, no el día del que hablan los datos.
+			title: `${saludoPorLaHora(new Date())}, ${user?.firstName || "Atleta"}`,
 			dateLabel,
 			streakDays,
 			streakLabel: "RACHA ACTUAL",

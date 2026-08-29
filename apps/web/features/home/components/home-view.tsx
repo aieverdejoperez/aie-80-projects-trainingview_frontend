@@ -461,10 +461,20 @@ const CTA_GHOST = `${CTA} border border-[color:var(--color-border)] bg-[color:va
 
 // ─── Hero + SIKU ──────────────────────────────────────────────────────────
 
-// Sin acciones a la derecha: "Nueva sesión" ya está en la tarjeta de la sesión de hoy y
-// "Personalizar" vive en preferencias. Repetirlas aquí era ofrecer dos veces lo mismo en
-// la misma pantalla — y el filete que las separaba del saludo sobraba con ellas.
-function Hero({ dashboard }: HomeViewProps) {
+// «NUEVA SESIÓN» VUELVE, y «Personalizar» no. No es el mismo caso.
+//
+// Aquí ponía que los dos sobraban porque «"Nueva sesión" ya está en la tarjeta de la sesión
+// de hoy». Medido: esa tarjeta ofrece «Iniciar sesión» y «Ver detalles», que son otra cosa
+// —arrancar la sesión que YA tienes, no crear una—, y además sólo se pinta si hay sesión
+// hoy. Un día en blanco, que es justo cuando querrías crear una, no había ni tarjeta ni
+// botón. Y `onNewSession` llevaba desde entonces siendo una prop obligatoria que el
+// container rellenaba y que la vista NO invocaba en ningún sitio: un gesto muerto.
+//
+// «Personalizar» sí se queda fuera, y por su propia razón: no existe. Barrido en el
+// repositorio, cero resultados fuera del banner de cookies y del alta. Un botón que no
+// hace nada es peor que no tenerlo.
+function Hero({ dashboard, onNewSession }: HomeViewProps) {
+  const t = useDict(HOME_DICTIONARIES);
   if (!dashboard) return null;
   return (
     <header className="flex flex-wrap items-center gap-4">
@@ -484,6 +494,22 @@ function Hero({ dashboard }: HomeViewProps) {
           {dashboard.greeting.dateLabel}
         </Text>
       </div>
+
+      {/* El filete que empuja el botón al canto, como en el nodo 19681:28079. `ml-auto`
+          en el botón bastaría, pero entonces a 360 px el botón se pega al saludo sin
+          nada que los separe; el filete se encoge a cero y sigue habiendo aire. */}
+      <span
+        className="ml-auto hidden h-px min-w-4 flex-1 bg-[color:var(--color-card-border)] sm:block"
+        aria-hidden="true"
+      />
+      <button
+        type="button"
+        onClick={onNewSession}
+        data-event-id="home.session.new"
+        className={`${CTA_PRIMARY} ml-auto sm:ml-0`}
+      >
+        {t.action_new_session}
+      </button>
     </header>
   );
 }
