@@ -43,12 +43,22 @@ export function resolveZone(zone: string) {
  * catorce campos desplegados a la vez el formulario entero se leía como la letra pequeña de
  * un contrato: nada destacaba porque todo gritaba igual.
  *
- * Ahora susurra — 12 px, caja de oración, gris de etiqueta (`--color-label`, el mismo de los
+ * OJO CON EL COLOR, que ya se rompió una vez. La primera versión usaba `--color-label`
+ * (#71717a): ese token está elegido para leerse sobre BLANCO (4,83:1) y este formulario va
+ * sobre `--color-surface-muted` (#f5f3f3), donde da **4,37:1** — por debajo del 4,5 de WCAG
+ * AA. Lo cazó un axe sobre el panel a 430 px: nueve rótulos en rojo, con el fallo repartido
+ * por todo el formulario. Con `--color-text-muted` (#454934) da 8,42:1.
+ *
+ * La lección, que es la que importa: **el rótulo susurra por TAMAÑO y PESO, no lavándole el
+ * color al texto.** Guardado en `tests/unit/session/rotulos-legibles-en-el-editor.test.ts`.
+ *
+ * Ahora susurra — caja de oración, peso medio, gris de tinta apagada (el mismo de los
  * rótulos secundarios de las tarjetas del inicio) — y quien habla es el VALOR, que va a 13-14
  * px en tinta onyx. Es la jerarquía de un formulario de Google: la etiqueta acompaña, el dato
  * manda. Ningún rótulo se ha quitado: sólo han dejado de competir entre ellos.
  */
-export const FIELD_LABEL_CLASS = 'text-xs font-medium leading-none text-[color:var(--color-label)]';
+export const FIELD_LABEL_CLASS =
+  'text-xs font-medium leading-none text-[color:var(--color-text-muted)]';
 
 /**
  * Caja de campo COMPUESTA (input + sufijo/toggle dentro del mismo marco). Un solo alto —
