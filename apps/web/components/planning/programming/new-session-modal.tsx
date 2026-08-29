@@ -937,8 +937,10 @@ function BrowseStep({
                       }}
                     >
                       <SportGlyph
-                        glyph={
-                          sport.type === 'Deportiva' ? (sport.mapsTo as SportGlyphName) : 'generic'
+                        name={
+                          sport.type === 'Deportiva'
+                            ? getSportGlyphName(sport.mapsTo)
+                            : getSportGlyphName('gym')
                         }
                         size={16}
                         className="text-white"
