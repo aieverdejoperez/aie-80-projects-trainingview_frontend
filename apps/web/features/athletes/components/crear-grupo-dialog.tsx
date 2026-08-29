@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // EL AGUJERO QUE TAPA
 //
-// «Crear grupo» era un `<button>` SIN `onClick` y SIN `disabled`: lima macizo, en la
+// Crear grupo era un boton SIN onClick y SIN disabled: lima macizo, en la
 // cabecera, el control que más llama la atención de la pantalla… y no hacía absolutamente
 // nada. El comentario de al lado lo decía —«no tiene a dónde ir: falta POST
 // athletes/groups»— pero el botón seguía pintado como si funcionara, que es la peor de las
@@ -37,6 +37,7 @@ import { ATHLETES_DICTIONARIES } from '@/lib/i18n/dictionaries/athletes';
 import { useDict } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 import { useSportsQuery } from '@/shared/sports-catalog';
+import { Button } from '@/shared/ui';
 import type { GroupVisibility } from '../api/contracts/athletes.contract';
 import { useCrearGrupoMutation } from '../api/queries';
 
@@ -202,29 +203,33 @@ export function CrearGrupoDialog({ open, onClose, onCreado }: CrearGrupoDialogPr
           </div>
 
           <div className="mt-5 flex items-center justify-end gap-2">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              tone="neutral"
               data-event-id="athletes.groups.create.cancel"
               onClick={onClose}
-              className="rounded-full px-3.5 py-2 text-xs font-bold text-[color:var(--color-text-muted)] transition-colors hover:text-[color:var(--color-text-strong)]"
+              className="px-3.5 py-2 text-xs font-bold"
             >
               {t.settings_cancel}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="solid"
+              tone="brand"
               data-event-id="athletes.groups.create.submit"
               onClick={enviar}
               disabled={!puedeCrear}
-              // El botón DICE por qué está apagado. Sin el título, un control
-              // deshabilitado sin explicación es indistinguible de uno roto — que es
-              // justo lo que pasaba con el «Crear grupo» de la cabecera.
+              // El botn DICE por qu est apagado. Sin el ttulo, un control
+              // deshabilitado sin explicacin es indistinguible de uno roto - que es
+              // justo lo que pasaba con el Crear grupo de la cabecera.
               title={
                 nombreVacio ? t.create_needs_name : sinDeporte ? t.create_needs_sport : undefined
               }
-              className="rounded-full bg-[color:var(--color-primary)] px-4 py-2.5 text-xs font-bold text-[color:var(--color-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="px-4 py-2.5 text-xs font-bold"
             >
               {crear.isPending ? t.create_saving : t.create_submit}
-            </button>
+            </Button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
