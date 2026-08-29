@@ -47,12 +47,25 @@ export const eventsHandlers = [
 				type: "group_session",
 			} as EventFixture);
 		const attending = !base.attending;
-		return HttpResponse.json({
-			event: {
-				...base,
-				attending,
-				attendeeCount: Math.max(0, base.attendeeCount + (attending ? 1 : -1)),
-			},
-		});
+		const actualizado = {
+			...base,
+			attending,
+			attendeeCount: Math.max(0, base.attendeeCount + (attending ? 1 : -1)),
+		};
+
+		// SE GUARDA EN EL FIXTURE, no solo se devuelve.
+		//
+		// Antes esto devolvia el evento cambiado y no tocaba la lista, asi que el siguiente
+		// `GET social-training/events` volvia a decir que NO vas. Medido en pantalla: pulsar
+		// «Me apunto» dejaba el boton igual, el recuento igual y ningun error — la clase de
+		// fallo que hace pensar que el boton esta roto cuando la peticion sale bien.
+		//
+		// El mock es la spec ejecutable del muro: un gesto que no persiste no la cumple.
+		if (found) {
+			const i = eventsFx.items.indexOf(found);
+			if (i >= 0) (eventsFx.items as EventFixture[])[i] = actualizado;
+		}
+
+		return HttpResponse.json({ event: actualizado });
 	}),
 ];

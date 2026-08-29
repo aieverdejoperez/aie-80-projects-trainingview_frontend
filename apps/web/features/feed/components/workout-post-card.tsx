@@ -47,6 +47,8 @@
 import { type ReactNode, useState } from 'react';
 
 import { Icon } from '@/components/ui/icon';
+import { Link } from '@/lib/i18n/link';
+import { ROUTES } from '@/lib/routes/gen';
 import { sportLabelForCode } from '@/shared/sports-catalog';
 import { Button, Card, CardBody, SportTile, Text } from '@/shared/ui';
 import { hace } from '@/shared/utils/hace';
@@ -223,19 +225,32 @@ function TarjetaDeLogro({
             <span className="text-xs font-medium text-[color:var(--color-on-primary)] opacity-70">
               {animos}
             </span>
-            {item.commentCount > 0 ? (
-              <Button
-                variant="link"
-                size="sm"
-                eventId="feed.item.comment"
-                eventProps={{ itemId: item.id, kind: item.kind }}
-                onClick={() => onComment(item)}
+            <span className="flex items-center gap-3">
+              {item.commentCount > 0 ? (
+                <Button
+                  variant="link"
+                  size="sm"
+                  eventId="feed.item.comment"
+                  eventProps={{ itemId: item.id, kind: item.kind }}
+                  onClick={() => onComment(item)}
+                >
+                  <span className="text-xs font-semibold text-[color:var(--color-olive)]">
+                    {abierto ? 'Ocultar comentarios' : verComentarios(item.commentCount)}
+                  </span>
+                </Button>
+              ) : null}
+              {/* «VER TODAS MIS INSIGNIAS» (`19136:7541`). El nodo lo pone justo aqui, en el
+                  pie del logro, y tiene a donde llevar: la pantalla de progreso e insignias
+                  existe. Sin el, quien desbloquea un logro no tiene forma de ver los demas
+                  desde el muro. */}
+              <Link
+                href={ROUTES.app.socialTraining.gamification()}
+                data-event-id="feed.item.open"
+                className="text-xs font-semibold text-[color:var(--color-olive)] hover:underline"
               >
-                <span className="text-xs font-semibold text-[color:var(--color-olive)]">
-                  {abierto ? 'Ocultar comentarios' : verComentarios(item.commentCount)}
-                </span>
-              </Button>
-            ) : null}
+                Ver todas mis insignias
+              </Link>
+            </span>
           </div>
         ) : null}
 
@@ -426,19 +441,21 @@ function PruebaSocial({
       <Text as="span" size="xs" tone="muted">
         {animos}
       </Text>
-      {item.commentCount > 0 ? (
-        <Button
-          variant="link"
-          size="sm"
-          eventId="feed.item.comment"
-          eventProps={{ itemId: item.id, kind: item.kind }}
-          onClick={() => onComment(item)}
-        >
-          <span className="text-xs font-semibold text-[color:var(--color-olive)]">
-            {abierto ? 'Ocultar comentarios' : verComentarios(item.commentCount)}
-          </span>
-        </Button>
-      ) : null}
+      <span className="flex items-center gap-3">
+        {item.commentCount > 0 ? (
+          <Button
+            variant="link"
+            size="sm"
+            eventId="feed.item.comment"
+            eventProps={{ itemId: item.id, kind: item.kind }}
+            onClick={() => onComment(item)}
+          >
+            <span className="text-xs font-semibold text-[color:var(--color-olive)]">
+              {abierto ? 'Ocultar comentarios' : verComentarios(item.commentCount)}
+            </span>
+          </Button>
+        ) : null}
+      </span>
     </div>
   );
 }

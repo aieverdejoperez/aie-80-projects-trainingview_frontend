@@ -30,17 +30,29 @@
 // se declaran —eso es para una pantalla que va DE eso, como Descubrir—; aquí lo que
 // importa es lo que se publica.
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { useTrainingChallengesQuery } from "@/features/social-training/challenges/api/queries/use-challenges";
-import { useTrainingEventsQuery } from "@/features/social-training/events/api/queries/use-events";
+import {
+	useRsvpEventMutation,
+	useTrainingEventsQuery,
+} from "@/features/social-training/events/api/queries/use-events";
 import { ROUTES } from "@/lib/routes/gen";
-import { Card, CardBody, SportTile, Text } from "@/shared/ui";
+import { Button, Card, CardBody, SportTile, Text } from "@/shared/ui";
 
 export function ColumnaDelMuro() {
 	const retos = useTrainingChallengesQuery();
 	const quedadas = useTrainingEventsQuery();
+	const clienteDeConsultas = useQueryClient();
+	const apuntarse = useRsvpEventMutation({
+		// La lista vuelve a pedirse para que «Me apunto» pase a «Vas» y el recuento suba.
+		onSuccess: () =>
+			clienteDeConsultas.invalidateQueries({
+				queryKey: ["social-training", "events"],
+			}),
+	});
 
 	const enMarcha = useMemo(
 		() =>
@@ -135,12 +147,25 @@ export function ColumnaDelMuro() {
 								</Text>
 							</span>
 						) : (
-							<a
-								href={ROUTES.app.socialTraining.events()}
-								className="text-xs font-semibold text-[color:var(--color-olive)] hover:underline"
+							// «ME APUNTO» (`19137:7616`), que es lo que el nodo pone aqui y aqui
+							// habia un enlace a la lista. El gesto EXISTE —`POST
+							// social-training/events/{id}/rsvp`, con su hook ya hecho— asi que
+							// apuntarse desde el muro no necesita ir a ninguna otra pantalla.
+							//
+							// Al terminar se recarga la lista: sin eso el boton se pulsa, el
+							// servidor apunta, y la barra sigue diciendo «Me apunto» hasta que
+							// alguien recargue. Es la clase de fallo que hace pensar que no
+							// funciona cuando si funciona.
+							<Button
+								eventId="social.events.rsvp"
+								eventProps={{ eventId: proxima.id }}
+								variant="primary"
+								size="sm"
+								disabled={apuntarse.isPending}
+								onClick={() => apuntarse.mutate(proxima.id)}
 							>
-								Ver quedadas
-							</a>
+								{apuntarse.isPending ? "Apuntando…" : "Me apunto"}
+							</Button>
 						)}
 					</div>
 				</BloqueDeLaBarra>
