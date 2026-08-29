@@ -70,6 +70,10 @@ export interface HomeDict {
 	msg_system: string;
 	msg_placeholder: string;
 	msg_send_aria: string;
+	/** Sin ninguna conversacion todavia. */
+	msg_empty: string;
+	/** Con conversaciones, pero ninguna en el filtro elegido. */
+	msg_empty_filter: string;
 	// Banda inferior
 	objectives_title: string;
 	action_edit: string;
@@ -138,6 +142,8 @@ const es: HomeDict = {
 	msg_system: "Sistema",
 	msg_placeholder: "Escribe un mensaje…",
 	msg_send_aria: "Enviar mensaje",
+	msg_empty: "Todavía no tienes ninguna conversación. Escribe abajo y empieza una.",
+	msg_empty_filter: "Ninguna conversación con ese filtro.",
 	objectives_title: "Objetivos de abril",
 	action_edit: "Editar",
 	event_title: "Próximo evento",

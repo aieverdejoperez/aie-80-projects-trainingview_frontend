@@ -231,9 +231,14 @@ export function HomeView(props: HomeViewProps) {
             />
           )}
           {dashboard.business && <BusinessCard business={dashboard.business} />}
-          {dashboard.messages.length > 0 && (
-            <MessagesCard messages={dashboard.messages} onSend={props.onSendMessage} />
-          )}
+          {/* SIEMPRE, no solo cuando ya hay hilos.
+              Estaba condicionada a `messages.length > 0`, y el backend documenta ese campo
+              como «siempre vacio» (`HomeDashboardEndpoints.cs`) mientras los hilos no lleguen
+              por la capa de composicion. O sea: para quien no tuviera conversaciones —o
+              contra el backend real— el inicio simplemente NO TENIA mensajes, que es
+              exactamente lo que se ve. La tarjeta trae su compositor, sus filtros y ahora su
+              estado vacio, asi que vacia tambien sirve: deja empezar una. */}
+          <MessagesCard messages={dashboard.messages} onSend={props.onSendMessage} />
         </div>
       </div>
 
