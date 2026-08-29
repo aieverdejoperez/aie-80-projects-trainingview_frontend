@@ -24,6 +24,10 @@ export interface HomeDict {
 	load_metabolic: string;
 	// Rendimiento
 	performance_title: string;
+	performance_marks_label: string;
+	performance_zones_label: string;
+	/** «polarizado: 73 % suave, 12 % duro» — se arma con los dos porcentajes calculados. */
+	performance_zones_note: string;
 	action_view_performance: string;
 	// Feed
 	feed_title: string;
@@ -97,6 +101,9 @@ const es: HomeDict = {
 	load_cardiovascular: "Cardiovascular",
 	load_metabolic: "Metabólico",
 	performance_title: "Tu rendimiento",
+	performance_marks_label: "Marcas recientes",
+	performance_zones_label: "Dónde has entrenado · últimas 4 semanas",
+	performance_zones_note: "polarizado: {suave} % suave, {duro} % duro",
 	action_view_performance: "Ver Performance",
 	feed_title: "Feed de entrenamiento",
 	feed_following: "Siguiendo",

@@ -15,7 +15,7 @@ import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import type { HomeMessage } from '../api/contracts/dashboard.contract';
+import type { HomeMessage, HomePerformance } from '../api/contracts/dashboard.contract';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
 import { sendSikuDailyFeedback } from '../api/siku-feedback';
 import { deriveAthleteLoad, sendSikuLoad } from '../api/siku-load';
@@ -34,9 +34,20 @@ export interface HomeContainerProps {
    * y el propio backend lo documenta así: «Sin módulo de mensajería: siempre vacío».
    */
   mensajes?: HomeMessage[];
+
+  /**
+   * «Tu rendimiento», por la misma razón y por la misma puerta.
+   *
+   * `HomeDashboardDto` no trae NINGÚN campo de rendimiento —sus dieciséis claves están
+   * listadas en `components/home/rendimiento-del-home.ts`—, así que el mapper deja
+   * `performance: null` y la tarjeta, que está construida entera, no se ha visto nunca. El
+   * dato vive en `GET /api/v1/performance/summary`, que es otro dominio: lo junta la capa
+   * de composición.
+   */
+  rendimiento?: HomePerformance;
 }
 
-export function HomeContainer({ mensajes }: HomeContainerProps = {}) {
+export function HomeContainer({ mensajes, rendimiento }: HomeContainerProps = {}) {
   const { isAthlete } = useViewerRole();
   const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
   const { data: daily } = useSikuDailyQuery();
@@ -52,9 +63,13 @@ export function HomeContainer({ mensajes }: HomeContainerProps = {}) {
 
     // Y sin `daily` no se toca SIKU, pero los mensajes ya no se pierden por el camino:
     // antes este `return` temprano descartaba todo lo demás.
-    if (!daily) return conMensajes;
+    // EL RENDIMIENTO, SI LO HAY. Va ANTES del corte por `daily` a propósito: ese `return`
+    // temprano ya se comió una vez los mensajes, y no vuelve a llevarse nada por delante.
+    const conRendimiento = rendimiento ? { ...conMensajes, performance: rendimiento } : conMensajes;
+
+    if (!daily) return conRendimiento;
     return {
-      ...conMensajes,
+      ...conRendimiento,
       siku: {
         message: daily.message,
         basis: daily.basis,
@@ -65,7 +80,7 @@ export function HomeContainer({ mensajes }: HomeContainerProps = {}) {
         turnId: daily.turn_id,
       },
     };
-  }, [dashboard, daily, mensajes]);
+  }, [dashboard, daily, mensajes, rendimiento]);
 
   // [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
   // diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
