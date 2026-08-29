@@ -12,8 +12,9 @@
 //   ?__mock=rate-limit   → 429 con Retry-After (límite 20/día, §11)
 
 import { SikuDailyResponseSchema } from "@tv/siku-contracts";
-import { http, HttpResponse, bypass } from "msw";
+import { http, HttpResponse } from "msw";
 import dailyRecommendationFx from "./fixtures/daily-recommendation.json";
+import { servicioRealORespaldo } from "./servicio-real";
 
 // Mismo fallback que daily.ts / use-siku-stream.ts (puerto dev del servicio).
 const SIKU_SERVICE_URL = "";
@@ -48,11 +49,11 @@ export const sikuDailyHandlers = [
 			return HttpResponse.json(SikuDailyResponseSchema.parse(restDay));
 		}
 
-		// Default: Fetch real API via bypass
-		return fetch(bypass(request))
-			.then((res) => res)
-			.catch(() =>
-				HttpResponse.json(SikuDailyResponseSchema.parse(dailyRecommendationFx)),
-			);
+		// Por defecto se intenta el servicio real, y si no atiende se sirve el fixture.
+		// Antes esto era un `.catch` a secas, que sólo cubre el fallo de red: con el
+		// servicio caído devolvía su 404 tal cual. Ver `servicio-real.ts`.
+		return servicioRealORespaldo(request, () =>
+			HttpResponse.json(SikuDailyResponseSchema.parse(dailyRecommendationFx)),
+		);
 	}),
 ];
