@@ -6,10 +6,7 @@
 			"provider": "garmin",
 			"connected": true,
 			"available": true,
-			"scopes": [
-				"activity:read",
-				"profile:read"
-			],
+			"scopes": ["activity:read", "profile:read"],
 			"lastSyncMinutesAgo": 47,
 			"connectedDaysAgo": 132
 		},

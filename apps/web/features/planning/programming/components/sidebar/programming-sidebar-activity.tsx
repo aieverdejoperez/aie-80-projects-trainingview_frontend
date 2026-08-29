@@ -32,21 +32,75 @@ export function ProgrammingSidebarActivity({
 			<div className="flex flex-col gap-4">
 				<div className="flex items-start justify-between gap-4">
 					<div className="flex items-center gap-3 min-w-0">
-						<span
-							className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
-							style={{
-								backgroundColor:
-									selectedSessionDetail.sportColor ||
-									"var(--color-surface-muted)",
-							}}
-						>
-							<SportGlyph
-								name={selectedSessionDetail.sport ?? undefined}
-								size={20}
-								className="text-white"
-							/>
-						</span>
-						<div className="flex flex-col min-w-0">
+						{(() => {
+							const isCompleted = selectedSessionDetail.status === "finished";
+							const isDraft = selectedSessionDetail.status === "planned";
+							const sportColor =
+								selectedSessionDetail.sportColor || "var(--color-text-faint)";
+
+							if (
+								selectedSessionDetail.sport === null &&
+								!selectedSessionDetail.sportColor
+							) {
+								return (
+									<span
+										aria-hidden
+										className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--color-surface-muted)]"
+									/>
+								);
+							}
+							if (isCompleted) {
+								return (
+									<span
+										aria-hidden
+										className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2 shadow-xs"
+										style={{
+											backgroundColor: sportColor,
+											borderColor: sportColor,
+										}}
+									>
+										<SportGlyph
+											name={selectedSessionDetail.sport ?? undefined}
+											size={20}
+											className="text-white"
+										/>
+									</span>
+								);
+							}
+							if (isDraft) {
+								return (
+									<span
+										aria-hidden
+										className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-dashed shadow-xs"
+										style={{
+											backgroundColor: `color-mix(in oklch, ${sportColor} 12%, transparent)`,
+											borderColor: sportColor,
+											color: "var(--color-on-zone)",
+										}}
+									>
+										<SportGlyph
+											name={selectedSessionDetail.sport ?? undefined}
+											size={20}
+											style={{ color: "var(--color-on-zone)" }}
+										/>
+									</span>
+								);
+							}
+							return (
+								<span
+									aria-hidden
+									className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl shadow-xs"
+									style={{ backgroundColor: sportColor }}
+								>
+									<SportGlyph
+										name={selectedSessionDetail.sport ?? undefined}
+										size={20}
+										className="text-[color:var(--color-on-zone)]"
+									/>
+								</span>
+							);
+						})()}
+						<div className="flex flex-col min-w-0 flex-1">
 							<Text className="text-sm font-bold text-[color:var(--color-text-strong)] leading-tight truncate">
 								{selectedSessionDetail.title}
 							</Text>
@@ -56,6 +110,9 @@ export function ProgrammingSidebarActivity({
 						</div>
 					</div>
 					<div className="flex items-start gap-2 shrink-0">
+						<Text className="shrink-0 text-sm font-bold text-[color:var(--color-text-strong)] tabular-nums pt-1 pr-2">
+							{selectedSessionDetail.timeLabel}
+						</Text>
 						{onSelectActivity && (
 							<button
 								type="button"

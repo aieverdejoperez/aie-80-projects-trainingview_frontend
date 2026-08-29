@@ -65,39 +65,43 @@ const oyentes = new Set<() => void>();
 /** Para `useSyncExternalStore`. Devuelve la MISMA referencia si nada ha cambiado. */
 let instantanea: readonly string[] = [];
 function recalcular() {
-  instantanea = [...sirviendoFixture].sort();
-  for (const avisar of oyentes) avisar();
+	instantanea = [...sirviendoFixture].sort();
+	for (const avisar of oyentes) avisar();
 }
 
 export function endpointsConRespaldo(): readonly string[] {
-  return instantanea;
+	return instantanea;
 }
 
 export function suscribirseAlRespaldo(alCambiar: () => void): () => void {
-  oyentes.add(alCambiar);
-  return () => {
-    oyentes.delete(alCambiar);
-  };
+	oyentes.add(alCambiar);
+	return () => {
+		oyentes.delete(alCambiar);
+	};
 }
 
-export function respaldoDeDesarrollo<T>(error: unknown, fixture: T, donde: string): T {
-  if (process.env.NODE_ENV === 'production') {
-    throw error;
-  }
+export function respaldoDeDesarrollo<T>(
+	error: unknown,
+	fixture: T,
+	donde: string,
+): T {
+	if (process.env.NODE_ENV === "production") {
+		throw error;
+	}
 
-  // El aviso importa tanto como el respaldo: sin él, en local tampoco se distingue un
-  // backend caído de uno que responde bien.
-  console.warn(
-    `[social-training] ${donde} ha fallado y se está sirviendo el fixture. En producción esto mostraría el estado de error de la pantalla.`,
-    error,
-  );
+	// El aviso importa tanto como el respaldo: sin él, en local tampoco se distingue un
+	// backend caído de uno que responde bien.
+	console.warn(
+		`[social-training] ${donde} ha fallado y se está sirviendo el fixture. En producción esto mostraría el estado de error de la pantalla.`,
+		error,
+	);
 
-  // Y ADEMÁS se anota, para que se vea en pantalla. Sólo si es nuevo: un endpoint que
-  // falla en cada refresco no debe disparar un render por cada intento.
-  if (!sirviendoFixture.has(donde)) {
-    sirviendoFixture.add(donde);
-    recalcular();
-  }
+	// Y ADEMÁS se anota, para que se vea en pantalla. Sólo si es nuevo: un endpoint que
+	// falla en cada refresco no debe disparar un render por cada intento.
+	if (!sirviendoFixture.has(donde)) {
+		sirviendoFixture.add(donde);
+		recalcular();
+	}
 
-  return fixture;
+	return fixture;
 }

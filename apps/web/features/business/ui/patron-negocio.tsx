@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { cn } from '@/shared/utils/cn';
+import { cn } from "@/shared/utils/cn";
 
 // EL PATRÓN VISUAL DE NEGOCIO, en un solo sitio.
 //
@@ -57,25 +57,25 @@ import { cn } from '@/shared/utils/cn';
  * `FormNotice` del chasis viejo de formularios. Cuatro piezas para lo mismo.
  */
 export function AvisoNegocio({
-  children,
-  tono = 'info',
+	children,
+	tono = "info",
 }: {
-  children: ReactNode;
-  tono?: 'info' | 'error';
+	children: ReactNode;
+	tono?: "info" | "error";
 }) {
-  return (
-    <p
-      role={tono === 'error' ? 'alert' : undefined}
-      className={cn(
-        'rounded-[var(--radius-md)] px-3.5 py-2.5 text-xs font-semibold',
-        tono === 'error'
-          ? 'bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger-strong)]'
-          : 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]',
-      )}
-    >
-      {children}
-    </p>
-  );
+	return (
+		<p
+			role={tono === "error" ? "alert" : undefined}
+			className={cn(
+				"rounded-[var(--radius-md)] px-3.5 py-2.5 text-xs font-semibold",
+				tono === "error"
+					? "bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger-strong)]"
+					: "bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]",
+			)}
+		>
+			{children}
+		</p>
+	);
 }
 
 /**
@@ -86,29 +86,32 @@ export function AvisoNegocio({
  * `gap-5`, que es el ritmo del cuerpo del modal de referencia.
  */
 export function PantallaNegocio({
-  children,
-  pageId,
-  figmaFrame,
-  className,
+	children,
+	pageId,
+	figmaFrame,
+	className,
 }: {
-  children: ReactNode;
-  pageId: string;
-  /**
-   * Marcador del nodo de Figma. Va como prop y NO como `data-figma-frame` suelto: un
-   * atributo `data-*` escrito sobre un componente de React —y no sobre una etiqueta del
-   * DOM— no llega a ninguna parte, se descarta en silencio. Compila igual, y el marcador
-   * desaparece de la pantalla sin que nadie se entere.
-   */
-  figmaFrame?: string;
-  className?: string;
+	children: ReactNode;
+	pageId: string;
+	/**
+	 * Marcador del nodo de Figma. Va como prop y NO como `data-figma-frame` suelto: un
+	 * atributo `data-*` escrito sobre un componente de React —y no sobre una etiqueta del
+	 * DOM— no llega a ninguna parte, se descarta en silencio. Compila igual, y el marcador
+	 * desaparece de la pantalla sin que nadie se entere.
+	 */
+	figmaFrame?: string;
+	className?: string;
 }) {
-  return (
-    <div
-      data-page-id={pageId}
-      data-figma-frame={figmaFrame}
-      className={cn('mx-auto flex w-full max-w-[1440px] flex-col gap-5', className)}
-    >
-      {children}
-    </div>
-  );
+	return (
+		<div
+			data-page-id={pageId}
+			data-figma-frame={figmaFrame}
+			className={cn(
+				"mx-auto flex w-full max-w-[1440px] flex-col gap-5",
+				className,
+			)}
+		>
+			{children}
+		</div>
+	);
 }

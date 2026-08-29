@@ -153,9 +153,7 @@ describe("apps/web no cuela sintaxis de clase Tailwind en atributos SVG", () => 
 		expect(files.some((f) => f.endsWith(join("app", "theme.css")))).toBe(true);
 		expect(
 			files.some((f) =>
-				f.endsWith(
-					join("session-detail-tabs", "session-detail-grafica-tab.tsx"),
-				),
+				f.endsWith(join("session-detail-tabs", "session-detail-tabs.tsx")),
 			),
 		).toBe(true);
 		expect(

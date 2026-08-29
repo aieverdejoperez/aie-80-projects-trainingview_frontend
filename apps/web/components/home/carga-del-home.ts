@@ -26,8 +26,8 @@
 // El último punto de cada curva sí se enseña, pero **donde le corresponde**: pegado al
 // rótulo de su propia curva en la leyenda.
 
-import type { HomeTrainingLoad } from '@/features/home';
-import type { PerformanceSummaryResponse } from '@/features/performance';
+import type { HomeTrainingLoad } from "@/features/home";
+import type { PerformanceSummaryResponse } from "@/features/performance";
 
 /**
  * Cuántos puntos entran en el gráfico del inicio.
@@ -39,25 +39,25 @@ import type { PerformanceSummaryResponse } from '@/features/performance';
 export const PUNTOS_EN_EL_INICIO = 42;
 
 export function cargaDelInicio(
-  // Pide los campos que lee, no el resumen entero: ver la nota en `rendimiento-del-home.ts`.
-  resumen: Pick<PerformanceSummaryResponse, 'readiness'> | undefined,
-  rangeLabel: string,
+	// Pide los campos que lee, no el resumen entero: ver la nota en `rendimiento-del-home.ts`.
+	resumen: Pick<PerformanceSummaryResponse, "readiness"> | undefined,
+	rangeLabel: string,
 ): HomeTrainingLoad | undefined {
-  const puntos = resumen?.readiness ?? [];
-  // Un solo punto no es una curva: dos son el mínimo para que el gráfico signifique algo.
-  if (puntos.length < 2) return undefined;
+	const puntos = resumen?.readiness ?? [];
+	// Un solo punto no es una curva: dos son el mínimo para que el gráfico signifique algo.
+	if (puntos.length < 2) return undefined;
 
-  // Se ordenan por fecha y se cortan por el FINAL: lo que interesa es lo reciente, y el
-  // contrato no promete ningún orden de llegada.
-  const serie = [...puntos]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(-PUNTOS_EN_EL_INICIO);
+	// Se ordenan por fecha y se cortan por el FINAL: lo que interesa es lo reciente, y el
+	// contrato no promete ningún orden de llegada.
+	const serie = [...puntos]
+		.sort((a, b) => a.date.localeCompare(b.date))
+		.slice(-PUNTOS_EN_EL_INICIO);
 
-  return {
-    rangeLabel,
-    neuromuscular: serie.map((p) => p.neuromuscular),
-    cardiovascular: serie.map((p) => p.cardiovascular),
-    metabolic: serie.map((p) => p.metabolic),
-    // forma / fatiga / estado / ratio: no se rellenan. Ver la nota de arriba.
-  };
+	return {
+		rangeLabel,
+		neuromuscular: serie.map((p) => p.neuromuscular),
+		cardiovascular: serie.map((p) => p.cardiovascular),
+		metabolic: serie.map((p) => p.metabolic),
+		// forma / fatiga / estado / ratio: no se rellenan. Ver la nota de arriba.
+	};
 }

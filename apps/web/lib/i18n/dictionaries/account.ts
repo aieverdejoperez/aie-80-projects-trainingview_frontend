@@ -509,7 +509,8 @@ const es: AccountDict = {
 		// afirmar una restricción que en un perfil público no existe.
 		visibility_public: "Este perfil es público: se ve todo lo que publica.",
 		visibility_followers: "Solo ves lo que comparte con quien le sigue.",
-		visibility_private: "Este perfil es privado: casi nada es visible desde fuera.",
+		visibility_private:
+			"Este perfil es privado: casi nada es visible desde fuera.",
 		highlight_personal_record: "Récord",
 		highlight_new_sport: "Nuevo deporte",
 		highlight_group: "Grupal",

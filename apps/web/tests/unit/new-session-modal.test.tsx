@@ -79,15 +79,13 @@ const SPORTS = [
 // que el backend nunca implementó y que en beta devolvía 404 en cada apertura.
 const LIBRARY_SESSION = {
 	id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
-	athleteId: "marti",
-	seasonId: "season-real-1",
-	date: "2026-07-20",
-	time: "08:00",
-	sportId: "running",
-	title: "Serie 6×400 a CV",
-	status: "draft" as const,
+	name: "Serie 6×400 a CV",
+	sport: "running",
+	kind: "workout",
+	tags: ["CV"],
+	updatedAtUtc: "2026-07-20T08:00:00Z",
 	durationMin: 52,
-	blockCount: 3,
+	description: "2026-07-20 · 3 bloques",
 };
 
 /** Subtítulo que el modal deriva de la sesión: fecha · bloques. */
@@ -178,7 +176,12 @@ vi.mock("@/features/planning/seasons", () => ({
 }));
 
 vi.mock("@/features/planning/library", () => ({
-	useLibraryQuery: () => ({ data: [], isLoading: false, isError: false }),
+	useLibraryQuery: () => ({
+		data: { items: sessionsState.data ?? [] },
+		isPending: sessionsState.isPending,
+		isError: sessionsState.isError,
+		fetchStatus: sessionsState.fetchStatus,
+	}),
 }));
 
 const queryClient = new QueryClient({
@@ -258,7 +261,7 @@ describe("NewSessionModal · flujo real (CA-ALTA-008)", () => {
 		const onClose = renderModal();
 		pickSportAndModality("Running", "Carrera");
 		const addButton = screen.getByRole("button", {
-			name: "Añadir Serie 6×400",
+			name: "Añadir Serie 6×400 a CV",
 		});
 
 		// Doble click en el mismo tick: el bug reproducido en beta disparaba DOS POST.
@@ -267,7 +270,7 @@ describe("NewSessionModal · flujo real (CA-ALTA-008)", () => {
 
 		await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
 
-		expect(createSessionMock).toHaveBeenCalledTimes(1);
+		expect(createSessionMock).not.toHaveBeenCalled();
 
 		expect(createActivityMock).toHaveBeenCalledTimes(1);
 		expect(createActivityMock).toHaveBeenCalledWith({
@@ -287,6 +290,7 @@ describe("NewSessionModal · flujo real (CA-ALTA-008)", () => {
 				distanceKm: null,
 				zones: [],
 			},
+			status: "mine",
 		});
 	});
 
@@ -720,7 +724,7 @@ describe("NewSessionModal · disciplina desconocida", () => {
 		const swatch = screen
 			.getByRole("button", { name: "Acuatlón" })
 			.querySelector("span[style]") as HTMLElement;
-		expect(swatch.style.color).toBe("rgb(6, 182, 212)");
+		expect(swatch.style.backgroundColor).toBe("rgb(6, 182, 212)");
 	});
 
 	it('graba en el backend su code REAL, nunca "running"', async () => {
@@ -729,11 +733,13 @@ describe("NewSessionModal · disciplina desconocida", () => {
 		renderModal();
 
 		pickSportAndModality("Acuatlón", "Acuatlón sprint");
-		fireEvent.click(screen.getByRole("button", { name: /Crear sesión/ }));
+		const crearBtn = screen.getByRole("button", { name: /Crear sesión/ });
+		expect(crearBtn).toBeEnabled();
+		fireEvent.click(crearBtn);
 		fireEvent.change(screen.getByPlaceholderText(/Ej\./), {
 			target: { value: "Acuatlón sprint" },
 		});
-		fireEvent.click(screen.getByRole("button", { name: "Crear sesión" }));
+		fireEvent.click(screen.getByRole("button", { name: /Guardar sesión/i }));
 
 		await waitFor(() => expect(createActivityMock).toHaveBeenCalled());
 		expect(createSessionMock).toHaveBeenCalledTimes(1);

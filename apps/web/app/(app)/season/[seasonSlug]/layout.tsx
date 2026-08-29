@@ -23,10 +23,13 @@ import {
 	useSubjectActiveSeason,
 	useSubjectSeasons,
 } from "@/features/planning/seasons";
+import { CoachOwnSeasonEmptyState } from "@/features/planning/seasons/components/coach-own-season-empty-state";
 import { SeasonEmptyState } from "@/features/planning/seasons/components/season-empty-state";
 import { useSubject } from "@/lib/coaching/use-subject";
+import { useViewerRole } from "@/lib/coaching/use-viewer-role";
 import { useLocalizedRouter } from "@/lib/i18n/navigation";
-import { Button, Icon } from "@/shared/ui";
+import { ROUTES } from "@/lib/routes/gen";
+import { Button, Icon, Text } from "@/shared/ui";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -139,8 +142,28 @@ export default function SeasonSlugLayout({
 	const { data: checkData, isLoading: checkLoading } =
 		useCheckSeasonSuffixQuery(isSeasonNotFound ? slugSuffix : null);
 	const requestAccess = useRequestSeasonAccessMutation();
+	const viewerRole = useViewerRole();
 
 	// A partir de aquí ya no queda ningún hook: se puede volver cuando haga falta.
+
+	// El carril se monta AQUÍ y no en cada pantalla: plan, calendario y sesión cuelgan
+	// las tres de este segmento, así que hay un único punto de montaje y ninguna de las
+	// tres vistas se entera de que existe.
+	const showRosterRail = !RAIL_BLIND_SCREENS.some((screen) =>
+		pathname.endsWith(screen),
+	);
+
+	if (viewerRole.isCoach && subject.kind === "self") {
+		return (
+			<div className="flex items-start gap-3">
+				{showRosterRail && <RosterRailContainer />}
+				<div className="min-w-0 flex-1">
+					<CoachOwnSeasonEmptyState />
+				</div>
+			</div>
+		);
+	}
+
 	if (hasNoSeasons) return <SeasonEmptyState />;
 
 	if (isSeasonNotFound) {
@@ -265,9 +288,6 @@ export default function SeasonSlugLayout({
 	// Se retira de esas dos hasta que sepan leer el sujeto. Un carril que no hace nada no
 	// es neutral: enseña una promesa que la pantalla no cumple, y quien la prueba una vez
 	// deja de fiarse del carril en las pantallas donde SÍ funciona.
-	const showRosterRail = !RAIL_BLIND_SCREENS.some((screen) =>
-		pathname.endsWith(screen),
-	);
 
 	return (
 		<div className="flex items-start gap-3">

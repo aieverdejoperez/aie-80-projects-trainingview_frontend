@@ -35,6 +35,7 @@ const FRESH_ACCOUNT = {
 	phone: null as string | null,
 	avatarUrl: null as string | null,
 	timeZone: "Europe/Madrid",
+	useSimplifiedVocabulary: false,
 	sports: [] as unknown[],
 };
 

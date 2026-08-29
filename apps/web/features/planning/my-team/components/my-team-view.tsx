@@ -754,7 +754,9 @@ function PendingRow({
 	 * quien lo sabe. Si no hay tarea —no debería pasar en una invitación, pero el contrato
 	 * lo permite— no se escribe nada en vez de suponer «todo el equipo».
 	 */
-	const scopeInvitacion = member.tasks.find((task) => task.kind === "accept_invite")?.scope;
+	const scopeInvitacion = member.tasks.find(
+		(task) => task.kind === "accept_invite",
+	)?.scope;
 	const ambito =
 		scopeInvitacion?.kind === "season"
 			? scopeInvitacion.seasonName
@@ -861,26 +863,26 @@ function PendingRow({
 					</div>
 				</div>
 				<div className="relative flex shrink-0 flex-col items-end gap-1.5">
-				<div className="flex gap-2">
-					<Button
-						eventId="planning.team.invite.resend"
-						variant="secondary"
-						size="sm"
-						loading={busy}
-						onClick={() => onResendInvite(member.id)}
-					>
-						{t.action_resend}
-					</Button>
-					<Button
-						eventId="planning.team.remove.open"
-						variant="ghost"
-						size="sm"
-						disabled={busy}
-						onClick={() => onCancel(member.id)}
-					>
-						{t.action_cancel}
-					</Button>
-				</div>
+					<div className="flex gap-2">
+						<Button
+							eventId="planning.team.invite.resend"
+							variant="secondary"
+							size="sm"
+							loading={busy}
+							onClick={() => onResendInvite(member.id)}
+						>
+							{t.action_resend}
+						</Button>
+						<Button
+							eventId="planning.team.remove.open"
+							variant="ghost"
+							size="sm"
+							disabled={busy}
+							onClick={() => onCancel(member.id)}
+						>
+							{t.action_cancel}
+						</Button>
+					</div>
 
 					{/* EL RESULTADO DEL REENVIO, DICHO. Antes no se decia ni cuando iba bien
 					    ni cuando fallaba: el boton giraba, volvia a su sitio, y ya. El aviso

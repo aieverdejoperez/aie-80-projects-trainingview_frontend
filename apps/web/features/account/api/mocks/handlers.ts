@@ -14,8 +14,8 @@ import notificationsFx from "./fixtures/notifications.json";
 import preferencesFx from "./fixtures/preferences.json";
 import privacyFx from "./fixtures/privacy.json";
 import profileExtrasFx from "./fixtures/profile-extras.json";
-import publicProfileFx from "./fixtures/public-profile.json";
 import publicProfilePostsFx from "./fixtures/public-profile-posts.json";
+import publicProfileFx from "./fixtures/public-profile.json";
 import securityEventsFx from "./fixtures/security-events.json";
 import sessionsFx from "./fixtures/sessions.json";
 import subscriptionFx from "./fixtures/subscription.json";
@@ -48,18 +48,26 @@ function stripMeta<T extends Record<string, unknown>>(
 export function conFechasVivas<T>(estado: T): T {
 	const ahora = Date.now();
 	const hace = (ms: number) => new Date(ahora - ms).toISOString();
-	const lista = (estado as { integrations?: Record<string, unknown>[] }).integrations;
+	const lista = (estado as { integrations?: Record<string, unknown>[] })
+		.integrations;
 	if (!lista) return estado;
 	return {
 		...estado,
 		integrations: lista.map((i) => {
-			const { lastSyncMinutesAgo, connectedDaysAgo, ...resto } = i as Record<string, number>;
+			const { lastSyncMinutesAgo, connectedDaysAgo, ...resto } = i as Record<
+				string,
+				number
+			>;
 			return {
 				...resto,
 				lastSyncAt:
-					typeof lastSyncMinutesAgo === "number" ? hace(lastSyncMinutesAgo * 60_000) : null,
+					typeof lastSyncMinutesAgo === "number"
+						? hace(lastSyncMinutesAgo * 60_000)
+						: null,
 				connectedAt:
-					typeof connectedDaysAgo === "number" ? hace(connectedDaysAgo * 86_400_000) : null,
+					typeof connectedDaysAgo === "number"
+						? hace(connectedDaysAgo * 86_400_000)
+						: null,
 			};
 		}),
 	} as T;

@@ -18,9 +18,9 @@
 // feature importe de otra, con razón: son dos dominios. El sitio donde dos features se
 // juntan es la capa de composición, igual que `components/social/columna-del-muro.tsx`.
 
-import type { HomeMessage } from '@/features/home';
-import type { Thread } from '@/features/messaging';
-import { hace } from '@/shared/utils/hace';
+import type { HomeMessage } from "@/features/home";
+import type { Thread } from "@/features/messaging";
+import { hace } from "@/shared/utils/hace";
 
 /**
  * Cuántas caben en la tarjeta. El Figma (`19681:28680`) dibuja tres hilos y el composer;
@@ -30,9 +30,9 @@ export const MENSAJES_EN_EL_INICIO = 3;
 
 /** Qué se enseña como adjunto según lo último que se mandó en el hilo. */
 const ADJUNTO_POR_TIPO: Record<string, string> = {
-  image: 'Imagen',
-  voice: 'Nota de voz',
-  file: 'Archivo',
+	image: "Imagen",
+	voice: "Nota de voz",
+	file: "Archivo",
 };
 
 /**
@@ -44,26 +44,30 @@ const ADJUNTO_POR_TIPO: Record<string, string> = {
  * quedarían tres cualesquiera.
  */
 export function mensajesDelInicio(
-  hilos: readonly Thread[],
-  limite: number = MENSAJES_EN_EL_INICIO,
+	hilos: readonly Thread[],
+	limite: number = MENSAJES_EN_EL_INICIO,
 ): HomeMessage[] {
-  return [...hilos]
-    .sort((a, b) => b.updatedAtUtc.localeCompare(a.updatedAtUtc))
-    .slice(0, limite)
-    .map((hilo) => ({
-      id: hilo.id,
-      from: hilo.participant.name,
-      initials: hilo.participant.initials,
-      // `roleLabel` es nullable: un hilo sin rol no lleva etiqueta, no lleva «null».
-      tag: hilo.participant.roleLabel ?? '',
-      // Un hilo recién abierto no tiene último mensaje. Se dice, en vez de dejar la
-      // fila con un hueco donde debería ir el texto.
-      preview: hilo.lastMessage?.text ?? 'Todavía no habéis escrito nada',
-      // La hora, legible. El contrato manda un ISO.
-      time: hilo.lastMessage ? hace(hilo.lastMessage.sentAtUtc) : hace(hilo.updatedAtUtc),
-      unread: hilo.unreadCount > 0,
-      // El adjunto sale del TIPO de lo último enviado. Si fue texto no hay adjunto:
-      // pintar «Archivo» en un hilo de solo texto es inventarse un adjunto.
-      attachment: hilo.lastMessage ? (ADJUNTO_POR_TIPO[hilo.lastMessage.kind] ?? null) : null,
-    }));
+	return [...hilos]
+		.sort((a, b) => b.updatedAtUtc.localeCompare(a.updatedAtUtc))
+		.slice(0, limite)
+		.map((hilo) => ({
+			id: hilo.id,
+			from: hilo.participant.name,
+			initials: hilo.participant.initials,
+			// `roleLabel` es nullable: un hilo sin rol no lleva etiqueta, no lleva «null».
+			tag: hilo.participant.roleLabel ?? "",
+			// Un hilo recién abierto no tiene último mensaje. Se dice, en vez de dejar la
+			// fila con un hueco donde debería ir el texto.
+			preview: hilo.lastMessage?.text ?? "Todavía no habéis escrito nada",
+			// La hora, legible. El contrato manda un ISO.
+			time: hilo.lastMessage
+				? hace(hilo.lastMessage.sentAtUtc)
+				: hace(hilo.updatedAtUtc),
+			unread: hilo.unreadCount > 0,
+			// El adjunto sale del TIPO de lo último enviado. Si fue texto no hay adjunto:
+			// pintar «Archivo» en un hilo de solo texto es inventarse un adjunto.
+			attachment: hilo.lastMessage
+				? (ADJUNTO_POR_TIPO[hilo.lastMessage.kind] ?? null)
+				: null,
+		}));
 }

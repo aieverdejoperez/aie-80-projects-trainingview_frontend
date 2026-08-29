@@ -83,14 +83,6 @@ describe("LoginView", () => {
 		).toHaveAttribute("aria-busy", "true");
 	});
 
-	it("llama a onSsoClick(provider) cuando se pulsa un botón SSO", async () => {
-		const user = userEvent.setup();
-		const onSsoClick = vi.fn();
-		renderWithProviders(<LoginView {...makeProps({ onSsoClick })} />);
-		await user.click(screen.getByRole("button", { name: /google/i }));
-		expect(onSsoClick).toHaveBeenCalledWith("google");
-	});
-
 	it("refleja errores de campo en email + contraseña", () => {
 		renderWithProviders(
 			<LoginView

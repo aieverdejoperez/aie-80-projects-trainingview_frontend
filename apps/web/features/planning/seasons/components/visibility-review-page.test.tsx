@@ -32,10 +32,11 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
 	useParams: () => ({ seasonSlug: "sample-1" }),
+	useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/features/planning/seasons", () => ({
 	resolveSeasonIdFromSlug: () => "sample-1",
-	useOwnedSeasons: () => [
+	useSubjectSeasons: () => [
 		{ id: "sample-1", name: "Temporada demo", active_planning_id: "plan-1" },
 	],
 	useActivePlanQuery: () => ({ data: { id: "plan-1" } }),

@@ -12,10 +12,7 @@ const FrontmatterSchema = z.object({
 	author: z.string().min(1, "Author is required"),
 	date: z
 		.string()
-		.regex(
-			/^\d{1,2}\s+[a-z]+\s+\d{4}$/i,
-			"Invalid date format (e.g. 18 abril 2026)",
-		),
+		.regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (e.g. 2026-04-18)"),
 	category: z.string(),
 	featured: z.boolean().optional(),
 	published: z.boolean().default(true),
@@ -111,9 +108,15 @@ export const getPostBySlug = cache(
 				content,
 				toc,
 			};
-		} catch (error) {
-			console.error(`Error parsing MDX for ${slug}:`, error);
-			return null;
+		} catch (error: any) {
+			if (error.code === "ENOENT") {
+				return null;
+			}
+			console.error(
+				`[MDX Validation Error] Failed to parse MDX for ${slug}:`,
+				error.message ?? error,
+			);
+			throw error;
 		}
 	},
 );

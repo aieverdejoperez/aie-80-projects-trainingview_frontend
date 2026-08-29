@@ -5,8 +5,8 @@
 import { useMemo, useState } from "react";
 import { useAthleteGroupsQuery } from "../api/queries";
 import { AthleteGroupsView } from "./athlete-groups-view";
-import { CrearGrupoDialog } from "./crear-grupo-dialog";
 import type { GroupScope } from "./athlete-groups-view-props";
+import { CrearGrupoDialog } from "./crear-grupo-dialog";
 
 export function AthleteGroupsContainer() {
 	const query = useAthleteGroupsQuery();
@@ -26,19 +26,19 @@ export function AthleteGroupsContainer() {
 
 	return (
 		<>
-		<AthleteGroupsView
-			groups={scope === "mine" ? mine : discover}
-			scope={scope}
-			counts={{ mine: mine.length, discover: discover.length }}
-			totalMembers={query.data?.totalMembers ?? 0}
-			isLoading={query.isPending}
-			isError={query.isError}
-			now={now}
-			onChangeScope={setScope}
-			onRetry={() => void query.refetch()}
-			onCrearGrupo={() => setCreando(true)}
-		/>
-		<CrearGrupoDialog open={creando} onClose={() => setCreando(false)} />
+			<AthleteGroupsView
+				groups={scope === "mine" ? mine : discover}
+				scope={scope}
+				counts={{ mine: mine.length, discover: discover.length }}
+				totalMembers={query.data?.totalMembers ?? 0}
+				isLoading={query.isPending}
+				isError={query.isError}
+				now={now}
+				onChangeScope={setScope}
+				onRetry={() => void query.refetch()}
+				onCrearGrupo={() => setCreando(true)}
+			/>
+			<CrearGrupoDialog open={creando} onClose={() => setCreando(false)} />
 		</>
 	);
 }

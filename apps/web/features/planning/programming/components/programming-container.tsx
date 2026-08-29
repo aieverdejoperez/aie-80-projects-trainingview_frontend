@@ -8,8 +8,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { GroupSubjectNotice } from "@/lib/coaching/group-subject-notice";
 import { useSubject } from "@/lib/coaching/use-subject";
+import { useViewerRole } from "@/lib/coaching/use-viewer-role";
 import { useLocalizedRouter } from "@/lib/i18n/navigation";
 import { useTrack } from "@/shared/analytics";
+import { CoachOwnSeasonEmptyState } from "../../seasons/components/coach-own-season-empty-state";
 
 import {
 	useCreateActivityMutation,
@@ -67,9 +69,15 @@ export function ProgrammingContainer({
 	const subject = useSubject();
 	const seasons = useSubjectSeasons(subject);
 	const seasonsHydrated = useSeasonsHydrated();
+	const viewerRole = useViewerRole();
+	const router = useLocalizedRouter();
 
 	if (subject.kind === "group") {
 		return <GroupSubjectNotice screen="El programmingio" />;
+	}
+
+	if (viewerRole.isCoach && subject.kind === "self") {
+		return <CoachOwnSeasonEmptyState />;
 	}
 
 	if (seasonsHydrated && seasons.length === 0) {
