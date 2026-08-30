@@ -161,15 +161,51 @@ export function SessionNodeCreateForm({
     };
 
     if (editando && nodeToEdit) {
-      // Se escribe ENCIMA del nodo. Los hijos que NO son la nota se conservan tal cual: una
-      // Ronda puede tener series dentro, y reescribir su cabecera no puede borrarlas.
+      // Se escribe ENCIMA del nodo. Tres cosas que hay que hacer bien aquí, y las tres se
+      // hicieron mal en el PR #412 — las encontró una auditoría, no una prueba, porque la
+      // prueba de entonces miraba el STORE y lo que se rompía era el RENDER.
+      //
+      // (1) `children` NO se manda si no cambia de forma. `updateNodeField` es un merge
+      //     plano, así que mandar `[]` deja el nodo con `children: []`; y el árbol decide
+      //     que algo es una hoja con `node.children === undefined`, no con `.length`. Un
+      //     paso sin multiplicador se convertía en grupo y DESAPARECÍA de la pantalla.
+      // (2) El hijo de la nota necesita un id PROPIO. `addNode` materializa el subárbol,
+      //     pero `updateNodeField` no: el `id: 'note'` de relleno se quedaba escrito, y dos
+      //     pasos con nota acababan con dos nodos con el mismo id en el mismo bloque —
+      //     `updateNodeField` y `removeNode` entonces tocan los dos.
+      // (3) Al pasar de Serie a Ronda hay que BORRAR los campos de serie. Con el merge
+      //     plano, no mandarlos los deja intactos: un `4×100m` reconvertido a Ronda se
+      //     quedaba con `volume: '100m'` invisible, contando en los totales de la cabecera.
       const hijosQueNoSonNota = (nodeToEdit.children ?? []).filter(
         (c) => !(c.kind === 'info' && c.prefix === 'Nota'),
       );
+      const notaNueva: V6ExerciseNode[] = note.trim()
+        ? [
+            {
+              // Id derivado del nodo que la lleva: único por construcción y estable entre
+              // ediciones, así que reeditar la nota la actualiza en vez de duplicarla.
+              id: `${nodeToEdit.id}-nota`,
+              level: nodeToEdit.level,
+              kind: 'info' as const,
+              prefix: 'Nota' as const,
+              text: note.trim(),
+            },
+          ]
+        : [];
+      const hijos = [...hijosQueNoSonNota, ...notaNueva];
+      const teniaHijos = nodeToEdit.children !== undefined;
+
       updateNodeField(blockId, nodeToEdit.id, {
         ...base,
         ...(shape === 'round'
-          ? {}
+          ? {
+              // Una Ronda no tiene datos de serie propios: se limpian explícitamente.
+              volume: undefined,
+              style: undefined,
+              material: undefined,
+              pace: undefined,
+              exerciseType: undefined,
+            }
           : {
               volume: withUnit(volumeRaw, volumeUnit),
               style: detail.trim() || undefined,
@@ -177,7 +213,13 @@ export function SessionNodeCreateForm({
               pace: catalog.showPace && pace.trim() ? pace.trim() : undefined,
               exerciseType: intent,
             }),
-        children: [...hijosQueNoSonNota, ...(children ?? [])],
+        // Sólo se toca `children` si de verdad hay algo que poner, o si ya los tenía. Una
+        // hoja que sigue siendo hoja no puede acabar con `children: []`.
+        ...(hijos.length > 0
+          ? { children: hijos }
+          : teniaHijos
+            ? { children: shape === 'round' ? [] : undefined }
+            : {}),
       });
       onDone();
       return;

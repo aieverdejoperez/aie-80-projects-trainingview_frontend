@@ -119,6 +119,13 @@ export const FeedChallengeSchema = z
     /** Mi avance. Sólo si participo, igual que en el contrato de retos. */
     progress: z.number().min(0).nullish(),
     participantCount: z.number().int().min(0),
+    /**
+     * Mi puesto en la clasificación del reto — «vas 4º de 22» (`19137:7488`).
+     *
+     * Se crea porque el nodo lo pide y sin él la tarjeta no puede decir cómo voy respecto a
+     * los demás, que es la mitad de para qué sirve un reto. Sólo si participo.
+     */
+    myRank: z.number().int().min(1).nullish(),
     endAtUtc: z.string().min(1),
     joined: z.boolean(),
   })
@@ -166,6 +173,28 @@ export const FeedItemSchema = z
      * cuando hay más. Por eso viaja la lista entera y no tres: el excedente es la cifra.
      */
     photos: z.array(z.string().min(1)).nullish(),
+    /**
+     * Quién ha dado ánimos — la pila de caras del nodo (`19136:7465`).
+     *
+     * Se CREA aquí porque el muro es frontend-first y este contrato es la especificación que
+     * el backend debe implementar. Viajan las iniciales y el deporte, que es lo que la pila
+     * necesita para pintarse y teñirse; el nombre completo no cabe en una cara de 22 px y no
+     * se manda de más.
+     *
+     * La lista es un ADELANTO, no el total: el nodo enseña cuatro y luego «y 11 más». El
+     * total sigue siendo `likeCount`, que es el que manda si los dos discrepan.
+     */
+    reactedBy: z
+      .array(
+        z
+          .object({
+            id: z.string().min(1),
+            initials: z.string().min(1).max(3),
+            sport: z.string().min(1).nullish(),
+          })
+          .strict(),
+      )
+      .nullish(),
     /** Sólo en `kind: 'challenge'`. */
     challenge: FeedChallengeSchema.nullish(),
     /** Sólo en `kind: 'route'`. */
@@ -204,6 +233,28 @@ export const FeedResponseSchema = z
      * seguiría sin poder pintarse; el número sí.
      */
     followingCount: z.number().int().min(0).nullish(),
+    /**
+     * «Sugerencias para ti» — el primer bloque de la barra del S1 (`19137:7531`).
+     *
+     * Se CREA. Cada fila lleva quién es, por qué se sugiere y si ya la sigo. El MOTIVO viaja
+     * como texto ya escrito y no como código: es lo que se lee («Rodó tu ruta favorita · 4
+     * amigos en común»), quien compone el muro sabe por qué sugiere a alguien, y traducir un
+     * código en el cliente obligaría a repetir aquí esa lógica.
+     */
+    suggestions: z
+      .array(
+        z
+          .object({
+            id: z.string().min(1),
+            name: z.string().min(1),
+            initials: z.string().min(1).max(3),
+            avatarUrl: z.string().min(1).nullish(),
+            reason: z.string().min(1),
+            following: z.boolean(),
+          })
+          .strict(),
+      )
+      .nullish(),
     /**
      * Mi actividad social de la semana — el bloque «TU SEMANA EN SOCIAL» (`19137:7559`).
      *
