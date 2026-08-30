@@ -14,21 +14,20 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // EL FIGMA PIDE CUATRO BLOQUES. AQUÍ HAY DOS, Y SE DICE POR QUÉ
 //
-//   · «Sugerencias para ti» (3 personas + Seguir) — NO. No existe ningún endpoint de
-//     sugerencias de personas. Y aunque el frontend tiene `followUser`/`unfollowUser`
-//     (`features/account/api/contracts/public-profile.contract.ts:53,59`), el backend NO
-//     tiene ninguna ruta de follow: `grep -rniE "follow" --include="*.cs" backend/src` = 0
-//     resultados. Un botón «Seguir» que no sigue a nadie es peor que no tenerlo.
-//   · «Tu semana en social» (148 ánimos · 32 comentarios · 9 seguidores) — NO. Ninguno de
-//     los tres números existe en ningún contrato.
+//   · «Sugerencias para ti» (3 personas + Seguir) — SÍ. El contrato del muro declara
+//     `suggestions` (quién es, POR QUÉ se sugiere, si ya la sigo) y
+//     `POST feed/suggestions/{id}/follow` alterna el seguimiento y persiste.
+//   · «Tu semana en social» (ánimos · comentarios · seguidores) — SÍ. Son tres agregados
+//     MÍOS y viajan en `weekInSocial`, dentro de la respuesta del muro.
 //   · «Retos activos» con su barra — SÍ. `progress`, `goal`, `unit` y `joined` son reales.
 //   · «Próxima quedada» — SÍ. `startAtUtc`, `location`, `attendeeCount` y `attending` son
 //     reales.
 //
-// La columna entera desaparece si no hay ni retos ni quedadas: una barra lateral con dos
-// cajas vacías al lado del muro es ruido, no información. En el muro los huecos vacíos no
-// se declaran —eso es para una pantalla que va DE eso, como Descubrir—; aquí lo que
-// importa es lo que se publica.
+// La columna entera desaparece SOLO si no hay ninguno de los cuatro. El corte miraba
+// únicamente retos y quedadas —que vienen de OTRA feature—, así que sin retos apuntados se
+// llevaba por delante las sugerencias y la semana aunque el muro ya hubiera respondido con
+// las dos. Un bloque con dato que no se pinta porque otra consulta viene vacía es
+// exactamente el fallo que se lee como éxito: la pantalla no da ningún error.
 
 import { useFeedQuery, useFollowSuggestionMutation } from "@/features/feed";
 import { useQueryClient } from "@tanstack/react-query";
@@ -85,19 +84,21 @@ export function ColumnaDelMuro() {
 			.at(0);
 	}, [quedadas.data]);
 
-	if (enMarcha.length === 0 && !proxima) return null;
+	if (
+		enMarcha.length === 0 &&
+		!proxima &&
+		sugerencias.length === 0 &&
+		!semana
+	)
+		return null;
 
 	return (
 		// EL CARRIL ACOMPAÑA AL SCROLL.
 		//
 		// En el nodo S1 la barra lleva CUATRO bloques y llega casi tan abajo como la columna de
-		// publicaciones. Aquí lleva dos —«Sugerencias para ti» y «Tu semana en social» no se
-		// pueden pintar: medido, no hay endpoint de gente sugerida ni de seguidores, y ninguno
-		// de los dos se inventa—, así que la columna se queda corta y debajo aparece un vacío
-		// blanco largo mientras el muro sigue bajando.
-		//
-		// Fijándolo, lo que se ve es la barra siempre a la vista y ningún hueco: es lo que el
-		// nodo consigue con cuatro bloques, conseguido con los dos que tienen dato de verdad.
+		// publicaciones. Aquí lleva los cuatro. Aun así se fija: cada bloque depende de su
+		// propia consulta y cualquiera puede venir vacío, y sin fijarla la columna se queda
+		// corta y debajo aparece un vacío blanco largo mientras el muro sigue bajando.
 		// `top-4` respeta la cabecera pegajosa de la aplicación.
 		<aside
 			className="flex flex-col gap-5 lg:sticky lg:top-4 lg:self-start"
@@ -267,7 +268,7 @@ function FilaDeSugerencia({
 				</span>
 			) : (
 				<Button
-					eventId="social.community.scope"
+					eventId="social.follow"
 					eventProps={{ personId: persona.id }}
 					variant="secondary"
 					size="sm"

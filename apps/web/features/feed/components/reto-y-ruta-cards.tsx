@@ -150,9 +150,15 @@ export function RetoDelClubCard({ item }: { item: FeedItem }) {
             className="hidden h-px min-w-4 flex-1 bg-[color:var(--color-card-border)] sm:block"
             aria-hidden="true"
           />
+          {/* AL RETO, no a la lista de retos. Los dos rotulos llevaban al mismo sitio
+              —`/social-training/challenges`—, asi que «Ver clasificacion» cambiaba de
+              nombre y no de destino: el puesto que acaba de leerse arriba no estaba en la
+              pantalla a la que llevaba. La pagina del reto existe. */}
           <Link
-            href={ROUTES.app.socialTraining.challenges()}
-            data-event-id="feed.item.open"
+            href={ROUTES.app.socialTraining.challenges
+              .byChallenge()
+              .replace('[challengeId]', reto.id)}
+            data-event-id="social.community.challenge.open"
             className="inline-flex h-[25px] items-center rounded-[var(--radius-pill)] border border-[color:var(--color-card-border)] px-3 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
           >
             {reto.joined ? 'Ver clasificación' : 'Ver el reto'}
@@ -224,8 +230,7 @@ export function RutaGuardadaCard({ item }: { item: FeedItem }) {
               ))}
             </div>
 
-            {/* Las tres acciones del nodo (`19137:7522`). «Planificar salida» se queda
-                fuera: crear una sesión a partir de una ruta no existe en ninguna parte. */}
+            {/* Las tres acciones del nodo (`19137:7522`). */}
             <div className="mt-auto flex flex-wrap gap-2 pt-1">
               <Link
                 href={ROUTES.app.socialTraining.routes()}
@@ -234,12 +239,16 @@ export function RutaGuardadaCard({ item }: { item: FeedItem }) {
               >
                 Ver ruta
               </Link>
-              {/* «PLANIFICAR SALIDA» (`19137:7528`). Lleva al planificador con la ruta
-                  elegida: es lo que el nodo ofrece y lo unico que le faltaba a esta tarjeta
-                  para cerrar el circulo — ver una ruta que te gusta y meterla en tu semana. */}
+              {/* «PLANIFICAR SALIDA» (`19137:7528`). Lleva al planificador Y LE PASA LA RUTA
+                  en la query. Decia el comentario que llevaba «la ruta elegida» y no llevaba
+                  nada: el enlace iba a `/season/programming` a secas, asi que quien pulsaba
+                  aterrizaba en su semana en blanco sin rastro de la ruta que estaba mirando.
+                  Ahora el id viaja; el planificador todavia NO lo lee, y hasta que lo lea
+                  esto abre el planificador, no crea la salida. Se dice aqui en vez de
+                  prometerlo en el rotulo. */}
               <Link
-                href={ROUTES.app.season.programming()}
-                data-event-id="feed.item.open"
+                href={`${ROUTES.app.season.programming()}?ruta=${encodeURIComponent(ruta.id)}`}
+                data-event-id="social.routes.plan"
                 className="inline-flex h-[25px] items-center rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3 text-2xs font-bold text-[color:var(--color-on-primary)]"
               >
                 Planificar salida
