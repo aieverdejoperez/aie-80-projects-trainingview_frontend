@@ -415,7 +415,7 @@ function MosaicoDeFotos({
 /** Una foto del mosaico. `loading="lazy"` porque el muro puede traer muchas. */
 function Foto({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (
-    // biome-ignore lint/performance/noImgElement: las URLs llegan por el contrato y no pasan
+    // biome-ignore lint/nursery/noImgElement: las URLs llegan por el contrato y no pasan
     // por el optimizador de Next, que exige tener los dominios declarados de antemano.
     <img src={src} alt={alt} loading="lazy" className={cn('object-cover', className)} />
   );
