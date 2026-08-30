@@ -296,10 +296,10 @@ function Cabecera({ item }: { item: FeedItem }) {
 
   return (
     <div className="flex items-center gap-2.5">
+      {/* SIN FOTO: el nodo pinta inicial sobre color plano en los 100% de sus avatares. */}
       <AvatarPersona
         nombre={item.author.name}
         semilla={item.author.id}
-        avatarUrl={item.author.avatarUrl}
         size={36}
       />
 

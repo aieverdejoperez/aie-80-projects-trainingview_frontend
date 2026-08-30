@@ -26,6 +26,8 @@
 // del Figma.
 
 import { Icon } from "@/components/ui/icon";
+import { Link } from "@/lib/i18n/link";
+import { ROUTES } from "@/lib/routes/gen";
 import { Text } from "@/shared/ui";
 import type { FeedItem } from "../api/contracts/feed.contract";
 import { AvatarPersona } from "./avatar-persona";
@@ -116,14 +118,16 @@ export function MomentosDeHoy({ items, onPublicar }: MomentosDeHoyProps) {
 				>
 					Momentos de hoy
 				</Text>
-				<Text
-					as="span"
-					size="xs"
-					weight="semibold"
-					className="text-[color:var(--color-olive)]"
+				{/* «VER TODOS» ES LO QUE PONE EL NODO (`19135:7428`), no un recuento. Aqui habia
+				    «4 personas», que es informacion pero no es lo que el diseño ofrece: el nodo
+				    pone una salida a la lista completa. */}
+				<Link
+					href={ROUTES.app.socialTraining.discover()}
+					data-event-id="social.wall.tab"
+					className="text-2xs font-semibold text-[color:var(--color-olive)] underline-offset-2 hover:underline"
 				>
-					{gente.length} {gente.length === 1 ? "persona" : "personas"}
-				</Text>
+					Ver todos
+				</Link>
 			</div>
 
 			{/* La tira se desborda a lo ancho en cuanto hay ocho caras, así que rueda en
@@ -164,10 +168,14 @@ export function MomentosDeHoy({ items, onPublicar }: MomentosDeHoyProps) {
 							{/* El anillo lima del Figma marca «tiene algo nuevo». Aquí lo tienen todos
                   los de la tira, porque estar en la tira ES haber publicado hoy. */}
 							<span className="rounded-full border-2 border-[color:var(--color-primary)] p-[3px]">
+								{/* SIN FOTO, A PROPOSITO. Medido contra el nodo el 30-08-2026: los OCHO
+                    avatares del S1 son inicial sobre color plano, ni uno lleva foto. Aqui
+                    salian fotos de banco porque el fixture trae `avatarUrl`, y es lo que
+                    mas hacia que la tira no se pareciera: ocho caras de stock donde el
+                    diseño pone ocho circulos de color con una letra. */}
 								<AvatarPersona
 									nombre={persona.nombre}
 									semilla={persona.id}
-									avatarUrl={persona.avatarUrl}
 									size={42}
 								/>
 							</span>

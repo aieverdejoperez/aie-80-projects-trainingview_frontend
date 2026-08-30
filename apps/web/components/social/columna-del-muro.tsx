@@ -104,21 +104,15 @@ export function ColumnaDelMuro() {
 			className="flex flex-col gap-5 lg:sticky lg:top-4 lg:self-start"
 			aria-label="Tu actividad social"
 		>
-			{enMarcha.length > 0 ? (
-				<BloqueDeLaBarra
-					titulo="Retos activos"
-					accion={{
-						rotulo: "Ver todos",
-						href: ROUTES.app.socialTraining.challenges(),
-					}}
-				>
-					{enMarcha.slice(0, 3).map((reto) => (
-						<FilaDeReto key={reto.id} reto={reto} />
-					))}
-				</BloqueDeLaBarra>
-			) : null}
-
-				{/* «SUGERENCIAS PARA TI» (`19137:7531`) — el PRIMER bloque de la barra en el nodo.
+			{/* EL ORDEN ES EL DEL NODO (`19135:7472`), y no lo era.
+			    Medido el 30-08-2026 contra el Figma: la barra va
+			      1 · Sugerencias para ti (`19137:7531`)
+			      2 · Tu semana en social (`19137:7559`)
+			      3 · Retos activos      (`19137:7573`)
+			      4 · Proxima quedada    (`19137:7595`)
+			    y aqui salia con los retos los primeros. Es de las cosas que hacen que una
+			    pantalla «no se parezca» aunque no falte ni una pieza: el orden es diseño. */}
+			{/* «SUGERENCIAS PARA TI» (`19137:7531`) — el PRIMER bloque de la barra en el nodo.
 			    No existia, y ahora existe: el contrato del muro declara `suggestions` con quien es,
 			    por que se sugiere y si ya la sigo, y `POST feed/suggestions/{id}/follow` alterna el
 			    seguimiento. Un boton «Seguir» que no sigue a nadie no es una sugerencia. */}
@@ -158,6 +152,20 @@ export function ColumnaDelMuro() {
 				</BloqueDeLaBarra>
 			) : null}
 
+
+			{enMarcha.length > 0 ? (
+				<BloqueDeLaBarra
+					titulo="Retos activos"
+					accion={{
+						rotulo: "Ver todos",
+						href: ROUTES.app.socialTraining.challenges(),
+					}}
+				>
+					{enMarcha.slice(0, 3).map((reto) => (
+						<FilaDeReto key={reto.id} reto={reto} />
+					))}
+				</BloqueDeLaBarra>
+			) : null}
 
 			{proxima ? (
 			<BloqueDeLaBarra titulo="Próxima quedada">
@@ -250,7 +258,6 @@ function FilaDeSugerencia({
 			<AvatarPersona
 				nombre={persona.name}
 				semilla={persona.id}
-				avatarUrl={persona.avatarUrl}
 				size={32}
 			/>
 			<div className="flex min-w-0 flex-1 flex-col">
