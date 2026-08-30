@@ -65,3 +65,33 @@ export const KIND_PRESETS: ReadonlyArray<{
     icon: <StickyNote className="h-[18px] w-[18px]" aria-hidden />,
   },
 ];
+
+/**
+ * Qué tipo nace por defecto al pulsar «Añadir bloque» sin elegir nada.
+ *
+ * Laurent, con el HTML delante: *«este bloque al apretar no debería salir las fases de
+ * sesiones… debería salir directamente cómo hacer el bloque»*. Para que el clic vaya
+ * DIRECTO a construir hace falta decidir el tipo por él, y la escalera obvia de una
+ * sesión es la que ya nombran los tres presets de fase:
+ *
+ *   sin bloques → Calentamiento · sin principal → Bloque principal · sin calma → Vuelta a la calma
+ *
+ * A partir del cuarto vuelve a «Bloque principal», que es lo que se repite de verdad
+ * (series, cambios de ritmo). Los seis tipos siguen estando: el desplegable del caret
+ * los ofrece todos, y una vez creado el bloque su tipo se cambia desde su propio menú
+ * («Cambiar tipo», en `session-block-card.tsx`) sin borrar nada.
+ *
+ * Es una escalera FIJA, no una heurística de uso: el rótulo del botón dice siempre qué
+ * va a crear antes de pulsarlo, así que nunca sorprende.
+ */
+export function nextBlockKind(existingKinds: ReadonlyArray<BlockKind>): BlockKind {
+  if (existingKinds.length === 0) return 'warmup';
+  if (!existingKinds.includes('mainset')) return 'mainset';
+  if (!existingKinds.includes('cooldown')) return 'cooldown';
+  return 'mainset';
+}
+
+/** Rótulo corto de un tipo, para el propio botón de añadir. */
+export function blockKindLabel(kind: BlockKind): string {
+  return KIND_PRESETS.find((p) => p.id === kind)?.label ?? 'Bloque';
+}

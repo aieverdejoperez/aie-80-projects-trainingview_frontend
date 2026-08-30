@@ -45,6 +45,13 @@ vi.mock('./seasons-creator', () => ({
   SeasonsCreatorView: () => <div data-testid="seasons-creator" />,
 }));
 
+// La rama SIN slug monta el listado real (queries + modales). Aquí se prueba
+// SOLO la resolución de ruta, así que se sustituye por un marcador; sus propias
+// pruebas viven en `seasons-list.test.tsx`.
+vi.mock('./seasons-list', () => ({
+  SeasonsListContainer: () => <div data-testid="seasons-list" />,
+}));
+
 import { SeasonsContainer } from './seasons-container';
 
 describe('SeasonsContainer route resolution', () => {
@@ -80,6 +87,19 @@ describe('SeasonsContainer route resolution', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('No encontramos esta temporada.');
     expect(screen.queryByTestId('season-detail-container')).not.toBeInTheDocument();
+  });
+
+  it('mounts the seasons LIST when the route has no slug (/season/seasons)', () => {
+    // La regresión que arregla esta rama: sin slug devolvía el creator, así que
+    // /season/seasons acababa en «Aún no hay temporadas» con la lista llena.
+    testState.params = { seasonSlug: '' };
+    testState.search = '';
+    testState.store = { seasons: [], hydrated: true };
+
+    renderWithQueryClient(<SeasonsContainer />);
+
+    expect(screen.getByTestId('seasons-list')).toBeInTheDocument();
+    expect(screen.queryByTestId('seasons-creator')).not.toBeInTheDocument();
   });
 
   it('waits for the season store before reporting an unknown slug', () => {

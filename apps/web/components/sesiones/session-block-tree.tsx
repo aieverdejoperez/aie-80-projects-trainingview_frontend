@@ -36,6 +36,7 @@ import {
   Copy,
   Layers,
   MoreHorizontal,
+  Pencil,
   Plus,
   Repeat,
   Sparkles,
@@ -192,8 +193,10 @@ function ZoneChip({ zone }: { zone: string }) {
   const info = getZoneColorInfo(zone);
   return (
     <span
-      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
-      style={{ backgroundColor: info.token }}
+      // La tinta sale de `info.ink`, no fijada a mano: sobre Z5 (morado) el onyx da 2,89:1
+      // y no se lee. Ver `zone-badge.tsx`, que ya lo sabía y nadie le hacía caso.
+      className="flex h-4 shrink-0 items-center rounded-[var(--radius-sm)] px-2 text-[11px] font-black leading-none"
+      style={{ backgroundColor: info.token, color: info.ink }}
       title={`Intensidad ${zone}`}
     >
       {zone}
@@ -267,7 +270,20 @@ const EditableChip = forwardRef<
       title="Editar (click)"
       {...props}
       className={cn(
-        'inline-flex items-center rounded-md outline-none transition-shadow duration-100 hover:ring-2 hover:ring-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary)]',
+        // MEDIDO, y era grave: el aro de hover iba en `--color-primary-soft`, que sobre blanco
+        // da 1,05:1, y el de foco en `--color-primary`, 1,18:1. O sea que la única pista de
+        // que un chip se puede editar Y el único indicador de foco de teclado de todo el
+        // árbol eran INVISIBLES — incumpliendo 2.4.7 (foco visible) y 1.4.11 (3:1) antes de
+        // tocar nada. Y encima el lima está reservado a la acción principal de la pantalla.
+        //
+        // Ahora: el hover se dice con fondo (no con un aro), y el foco con un trazo onyx
+        // PEGADO al canto del chip (`outline-offset-0`), que es la norma de Laurent — el
+        // mismo recuadro un poco más negro, nunca un segundo rectángulo alrededor.
+        'inline-flex items-center rounded-[var(--radius-sm)] -mx-1 px-1 cursor-pointer outline-none',
+        'transition-[background-color,outline-color] duration-100',
+        'hover:bg-[color:var(--color-surface-muted)]',
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[color:var(--color-text-strong)]',
+        'data-[state=open]:outline data-[state=open]:outline-2 data-[state=open]:outline-offset-0 data-[state=open]:outline-[color:var(--color-text-strong)]',
         className,
       )}
     >
@@ -700,6 +716,7 @@ export function AddStepControl({
   parentNodeId,
   sportId,
   emptyBlock = false,
+  defaultOpen = false,
 }: {
   blockId: string;
   parentNodeId: string | null;
@@ -712,8 +729,14 @@ export function AddStepControl({
    * poblado) sigue siendo el botón compacto de siempre entre filas ya escritas.
    */
   emptyBlock?: boolean;
+  /**
+   * Arranca ya abierto. Lo pone la tarjeta de un bloque RECIÉN creado desde el composer
+   * (`autoStartStep`), para que «Añadir bloque» sea un solo gesto: el bloque nace y su
+   * primer paso está listo para escribirse, sin un segundo clic sobre una caja vacía.
+   */
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   if (!sportHasStepEditor(sportId)) return null;
 
   if (open) {
@@ -732,7 +755,7 @@ export function AddStepControl({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group/add-step flex w-full flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-4 py-6 text-center outline-none transition-[border-color,background-color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+        className="group/add-step flex w-full flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-4 py-6 text-center outline-none transition-[border-color,background-color] duration-150 hover:border-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)] focus-visible:border-[color:var(--color-text-strong)]"
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--color-surface-muted)] text-[color:var(--color-text-strong)] transition-colors duration-150 group-hover/add-step:bg-[color:var(--color-text-strong)] group-hover/add-step:text-[color:var(--color-surface)]">
           <Plus
@@ -754,12 +777,19 @@ export function AddStepControl({
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="group/add-step flex items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed border-[color:var(--color-border)] px-2.5 py-1.5 text-2xs font-bold text-[color:var(--color-text-muted)] outline-none transition-[border-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary-soft)]"
+      // Laurent: «esto hazlo un poco mas grande o mejor». Era text-2xs (10,5 px) con borde
+      // punteado — una accion que se repite en cada paso de cada bloque, escrita en el
+      // tamano de la letra pequena. Ahora: 13 px, alto de 32 px, borde SOLIDO y el mas en
+      // su cuadro lima-suave, el mismo lenguaje que «Anadir bloque» del pie del panel.
+      // El punteado se va: no separaba nada y metia ruido.
+      className="group/add-step inline-flex h-8 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-1.5 pr-3 text-sm font-bold text-[color:var(--color-text-muted)] outline-none transition-[border-color,color,background-color] duration-150 hover:border-[color:var(--color-text-strong)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-text-strong)] focus-visible:text-[color:var(--color-text-strong)]"
     >
-      <Plus
-        className="h-3 w-3 transition-transform duration-200 group-hover/add-step:rotate-90"
-        aria-hidden
-      />
+      <span className="flex h-5 w-5 items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)] transition-colors duration-150 group-hover/add-step:bg-[color:var(--color-primary)]">
+        <Plus
+          className="h-3.5 w-3.5 transition-transform duration-200 group-hover/add-step:rotate-90"
+          aria-hidden
+        />
+      </span>
       Añadir paso
     </button>
   );
@@ -771,7 +801,16 @@ export function AddStepControl({
  * acciones que faltaban en el store (`removeNode`/`moveNode`/`duplicateNode`) puestas
  * en pantalla.
  */
-function NodeRowMenu({ blockId, nodeId }: { blockId: string; nodeId: string }) {
+function NodeRowMenu({
+  blockId,
+  nodeId,
+  onEdit,
+}: {
+  blockId: string;
+  nodeId: string;
+  /** Reabre el paso ENTERO en su formulario. Sin esto sólo se podía retocar dato a dato. */
+  onEdit?: () => void;
+}) {
   const duplicateNode = useSessionEditorStore((s) => s.duplicateNode);
   const moveNode = useSessionEditorStore((s) => s.moveNode);
   const removeNode = useSessionEditorStore((s) => s.removeNode);
@@ -790,6 +829,19 @@ function NodeRowMenu({ blockId, nodeId }: { blockId: string; nodeId: string }) {
           sideOffset={4}
           className="z-50 min-w-[160px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-1 shadow-[var(--shadow-lg)]"
         >
+          {onEdit && (
+            <>
+              <button
+                type="button"
+                onClick={onEdit}
+                className="flex w-full items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 text-left text-xs font-semibold text-[color:var(--color-text-strong)] hover:bg-[color:var(--color-surface-muted)]"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden />
+                Editar el paso
+              </button>
+              <div className="my-1 h-px bg-[color:var(--color-border)]" />
+            </>
+          )}
           <button
             type="button"
             onClick={() => duplicateNode(blockId, nodeId)}
@@ -848,6 +900,7 @@ function TreeNode({
   sportColor: string;
   sportId: ActivityType;
 }) {
+  const [editando, setEditando] = useState(false);
   // El reparto entre VARIACIONES y estructura sale de `splitVariantChildren`: una regla,
   // una función pura, compartida con el resumen minimizado y con la tarjeta del bloque.
   const { variants: variantes, blocks: bloques } = splitVariantChildren(node);
@@ -866,6 +919,20 @@ function TreeNode({
    */
   const esHoja = node.children === undefined && bloques.length === 0;
   if (esHoja) {
+    // Reabrir el paso ENTERO sustituye su fila por el formulario, en el mismo sitio: nada de
+    // modal. La fila que se está editando no puede seguir pintada debajo — se veria el paso
+    // dos veces, con dos valores distintos mientras se escribe.
+    if (editando) {
+      return (
+        <SessionNodeCreateForm
+          blockId={blockId}
+          parentNodeId={null}
+          sportId={sportId}
+          nodeToEdit={node}
+          onDone={() => setEditando(false)}
+        />
+      );
+    }
     return (
       <div className="flex items-stretch overflow-hidden rounded-[8px] border border-[color:var(--color-border)] bg-[color:var(--color-surface)]">
         <RepeatRail
@@ -884,7 +951,7 @@ function TreeNode({
           <div className="min-w-0 flex-1 py-1">
             <NodeWorkSet blockId={blockId} node={node} sportId={sportId} />
           </div>
-          <NodeRowMenu blockId={blockId} nodeId={node.id} />
+          <NodeRowMenu blockId={blockId} nodeId={node.id} onEdit={() => setEditando(true)} />
         </div>
       </div>
     );
@@ -939,9 +1006,35 @@ function TreeNode({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5">
         <div className="flex items-center justify-end">
-          <NodeRowMenu blockId={blockId} nodeId={node.id} />
+          <NodeRowMenu blockId={blockId} nodeId={node.id} onEdit={() => setEditando(true)} />
         </div>
-        {variantes.length > 0 && (
+        {/* Un grupo también se reabre entero. Aquí el formulario va DENTRO del carril, no en
+            lugar de él: lo que se reescribe es la cabecera del grupo, y las series que tiene
+            dentro se quedan donde están (`handleSave` las conserva). */}
+        {editando && (
+          <SessionNodeCreateForm
+            blockId={blockId}
+            parentNodeId={null}
+            sportId={sportId}
+            nodeToEdit={node}
+            onDone={() => setEditando(false)}
+          />
+        )}
+        {/*
+          `|| repite` es el arreglo del huevo-y-la-gallina DENTRO de un subbloque, que
+          Laurent cazó mirando la pantalla: «me parece que falta poder añadir la opción de
+          rango dentro de otro subbloque».
+
+          Con sólo `variantes.length > 0`, una Ronda que repite (`3x`) pero todavía SIN
+          rangos no pintaba `NodeWorkSet`, y `AddVariantControl` vive dentro de él: el
+          control que crea el primer rango sólo aparecía cuando ya había uno, así que el
+          primero no se podía crear nunca.
+
+          Es exactamente el mismo fallo que `session-block-card.tsx` ya había arreglado
+          para el nodo CABECERA (ahí se llama `puedeAnadirRango`, con su comentario). El
+          arreglo no llegó a los nodos anidados del árbol: misma clase, otro sitio.
+        */}
+        {(variantes.length > 0 || repite) && (
           <div className="px-1">
             <NodeWorkSet blockId={blockId} node={node} sportId={sportId} />
           </div>

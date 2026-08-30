@@ -54,4 +54,21 @@ export interface HomeViewProps {
   onAthleteAction: (athleteId: string, action: 'adjust' | 'message') => void;
   /** Envío del composer de Mensajes. */
   onSendMessage: (text: string) => void;
+
+  // ── LA TEMPORADA QUE TIENES Y NO ESTÁ ACTIVA ────────────────────────────────
+  //
+  // El inicio sólo pinta la temporada en estado `activa`, y una recién creada nace en
+  // `borrador`. Hasta hoy el hueco decía «ábrela y actívala» y esa acción NO EXISTÍA en
+  // ninguna pantalla del producto. Ahora la lista llega aquí y se activa desde aquí.
+  /** Temporadas que existen y no están activas. Vacío = no tienes ninguna. */
+  temporadasActivables?: {
+    id: string;
+    name: string;
+    estado: string;
+    activable: boolean;
+  }[];
+  /** Activar una. `undefined` mientras la capa de composición no la haya cableado. */
+  onActivarTemporada?: (id: string) => void;
+  /** id de la temporada que se está activando ahora mismo, o `null`. */
+  activandoTemporadaId?: string | null;
 }

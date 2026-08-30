@@ -21,7 +21,12 @@
 // EXACTAMENTE `id, name, sport, startAtUtc, location, attendeeCount, attending, type`.
 // Nada de eso existe, así que nada de eso se dibuja.
 
+import { SOCIAL_TRAINING_DICTIONARIES } from '@/lib/i18n/dictionaries/social-training';
+import { useDict } from '@/lib/i18n/provider';
+import { cn } from '@/lib/utils/cn';
+import { sportLabelForCode } from '@/shared/sports-catalog';
 import { EncabezadoSeccion, Text, WidgetVacio } from '@/shared/ui';
+import { useState } from 'react';
 import { TarjetaQuedada } from '../../components/tarjetas-descubrir';
 import type { EventsViewProps } from './events-view-props';
 
@@ -30,17 +35,76 @@ function onRsvp2(): void {
   throw new Error('una quedada ya pasada no admite apuntarse');
 }
 
+/**
+ * Una pastilla de filtro — `19154:7922`, 26 px de alto.
+ *
+ * La activa va en LIMA CON TINTA OSCURA, nunca verde sobre verde: es la regla de color del
+ * proyecto y aquí el fondo lima exige `--color-on-primary`.
+ */
+function PastillaDeFiltro({
+  activo,
+  onClick,
+  children,
+}: {
+  activo: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={activo}
+      data-event-id="social.community.scope"
+      className={cn(
+        'inline-flex h-[26px] items-center rounded-[var(--radius-pill)] px-3 text-2xs font-semibold transition-colors',
+        activo
+          ? 'bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
+          : 'border border-[color:var(--color-card-border)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function EventsView({ events, loading, error, pendingId, onRsvp }: EventsViewProps) {
+  const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
+
+  // ── FILTROS, como el nodo (`19154:7922`) ────────────────────────────────────
+  //
+  // El Figma pone una fila de pastillas: «Todas · De mi club · De quien sigo · Ciclismo ·
+  // Correr · Nadar». Aquí se ofrecen las que se pueden cumplir de verdad:
+  //
+  //   · POR DEPORTE — `sport` está en el contrato, y sólo se ofrece un deporte si hay al
+  //     menos una quedada suya. Una pastilla que siempre filtra a cero es peor que no
+  //     tenerla: parece que la pantalla está rota.
+  //   · «MIS QUEDADAS» — sale de `attending`, que también está.
+  //
+  // «De mi club» y «De quien sigo» NO se pintan: una quedada no dice de qué club es, y no
+  // hay lista de a quién sigo en ningún endpoint. Se dice aquí en vez de dibujar dos
+  // pastillas que no podrían filtrar nada.
+  const [filtro, setFiltro] = useState<string>('todas');
+
+  const deportesConQuedada = [...new Set(events.map((e) => e.sport))].sort();
+  const mias = events.filter((e) => e.attending).length;
+
+  const visibles = events.filter((e) => {
+    if (filtro === 'todas') return true;
+    if (filtro === 'mias') return e.attending;
+    return e.sport === filtro;
+  });
+
   // Las pasadas van aparte. El orden que llega no está garantizado, así que se ordena:
   // las próximas de más cerca a más lejos, y las pasadas de más reciente a más antigua.
   const ahora = Date.now();
   const getMs = (e: EventsViewProps['events'][number]) => new Date(e.startAtUtc).getTime();
-  const proximas = events
+  const proximas = visibles
     .filter((e) => {
       return getMs(e) >= ahora;
     })
     .sort((a, b) => getMs(a) - getMs(b));
-  const pasadas = events
+  const pasadas = visibles
     .filter((e) => {
       return getMs(e) < ahora;
     })
@@ -57,13 +121,32 @@ export function EventsView({ events, loading, error, pendingId, onRsvp }: Events
           family="display"
           className="tracking-tight"
         >
-          Quedadas
+          {t.quedadas_titulo}
         </Text>
         <Text as="p" size="sm" tone="muted" className="max-w-[70ch]">
-          Carreras, salidas de grupo y clínicas. Apuntarte no cambia tu plan de entrenamiento: es
-          sólo decir que vas.
+          {t.quedadas_intro}
         </Text>
       </header>
+
+      {/* LA FILA DE FILTROS (`19154:7922`). Sólo cuando hay algo que filtrar: con una
+			    quedada, seis pastillas son ruido. */}
+      {!loading && !error && events.length > 1 ? (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t.filtro_quedadas_etiqueta}>
+          <PastillaDeFiltro activo={filtro === 'todas'} onClick={() => setFiltro('todas')}>
+            {t.filtro_todas}
+          </PastillaDeFiltro>
+          {mias > 0 ? (
+            <PastillaDeFiltro activo={filtro === 'mias'} onClick={() => setFiltro('mias')}>
+              Mis quedadas · {mias}
+            </PastillaDeFiltro>
+          ) : null}
+          {deportesConQuedada.map((d) => (
+            <PastillaDeFiltro key={d} activo={filtro === d} onClick={() => setFiltro(d)}>
+              {sportLabelForCode(d) ?? d}
+            </PastillaDeFiltro>
+          ))}
+        </div>
+      ) : null}
 
       {loading ? (
         <Esqueleto />

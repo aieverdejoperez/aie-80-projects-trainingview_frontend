@@ -32,6 +32,7 @@ import { ROUTES } from '@/lib/routes/gen';
 import { cn } from '@/lib/utils/cn';
 import { Text } from '@/shared/ui';
 import { useState } from 'react';
+import type { HomeViewProps } from '../home-view-props';
 import { Card } from './_piezas';
 
 /** Token de color por zona de intensidad (rampa real de theme.css). */
@@ -41,9 +42,45 @@ const ZONE_COLOR = (z: number) => `var(--color-zone-${z})`;
 
 // ─── Onboarding Checklist ──────────────────────────────────────────────────
 
-export function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
+/**
+ * Qué pasos del alta puede dar por hechos el propio inicio.
+ *
+ * De los cuatro, DOS tienen señal en el DTO y dos no:
+ *   · «Conecta tus dispositivos» → `devices`, si alguno está `connected`.
+ *   · «Encuentra a tu entrenador» → `coach`, que llega o no llega.
+ *   · «Configura tu perfil» y «Explora SIKU» no tienen ningún campo del que salir, así que
+ *     NO se marcan. Se dejan sin casilla en vez de pintarlos como pendientes: decir que
+ *     tienes algo a medias cuando nadie lo ha mirado es peor que no decir nada.
+ */
+function pasosYaHechos(dashboard: HomeViewProps['dashboard']): Set<string> {
+  const hechos = new Set<string>();
+  if (dashboard?.devices?.some((d) => d.connected)) hechos.add('dispositivos');
+  if (dashboard?.coach) hechos.add('entrenador');
+  return hechos;
+}
+
+/**
+ * LOS PRIMEROS PASOS, y sólo mientras sean primeros.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * ESTA TARJETA NO SABÍA NADA DE QUIEN LA MIRA
+ *
+ * `completedSteps` era un `useState` que arrancaba vacío y no se rellenaba nunca de ningún
+ * dato: decía «0/4 completados» a alguien con el Garmin conectado y un entrenador asignado,
+ * y no desaparecía jamás. Un estado que nadie actualiza, ocupando el PRIMER bloque del
+ * inicio y empujando la sesión de hoy hacia abajo.
+ *
+ * Y no está en el nodo (`19681:28040`): su columna izquierda empieza por «Sesión de hoy».
+ * No se borra —alguien que acaba de registrarse sí necesita estos pasos— pero se comporta
+ * como lo que es: se marca con lo que el inicio ya sabe, se pinta DESPUÉS de la sesión de
+ * hoy, y desaparece cuando ya no tiene nada que proponer.
+ */
+export function OnboardingCard({
+  isAthlete,
+  dashboard,
+}: { isAthlete?: boolean; dashboard?: HomeViewProps['dashboard'] }) {
   const [expandedStep, setExpandedStep] = useState<number>(0);
-  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
+  const yaHechos = pasosYaHechos(dashboard);
 
   const toggleStep = (index: number) => {
     setExpandedStep((prev) => (prev === index ? -1 : index));
@@ -58,6 +95,7 @@ export function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
           href: ROUTES.app.settings.profile(),
         },
         {
+          clave: 'dispositivos',
           title: 'Conecta tus dispositivos',
           description:
             'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
@@ -65,6 +103,7 @@ export function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
           href: ROUTES.app.settings.integrations(),
         },
         {
+          clave: 'entrenador',
           title: 'Encuentra a tu entrenador',
           description:
             'Únete a un equipo o busca un entrenador para empezar a recibir tu planificación.',
@@ -95,6 +134,7 @@ export function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
           href: ROUTES.app.athletes(),
         },
         {
+          clave: 'dispositivos',
           title: 'Conecta tus dispositivos',
           description:
             'Sincroniza tus cuentas de Garmin, Strava o Wahoo para importar entrenamientos automáticamente.',
@@ -117,6 +157,19 @@ export function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
         },
       ];
 
+  // CUÁNTOS DE LOS MEDIBLES ESTÁN HECHOS. Los otros dos no entran en la cuenta: un
+  // «1/4» que nunca puede llegar a 4 es una barra que no se termina nunca.
+  const clavesMedibles = steps
+    .map((x) => ('clave' in x ? (x.clave as string) : null))
+    .filter((x): x is string => x !== null);
+  const medibles = clavesMedibles.length;
+  const hechos = clavesMedibles.filter((c) => yaHechos.has(c)).length;
+
+  // Y SI YA NO QUEDA NADA QUE PROPONER, NO SE PINTA. El nodo del inicio no tiene esta
+  // tarjeta: su columna izquierda empieza por la sesión de hoy. Tenerla ahí para siempre,
+  // diciendo «0/4» a quien ya conectó el reloj, es lo que la hacía estorbar.
+  if (medibles > 0 && hechos === medibles) return null;
+
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex items-center justify-between mb-2">
@@ -126,7 +179,7 @@ export function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
         <div className="flex items-center gap-2 bg-[color:var(--color-surface-muted)] px-3 py-1 rounded-full border border-[color:var(--color-border)] shadow-sm">
           <span className="h-2 w-2 rounded-full bg-[color:var(--color-primary)] animate-pulse" />
           <Text as="span" size="xs" weight="medium" tone="strong">
-            {completedSteps.size}/{steps.length} completados
+            {hechos}/{medibles} completados
           </Text>
         </div>
       </div>
@@ -134,7 +187,10 @@ export function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
       <div className="flex flex-col gap-1.5">
         {steps.map((step, idx) => {
           const isExpanded = expandedStep === idx;
-          const isCompleted = completedSteps.has(idx);
+          // Hecho, pendiente, o SIN SABER. Lo tercero no es lo mismo que lo segundo: de
+          // «Configura tu perfil» y «Explora SIKU» no hay ningún campo del que salir.
+          const medible = 'clave' in step && typeof step.clave === 'string';
+          const isCompleted = medible && yaHechos.has(step.clave as string);
 
           return (
             <div
@@ -167,13 +223,10 @@ export function OnboardingCard({ isAthlete }: { isAthlete?: boolean }) {
                       ? 'bg-[color:var(--color-primary)] border-[color:var(--color-primary)] text-[color:var(--color-on-primary)]'
                       : 'border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)]',
                   )}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const next = new Set(completedSteps);
-                    if (next.has(idx)) next.delete(idx);
-                    else next.add(idx);
-                    setCompletedSteps(next);
-                  }}
+                  // SIN `onClick`. Era una casilla que se marcaba con el ratón y no
+                  // guardaba nada: al recargar volvía a cero. Un interruptor que no apaga
+                  // nada. Ahora refleja el dato y no se pulsa.
+                  aria-hidden="true"
                 >
                   {isCompleted && <Icon name="check" size={12} />}
                 </div>

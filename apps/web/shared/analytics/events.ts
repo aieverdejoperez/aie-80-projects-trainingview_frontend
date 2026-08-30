@@ -1343,6 +1343,10 @@ export const Events = {
     category: 'analytics',
     description: 'User saved a route.',
   },
+  'social.routes.plan': {
+    category: 'analytics',
+    description: 'User opened the planner from a shared route.',
+  },
   'social.events.rsvp': {
     category: 'analytics',
     description: 'User RSVPed to an event.',

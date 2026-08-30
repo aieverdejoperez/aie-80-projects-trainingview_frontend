@@ -16,8 +16,13 @@ import { useLocalizedRouter } from '@/lib/i18n/navigation';
 import { ROUTES } from '@/lib/routes/gen';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type {
+  HomeBusiness,
+  HomeCoachAthletes,
+  HomeCommunity,
   HomeMessage,
+  HomeNextEvent,
   HomePerformance,
+  HomeSeason,
   HomeTrainingLoad,
 } from '../api/contracts/dashboard.contract';
 import { useHomeDashboardQuery, useSikuDailyQuery } from '../api/queries';
@@ -58,9 +63,56 @@ export interface HomeContainerProps {
    * `GET /api/v1/performance/summary` (`readiness`), que es otro dominio.
    */
   carga?: HomeTrainingLoad;
+  /**
+   * «Próximo evento» y «Comunidad», las dos tarjetas de la banda inferior del nodo.
+   *
+   * Por la misma puerta y por la misma razón que las de arriba: el mapper del dashboard
+   * escribe `nextEvent: null` y `community: null` A PELO porque `HomeDashboardDto` no manda
+   * ni quedadas ni retos ni clubes. Los tres existen con endpoint propio en
+   * `social-training` y ya se pintan en la barra derecha del muro.
+   */
+  proximaQuedada?: HomeNextEvent;
+  comunidad?: HomeCommunity;
+  /**
+   * Las fases del macrociclo, para el raíl de la tarjeta «Temporada».
+   *
+   * Por la misma puerta que las anteriores: el mapper escribe `phases: []` y
+   * `phaseIndex: 0` a pelo porque `activeSeason` no las manda. Sí viajan en `PlanningDto`
+   * (`GET season/{id}/plan/active`), y el contrato y el hook ya existen.
+   */
+  fases?: { phases: HomeSeason['phases']; phaseIndex: number };
+  /**
+   * «Negocio», la cuarta tarjeta de la columna derecha del nodo y la unica que faltaba.
+   * Misma puerta que las anteriores: el mapper escribe `business: null` a pelo y el panel
+   * de negocio SI existe, con su endpoint y su contrato.
+   */
+  negocio?: HomeBusiness;
+  /** «Mis atletas», la ultima tarjeta del nodo que faltaba. Misma puerta. */
+  atletas?: HomeCoachAthletes;
+  /**
+   * Las temporadas que existen y NO estan activas, con su accion de activar.
+   *
+   * No se inyectan en el panel como las demas: no son un dato de la tarjeta, son el
+   * contenido del HUECO que sale cuando no hay temporada activa. Van derechas al view.
+   */
+  temporadasActivables?: { id: string; name: string; estado: string; activable: boolean }[];
+  onActivarTemporada?: (id: string) => void;
+  activandoTemporadaId?: string | null;
 }
 
-export function HomeContainer({ mensajes, rendimiento, carga }: HomeContainerProps = {}) {
+export function HomeContainer({
+  mensajes,
+  rendimiento,
+  carga,
+  proximaQuedada,
+  comunidad,
+  fases,
+  negocio,
+  atletas,
+  temporadasActivables,
+  onActivarTemporada,
+  activandoTemporadaId,
+}: HomeContainerProps = {}) {
   const { isAthlete } = useViewerRole();
   const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
   const { data: daily } = useSikuDailyQuery();
@@ -80,10 +132,39 @@ export function HomeContainer({ mensajes, rendimiento, carga }: HomeContainerPro
     // temprano ya se comió una vez los mensajes, y no vuelve a llevarse nada por delante.
     const conRendimiento = rendimiento ? { ...conMensajes, performance: rendimiento } : conMensajes;
     const conCarga = carga ? { ...conRendimiento, trainingLoad: carga } : conRendimiento;
+    // Las dos de la banda inferior. Se sustituyen sólo si han llegado: mientras la consulta
+    // vuela, la tarjeta se queda con el `null` del DTO y no se pinta — es preferible a
+    // encender una caja vacía y rellenarla medio segundo después.
+    const conQuedada = proximaQuedada ? { ...conCarga, nextEvent: proximaQuedada } : conCarga;
+    const conComunidad = comunidad ? { ...conQuedada, community: comunidad } : conQuedada;
+    // Las fases NO sustituyen la temporada entera: se le añaden. Sin temporada activa no hay
+    // dónde ponerlas, y con ella lo demás (nombre, fecha, semana) ya venía bien del DTO.
+    const conFases =
+      fases && conComunidad.season
+        ? {
+            ...conComunidad,
+            season: {
+              ...conComunidad.season,
+              phases: fases.phases,
+              phaseIndex: fases.phaseIndex,
+            },
+          }
+        : conComunidad;
 
-    if (!daily) return conCarga;
+    // OJO: los dos `return` de abajo van sobre `conComunidad`, que es el ÚLTIMO de la
+    // cadena. Encadenar una inyección más y dejar el `return` apuntando a la anterior es
+    // exactamente cómo este componente se comió los mensajes una vez: el código se lee
+    // bien, compila, y la tarjeta sigue vacía. Cada vez que se añada una prop hay que
+    // mover los dos.
+    const conNegocio = negocio ? { ...conFases, business: negocio } : conFases;
+
+    // El campo del panel se llama `coachAthletes`, no `athletes`: lo escribi mal y `tsc`
+    // no lo vio porque el objeto admite claves de mas al esparcirse.
+    const conAtletas = atletas ? { ...conNegocio, coachAthletes: atletas } : conNegocio;
+
+    if (!daily) return conAtletas;
     return {
-      ...conCarga,
+      ...conAtletas,
       siku: {
         message: daily.message,
         basis: daily.basis,
@@ -94,7 +175,18 @@ export function HomeContainer({ mensajes, rendimiento, carga }: HomeContainerPro
         turnId: daily.turn_id,
       },
     };
-  }, [dashboard, daily, mensajes, rendimiento, carga]);
+  }, [
+    dashboard,
+    daily,
+    mensajes,
+    rendimiento,
+    carga,
+    proximaQuedada,
+    comunidad,
+    fases,
+    negocio,
+    atletas,
+  ]);
 
   // [F5, SIKU_LEARNING_SPEC.md] Pulsar la CTA del banner = señal 'accepted' del turno
   // diario (la que alimenta el candidato comunitario del pattern cache). Fire-and-
@@ -154,6 +246,9 @@ export function HomeContainer({ mensajes, rendimiento, carga }: HomeContainerPro
       onStartSession={handleStartSession}
       onAthleteAction={handleAthleteAction}
       onSendMessage={handleSendMessage}
+      temporadasActivables={temporadasActivables}
+      onActivarTemporada={onActivarTemporada}
+      activandoTemporadaId={activandoTemporadaId}
     />
   );
 }

@@ -87,11 +87,7 @@ describe('la subcabecera', () => {
   it('una temporada sin fechas tampoco produce semana', () => {
     vi.setSystemTime(new Date(2026, 7, 29, 12, 0, 0));
     const cuerpo = conDatos();
-    const sinFechas = {
-      ...cuerpo.activeSeason,
-      startDate: null,
-      endDateExclusive: null,
-    };
+    const sinFechas = { ...cuerpo.activeSeason, startDate: null, endDateExclusive: null };
     expect(mapea({ ...cuerpo, activeSeason: sinFechas }).greeting.dateLabel).not.toContain(
       'Semana',
     );

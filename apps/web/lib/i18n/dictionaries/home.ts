@@ -14,6 +14,23 @@ export interface HomeDict {
   action_new_session: string;
   action_details: string;
   structure_title: string;
+  /*
+   * `plan.intensity` es un JUEGO CERRADO del dominio —`low | moderate | high | maximal`,
+   * declarado en `activities.contract.ts:72`— y se estaba pintando CRUDO en la tarjeta: en
+   * pantalla salia la palabra «moderate», en ingles.
+   *
+   * Traducir aqui y no en el mapper es la doctrina que el propio mapper ya sienta para
+   * `devicesSyncLabel`: «el idioma y el formato son del cliente, y una cadena cocinada en
+   * el mapper seria intraducible».
+   *
+   * REGLA DURA: un valor que NO este en el juego cerrado no se pinta. Un `maximal` sin
+   * entrada tiene que ser un hueco, nunca un `maximal` en pantalla.
+   */
+  intensity_label: string;
+  intensity_low: string;
+  intensity_moderate: string;
+  intensity_high: string;
+  intensity_maximal: string;
   // Carga
   load_title: string;
   load_forma: string;
@@ -70,6 +87,10 @@ export interface HomeDict {
   msg_system: string;
   msg_placeholder: string;
   msg_send_aria: string;
+  /** Sin ninguna conversacion todavia. */
+  msg_empty: string;
+  /** Con conversaciones, pero ninguna en el filtro elegido. */
+  msg_empty_filter: string;
   // Banda inferior
   objectives_title: string;
   action_edit: string;
@@ -98,6 +119,11 @@ const es: HomeDict = {
   action_new_session: 'Nueva sesión',
   action_details: 'Ver detalles',
   structure_title: 'Estructura',
+  intensity_label: 'Intensidad',
+  intensity_low: 'Suave',
+  intensity_moderate: 'Moderada',
+  intensity_high: 'Alta',
+  intensity_maximal: 'Máxima',
   load_title: 'Carga de entrenamiento',
   load_forma: 'Carga crónica',
   load_fatiga: 'Fatiga aguda',
@@ -138,6 +164,8 @@ const es: HomeDict = {
   msg_system: 'Sistema',
   msg_placeholder: 'Escribe un mensaje…',
   msg_send_aria: 'Enviar mensaje',
+  msg_empty: 'Todavía no tienes ninguna conversación. Escribe abajo y empieza una.',
+  msg_empty_filter: 'Ninguna conversación con ese filtro.',
   objectives_title: 'Objetivos de abril',
   action_edit: 'Editar',
   event_title: 'Próximo evento',

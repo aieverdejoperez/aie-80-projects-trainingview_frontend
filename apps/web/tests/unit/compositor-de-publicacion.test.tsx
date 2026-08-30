@@ -39,9 +39,30 @@ function pintar(props: Partial<Parameters<typeof CompositorDePublicacion>[0]> = 
 const campo = () => screen.getByLabelText(/escribe una publicación/i);
 const boton = () => screen.getByRole('button', { name: /publicar/i });
 
+/**
+ * El compositor está CERRADO hasta que se enfoca (29-08-2026): en el muro ocupaba 170 px
+ * para un campo vacío y el nodo S1 ni siquiera lo dibuja. Cerrado no tiene botón, así que
+ * las pruebas de «no se puede publicar» tienen que abrirlo primero — que es exactamente el
+ * gesto que hace una persona.
+ *
+ * La invariante NO cambia: sigue sin poder publicarse nada vacío. Lo que cambia es por
+ * dónde se llega al botón.
+ */
+function abrir() {
+  fireEvent.focus(campo());
+}
+
 describe('compositor · publicar en el muro', () => {
+  it('CERRADO no hay boton de publicar: no ocupa sitio hasta que hace falta', () => {
+    // El compositor del muro estaba siempre abierto y se comia el mejor sitio de la
+    // pagina. Cerrado es una linea; se abre al enfocarlo.
+    pintar();
+    expect(screen.queryByRole('button', { name: /publicar/i })).toBeNull();
+  });
+
   it('con el campo vacío no se puede publicar', () => {
     pintar();
+    abrir();
     expect(boton()).toBeDisabled();
   });
 
@@ -49,6 +70,7 @@ describe('compositor · publicar en el muro', () => {
     // El caso que se escapa siempre: `value.length > 0` da verdadero con «   », y se
     // publica una fila en blanco en el muro de todo el mundo.
     pintar();
+    abrir();
     fireEvent.change(campo(), { target: { value: '     ' } });
     expect(boton()).toBeDisabled();
   });

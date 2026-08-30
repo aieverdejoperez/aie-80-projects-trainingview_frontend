@@ -34,6 +34,11 @@
   --color-primary-deep: #b2e000;
   --color-primary-light: #d9ff4d;
   --color-primary-soft: #f4ffcc;
+  /* Tarjeta de LOGRO del muro (S1, `19136:7504`). Es un lima distinto del
+     `primary-soft`: mas apagado y con su propio borde, para que un logro no
+     compita con los botones lima de la misma pantalla. Medido del nodo. */
+  --color-logro-bg: #fbffe9;
+  --color-logro-border: #e2f59a;
   --color-primary-accent: #ccff00;
   --color-accent: #ccff00;
   --color-accent-soft: #f4ffcc;
@@ -95,6 +100,34 @@
      Va junto a las zonas porque es su pareja: quien añada una Z6 tiene que ver aquí con
      qué se escribe encima. */
   --color-on-zone: #1a1c1d;
+  /*
+	 * La tinta que SE LEE sobre cada zona. Cinco tokens y no uno, porque el contraste con
+	 * onyx no es el mismo en las cinco (medido, WCAG):
+	 *     Z1 7,42 · Z2 8,01 · Z3 5,70 · Z4 4,54 · Z5 2,89 -> SUSPENDE (AA pide 4,5)
+	 * Z5 es morado; con blanco da 5,91. Sólo esa cambia: el RELLENO no se toca, que es regla
+	 * escrita del proyecto (un mismo Z2 no puede verse fuerte en un sitio y lavado en otro).
+	 *
+	 * INVARIANTES a propósito, como `--color-on-primary`: `applyTheme()` no los reescribe. Si
+	 * la tinta de zona fuera `--color-text-strong`, en los cuatro temas oscuros se volvería
+	 * BLANCA sobre el verde de Z1 (2,31) y el ámbar de Z2 (2,14) sin que nadie lo mida.
+	 */
+  --color-on-zone-1: #1a1c1d;
+  --color-on-zone-2: #1a1c1d;
+  --color-on-zone-3: #1a1c1d;
+  --color-on-zone-4: #1a1c1d;
+  --color-on-zone-5: #ffffff;
+
+  /*
+   * Fondo de la baldosa de un deporte SIN color propio (el backend sirve `colorHex` como
+   * nullable). Tiene que ser INVARIANTE por la misma razón que `--color-on-zone-N`: el
+   * pictograma que va encima es blanco fijo, así que si el fondo cambiara con el tema, en
+   * los cuatro temas oscuros quedaría blanco sobre blanco.
+   *
+   * Y eso es exactamente lo que pasaba: el neutro era `NEUTRAL_SPORT_COLOR =
+   * var(--color-text-strong)`, que se vuelve BLANCO en los temas oscuros — icono
+   * invisible. Medido: blanco sobre este gris da 5,20:1, por encima del 3:1 de 1.4.11.
+   */
+  --color-baldosa-neutra: #6b6f57;
   --color-zone-1: oklch(72% 0.196 145); /* Z1 — verde (recuperación / aeróbico base) */
   --color-zone-2: oklch(77% 0.188 70); /* Z2 — ámbar (aeróbico moderado) */
   --color-zone-3: oklch(70% 0.22 45); /* Z3 — naranja (tempo / subumbral) */
@@ -253,9 +286,24 @@ html[data-theme-dark="false"] body {
 
 /* Focus-visible universal — nunca el lima de marca: es CTA/estado activo, no decoración de
    foco. Onyx neutro, igual que el resto de bordes de foco de la app. */
+/*
+ * NORMA (Laurent, 29-08-2026): «se ve como un recuadro negro en todos lados… se tiene que
+ * cambiar el mismo borde del recuadro solamente un poco más negro, NO un recuadro dentro de
+ * un recuadro».
+ *
+ * `outline-offset: 2px` es literalmente ese segundo recuadro: separa el trazo del control y
+ * deja un hueco blanco en medio. A 0 el trazo sigue el canto del propio control y respeta su
+ * `border-radius`.
+ *
+ * Esta regla es la que gobierna TODO lo que no lleva clase de foco propia, así que cambiarla
+ * aquí es lo que evita 145 interpretaciones distintas repartidas por la app.
+ *
+ * Sigue cumpliendo WCAG 2.4.7 (el trazo se pinta entero, 2 px) y 1.4.11 (onyx sobre blanco =
+ * 17,10:1). 2.4.7 pide foco VISIBLE, no foco SEPARADO.
+ */
 :focus-visible {
   outline: 2px solid var(--color-text-strong);
-  outline-offset: 2px;
+  outline-offset: 0;
 }
 
 /* Reduced-motion fallback */

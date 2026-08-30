@@ -83,12 +83,14 @@ export function AddVariantControl({ onAdd }: { onAdd: () => void }) {
     <button
       type="button"
       onClick={onAdd}
-      className="group/add-variant flex items-center gap-1 self-start rounded-md px-1.5 py-1 text-3xs font-bold text-[color:var(--color-text-muted)] outline-none transition-colors hover:text-[color:var(--color-text-strong)]"
+      className="group/add-variant inline-flex h-8 items-center gap-2 self-start rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-[color:var(--color-surface)] pl-1.5 pr-3 text-sm font-bold text-[color:var(--color-text-muted)] outline-none transition-[border-color,color] duration-150 hover:border-[color:var(--color-text-strong)] hover:text-[color:var(--color-text-strong)] focus-visible:border-[color:var(--color-text-strong)] focus-visible:text-[color:var(--color-text-strong)]"
     >
-      <Plus
-        className="h-3 w-3 transition-transform duration-200 group-hover/add-variant:rotate-90"
-        aria-hidden
-      />
+      <span className="flex h-5 w-5 items-center justify-center rounded-[var(--radius-sm)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)] transition-colors duration-150 group-hover/add-variant:bg-[color:var(--color-primary)]">
+        <Plus
+          className="h-3.5 w-3.5 transition-transform duration-200 group-hover/add-variant:rotate-90"
+          aria-hidden
+        />
+      </span>
       Añadir rango
     </button>
   );

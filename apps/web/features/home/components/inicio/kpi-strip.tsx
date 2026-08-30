@@ -10,6 +10,7 @@
 // sus comentarios, y se verifica comparando la pantalla carácter a carácter antes y después.
 
 'use client';
+import type { IconName } from '@/components/ui/icon';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { useDict } from '@/lib/i18n/provider';
 import { KpiStrip as UiKpiStrip } from '@/shared/ui';
@@ -61,6 +62,9 @@ export function KpiStrip({ stats }: { stats: HomeStat[] }) {
   return (
     <UiKpiStrip
       className="mt-4"
+      // EL INICIO VA EN TARJETAS, que es lo que dibuja su nodo (`19681:28097`). El resto de
+      // pantallas siguen con la banda de una sola caja: son diez y su criterio no cambia.
+      variant="tarjetas"
       ariaLabel={t.stats_label}
       items={stats.map((stat) => ({
         key: stat.key,
@@ -71,6 +75,9 @@ export function KpiStrip({ stats }: { stats: HomeStat[] }) {
         deltaTone: stat.deltaTone === 'neutral' ? 'flat' : stat.deltaTone,
         hint: stat.caption,
         progressPct: stat.progressPct,
+        // El pictograma del nodo. El mapper ya lo manda («calendar», «clock», «flame») y
+        // hasta ahora se quedaba por el camino: la banda no lo pintaba.
+        icon: stat.icon as IconName | undefined,
       }))}
     />
   );

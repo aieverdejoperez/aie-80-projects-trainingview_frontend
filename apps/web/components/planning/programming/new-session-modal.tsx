@@ -27,7 +27,7 @@ import {
   useSportDisciplinesQuery,
   useSportsQuery,
 } from '@/shared/sports-catalog';
-import { SPORT_GLYPH_NAMES, SportGlyph, type SportGlyphName } from '@/shared/ui';
+import { SportGlyph, type SportGlyphName } from '@/shared/ui';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useQueryClient } from '@tanstack/react-query';
 import { Activity, Apple, ArrowLeft, Brain, HeartPulse, Layers, Plus, X, Zap } from 'lucide-react';
@@ -936,16 +936,23 @@ function BrowseStep({
                         backgroundColor: sport.color,
                       }}
                     >
-                      <SportGlyph
-                        name={
-                          sport.type === 'Deportiva' &&
-                          SPORT_GLYPH_NAMES.includes(sport.mapsTo as SportGlyphName)
-                            ? (sport.mapsTo as SportGlyphName)
-                            : undefined
-                        }
-                        size={16}
-                        className="text-white"
-                      />
+                      {sport.type === 'Deportiva' ? (
+                        <SportGlyph
+                          name={sport.mapsTo as SportGlyphName}
+                          size={16}
+                          className="text-white"
+                        />
+                      ) : (
+                        // Los tipos `Generica` y `Profesional` NO tienen pictograma en el
+                        // set de Figma, y `"generic"` tampoco existe: pasarlo dejaba el
+                        // `<svg>` vacío. Antes que un icono aproximado —un rodaje con
+                        // pesas es peor que no tener icono, y está escrito así en el
+                        // propio primitivo— va la inicial, que es lo que la baldosa ya
+                        // estaba preparada para llevar (`font-bold text-white`).
+                        <span aria-hidden className="text-xs leading-none">
+                          {sport.label.trim().charAt(0).toUpperCase()}
+                        </span>
+                      )}
                     </span>
                     <span className="text-xs font-bold text-[#1A1C1D] truncate">{sport.label}</span>
                   </button>

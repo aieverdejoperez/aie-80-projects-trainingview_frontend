@@ -10,7 +10,10 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 import {
   type ChallengeJoinResponse,
+  type CreateChallengeInput,
+  type CreateChallengeResponse,
   type TrainingChallengesResponse,
+  createTrainingChallenge,
   getTrainingChallenges,
   joinTrainingChallenge,
 } from '../contracts/challenges.contract';
@@ -31,6 +34,19 @@ export interface UseJoinChallengeMutationOptions {
 export function useJoinChallengeMutation(options: UseJoinChallengeMutationOptions = {}) {
   return useMutation<ChallengeJoinResponse, unknown, string>({
     mutationFn: (challengeId) => joinTrainingChallenge(challengeId),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+export function useCreateChallengeMutation(
+  options: {
+    onSuccess?: (data: CreateChallengeResponse) => void;
+    onError?: (error: unknown) => void;
+  } = {},
+) {
+  return useMutation<CreateChallengeResponse, unknown, CreateChallengeInput>({
+    mutationFn: (input) => createTrainingChallenge(input),
     onSuccess: options.onSuccess,
     onError: options.onError,
   });

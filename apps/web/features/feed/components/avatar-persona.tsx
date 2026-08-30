@@ -32,17 +32,32 @@ export function colorDePersona(semilla: string): string {
 }
 
 /**
- * Iniciales de un nombre: una si es un nombre suelto, dos si hay apellido.
+ * La inicial de un nombre. UNA letra.
  *
- * `slice(0, 2)` sobre el nombre entero daría «AN» de «Ana Ferrer», que no es una inicial:
- * es media palabra.
+ * ─────────────────────────────────────────────────────────────────────────────
+ * POR QUE UNA Y NO DOS
+ *
+ * Medido contra el nodo el 30-08-2026: los avatares del S1 llevan UNA letra —«L» Laura,
+ * «S» Sergi, «M» Marc, «A» Ana, «C» Clara, «T» Toni—. Las DOS letras aparecen solo cuando
+ * el nombre es de un club o una entidad de dos palabras: «CP» de Club Palma.
+ *
+ * Aqui salia «AF» de Ana Ferrer y «MO» de Marc Oliva, y la tira entera se leia distinta:
+ * dos letras en un circulo de 46 px llenan el hueco y pierden el golpe de vista que da la
+ * inicial suelta. Un apellido no aporta nada cuando debajo va el nombre escrito.
+ *
+ * `slice(0, 2)` sobre el nombre entero daria «AN» de «Ana Ferrer», que no es una inicial:
+ * es media palabra. Por eso se toman las PRIMERAS letras de cada palabra, no los caracteres.
  */
 export function inicialesDe(nombre: string): string {
   const palabras = nombre.trim().split(/\s+/).filter(Boolean);
   if (palabras.length === 0) return '?';
-  const primera = palabras[0]?.[0] ?? '';
-  const segunda = palabras.length > 1 ? (palabras[palabras.length - 1]?.[0] ?? '') : '';
-  return (primera + segunda).toUpperCase();
+  const primera = (palabras[0]?.[0] ?? '').toUpperCase();
+  // Clubes y entidades: «Club Palma» -> «CP». Una persona -> una letra.
+  const esEntidad = /^(club|equipo|team|grupo|escuela|pena)\b/i.test(nombre.trim());
+  if (esEntidad && palabras.length > 1) {
+    return (primera + (palabras[1]?.[0] ?? '')).toUpperCase();
+  }
+  return primera;
 }
 
 export interface AvatarPersonaProps {

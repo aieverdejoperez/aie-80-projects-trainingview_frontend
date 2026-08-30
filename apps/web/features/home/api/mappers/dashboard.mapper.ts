@@ -591,7 +591,19 @@ export function mapHomeDashboard(dto: DtoType): HomeDashboardResponse {
     nextEvent: null,
     community: null,
     nextSession: null,
-    coach: null,
+    // EL ENTRENADOR, que llegaba y se tiraba. Aquí ponía `null` fijo teniendo
+    // `dto.coach` delante. `responseTime` y `online` no los manda el DTO, así que no se
+    // inventan: quedan vacío y `false` — el uso de hoy es saber SI hay entrenador.
+    coach: dto.coach
+      ? {
+          id: dto.coach.userId ?? '',
+          name:
+            `${dto.coach.firstName ?? ''} ${dto.coach.lastName ?? ''}`.trim() || 'Tu entrenador',
+          initials: dto.coach.initials || 'EN',
+          online: false,
+          responseTime: '',
+        }
+      : null,
     recentActivity: [],
     groupHighlight: null,
     challenges: [],

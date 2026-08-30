@@ -1,3 +1,4 @@
+import { sportLabelForCode } from '@/shared/sports-catalog';
 import type { ProgrammingEvent } from '../api/contracts/programming-view.contract';
 import type {
   ProgrammingDayChip,
@@ -331,16 +332,62 @@ export function buildDayDetail(
     // y el spread los colaría en el VM de la sesión.
     sessions: dayEvents.map((event) => {
       const presentation = sportOf(event);
+
+      // Calcular zonas de la sesión
+      let sessionZones: ProgrammingDayZoneVM[] = [];
+      if (event.sessionPlan?.zones) {
+        const zoneMinutesMap = new Map<string, number>();
+        for (const z of event.sessionPlan.zones) {
+          if (z.minutes && z.minutes > 0) {
+            const prev = zoneMinutesMap.get(z.zone) ?? 0;
+            zoneMinutesMap.set(z.zone, prev + z.minutes);
+          }
+        }
+
+        let totalZoneMinutes = 0;
+        for (const mins of zoneMinutesMap.values()) {
+          totalZoneMinutes += mins;
+        }
+
+        if (totalZoneMinutes > 0) {
+          sessionZones = Array.from(zoneMinutesMap.entries())
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([code, mins]) => {
+              const match = code.match(/Z(\d+)/i);
+              const zoneNum = match ? match[1] : '1';
+              return {
+                label: code,
+                colorVar: `--color-zone-${zoneNum}`,
+                minutes: mins,
+                percent: (mins / totalZoneMinutes) * 100,
+              };
+            });
+        }
+      }
+
       return {
         sessionId: event.sessionId ?? event.eventId,
         activityId: event.eventId,
         sport: presentation.sport,
         sportColor: presentation.sportColor,
         title: event.title ?? 'Sesión sin título',
-        metaLabel: `${event.eventType} · ${event.durationMin} min`,
+        metaLabel: (() => {
+          // `eventType` es un ENUM DEL BACKEND («ActivityScheduled») y estaba saliendo
+          // tal cual en la tarjeta del día, en inglés y en jerga de base de datos.
+          // Laurent lo vio: la fila decía «ActivityScheduled · 60 min».
+          //
+          // Se sustituye por el nombre del DEPORTE, que ya está resuelto aquí al lado, y
+          // la duración sólo si la hay: un «0 min» tampoco dice nada.
+          const partes = [
+            presentation.sport ? sportLabelForCode(presentation.sport) : null,
+            event.durationMin > 0 ? `${event.durationMin} min` : null,
+          ].filter(Boolean);
+          return partes.join(' · ');
+        })(),
         timeLabel: timeLabel(event),
         status: toChipStatus(event),
         isPlayable: toChipStatus(event) === 'planned' && event.sourceModule === 'TrainingSession',
+        zones: sessionZones,
       };
     }),
     kpis: [

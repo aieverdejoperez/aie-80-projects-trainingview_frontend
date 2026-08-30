@@ -41,6 +41,46 @@ export async function postFeedLike(itemId: string): Promise<FeedLikeResponse> {
   return FeedLikeResponseSchema.parse(response);
 }
 
+// ─── seguir a alguien (toggle) ───────────────────────────────────────────────
+
+/** Resultado del toggle de seguimiento sobre una persona. */
+export const FeedFollowResponseSchema = z.object({ following: z.boolean() }).strict();
+export type FeedFollowResponse = z.infer<typeof FeedFollowResponseSchema>;
+
+/**
+ * POST feed/suggestions/{personId}/follow — alterna si sigo a esa persona.
+ *
+ * Se CREA con el bloque «Sugerencias para ti» (`19137:7531`): un botón «Seguir» que no
+ * sigue a nadie no es una sugerencia, es un adorno. Como el resto del muro, este contrato y
+ * su mock son la especificación que el backend debe implementar.
+ */
+export async function postFeedFollow(personId: string): Promise<FeedFollowResponse> {
+  const id = z.string().min(1).parse(personId);
+  const response = await apiClient.post(`feed/suggestions/${id}/follow`).json();
+  return FeedFollowResponseSchema.parse(response);
+}
+
+// ─── save (toggle) ───────────────────────────────────────────────────────────
+
+/** Resultado del toggle de guardado sobre un item. */
+export const FeedSaveResponseSchema = z.object({ saved: z.boolean() }).strict();
+export type FeedSaveResponse = z.infer<typeof FeedSaveResponseSchema>;
+
+/**
+ * POST feed/{itemId}/save — alterna si la publicación está guardada.
+ *
+ * Es la cuarta acción del nodo (`19136:7503`), y aquí se dejó fuera «porque no hay endpoint
+ * para guardar una publicación». El muro es frontend-first —este contrato y su mock SON la
+ * especificación que el backend debe implementar, y así lo dice `feed.contract.ts`—, así que
+ * lo que faltaba no era el endpoint: era declararlo. Tiene exactamente la misma forma que el
+ * `like` de aquí al lado.
+ */
+export async function postFeedSave(itemId: string): Promise<FeedSaveResponse> {
+  const id = z.string().min(1).parse(itemId);
+  const response = await apiClient.post(`feed/${id}/save`).json();
+  return FeedSaveResponseSchema.parse(response);
+}
+
 // ─── comment (create) ────────────────────────────────────────────────────────
 
 /** Comentario de un item del feed. */

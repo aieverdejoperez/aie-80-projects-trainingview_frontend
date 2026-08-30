@@ -60,6 +60,24 @@ export function CompositorDePublicacion({
 }: CompositorDePublicacionProps) {
   const [texto, setTexto] = useState('');
 
+  // ABIERTO SOLO CUANDO HACE FALTA.
+  //
+  // El nodo S1 (`19135:7401`) NO tiene compositor en el muro: va header -> momentos ->
+  // publicaciones, y publicar es su propia pantalla (S2). Aqui el compositor si esta, y
+  // esta bien que este —escribir desde el muro es comodo—, pero abierto siempre ocupaba
+  // 170 px del mejor sitio de la pagina para un campo vacio, y empujaba la primera
+  // publicacion por debajo del pliegue. Medido contra el nodo, esa es la diferencia de
+  // densidad que mas se nota.
+  //
+  // Cerrado es una linea. Al enfocarlo o al escribir algo se abre entero, con su contador
+  // y su boton. No se pierde nada: se deja de reservar sitio para lo que aun no pasa.
+  const [enfocado, setEnfocado] = useState(false);
+  // Y ABIERTO TAMBIEN MIENTRAS PUBLICA. Sin esto, si el campo pierde el foco justo al
+  // pulsar —que es lo que pasa al hacer clic en el boton en algunos navegadores—, el
+  // compositor se cerraba en pleno envio y escondia el «Publicando…»: la persona no veia
+  // nada moverse y volvia a pulsar. Lo cazo la prueba que ya existia, no yo.
+  const abierto = enfocado || texto.trim().length > 0 || publicando;
+
   const limpio = texto.trim();
   const restantes = LIMITE_TEXTO_PUBLICACION - texto.length;
   const puedePublicar = limpio.length > 0 && restantes >= 0 && !publicando;
@@ -91,7 +109,9 @@ export function CompositorDePublicacion({
           <textarea
             id="compositor-muro"
             value={texto}
-            rows={3}
+            rows={abierto ? 3 : 1}
+            onFocus={() => setEnfocado(true)}
+            onBlur={() => setEnfocado(false)}
             maxLength={LIMITE_TEXTO_PUBLICACION}
             disabled={publicando}
             onChange={(e) => setTexto(e.target.value)}
@@ -104,32 +124,34 @@ export function CompositorDePublicacion({
             )}
           />
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* EL CONTADOR SÓLO APARECE CUANDO IMPORTA. Enseñar «0 / 500» sobre un campo
+          {abierto && (
+            <div className="flex flex-wrap items-center gap-3">
+              {/* EL CONTADOR SÓLO APARECE CUANDO IMPORTA. Enseñar «0 / 500» sobre un campo
                 vacío es ruido: convierte en tarea lo que todavía no lo es. */}
-            {texto.length >= UMBRAL_AVISO && (
-              <span
-                className={cn(
-                  'font-mono text-2xs font-semibold tabular-nums',
-                  restantes < 0
-                    ? 'text-[color:var(--color-danger)]'
-                    : 'text-[color:var(--color-text-muted)]',
-                )}
+              {texto.length >= UMBRAL_AVISO && (
+                <span
+                  className={cn(
+                    'font-mono text-2xs font-semibold tabular-nums',
+                    restantes < 0
+                      ? 'text-[color:var(--color-danger)]'
+                      : 'text-[color:var(--color-text-muted)]',
+                  )}
+                >
+                  {texto.length} / {LIMITE_TEXTO_PUBLICACION}
+                </span>
+              )}
+              <span className="flex-1" aria-hidden="true" />
+              <Button
+                eventId="feed.post.create"
+                variant="primary"
+                size="sm"
+                disabled={!puedePublicar}
+                onClick={publicar}
               >
-                {texto.length} / {LIMITE_TEXTO_PUBLICACION}
-              </span>
-            )}
-            <span className="flex-1" aria-hidden="true" />
-            <Button
-              eventId="feed.post.create"
-              variant="primary"
-              size="sm"
-              disabled={!puedePublicar}
-              onClick={publicar}
-            >
-              {publicando ? 'Publicando…' : 'Publicar'}
-            </Button>
-          </div>
+                {publicando ? 'Publicando…' : 'Publicar'}
+              </Button>
+            </div>
+          )}
 
           {error && (
             <Text as="p" role="alert" size="xs" weight="semibold" tone="danger">

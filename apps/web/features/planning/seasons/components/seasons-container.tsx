@@ -8,6 +8,7 @@ import { AutoSkeleton } from '@/shared/ui';
 import { Button } from '@/shared/ui';
 import { resolveSeasonIdFromSlug } from '../lib/season-slug';
 import { useSeasonsError, useSeasonsHydrated, useSubjectSeasons } from '../season-store';
+import { SeasonsListContainer } from './seasons-list';
 
 export function SeasonsContainer() {
   const params = useParams<{ seasonSlug: string; planId?: string }>();
@@ -24,10 +25,14 @@ export function SeasonsContainer() {
   // del slug y solo lo usamos como fallback para conservar esos deep links.
   const seasonId = resolvedSeasonId ?? (legacyId && legacyId !== 'list' ? legacyId : null);
 
+  // SIN slug = LISTADO (/season/seasons). Antes esta rama devolvía también el
+  // creator, así que la pantalla de lista no existía: `seasons-view.tsx` estaba
+  // escrita entera y no la montaba nadie, y la ruta acababa en «Aún no hay
+  // temporadas» con la lista llena. Ahora monta su contenedor real.
+  if (!seasonSlug) return <SeasonsListContainer />;
+
   return error ? (
     <SeasonFetchError error={error} />
-  ) : !seasonSlug ? (
-    <SeasonsCreatorContainer />
   ) : seasonId ? (
     <SeasonsCreatorContainer />
   ) : hydrated ? (

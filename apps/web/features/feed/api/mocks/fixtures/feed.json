@@ -5,7 +5,9 @@
       "author": {
         "id": "usr-ana",
         "name": "Ana Ferrer",
-        "avatarUrl": "https://i.pravatar.cc/128?img=47"
+        "avatarUrl": "https://i.pravatar.cc/128?img=47",
+        "personalRecords": 1,
+        "followsMe": true
       },
       "kind": "activity",
       "text": "Tirada larga de domingo. Piernas pesadas pero contenta con el ritmo.",
@@ -13,12 +15,64 @@
         "sport": "running",
         "distanceM": 21097,
         "durationMin": 112,
-        "date": "2026-06-05"
+        "date": "2026-06-05",
+        "elevationGainM": 184,
+        "location": "Collserola, Barcelona",
+        "zones": [
+          {
+            "zone": 1,
+            "pct": 12
+          },
+          {
+            "zone": 2,
+            "pct": 46
+          },
+          {
+            "zone": 3,
+            "pct": 34
+          },
+          {
+            "zone": 4,
+            "pct": 8
+          }
+        ]
       },
       "createdAtUtc": "2026-06-05T08:42:00Z",
       "likeCount": 24,
       "commentCount": 3,
-      "likedByMe": true
+      "likedByMe": true,
+      "savedByMe": false,
+      "photos": [
+        "https://picsum.photos/seed/tv-collserola-1/840/560",
+        "https://picsum.photos/seed/tv-collserola-2/420/280",
+        "https://picsum.photos/seed/tv-collserola-3/420/280",
+        "https://picsum.photos/seed/tv-collserola-4/420/280",
+        "https://picsum.photos/seed/tv-collserola-5/420/280",
+        "https://picsum.photos/seed/tv-collserola-6/420/280",
+        "https://picsum.photos/seed/tv-collserola-7/420/280"
+      ],
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
     },
     {
       "id": "feed-002",
@@ -32,7 +86,79 @@
       "createdAtUtc": "2026-06-05T07:15:00Z",
       "likeCount": 58,
       "commentCount": 9,
-      "likedByMe": false
+      "likedByMe": false,
+      "savedByMe": false,
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
+    },
+    {
+      "id": "feed-010",
+      "author": {
+        "id": "grp-palma",
+        "name": "Club Ciclista Palma",
+        "avatarUrl": "https://i.pravatar.cc/128?img=52",
+        "followsMe": true
+      },
+      "kind": "challenge",
+      "text": null,
+      "createdAtUtc": "2026-06-05T05:40:00Z",
+      "likeCount": 12,
+      "commentCount": 3,
+      "likedByMe": false,
+      "challenge": {
+        "id": "chl-500km-nov",
+        "name": "500 km en noviembre",
+        "goal": 500,
+        "unit": "km",
+        "progress": 356,
+        "participantCount": 18,
+        "endAtUtc": "2026-11-30T23:59:00Z",
+        "joined": true,
+        "myRank": 4
+      },
+      "savedByMe": false,
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
     },
     {
       "id": "feed-003",
@@ -45,7 +171,78 @@
       "createdAtUtc": "2026-06-04T19:03:00Z",
       "likeCount": 7,
       "commentCount": 5,
-      "likedByMe": false
+      "likedByMe": false,
+      "savedByMe": false,
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
+    },
+    {
+      "id": "feed-011",
+      "author": {
+        "id": "usr-sergi",
+        "name": "Sergi Costa",
+        "avatarUrl": "https://i.pravatar.cc/128?img=15",
+        "followsMe": true
+      },
+      "kind": "route",
+      "text": null,
+      "createdAtUtc": "2026-06-05T04:20:00Z",
+      "likeCount": 7,
+      "commentCount": 1,
+      "likedByMe": false,
+      "route": {
+        "id": "rt-tramuntana",
+        "name": "Serra de Tramuntana · Sa Calobra",
+        "sport": "cycling",
+        "distanceM": 84000,
+        "elevationGainM": 1980,
+        "surface": "road",
+        "savedByMe": false,
+        "thumbnailUrl": null
+      },
+      "savedByMe": false,
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
     },
     {
       "id": "feed-004",
@@ -59,12 +256,63 @@
         "sport": "cycling",
         "distanceM": 84300,
         "durationMin": 168,
-        "date": "2026-06-04"
+        "date": "2026-06-04",
+        "elevationGainM": 1240,
+        "location": "Serra de Tramuntana",
+        "zones": [
+          {
+            "zone": 1,
+            "pct": 18
+          },
+          {
+            "zone": 2,
+            "pct": 41
+          },
+          {
+            "zone": 3,
+            "pct": 27
+          },
+          {
+            "zone": 4,
+            "pct": 11
+          },
+          {
+            "zone": 5,
+            "pct": 3
+          }
+        ]
       },
       "createdAtUtc": "2026-06-04T16:20:00Z",
       "likeCount": 41,
       "commentCount": 2,
-      "likedByMe": true
+      "likedByMe": true,
+      "savedByMe": false,
+      "photos": [
+        "https://picsum.photos/seed/tv-tramuntana-1/840/560",
+        "https://picsum.photos/seed/tv-tramuntana-2/420/280"
+      ],
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
     },
     {
       "id": "feed-005",
@@ -79,12 +327,54 @@
         "sport": "swimming",
         "distanceM": 3200,
         "durationMin": 58,
-        "date": "2026-06-04"
+        "date": "2026-06-04",
+        "location": "Piscina Sant Jordi",
+        "zones": [
+          {
+            "zone": 1,
+            "pct": 22
+          },
+          {
+            "zone": 2,
+            "pct": 38
+          },
+          {
+            "zone": 3,
+            "pct": 30
+          },
+          {
+            "zone": 4,
+            "pct": 10
+          }
+        ]
       },
       "createdAtUtc": "2026-06-04T12:10:00Z",
       "likeCount": 13,
       "commentCount": 1,
-      "likedByMe": false
+      "likedByMe": false,
+      "savedByMe": false,
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
     },
     {
       "id": "feed-006",
@@ -97,7 +387,30 @@
       "createdAtUtc": "2026-06-03T21:48:00Z",
       "likeCount": 92,
       "commentCount": 14,
-      "likedByMe": true
+      "likedByMe": true,
+      "savedByMe": false,
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
     },
     {
       "id": "feed-007",
@@ -111,7 +424,30 @@
       "createdAtUtc": "2026-06-03T18:30:00Z",
       "likeCount": 33,
       "commentCount": 6,
-      "likedByMe": false
+      "likedByMe": false,
+      "savedByMe": false,
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
     },
     {
       "id": "feed-008",
@@ -131,8 +467,64 @@
       "createdAtUtc": "2026-06-03T06:05:00Z",
       "likeCount": 19,
       "commentCount": 0,
-      "likedByMe": false
+      "likedByMe": false,
+      "savedByMe": false,
+      "reactedBy": [
+        {
+          "id": "r1",
+          "initials": "M",
+          "sport": "cycling"
+        },
+        {
+          "id": "r2",
+          "initials": "S",
+          "sport": "running"
+        },
+        {
+          "id": "r3",
+          "initials": "A",
+          "sport": "swimming"
+        },
+        {
+          "id": "r4",
+          "initials": "C",
+          "sport": "trail"
+        }
+      ]
     }
   ],
-  "nextCursor": "feed-008"
+  "nextCursor": "feed-008",
+  "followingCount": 128,
+  "weekInSocial": {
+    "kudos": 148,
+    "comments": 32,
+    "followers": 9,
+    "topPost": "la subida a Sa Calobra, 42 ánimos"
+  },
+  "suggestions": [
+    {
+      "id": "usr-nuria",
+      "name": "Núria Bosch",
+      "initials": "NB",
+      "avatarUrl": "https://i.pravatar.cc/128?img=32",
+      "reason": "Rodó tu ruta favorita · 4 amigos en común",
+      "following": false
+    },
+    {
+      "id": "usr-pau",
+      "name": "Pau Riera",
+      "initials": "PR",
+      "avatarUrl": "https://i.pravatar.cc/128?img=68",
+      "reason": "Mismo club · 3 retos en común",
+      "following": false
+    },
+    {
+      "id": "usr-elena",
+      "name": "Elena Sanz",
+      "initials": "ES",
+      "avatarUrl": "https://i.pravatar.cc/128?img=45",
+      "reason": "Corre a tu ritmo en Z2 · 2 amigos",
+      "following": false
+    }
+  ]
 }

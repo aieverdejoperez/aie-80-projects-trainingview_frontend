@@ -75,7 +75,7 @@ describe('SessionNodeCreateForm · guardar', () => {
     await user.tab();
     await user.click(screen.getByRole('button', { name: 'Barra' }));
     await user.type(screen.getByLabelText('Carga'), '60kg');
-    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await user.click(screen.getByRole('button', { name: /Guardar paso/ }));
 
     expect(onDone).toHaveBeenCalledTimes(1);
     const nodo = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === blockId)
@@ -100,8 +100,8 @@ describe('SessionNodeCreateForm · guardar', () => {
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: /Grupo que se repite/ }));
-    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await user.click(screen.getByRole('button', { name: /Ronda/ }));
+    await user.click(screen.getByRole('button', { name: /Guardar grupo/ }));
 
     const nodo = useSessionEditorStore.getState().draft.blocks.find((b) => b.id === blockId)
       ?.nodes?.[0];

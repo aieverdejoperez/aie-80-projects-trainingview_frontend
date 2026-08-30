@@ -46,11 +46,35 @@ const ZONE_COLOR = (z: number) => `var(--color-zone-${z})`;
 
 // ─── Sesión de hoy (898×248) ──────────────────────────────────────────────
 
+/**
+ * `plan.intensity` llega como uno de cuatro valores del dominio (`low | moderate | high |
+ * maximal`) y se estaba pintando CRUDO: en pantalla salia «moderate», en ingles.
+ *
+ * Devuelve `null` cuando el valor no esta en el juego cerrado. Es deliberado: un valor
+ * desconocido tiene que ser un HUECO, nunca la palabra inglesa en la cara del usuario.
+ */
+const CLAVES_INTENSIDAD = {
+  low: 'intensity_low',
+  moderate: 'intensity_moderate',
+  high: 'intensity_high',
+  maximal: 'intensity_maximal',
+} as const;
+
 export function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
   const t = useDict(HOME_DICTIONARIES);
   const { data: sports } = useSportsQuery();
   const { data: disciplines } = useSportDisciplinesQuery();
   const s = dashboard?.todaySession;
+
+  // Los tres estados del aside, decididos una vez y no repartidos por el JSX.
+  const hayBarras = (s?.structure.length ?? 0) > 0;
+  const clave =
+    CLAVES_INTENSIDAD[(s?.structureSublabel ?? '').toLowerCase() as keyof typeof CLAVES_INTENSIDAD];
+  // Un valor fuera del juego cerrado NO se pinta: mejor un hueco que «moderate» en ingles.
+  const intensidad = clave ? t[clave] : null;
+  const nivelIntensidad =
+    { low: 1, moderate: 2, high: 3, maximal: 4 }[(s?.structureSublabel ?? '').toLowerCase()] ?? 0;
+  const hayEstructura = hayBarras || intensidad !== null;
   if (!s) return null;
 
   const discipline = disciplines?.find((d) => d.id === s.sport || d.code === s.sport);
@@ -76,14 +100,31 @@ export function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
       <div className="flex flex-col gap-5 lg:flex-row">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center gap-3">
+            {/*
+                El color del deporte ya NO es la tinta. Medido sobre su propio tinte al 14 %:
+                triatlon 2,14 · yoga 2,96 · ciclismo 3,23 · carrera 3,31 · natacion 4,64 —
+                NINGUNO llega al 4,5 de AA a 10,5 px. Y el color viene del catalogo, o sea
+                que es dato de usuario: no se le puede pedir que contraste.
+
+                Ahora el color va en un punto de 6 px a saturacion plena —que es donde se
+                lee como identidad— y la tinta es onyx, que da 14,0-15,1 con cualquier hex.
+
+                `transparent` pasa a `var(--color-surface)` en el `color-mix`: con
+                `transparent` la mezcla arrastra alfa y el tinte cambia segun lo que haya
+                debajo.
+              */}
             {displayName ? (
               <span
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-bold"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-bold text-[color:var(--color-text-strong)]"
                 style={{
-                  background: `color-mix(in oklch, ${color} 14%, transparent)`,
-                  color: color,
+                  background: `color-mix(in oklch, ${color} 14%, var(--color-surface))`,
                 }}
               >
+                <span
+                  aria-hidden
+                  className="size-1.5 shrink-0 rounded-full"
+                  style={{ background: color }}
+                />
                 {displayName}
               </span>
             ) : null}
@@ -158,43 +199,67 @@ export function TodaySessionCard({ dashboard, onStartSession }: HomeViewProps) {
           </div>
         </div>
 
-        {/* Panel ESTRUCTURA — 242 de ancho en el Figma */}
-        <aside className="flex w-full shrink-0 flex-col gap-2 rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] p-4 lg:w-[242px]">
-          <Micro>{t.structure_title}</Micro>
-          {/* LAS BARRAS SE REPARTEN EL ANCHO, sean las que sean.
-              El nodo 19681:28240 dibuja OCHO barras de 20 px llenando 212, pero el DTO no
-              manda ocho repeticiones: manda el reparto por ZONA, que son cinco como mucho.
-              Con `justify-center` y 11 px fijos, cinco barras ocupaban 79 px de 212 y la
-              caja quedaba con un tercio de dibujo y dos tercios de aire.
-              `flex-1` con techo de 20 px —el ancho del Figma— y `justify-between` reparte:
-              el gráfico llena la caja con cinco zonas igual que lo haría con ocho. */}
-          <div className="flex h-[74px] items-end justify-between gap-1.5" aria-hidden="true">
-            {s.structure.map((v, i) => {
-              const max = Math.max(...s.structure, 1);
-              const peak = v >= max;
-              return (
-                <span
-                  key={String(i)}
-                  className={cn(
-                    'min-w-[6px] max-w-[20px] flex-1 rounded-[var(--radius-sm)]',
-                    peak
-                      ? 'bg-[color:var(--color-primary)]'
-                      : 'bg-[color:var(--color-text-strong)]',
-                  )}
-                  style={{ height: `${Math.max(10, (v / max) * 100)}%` }}
-                />
-              );
-            })}
-          </div>
-          <Text as="span" size="xs" weight="semibold" tone="strong">
-            {s.structureLabel}
-          </Text>
-          {s.structureSublabel && (
-            <span className="text-2xs leading-snug text-[color:var(--color-label)]">
-              {s.structureSublabel}
-            </span>
-          )}
-        </aside>
+        {/*
+          Panel ESTRUCTURA — 242 de ancho en el Figma.
+
+          TRES ESTADOS, y ninguno es una caja vacia. Antes el contenedor de barras se pintaba
+          SIEMPRE, asi que cuando `plan.zones` venia vacio quedaban **74 px de aire reservados
+          para un grafico que no existe** — que es lo que Laurent vio. Es el mismo patron que
+          `season-card.tsx` ya arreglo para el rail de fases y que aqui no se aplico.
+
+          A · hay reparto por zonas -> barras.
+          B · no hay zonas pero si intensidad -> se pinta lo que SI se sabe, la intensidad.
+          C · no hay ni una cosa ni la otra -> el aside NO se pinta y la columna izquierda
+              se queda el ancho. Una caja vacia de 242 px es peor que no tenerla.
+        */}
+        {hayEstructura ? (
+          <aside className="flex w-full shrink-0 flex-col gap-2 self-start rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] px-3.5 py-3 lg:w-[242px]">
+            <Micro>{hayBarras ? t.structure_title : t.intensity_label}</Micro>
+            {hayBarras ? (
+              /* LAS BARRAS SE REPARTEN EL ANCHO, sean las que sean. El nodo dibuja ocho de
+                 20 px, pero el DTO manda el reparto por ZONA, que son cinco como mucho. */
+              <div className="flex h-[74px] items-end justify-between gap-1.5" aria-hidden="true">
+                {s.structure.map((v, i) => {
+                  const max = Math.max(...s.structure, 1);
+                  return (
+                    <span
+                      key={String(i)}
+                      className="min-w-[6px] max-w-[20px] flex-1 rounded-[var(--radius-sm)] bg-[color:var(--color-text-strong)]"
+                      style={{ height: `${Math.max(10, (v / max) * 100)}%` }}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              /* Medidor de intensidad: cuatro escalones, relleno hasta el alcanzado. No se
+                 inventan barras de zona que no existen — se pinta otro dato, el que si hay. */
+              <div className="flex h-[74px] items-end gap-1.5" aria-hidden="true">
+                {[1, 2, 3, 4].map((n) => (
+                  <span
+                    key={n}
+                    className={cn(
+                      'flex-1 rounded-[var(--radius-sm)]',
+                      n <= nivelIntensidad
+                        ? 'bg-[color:var(--color-text-strong)]'
+                        : 'bg-[color:var(--color-card-border)]',
+                    )}
+                    style={{ height: `${25 * n}%` }}
+                  />
+                ))}
+              </div>
+            )}
+            {s.structureLabel && hayBarras && (
+              <Text as="span" size="xs" weight="semibold" tone="strong">
+                {s.structureLabel}
+              </Text>
+            )}
+            {intensidad && (
+              <span className="text-2xs leading-snug text-[color:var(--color-label)]">
+                {intensidad}
+              </span>
+            )}
+          </aside>
+        ) : null}
       </div>
     </Card>
   );

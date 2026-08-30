@@ -24,6 +24,8 @@
 // por separado divergen a la primera corrección — y esta pantalla y el índice enseñan LA
 // MISMA COSA.
 
+import { SOCIAL_TRAINING_DICTIONARIES } from '@/lib/i18n/dictionaries/social-training';
+import { useDict } from '@/lib/i18n/provider';
 import { EncabezadoSeccion, Text, WidgetVacio } from '@/shared/ui';
 import { TarjetaClub } from '../../components/tarjetas-descubrir';
 import type { GroupsViewProps } from './groups-view-props';
@@ -36,6 +38,7 @@ export function GroupsView({
   onJoin,
   onLeave,
 }: GroupsViewProps) {
+  const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
   return (
     <div data-page-id="PAGE-R023-groups" data-figma-frame="S5" className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
@@ -47,11 +50,10 @@ export function GroupsView({
           family="display"
           className="tracking-tight"
         >
-          Clubes y grupetas
+          {t.clubes_titulo}
         </Text>
         <Text as="p" size="sm" tone="muted" className="max-w-[70ch]">
-          Gente que entrena parecido a ti: se comparten salidas, rutas y quedadas. Unirte a un club
-          no cambia tu plan de entrenamiento.
+          {t.clubes_intro}
         </Text>
       </header>
 

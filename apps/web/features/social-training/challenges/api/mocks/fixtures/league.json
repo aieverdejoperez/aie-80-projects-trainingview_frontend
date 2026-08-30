@@ -1,0 +1,357 @@
+{
+  "league": {
+    "id": "lg-plata-balears",
+    "division": "plata",
+    "groupName": "Grupo Balears",
+    "matchday": {
+      "current": 3,
+      "total": 4
+    },
+    "size": 20,
+    "metric": "distance",
+    "sportScope": null,
+    "myRank": 4,
+    "daysLeft": 12,
+    "canLeave": true,
+    "recalcWeekday": 0,
+    "tiers": [
+      {
+        "kind": "promote",
+        "label": "ASCIENDEN A ORO",
+        "slots": 3,
+        "rangeFrom": 1,
+        "rangeTo": 3,
+        "containsMe": false,
+        "members": [
+          {
+            "id": "lg-m-01",
+            "initials": "A",
+            "displayName": "Ana Ripoll",
+            "avatarColor": "#b4232a",
+            "rank": 1,
+            "value": 512000,
+            "isMe": false
+          },
+          {
+            "id": "lg-m-02",
+            "initials": "L",
+            "displayName": "Laia Munar",
+            "avatarColor": "#7c3aed",
+            "rank": 2,
+            "value": 486000,
+            "isMe": false
+          },
+          {
+            "id": "lg-m-03",
+            "initials": "G",
+            "displayName": "Guillem Salas",
+            "avatarColor": "#1668b8",
+            "rank": 3,
+            "value": 441000,
+            "isMe": false
+          }
+        ],
+        "overflowCount": 0,
+        "note": {
+          "kind": "leader",
+          "name": "Ana",
+          "value": 512000
+        }
+      },
+      {
+        "kind": "stay",
+        "label": "SE MANTIENEN",
+        "slots": 12,
+        "rangeFrom": 4,
+        "rangeTo": 15,
+        "containsMe": true,
+        "members": [
+          {
+            "id": "lg-m-04",
+            "initials": "MV",
+            "displayName": "Martí Verdejo",
+            "avatarColor": "#1a1c1d",
+            "rank": 4,
+            "value": 403000,
+            "isMe": true
+          },
+          {
+            "id": "lg-m-05",
+            "initials": "S",
+            "displayName": "Sergi Costa",
+            "avatarColor": "#1668b8",
+            "rank": 5,
+            "value": 388000,
+            "isMe": false
+          },
+          {
+            "id": "lg-m-06",
+            "initials": "M",
+            "displayName": "Marina Bonet",
+            "avatarColor": "#2b9348",
+            "rank": 6,
+            "value": 371000,
+            "isMe": false
+          },
+          {
+            "id": "lg-m-07",
+            "initials": "C",
+            "displayName": "Clara Pons",
+            "avatarColor": "#db2777",
+            "rank": 7,
+            "value": 359000,
+            "isMe": false
+          },
+          {
+            "id": "lg-m-08",
+            "initials": "N",
+            "displayName": "Neus Amengual",
+            "avatarColor": "#7c3aed",
+            "rank": 8,
+            "value": 344000,
+            "isMe": false
+          },
+          {
+            "id": "lg-m-09",
+            "initials": "P",
+            "displayName": "Pau Ferrer",
+            "avatarColor": "#2b9348",
+            "rank": 9,
+            "value": 330000,
+            "isMe": false
+          }
+        ],
+        "overflowCount": 6,
+        "note": {
+          "kind": "gap",
+          "value": 38000,
+          "targetRank": 3
+        }
+      },
+      {
+        "kind": "relegate",
+        "label": "BAJAN A BRONCE",
+        "slots": 5,
+        "rangeFrom": 16,
+        "rangeTo": 20,
+        "containsMe": false,
+        "members": [
+          {
+            "id": "lg-m-16",
+            "initials": "T",
+            "displayName": "Tomeu Llull",
+            "avatarColor": "#d2620c",
+            "rank": 16,
+            "value": 236000,
+            "isMe": false
+          },
+          {
+            "id": "lg-m-17",
+            "initials": "E",
+            "displayName": "Elena Coll",
+            "avatarColor": "#db2777",
+            "rank": 17,
+            "value": 221000,
+            "isMe": false
+          },
+          {
+            "id": "lg-m-18",
+            "initials": "J",
+            "displayName": "Jaume Oliver",
+            "avatarColor": "#0f766e",
+            "rank": 18,
+            "value": 204000,
+            "isMe": false
+          }
+        ],
+        "overflowCount": 2,
+        "note": {
+          "kind": "none",
+          "text": "Nadie de quien sigues"
+        }
+      }
+    ],
+    "standings": [
+      {
+        "id": "lg-m-01",
+        "initials": "A",
+        "displayName": "Ana Ripoll",
+        "avatarColor": "#b4232a",
+        "rank": 1,
+        "value": 512000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-02",
+        "initials": "L",
+        "displayName": "Laia Munar",
+        "avatarColor": "#7c3aed",
+        "rank": 2,
+        "value": 486000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-03",
+        "initials": "G",
+        "displayName": "Guillem Salas",
+        "avatarColor": "#1668b8",
+        "rank": 3,
+        "value": 441000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-04",
+        "initials": "MV",
+        "displayName": "Martí Verdejo",
+        "avatarColor": "#1a1c1d",
+        "rank": 4,
+        "value": 403000,
+        "isMe": true
+      },
+      {
+        "id": "lg-m-05",
+        "initials": "S",
+        "displayName": "Sergi Costa",
+        "avatarColor": "#1668b8",
+        "rank": 5,
+        "value": 388000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-06",
+        "initials": "M",
+        "displayName": "Marina Bonet",
+        "avatarColor": "#2b9348",
+        "rank": 6,
+        "value": 371000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-07",
+        "initials": "C",
+        "displayName": "Clara Pons",
+        "avatarColor": "#db2777",
+        "rank": 7,
+        "value": 359000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-08",
+        "initials": "N",
+        "displayName": "Neus Amengual",
+        "avatarColor": "#7c3aed",
+        "rank": 8,
+        "value": 344000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-09",
+        "initials": "P",
+        "displayName": "Pau Ferrer",
+        "avatarColor": "#2b9348",
+        "rank": 9,
+        "value": 330000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-10",
+        "initials": "B",
+        "displayName": "Bel Cardell",
+        "avatarColor": "#0f766e",
+        "rank": 10,
+        "value": 318000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-11",
+        "initials": "X",
+        "displayName": "Xisco Riera",
+        "avatarColor": "#d2620c",
+        "rank": 11,
+        "value": 305000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-12",
+        "initials": "AS",
+        "displayName": "Aina Serra",
+        "avatarColor": "#db2777",
+        "rank": 12,
+        "value": 291000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-13",
+        "initials": "TM",
+        "displayName": "Toni Mas",
+        "avatarColor": "#1668b8",
+        "rank": 13,
+        "value": 277000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-14",
+        "initials": "JV",
+        "displayName": "Joana Vidal",
+        "avatarColor": "#7c3aed",
+        "rank": 14,
+        "value": 264000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-15",
+        "initials": "MA",
+        "displayName": "Miquel Alou",
+        "avatarColor": "#2b9348",
+        "rank": 15,
+        "value": 251000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-16",
+        "initials": "T",
+        "displayName": "Tomeu Llull",
+        "avatarColor": "#d2620c",
+        "rank": 16,
+        "value": 236000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-17",
+        "initials": "E",
+        "displayName": "Elena Coll",
+        "avatarColor": "#db2777",
+        "rank": 17,
+        "value": 221000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-18",
+        "initials": "J",
+        "displayName": "Jaume Oliver",
+        "avatarColor": "#0f766e",
+        "rank": 18,
+        "value": 204000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-19",
+        "initials": "R",
+        "displayName": "Rosa Cifre",
+        "avatarColor": "#b4232a",
+        "rank": 19,
+        "value": 188000,
+        "isMe": false
+      },
+      {
+        "id": "lg-m-20",
+        "initials": "NR",
+        "displayName": "Nadal Rosselló",
+        "avatarColor": "#a8aeb5",
+        "rank": 20,
+        "value": 163000,
+        "isMe": false
+      }
+    ]
+  }
+}

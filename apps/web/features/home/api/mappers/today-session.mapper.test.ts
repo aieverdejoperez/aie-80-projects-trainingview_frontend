@@ -91,10 +91,7 @@ describe('la sesión de hoy', () => {
     it('una sola zona no es un rango', () => {
       const s = sesion(
         conActividad({
-          plan: {
-            durationMinutes: 30,
-            zones: [{ zone: 'Z2', minutes: 30, distanceKm: 1 }],
-          },
+          plan: { durationMinutes: 30, zones: [{ zone: 'Z2', minutes: 30, distanceKm: 1 }] },
         }),
       );
       expect(s?.metrics.find((m) => m.label === 'Zonas')?.value).toBe('Z2');

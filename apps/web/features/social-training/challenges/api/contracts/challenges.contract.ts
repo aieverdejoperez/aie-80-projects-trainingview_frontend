@@ -49,6 +49,26 @@ export const TrainingChallengeSchema = z
     endAtUtc: z.string().datetime({ offset: true }),
     /** Avance acumulado del usuario (misma unidad que `goal`). Sólo si participa. */
     progress: z.number().min(0).nullish(),
+
+    // ── LO QUE EL NODO S7 PINTA Y EL CONTRATO NO TRAÍA ──────────────────────────
+    //
+    // Las tarjetas del Figma (`19150:7867`) escriben tres cosas más que aquí no existían,
+    // y por eso la pantalla contaba cuánta gente hay pero no cómo vas ni qué te llevas:
+    //
+    //   «4º de 22»                                → `rank`
+    //   «Racha viva»                              → `streakAlive`
+    //   «Insignia + dorsal para la marcha…»       → `reward`
+    //
+    // Los tres son OPCIONALES porque los tres pueden faltar de verdad: un reto sin
+    // clasificación existe («Sin clasificación» es un estado del propio nodo), una racha
+    // solo tiene sentido en los retos de días, y no todos los retos dan nada.
+
+    /** Tu puesto en el reto. Sólo si participa Y el reto clasifica. */
+    rank: z.number().int().min(1).nullish(),
+    /** Qué te llevas si lo terminas. Texto ya escrito: lo redacta quien crea el reto. */
+    reward: z.string().min(1).nullish(),
+    /** Sólo en retos de racha: si la racha sigue viva hoy. */
+    streakAlive: z.boolean().nullish(),
   })
   .strict();
 export type TrainingChallenge = z.infer<typeof TrainingChallengeSchema>;
@@ -93,6 +113,36 @@ export const ChallengeJoinResponseSchema = z
   })
   .strict();
 export type ChallengeJoinResponse = z.infer<typeof ChallengeJoinResponseSchema>;
+
+// ─── POST social-training/challenges ────────────────────────────────────────
+//
+// «CREAR UN RETO» (`19150:7777`) es uno de los dos botones de la cabecera del nodo. Sin
+// endpoint era un botón que no crea nada, así que se declara: lo mínimo con lo que un reto
+// se sostiene —cómo se llama, con qué se mide, cuánto y hasta cuándo—. Todo lo demás
+// (participantes, avance, puesto) lo pone el servidor, no quien lo crea.
+export const CreateChallengeInputSchema = z
+  .object({
+    name: z.string().min(1).max(80),
+    metric: ChallengeMetricSchema,
+    goal: z.number().positive(),
+    unit: z.string().min(1),
+    endAtUtc: z.string().datetime({ offset: true }),
+    reward: z.string().min(1).max(120).nullish(),
+  })
+  .strict();
+export type CreateChallengeInput = z.infer<typeof CreateChallengeInputSchema>;
+
+export const CreateChallengeResponseSchema = z
+  .object({ challenge: TrainingChallengeSchema })
+  .strict();
+export type CreateChallengeResponse = z.infer<typeof CreateChallengeResponseSchema>;
+
+export async function createTrainingChallenge(
+  input: CreateChallengeInput,
+): Promise<CreateChallengeResponse> {
+  const response = await apiClient.post('social-training/challenges', { json: input }).json();
+  return CreateChallengeResponseSchema.parse(response);
+}
 
 export async function joinTrainingChallenge(challengeId: string): Promise<ChallengeJoinResponse> {
   try {

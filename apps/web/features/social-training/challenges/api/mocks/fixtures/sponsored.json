@@ -1,0 +1,65 @@
+{
+  "items": [
+    {
+      "id": "spo-ciclos-mallorca-300",
+      "title": "300 km en dos semanas",
+      "prizeText": "Sorteamos 3 maillots y un servicio de taller entre quienes lo terminen",
+      "sponsor": {
+        "name": "Ciclos Mallorca",
+        "initials": "CM",
+        "kind": "brand",
+        "gradientFrom": "#d2620c",
+        "gradientTo": "#f0b07a"
+      },
+      "participantCount": 842,
+      "participants": [
+        { "id": "sp-1", "initials": "L", "avatarColor": "#7c3aed" },
+        { "id": "sp-2", "initials": "S", "avatarColor": "#1668b8" },
+        { "id": "sp-3", "initials": "M", "avatarColor": "#2b9348" }
+      ],
+      "overflowCount": 9,
+      "joined": false,
+      "endAtUtc": "2026-09-14T21:59:59+00:00",
+      "rules": [
+        "Cuentan las salidas publicadas entre el 1 y el 14 de septiembre, de cualquier deporte sobre ruedas.",
+        "Una salida guardada en privado no suma: si la quieres contar, tiene que estar publicada.",
+        "El sorteo se hace entre quienes lleguen a los 300 km, no entre quienes se apunten.",
+        "Ciclos Mallorca no recibe tus datos de entrenamiento. Solo el nombre de quien gana, y solo si acepta."
+      ],
+      "prizes": [
+        "3 maillots de la temporada, talla a elegir",
+        "Un servicio completo de taller, con cambio de transmisión si hace falta"
+      ]
+    },
+    {
+      "id": "spo-marcha-soller-2000",
+      "title": "Prepara la marcha: 2.000 m+",
+      "prizeText": "Los 100 primeros se llevan el dorsal a mitad de precio",
+      "sponsor": {
+        "name": "Marcha de Sóller",
+        "initials": "MD",
+        "kind": "event",
+        "gradientFrom": "#0f766e",
+        "gradientTo": "#8fc4ba"
+      },
+      "participantCount": 318,
+      "participants": [
+        { "id": "sp-4", "initials": "L", "avatarColor": "#7c3aed" },
+        { "id": "sp-5", "initials": "S", "avatarColor": "#1668b8" },
+        { "id": "sp-6", "initials": "M", "avatarColor": "#2b9348" }
+      ],
+      "overflowCount": 9,
+      "joined": false,
+      "endAtUtc": "2026-09-28T21:59:59+00:00",
+      "rules": [
+        "Cuenta el desnivel positivo acumulado desde que te apuntas, no el de antes.",
+        "El descuento del dorsal se activa al llegar a los 2.000 m+, por orden de llegada.",
+        "La organización avisa por correo cuando te toca; el dorsal se paga en su web."
+      ],
+      "prizes": [
+        "Dorsal a mitad de precio para los 100 primeros",
+        "Avituallamiento reservado en el kilómetro 42"
+      ]
+    }
+  ]
+}

@@ -38,7 +38,9 @@
 //     botón dice que ya estás dentro y no promete una puerta que no hay.
 
 import { Icon } from '@/components/ui/icon';
+import { SOCIAL_TRAINING_DICTIONARIES } from '@/lib/i18n/dictionaries/social-training';
 import { Link } from '@/lib/i18n/link';
+import { useDict } from '@/lib/i18n/provider';
 import { ROUTES } from '@/lib/routes/gen';
 import { Button, Card, CardBody, Text, WidgetVacio } from '@/shared/ui';
 import {
@@ -61,6 +63,7 @@ export function ChallengeDetailView({
   onUnirse,
   onRetry,
 }: ChallengeDetailViewProps) {
+  const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
   if (loading) return <Esqueleto />;
 
   // «No existe» y «no ha cargado» piden cosas distintas: volver a la lista o reintentar.
@@ -127,13 +130,13 @@ export function ChallengeDetailView({
         <div className="flex w-full shrink-0 flex-col items-start gap-2 lg:w-[300px] lg:items-end">
           {pct === null ? (
             <p className="text-xs font-medium text-[color:var(--color-surface)]/70">
-              Este reto todavía no informa de tu avance.
+              {t.retos_sin_avance}
             </p>
           ) : (
             <>
               <p className="flex items-baseline gap-1.5">
                 <span className="font-display text-3xl font-extrabold leading-none text-[color:var(--color-primary)]">
-                  {cantidad(reto.progress ?? 0, reto.unit)}
+                  {cantidad(reto.progress ?? 0, reto.unit, reto.goal)}
                 </span>
                 <span className="text-sm font-semibold text-[color:var(--color-surface)]/70">
                   / {cantidad(reto.goal, reto.unit)}
@@ -176,7 +179,7 @@ export function ChallengeDetailView({
                 onClick={() => onUnirse(reto.id)}
                 className="rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] font-bold text-[color:var(--color-on-primary)]"
               >
-                Apuntarme
+                {t.retos_apuntarme}
               </Button>
             )}
           </div>
@@ -193,7 +196,7 @@ export function ChallengeDetailView({
               weight="semibold"
               className="uppercase tracking-wide text-[color:var(--color-label)]"
             >
-              Para llegar
+              {t.retos_para_llegar}
             </Text>
             <div className="flex flex-wrap gap-x-8 gap-y-3">
               <Dato valor={cantidad(ritmo.falta, reto.unit)} rotulo="Te falta" />
@@ -207,8 +210,7 @@ export function ChallengeDetailView({
               />
             </div>
             <Text as="p" size="xs" tone="muted">
-              Sale de tu avance y de la fecha de fin. No cuenta lo que tengas planificado y todavía
-              no hayas hecho.
+              {t.retos_para_llegar_ayuda}
             </Text>
           </CardBody>
         </Card>
@@ -223,16 +225,14 @@ export function ChallengeDetailView({
             weight="semibold"
             className="uppercase tracking-wide text-[color:var(--color-label)]"
           >
-            Todavía no disponible
+            {t.retos_no_disponible}
           </Text>
           {/* SE DICE, no se rellena. El Figma dibuja seis bloques más —tu ritmo día a
 					    día, cómo van los que sigues, la actividad del reto, las fotos, los
 					    premios y las reglas— y ninguno tiene de dónde salir. Un hueco declarado
 					    es información; seis bloques inventados, no. */}
           <Text as="p" size="xs" tone="muted" className="leading-relaxed">
-            La clasificación, tu ritmo día a día, la actividad del reto y las fotos de quien
-            participa llegarán cuando el servidor las guarde. De momento este reto sabe tu avance,
-            cuánta gente hay dentro y cuándo termina.
+            {t.retos_no_disponible_detalle}
           </Text>
         </CardBody>
       </Card>
@@ -312,6 +312,7 @@ function Dato({ valor, rotulo }: { valor: string; rotulo: string }) {
 }
 
 function Averia({ onRetry }: { onRetry: () => void }) {
+  const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
   return (
     <div className="flex flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] px-4 py-10 text-center">
       <span
@@ -321,11 +322,11 @@ function Averia({ onRetry }: { onRetry: () => void }) {
         <Icon name="alert-triangle" size={20} />
       </span>
       <Text as="p" size="sm" weight="bold" tone="strong" family="display">
-        El reto no ha cargado
+        {t.retos_error}
       </Text>
       <Button variant="ghost" size="sm" eventId="social.community.scope" onClick={onRetry}>
         <span className="inline-flex items-center rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3.5 py-2 text-xs font-semibold text-[color:var(--color-on-primary)]">
-          Reintentar
+          {t.retos_reintentar}
         </span>
       </Button>
     </div>

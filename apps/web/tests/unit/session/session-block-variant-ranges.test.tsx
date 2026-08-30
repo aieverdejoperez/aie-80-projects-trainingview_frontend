@@ -87,7 +87,7 @@ describe('Variaciones por repetición · crear, editar, eliminar', () => {
     const campoTexto = screen.getByLabelText('Rango de repeticiones');
     await user.clear(campoTexto);
     await user.type(campoTexto, '1º-3º');
-    await user.click(screen.getByRole('button', { name: 'Z4 Umbral' }));
+    await user.click(screen.getByRole('button', { name: 'Z4 · Umbral' }));
 
     const rango = bloque(blockId)?.nodes?.[0]?.children?.find(
       (c) => c.kind === 'info' && c.prefix === 'Variación',

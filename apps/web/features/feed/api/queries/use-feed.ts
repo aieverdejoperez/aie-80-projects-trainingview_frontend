@@ -15,14 +15,18 @@ import {
   type FeedComment,
   type FeedCommentRequest,
   type FeedCommentsResponse,
+  type FeedFollowResponse,
   type FeedLikeResponse,
   type FeedRequest,
   type FeedResponse,
+  type FeedSaveResponse,
   crearPublicacion,
   getFeed,
   getFeedComments,
   postFeedComment,
+  postFeedFollow,
   postFeedLike,
+  postFeedSave,
 } from '../contracts';
 
 export const FEED_QUERY_KEY = ['feed'] as const;
@@ -72,6 +76,34 @@ export interface UseLikeFeedItemMutationOptions {
 export function useLikeFeedItemMutation(options: UseLikeFeedItemMutationOptions = {}) {
   return useMutation<FeedLikeResponse, unknown, string>({
     mutationFn: (itemId) => postFeedLike(itemId),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+export interface UseFollowSuggestionMutationOptions {
+  onSuccess?: (data: FeedFollowResponse, personId: string) => void;
+  onError?: (error: unknown, personId: string) => void;
+}
+
+/** Alterna si sigo a una persona sugerida. Misma forma que el like y el guardar. */
+export function useFollowSuggestionMutation(options: UseFollowSuggestionMutationOptions = {}) {
+  return useMutation<FeedFollowResponse, unknown, string>({
+    mutationFn: (personId) => postFeedFollow(personId),
+    onSuccess: options.onSuccess,
+    onError: options.onError,
+  });
+}
+
+export interface UseSaveFeedItemMutationOptions {
+  onSuccess?: (data: FeedSaveResponse, itemId: string) => void;
+  onError?: (error: unknown, itemId: string) => void;
+}
+
+/** Alterna si una publicación está guardada. Misma forma que el like de arriba. */
+export function useSaveFeedItemMutation(options: UseSaveFeedItemMutationOptions = {}) {
+  return useMutation<FeedSaveResponse, unknown, string>({
+    mutationFn: (itemId) => postFeedSave(itemId),
     onSuccess: options.onSuccess,
     onError: options.onError,
   });

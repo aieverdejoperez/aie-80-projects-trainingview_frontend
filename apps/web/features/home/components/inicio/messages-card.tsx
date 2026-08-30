@@ -108,6 +108,18 @@ export function MessagesCard({
 			    `tag`, `time` y `unread` están en el contrato y no se usaban ninguno, así que
 			    tres mensajes de tres personas distintas se leían como tres frases sueltas
 			    sin saber de quién era ninguna. */}
+      {/* SIN CONVERSACIONES, LA TARJETA SIGUE SIRVIENDO PARA ALGO.
+          Antes el inicio ni la pintaba (`dashboard.messages.length > 0 &&`), asi que quien
+          no tenia ningun hilo no veia mensajes en su panel — y el backend documenta
+          `messages` como «siempre vacio» mientras no viajen por la capa de composicion, de
+          modo que ese era el caso NORMAL, no el raro. Un compositor sin lista sigue dejando
+          escribir; una tarjeta que no existe, no. */}
+      {visibles.length === 0 && (
+        <p className="rounded-[var(--radius-lg)] bg-[color:var(--color-surface-muted)] p-3 text-xs text-[color:var(--color-text-muted)]">
+          {messages.length === 0 ? t.msg_empty : t.msg_empty_filter}
+        </p>
+      )}
+
       <ul className="flex flex-col gap-2">
         {visibles.map((m) => (
           <li key={m.id}>

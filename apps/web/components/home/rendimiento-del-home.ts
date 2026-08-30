@@ -62,11 +62,7 @@ export function rendimientoDelInicio(
   // hueco con un `as any` — y un `as any` en la puerta de una prueba es la puerta por la
   // que entra que la prueba deje de comprobar el tipo.
   resumen: Pick<PerformanceSummaryResponse, 'zoneDistribution' | 'bestEfforts'> | undefined,
-  textos: {
-    zonesLabel: string;
-    marksLabel: string;
-    note: (suave: number, duro: number) => string;
-  },
+  textos: { zonesLabel: string; marksLabel: string; note: (suave: number, duro: number) => string },
 ): HomePerformance | undefined {
   if (!resumen) return undefined;
 

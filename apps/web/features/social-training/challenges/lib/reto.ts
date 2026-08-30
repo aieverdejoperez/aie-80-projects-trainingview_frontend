@@ -13,6 +13,7 @@
 
 import type { IconName } from '@/components/ui/icon';
 import type { ChallengeMetric } from '../api/contracts/challenges.contract';
+import { miles } from './numeros';
 
 /** Los CUATRO valores del contrato. `duration` existe y antes se quedaba sin icono. */
 export const ICONO_METRICA: Record<ChallengeMetric, IconName> = {
@@ -22,21 +23,31 @@ export const ICONO_METRICA: Record<ChallengeMetric, IconName> = {
   sessions: 'flame',
 };
 
-/** 1240 → «1.240». El separador de miles en español es el punto. */
-export function miles(n: number): string {
-  return n.toLocaleString('es-ES');
-}
+// 1240 → «1.240». Vive en `numeros.ts` porque `liga.ts` necesita el mismo, y porque
+// `toLocaleString('es-ES')` —que es lo que había aquí— NO agrupa los de cuatro cifras:
+// devolvia «1340» donde el nodo pide «1.340».
+export { miles };
 
 /**
  * «200000 m» → «200 km» · «900 min» → «15 h». Nadie lee su reto en metros ni en minutos
  * sueltos, y el backend los manda así.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * LA ESCALA SE DECIDE CON LA `referencia`, NO CON EL PROPIO VALOR
+ *
+ * Sin eso, un reto recién creado escribía «0 m / 120 km»: el avance vale 0, no llega a los
+ * mil metros y se quedaba en metros, mientras la meta subía a kilómetros. Dos unidades en
+ * la misma línea para la misma magnitud, que es peor que cualquiera de las dos.
+ *
+ * Quien pinta un par pasa la meta como referencia y los dos lados salen en la misma escala.
  */
-export function cantidad(valor: number, unit: string): string {
-  if (unit === 'm' && Math.abs(valor) >= 1000) {
+export function cantidad(valor: number, unit: string, referencia: number = valor): string {
+  const escala = Math.abs(referencia);
+  if (unit === 'm' && escala >= 1000) {
     const km = valor / 1000;
     return `${miles(Number(km.toFixed(km >= 100 ? 0 : 1)))} km`;
   }
-  if (unit === 'min' && Math.abs(valor) >= 60) {
+  if (unit === 'min' && escala >= 60) {
     const h = valor / 60;
     return `${miles(Number(h.toFixed(h >= 10 ? 0 : 1)))} h`;
   }

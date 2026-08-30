@@ -16,6 +16,12 @@ import type { FeedItem } from '../api/contracts/feed.contract';
 export interface FeedViewProps {
   /** Publicaciones del muro. */
   items: FeedItem[];
+  /**
+   * A cuánta gente sigo — la primera mitad del subtítulo del nodo («Sigues a 128 personas ·
+   * 14 actividades nuevas hoy», `19135:7405`). Ausente si la respuesta no lo trae, y
+   * entonces el subtítulo dice sólo lo que sabe.
+   */
+  followingCount?: number | null;
   loading: boolean;
   error: boolean;
   /** id de la publicación con una reacción en vuelo (o null). */

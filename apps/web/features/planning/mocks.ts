@@ -9,6 +9,7 @@ import { programmingHandlers } from './programming/api/mocks/programming.handler
 import { planDetailHandlers } from './seasons/api/mocks/plan-detail.handlers';
 import { planVersionsHandlers } from './seasons/api/mocks/plan-versions.handlers';
 import { planningCycleActionsHandlers } from './seasons/api/mocks/planning-cycle-actions.handlers';
+import { seasonActionsHandlers } from './seasons/api/mocks/season-actions.handlers';
 import { seasonListHandlers } from './seasons/api/mocks/season-list.handlers';
 import { seasonVisibilityHandlers } from './seasons/api/mocks/season-visibility.handlers';
 import { visibilityReviewHandlers } from './seasons/api/mocks/visibility-review.handlers';
@@ -28,7 +29,14 @@ export const planningHandlers = [
   // Versiones (season/:id/plan/* + plan/:id/activate) ANTES de plan/:planId.
   ...planVersionsHandlers,
   ...planDetailHandlers,
-  // Acciones de temporada (lista/alta).
+  // Acciones de temporada (lista/alta/estado).
+  //
+  // `seasonActionsHandlers` NO ESTABA REGISTRADO. Medido el 30-08-2026: el fichero existe
+  // con `PATCH season/:id/status`, `POST season/:id/duplicate` y el borrado, y nadie lo
+  // importaba — asi que en mockeado esas tres peticiones salian y no las contestaba nadie.
+  // Se ve exactamente como «pulso y no pasa nada»: sin error en pantalla y sin respuesta
+  // en la red. Es el tercer eslabon del fallo de la temporada que no se activa.
+  ...seasonActionsHandlers,
   ...seasonVisibilityHandlers,
   ...visibilityReviewHandlers,
   ...seasonListHandlers,

@@ -67,10 +67,7 @@ describe('la banda de indicadores', () => {
       // Sin esto, un cálculo que devolviera siempre «+algo» pasaría las dos de arriba.
       const cuerpo = conDatos();
       const s = indicador(
-        {
-          ...cuerpo,
-          period: { ...cuerpo.period, previousCompletedActivities: 20 },
-        },
+        { ...cuerpo, period: { ...cuerpo.period, previousCompletedActivities: 20 } },
         'sessions_period',
       );
       expect(s?.delta).toBe('−6');
@@ -97,10 +94,7 @@ describe('la banda de indicadores', () => {
     it('sin cambio se DICE que no hay cambio, no se calla', () => {
       const cuerpo = conDatos();
       const s = indicador(
-        {
-          ...cuerpo,
-          period: { ...cuerpo.period, previousCompletedActivities: 14 },
-        },
+        { ...cuerpo, period: { ...cuerpo.period, previousCompletedActivities: 14 } },
         'sessions_period',
       );
       expect(s?.delta).toBe('=');

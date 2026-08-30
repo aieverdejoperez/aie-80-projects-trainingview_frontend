@@ -39,27 +39,9 @@ const ZONAS = [
 ];
 
 const MARCAS = [
-  {
-    id: 'a',
-    distance: '1K',
-    bestTime: '3:08',
-    date: '2026-08-01',
-    source: 'activity' as const,
-  },
-  {
-    id: 'b',
-    distance: '5K',
-    bestTime: '17:42',
-    date: '2026-07-20',
-    source: 'activity' as const,
-  },
-  {
-    id: 'c',
-    distance: '10K',
-    bestTime: '38:10',
-    date: '2026-07-01',
-    source: 'activity' as const,
-  },
+  { id: 'a', distance: '1K', bestTime: '3:08', date: '2026-08-01', source: 'activity' as const },
+  { id: 'b', distance: '5K', bestTime: '17:42', date: '2026-07-20', source: 'activity' as const },
+  { id: 'c', distance: '10K', bestTime: '38:10', date: '2026-07-01', source: 'activity' as const },
 ];
 
 // La pieza pide sólo los dos campos que lee, así que aquí no hace falta ningún `as any`:

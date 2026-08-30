@@ -14,33 +14,54 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // EL FIGMA PIDE CUATRO BLOQUES. AQUÍ HAY DOS, Y SE DICE POR QUÉ
 //
-//   · «Sugerencias para ti» (3 personas + Seguir) — NO. No existe ningún endpoint de
-//     sugerencias de personas. Y aunque el frontend tiene `followUser`/`unfollowUser`
-//     (`features/account/api/contracts/public-profile.contract.ts:53,59`), el backend NO
-//     tiene ninguna ruta de follow: `grep -rniE "follow" --include="*.cs" backend/src` = 0
-//     resultados. Un botón «Seguir» que no sigue a nadie es peor que no tenerlo.
-//   · «Tu semana en social» (148 ánimos · 32 comentarios · 9 seguidores) — NO. Ninguno de
-//     los tres números existe en ningún contrato.
+//   · «Sugerencias para ti» (3 personas + Seguir) — SÍ. El contrato del muro declara
+//     `suggestions` (quién es, POR QUÉ se sugiere, si ya la sigo) y
+//     `POST feed/suggestions/{id}/follow` alterna el seguimiento y persiste.
+//   · «Tu semana en social» (ánimos · comentarios · seguidores) — SÍ. Son tres agregados
+//     MÍOS y viajan en `weekInSocial`, dentro de la respuesta del muro.
 //   · «Retos activos» con su barra — SÍ. `progress`, `goal`, `unit` y `joined` son reales.
 //   · «Próxima quedada» — SÍ. `startAtUtc`, `location`, `attendeeCount` y `attending` son
 //     reales.
 //
-// La columna entera desaparece si no hay ni retos ni quedadas: una barra lateral con dos
-// cajas vacías al lado del muro es ruido, no información. En el muro los huecos vacíos no
-// se declaran —eso es para una pantalla que va DE eso, como Descubrir—; aquí lo que
-// importa es lo que se publica.
+// La columna entera desaparece SOLO si no hay ninguno de los cuatro. El corte miraba
+// únicamente retos y quedadas —que vienen de OTRA feature—, así que sin retos apuntados se
+// llevaba por delante las sugerencias y la semana aunque el muro ya hubiera respondido con
+// las dos. Un bloque con dato que no se pinta porque otra consulta viene vacía es
+// exactamente el fallo que se lee como éxito: la pantalla no da ningún error.
 
+import { useFeedQuery, useFollowSuggestionMutation } from '@/features/feed';
+import { useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { Icon } from '@/components/ui/icon';
+import { AvatarPersona } from '@/features/feed/components/avatar-persona';
 import { useTrainingChallengesQuery } from '@/features/social-training/challenges/api/queries/use-challenges';
-import { useTrainingEventsQuery } from '@/features/social-training/events/api/queries/use-events';
+import {
+  useRsvpEventMutation,
+  useTrainingEventsQuery,
+} from '@/features/social-training/events/api/queries/use-events';
 import { ROUTES } from '@/lib/routes/gen';
-import { Card, CardBody, SportTile, Text } from '@/shared/ui';
+import { Button, Card, CardBody, SportTile, Text } from '@/shared/ui';
 
 export function ColumnaDelMuro() {
   const retos = useTrainingChallengesQuery();
+  const muro = useFeedQuery();
+  const semana = muro.data?.weekInSocial;
+  const sugerencias = muro.data?.suggestions ?? [];
+  const seguir = useFollowSuggestionMutation({
+    // Se recarga el muro: sin esto el boton se pulsa, el servidor apunta el seguimiento, y
+    // la fila sigue diciendo «Seguir» hasta que alguien recargue.
+    onSuccess: () => clienteDeConsultas.invalidateQueries({ queryKey: ['feed'] }),
+  });
   const quedadas = useTrainingEventsQuery();
+  const clienteDeConsultas = useQueryClient();
+  const apuntarse = useRsvpEventMutation({
+    // La lista vuelve a pedirse para que «Me apunto» pase a «Vas» y el recuento suba.
+    onSuccess: () =>
+      clienteDeConsultas.invalidateQueries({
+        queryKey: ['social-training', 'events'],
+      }),
+  });
 
   const enMarcha = useMemo(
     () => (retos.data?.items ?? []).filter((c) => c.joined && typeof c.progress === 'number'),
@@ -57,10 +78,68 @@ export function ColumnaDelMuro() {
       .at(0);
   }, [quedadas.data]);
 
-  if (enMarcha.length === 0 && !proxima) return null;
+  if (enMarcha.length === 0 && !proxima && sugerencias.length === 0 && !semana) return null;
 
   return (
-    <aside className="flex flex-col gap-5" aria-label="Tu actividad social">
+    // EL CARRIL ACOMPAÑA AL SCROLL.
+    //
+    // En el nodo S1 la barra lleva CUATRO bloques y llega casi tan abajo como la columna de
+    // publicaciones. Aquí lleva los cuatro. Aun así se fija: cada bloque depende de su
+    // propia consulta y cualquiera puede venir vacío, y sin fijarla la columna se queda
+    // corta y debajo aparece un vacío blanco largo mientras el muro sigue bajando.
+    // `top-4` respeta la cabecera pegajosa de la aplicación.
+    <aside
+      className="flex flex-col gap-5 lg:sticky lg:top-4 lg:self-start"
+      aria-label="Tu actividad social"
+    >
+      {/* EL ORDEN ES EL DEL NODO (`19135:7472`), y no lo era.
+			    Medido el 30-08-2026 contra el Figma: la barra va
+			      1 · Sugerencias para ti (`19137:7531`)
+			      2 · Tu semana en social (`19137:7559`)
+			      3 · Retos activos      (`19137:7573`)
+			      4 · Proxima quedada    (`19137:7595`)
+			    y aqui salia con los retos los primeros. Es de las cosas que hacen que una
+			    pantalla «no se parezca» aunque no falte ni una pieza: el orden es diseño. */}
+      {/* «SUGERENCIAS PARA TI» (`19137:7531`) — el PRIMER bloque de la barra en el nodo.
+			    No existia, y ahora existe: el contrato del muro declara `suggestions` con quien es,
+			    por que se sugiere y si ya la sigo, y `POST feed/suggestions/{id}/follow` alterna el
+			    seguimiento. Un boton «Seguir» que no sigue a nadie no es una sugerencia. */}
+      {sugerencias.length > 0 ? (
+        <BloqueDeLaBarra titulo="Sugerencias para ti">
+          {sugerencias.map((s) => (
+            <FilaDeSugerencia
+              key={s.id}
+              persona={s}
+              ocupado={seguir.isPending && seguir.variables === s.id}
+              onSeguir={() => seguir.mutate(s.id)}
+            />
+          ))}
+        </BloqueDeLaBarra>
+      ) : null}
+
+      {/* «TU SEMANA EN SOCIAL» (`19137:7559`) — tres cifras de 94x52 y el pie con la mejor
+			    publicacion. Aqui no estaba porque «no hay dato de seguidores»: cierto para la
+			    LISTA, falso para el recuento. Son tres agregados MIOS —animos que he dado,
+			    comentarios que he escrito, gente que me ha empezado a seguir— y viajan en la
+			    respuesta del muro, que es la que sabe de quien lo compone.
+			
+			    Contarlos desde los items del muro daria los de OTRA gente: un numero distinto
+			    con el mismo nombre, que es la clase de error que se lee bien y miente. */}
+      {semana ? (
+        <BloqueDeLaBarra titulo="Tu semana en social">
+          <div className="grid grid-cols-3 gap-2">
+            <CifraDeLaSemana valor={semana.kudos} rotulo="ánimos" />
+            <CifraDeLaSemana valor={semana.comments} rotulo="comentarios" />
+            <CifraDeLaSemana valor={semana.followers} rotulo="seguidores" />
+          </div>
+          {semana.topPost ? (
+            <Text as="p" size="xs" tone="muted">
+              Tu mejor publicación: {semana.topPost}
+            </Text>
+          ) : null}
+        </BloqueDeLaBarra>
+      ) : null}
+
       {enMarcha.length > 0 ? (
         <BloqueDeLaBarra
           titulo="Retos activos"
@@ -106,12 +185,25 @@ export function ColumnaDelMuro() {
                 </Text>
               </span>
             ) : (
-              <a
-                href={ROUTES.app.socialTraining.events()}
-                className="text-xs font-semibold text-[color:var(--color-olive)] hover:underline"
+              // «ME APUNTO» (`19137:7616`), que es lo que el nodo pone aqui y aqui
+              // habia un enlace a la lista. El gesto EXISTE —`POST
+              // social-training/events/{id}/rsvp`, con su hook ya hecho— asi que
+              // apuntarse desde el muro no necesita ir a ninguna otra pantalla.
+              //
+              // Al terminar se recarga la lista: sin eso el boton se pulsa, el
+              // servidor apunta, y la barra sigue diciendo «Me apunto» hasta que
+              // alguien recargue. Es la clase de fallo que hace pensar que no
+              // funciona cuando si funciona.
+              <Button
+                eventId="social.events.rsvp"
+                eventProps={{ eventId: proxima.id }}
+                variant="primary"
+                size="sm"
+                disabled={apuntarse.isPending}
+                onClick={() => apuntarse.mutate(proxima.id)}
               >
-                Ver quedadas
-              </a>
+                {apuntarse.isPending ? 'Apuntando…' : 'Me apunto'}
+              </Button>
             )}
           </div>
         </BloqueDeLaBarra>
@@ -121,6 +213,68 @@ export function ColumnaDelMuro() {
 }
 
 // ── Piezas ───────────────────────────────────────────────────────────────────
+
+/** Una fila de «Sugerencias para ti» — avatar de 32, nombre, motivo y «Seguir» de 55x25. */
+function FilaDeSugerencia({
+  persona,
+  ocupado,
+  onSeguir,
+}: {
+  persona: {
+    id: string;
+    name: string;
+    initials: string;
+    avatarUrl?: string | null;
+    reason: string;
+    following: boolean;
+  };
+  ocupado: boolean;
+  onSeguir: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <AvatarPersona nombre={persona.name} semilla={persona.id} size={32} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Text as="span" size="xs" weight="bold" tone="strong">
+          {persona.name}
+        </Text>
+        <span className="text-2xs leading-snug text-[color:var(--color-text-muted)]">
+          {persona.reason}
+        </span>
+      </div>
+      {persona.following ? (
+        <span className="inline-flex h-[25px] shrink-0 items-center gap-1 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3 text-2xs font-bold text-[color:var(--color-on-primary)]">
+          <Icon name="check" size={12} />
+          Sigues
+        </span>
+      ) : (
+        <Button
+          eventId="social.follow"
+          eventProps={{ personId: persona.id }}
+          variant="secondary"
+          size="sm"
+          disabled={ocupado}
+          onClick={onSeguir}
+          className="h-[25px] shrink-0"
+        >
+          Seguir
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Una de las tres cajas de «Tu semana en social» — 94x52 en el nodo (`19137:7563`). */
+function CifraDeLaSemana({ valor, rotulo }: { valor: number; rotulo: string }) {
+  return (
+    <span className="flex h-[52px] flex-col justify-center rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] px-2.5">
+      <span className="font-display text-[21px] font-bold leading-none text-[color:var(--color-text-strong)]">
+        {valor.toLocaleString('es-ES')}
+      </span>
+      <span className="mt-1 text-2xs text-[color:var(--color-text-muted)]">{rotulo}</span>
+    </span>
+  );
+}
 
 /**
  * Una caja de la barra derecha — Figma S1 (`19137:7531` y hermanas).

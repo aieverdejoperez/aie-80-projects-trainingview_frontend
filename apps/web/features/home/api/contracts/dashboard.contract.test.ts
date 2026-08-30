@@ -60,10 +60,7 @@ describe('home · dashboard.contract', () => {
       // Es el control de las tres de arriba: sin `.strict()` mordiendo, un esquema que
       // aceptara cualquier cosa las pasaría las tres.
       expect(() =>
-        HomeDashboardResponseSchema.parse({
-          ...comoLlegaALaVista(conDatos()),
-          __extra: 1,
-        }),
+        HomeDashboardResponseSchema.parse({ ...comoLlegaALaVista(conDatos()), __extra: 1 }),
       ).toThrow();
     });
 

@@ -194,7 +194,10 @@ export function Pill({
   const tones = {
     neutral: 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]',
     lime: 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)]',
-    danger: 'bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger)]',
+    // `--color-danger` sobre `--color-danger-soft` da 4,17:1 y suspende AA a 10,5 px en
+    // negrita. `--color-danger-strong` existe justo para esto y da 4,79. No es solo de una
+    // tarjeta: esta pastilla la usan tambien `BusinessCard` y `AlertRow`.
+    danger: 'bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger-strong)]',
     success: 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)]',
   } as const;
   return (
@@ -327,7 +330,13 @@ export function AlertRow({
         </Text>
         <span className="truncate text-2xs text-[color:var(--color-danger)]">{alert.reason}</span>
       </div>
-      <Sparkbars values={alert.spark} className="hidden h-[30px] w-[46px] shrink-0 sm:flex" />
+      {/* LA MINI-ONDA SOLO SI HAY SERIE. `spark` paso a opcional el 29-08: la lista de
+          atletas no trae serie diaria, y una onda inventada dibuja una forma que nadie ha
+          medido. Sin ella la fila sigue diciendo lo que importa —quien se ha pasado de
+          carga y cuanto—, que es lo que se lee. */}
+      {alert.spark && alert.spark.length > 0 ? (
+        <Sparkbars values={alert.spark} className="hidden h-[30px] w-[46px] shrink-0 sm:flex" />
+      ) : null}
       <button
         type="button"
         onClick={() => onAction(alert.id, alert.action)}

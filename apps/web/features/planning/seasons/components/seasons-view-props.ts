@@ -70,7 +70,19 @@ export interface SeasonsViewProps {
   onEdit: (id: string) => void;
   onDuplicate: (id: string) => void;
   onArchive: (id: string) => void;
-  onExportPdf: (id: string) => void;
+  /**
+   * Poner una temporada en `activa`. El menú SOLO ofrece esta entrada cuando la
+   * fila está en `borrador`: una temporada nace en borrador y hasta ahora no
+   * había ninguna pantalla capaz de activarla (`useSetSeasonStatusMutation`
+   * estaba escrita y no la llamaba nadie).
+   */
+  onActivate: (id: string) => void;
+  /**
+   * OPCIONAL a propósito. No existe endpoint de exportación de temporada (ni
+   * contrato ni handler MSW): cuando el container no pasa este handler, la view
+   * NO pinta la entrada «Exportar PDF» en vez de ofrecer un botón muerto.
+   */
+  onExportPdf?: (id: string) => void;
   /** Revisar quién ve esta temporada y sus planificaciones (/season/[slug]/privacy). */
   onPrivacy: (id: string) => void;
   onDelete: (id: string) => void;

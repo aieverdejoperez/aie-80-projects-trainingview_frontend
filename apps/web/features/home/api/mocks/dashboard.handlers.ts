@@ -178,8 +178,20 @@ export function conDatos() {
       const fin = new Date(inicio);
       fin.setDate(inicio.getDate() + 16 * 7);
       return {
-        seasonId: 'bbbbbbbb-0000-4000-8000-000000000001',
-        name: 'Travesia de Menorca',
+        // EL MISMO ID Y EL MISMO NOMBRE QUE EL RESTO DE LA APLICACION.
+        //
+        // Aqui habia un id inventado (`bbbbbbbb-...-0001`) y un nombre propio, y ninguno de
+        // los dos existia en ningun otro sitio. El almacen de temporadas siembra
+        // `sample-1..5`, y de `sample-1` cuelga el plan con sus cuatro macrociclos
+        // (`plan-detail.json`). Consecuencia medida: el inicio pedia
+        // `GET season/bbbbbbbb-.../plan/active`, el mock creaba un plan maestro VACIO, y el
+        // rail de fases de la tarjeta «Temporada» no se pintaba nunca.
+        //
+        // El nombre tambien se alinea: «Planning anual triatlon 2026» es como llaman a esta
+        // temporada otros cinco fixtures y dos pruebas. El unico que se habia inventado uno
+        // distinto era este.
+        seasonId: 'sample-1',
+        name: 'Planning anual triatlón 2026',
         status: 'activa',
         startDate: inicio.toISOString().slice(0, 10),
         endDateExclusive: fin.toISOString().slice(0, 10),
@@ -307,6 +319,36 @@ export function conDatos() {
             { zone: 'Z3', minutes: 9, distanceKm: 0.4 },
             { zone: 'Z4', minutes: 4, distanceKm: 0.2 },
             { zone: 'Z5', minutes: 2, distanceKm: 0.05 },
+          ],
+        },
+      },
+      {
+        // SEGUNDA SESION DEL DIA, y esta si hace falta para poder MIRAR la pieza.
+        //
+        // «Lo que te queda hoy» enseña las sesiones que la tarjeta principal no enseña —de
+        // la segunda en adelante—, asi que con una sola actividad no se ve nunca. Es el
+        // mismo agujero que ha aparecido siete veces esta semana: la pieza construida y el
+        // mock sin el dato que la enciende.
+        activityId: 'aaaaaaaa-0000-4000-8000-000000000002',
+        sessionId: 'aaaaaaaa-0000-4000-8000-000000000002',
+        title: 'Series de fuerza',
+        startAtUtc: `${hoyLocal()}T18:30:00Z`,
+        durationMinutes: 50,
+        status: 'scheduled',
+        scheduled: true,
+        // Fuerza en gimnasio, del catalogo real.
+        sportDisciplineId: '5b0d1a2e-3c4f-4a5b-8c6d-0e1f2a3b4c05',
+        plan: {
+          type: 'strength',
+          category: 'strength',
+          description: '5 × 5 · sentadilla y peso muerto',
+          intensity: 'Cargas altas, series cortas',
+          durationMinutes: 50,
+          distanceKm: null,
+          zones: [
+            { zone: 'Z1', minutes: 15, distanceKm: null },
+            { zone: 'Z2', minutes: 25, distanceKm: null },
+            { zone: 'Z4', minutes: 10, distanceKm: null },
           ],
         },
       },
