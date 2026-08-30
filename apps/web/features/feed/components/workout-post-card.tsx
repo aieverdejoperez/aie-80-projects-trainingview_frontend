@@ -189,7 +189,7 @@ function TarjetaDeLogro({
 
   return (
     <Card
-      className="overflow-hidden border-none bg-[color:var(--color-primary-soft)] ring-1 ring-[color:var(--color-primary-light)]"
+      className="overflow-hidden border-none bg-[color:var(--color-logro-bg)] ring-1 ring-[color:var(--color-logro-border)]"
       data-component-id="CMP-FEED-Publicacion"
       data-kind={item.kind}
     >
@@ -303,10 +303,27 @@ function Cabecera({ item }: { item: FeedItem }) {
         size={36}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Text as="span" family="display" size="sm" weight="bold" tone="strong" truncate>
-          {item.author.name}
-        </Text>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {/* NOMBRE + LOS DOS CHIPS DEL NODO (`19136:7412`), en la misma linea.
+            «1 PR» en lima palido con tinta oliva (`19136:7414`) y «Te sigue» en azul
+            (`19136:7416`). Los dos solo si el dato viene: la mayoria de las salidas no
+            baten marca, y a la mayoria de la gente no la sigues de vuelta. */}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <Text as="span" family="display" size="sm" weight="bold" tone="strong" truncate>
+            {item.author.name}
+          </Text>
+          {typeof item.author.personalRecords === 'number' &&
+          item.author.personalRecords > 0 ? (
+            <span className="inline-flex shrink-0 items-center rounded-[var(--radius-pill)] bg-[color:var(--color-primary-soft)] px-2 py-0.5 text-3xs font-semibold text-[color:var(--color-olive)]">
+              {item.author.personalRecords} PR
+            </span>
+          ) : null}
+          {item.author.followsMe ? (
+            <span className="inline-flex shrink-0 items-center rounded-[var(--radius-pill)] bg-[color:var(--color-info-soft)] px-2 py-0.5 text-3xs font-semibold text-[color:var(--color-info-strong)]">
+              Te sigue
+            </span>
+          ) : null}
+        </div>
         <Text as="span" size="xs" tone="muted" truncate>
           {partes.join(' · ')}
         </Text>
@@ -434,11 +451,47 @@ function MosaicoDeFotos({
 }
 
 /** Una foto del mosaico. `loading="lazy"` porque el muro puede traer muchas. */
+/**
+ * Una foto del mosaico, CON SUELO cuando no carga.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * POR QUE HAY UN DEGRADADO DEBAJO
+ *
+ * Medido el 30-08-2026 en pantalla: de las tres fotos del mosaico, la grande salia EN
+ * BLANCO. No es un fallo del mosaico — la imagen vive en un servicio externo y esa
+ * peticion se cayo—, pero el resultado era un hueco blanco de 418x196 en mitad de la
+ * publicacion, que es peor que cualquier imagen.
+ *
+ * El propio nodo da la solucion: sus tres «fotos» NO son imagenes, son DEGRADADOS
+ * lineales de Figma. Asi que el degradado es el suelo: se pinta siempre debajo, y la foto
+ * encima cuando llega. Si no llega, queda el degradado del nodo y la publicacion se lee
+ * igual. El tono sale del `alt`, que es estable: la misma foto da siempre el mismo color y
+ * no parpadea entre recargas.
+ */
 function Foto({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const [rota, setRota] = useState(false);
+  let hash = 0;
+  for (const ch of alt) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+
   return (
-    // biome-ignore lint/nursery/noImgElement: las URLs llegan por el contrato y no pasan
-    // por el optimizador de Next, que exige tener los dominios declarados de antemano.
-    <img src={src} alt={alt} loading="lazy" className={cn('object-cover', className)} />
+    <span
+      className={cn('block overflow-hidden', className)}
+      style={{
+        backgroundImage: `linear-gradient(155deg, oklch(0.55 0.09 ${hash}), oklch(0.78 0.05 ${(hash + 40) % 360}))`,
+      }}
+    >
+      {rota ? null : (
+        // biome-ignore lint/nursery/noImgElement: las URLs llegan por el contrato y no pasan
+        // por el optimizador de Next, que exige tener los dominios declarados de antemano.
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          onError={() => setRota(true)}
+          className="size-full object-cover"
+        />
+      )}
+    </span>
   );
 }
 

@@ -25,8 +25,8 @@ import {
 	usePublicarMutation,
 } from "../api/queries";
 import { CommentsPanel } from "./comments-panel";
-import { CompositorDePublicacion } from "./compositor-de-publicacion";
 import { FeedView } from "./feed-view";
+import { ModalDePublicacion } from "./modal-de-publicacion";
 import { MomentosDeHoy } from "./momentos-de-hoy";
 import { WorkoutPostCard } from "./workout-post-card";
 
@@ -95,6 +95,7 @@ export function FeedContainer() {
 	};
 
 	const items = feedQuery.data?.items ?? [];
+	const [compositorAbierto, setCompositorAbierto] = useState(false);
 
 	return (
 		// UN SOLO ELEMENTO, no un fragmento: este componente se monta como hijo directo de la
@@ -107,22 +108,19 @@ export function FeedContainer() {
 				// momentos → compositor → lista) sin que el contenedor tenga que saber de
 				// maquetacion. Antes el compositor iba montado ANTES de `FeedView` y por eso
 				// salia encima del titulo de la pantalla.
+				// EL COMPOSITOR NO VA SUELTO EN EL FLUJO, y esto es una correccion contra el
+				// nodo, no una preferencia. El S1 (`19135:7401`) NO tiene compositor: entre
+				// «Momentos de hoy» y la primera publicacion no hay nada. Lo que el diseño
+				// ofrece para publicar es la primera casilla de la tira, «+ Tu momento»
+				// (`19135:7431/7434`), que aqui llevaba el foco a un compositor que estaba
+				// tres dedos mas abajo — o sea, ni se parecia ni se entendia.
+				//
+				// Ahora «+ Tu momento» ABRE el compositor. Se conserva entero, con su limite,
+				// su contador y sus menciones: la funcion no se pierde, cambia de puerta.
 				momentos={
-					<MomentosDeHoy
-						items={items}
-						onPublicar={() => {
-							document.getElementById("compositor-muro")?.focus();
-						}}
-					/>
+					<MomentosDeHoy items={items} onPublicar={() => setCompositorAbierto(true)} />
 				}
-				compositor={
-					<CompositorDePublicacion
-						iniciales="TU"
-						publicando={publicar.isPending}
-						error={publicar.isError}
-						onPublicar={(texto) => publicar.mutate({ text: texto })}
-					/>
-				}
+				compositor={null}
 				items={items}
 				followingCount={feedQuery.data?.followingCount}
 				loading={feedQuery.isPending}
@@ -154,6 +152,20 @@ export function FeedContainer() {
 					);
 				}}
 			/>
+
+			{compositorAbierto ? (
+				<ModalDePublicacion
+					publicando={publicar.isPending}
+					error={publicar.isError}
+					onCerrar={() => setCompositorAbierto(false)}
+					onPublicar={(texto) =>
+						publicar.mutate(
+							{ text: texto },
+							{ onSuccess: () => setCompositorAbierto(false) },
+						)
+					}
+				/>
+			) : null}
 		</div>
 	);
 }

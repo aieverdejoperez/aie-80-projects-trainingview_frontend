@@ -35,6 +35,23 @@ export const FeedAuthorSchema = z
     id: z.string().min(1),
     name: z.string().min(1),
     avatarUrl: z.string().url().nullable().optional(),
+
+    // ── LOS DOS CHIPS DE LA CABECERA DEL NODO ──────────────────────────────────
+    //
+    // `19136:7414` pinta «1 PR» en lima palido y `19136:7416` pinta «Te sigue» en azul,
+    // pegados al nombre. Los dos dicen algo que no se puede deducir de nada mas de la
+    // publicacion, y por eso el nodo los pone: uno cuenta que ESA salida ha batido una
+    // marca, el otro que esa persona te sigue a ti.
+    //
+    // Se declaran aqui, que es lo que este contrato dice ser —«la SPEC EJECUTABLE que el
+    // backend debe implementar»—. Los dos son opcionales de verdad: la mayoria de las
+    // publicaciones no baten ninguna marca, y a la mayoria de la gente del muro no la
+    // sigues de vuelta.
+
+    /** Cuantas marcas personales ha batido esta salida. `0`/ausente = ninguna. */
+    personalRecords: z.number().int().min(0).nullish(),
+    /** Si esta persona te sigue a ti. El nodo lo escribe como «Te sigue». */
+    followsMe: z.boolean().nullish(),
   })
   .strict();
 export type FeedAuthor = z.infer<typeof FeedAuthorSchema>;
