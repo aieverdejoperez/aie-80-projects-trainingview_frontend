@@ -112,6 +112,7 @@ export function WorkoutPostCard({
 
   return (
     <Card
+      padding="none"
       className="overflow-hidden rounded-[16px] border-none shadow-sm ring-1 ring-[color:var(--color-card-border)]"
       data-component-id="CMP-FEED-Publicacion"
       data-kind={item.kind}
@@ -189,6 +190,7 @@ function TarjetaDeLogro({
 
   return (
     <Card
+      padding="none"
       className="overflow-hidden rounded-[16px] border-none bg-[color:var(--color-logro-bg)] ring-1 ring-[color:var(--color-logro-border)]"
       data-component-id="CMP-FEED-Publicacion"
       data-kind={item.kind}
