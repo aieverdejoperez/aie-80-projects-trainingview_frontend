@@ -194,7 +194,10 @@ export function Pill({
   const tones = {
     neutral: 'bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]',
     lime: 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)]',
-    danger: 'bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger)]',
+    // `--color-danger` sobre `--color-danger-soft` da 4,17:1 y suspende AA a 10,5 px en
+    // negrita. `--color-danger-strong` existe justo para esto y da 4,79. No es solo de una
+    // tarjeta: esta pastilla la usan tambien `BusinessCard` y `AlertRow`.
+    danger: 'bg-[color:var(--color-danger-soft)] text-[color:var(--color-danger-strong)]',
     success: 'bg-[color:var(--color-primary-soft)] text-[color:var(--color-olive)]',
   } as const;
   return (

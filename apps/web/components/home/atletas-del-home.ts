@@ -35,9 +35,20 @@ import type { HomeCoachAthletes } from '@/features/home';
  */
 const DESVIO_QUE_IMPORTA = 0.2;
 
+/**
+ * `esEntrenador` cierra la misma puerta que en `negocio-del-home.ts`, y ésta era peor.
+ *
+ * `useAthletesQuery` tampoco pregunta por el rol y su handler de MSW responde a todo el
+ * mundo, así que un DEPORTISTA veía el roster de un entrenador con la carga de otras
+ * personas. Y `use-viewer-role.ts` deja escrito que caer a «deportista» es «el lado seguro,
+ * porque enseñar de más el roster de un entrenador sería peor» — que es exactamente lo que
+ * pasaba, sólo que por la otra puerta.
+ */
 export function atletasDelInicio(
   atletas: readonly AthleteSummary[] | undefined,
+  esEntrenador: boolean,
 ): HomeCoachAthletes | undefined {
+  if (!esEntrenador) return undefined;
   if (!atletas || atletas.length === 0) return undefined;
 
   const conDesvio = atletas
