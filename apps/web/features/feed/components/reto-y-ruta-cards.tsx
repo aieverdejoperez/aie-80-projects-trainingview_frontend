@@ -187,7 +187,7 @@ export function RutaGuardadaCard({ item }: { item: FeedItem }) {
         <div className="flex flex-col gap-3.5 sm:flex-row">
           <div className="flex h-[132px] w-full shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] sm:w-[212px]">
             {ruta.thumbnailUrl ? (
-              // biome-ignore lint/performance/noImgElement: la miniatura llega por URL del
+              // biome-ignore lint/nursery/noImgElement: la miniatura llega por URL del
               // contrato y no pasa por el optimizador de Next, que exige dominios declarados.
               <img
                 src={ruta.thumbnailUrl}
