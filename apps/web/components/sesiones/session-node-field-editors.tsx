@@ -33,7 +33,9 @@ import { useState } from 'react';
 export function resolveZone(zone: string) {
   const info = getZoneColorInfo(zone);
   return {
-    fg: 'var(--color-text-strong)',
+    // `info.ink`, no onyx fijo: Z5 con onyx da 2,89:1 y suspende AA. El relleno NO se toca
+    // —eso es regla escrita del proyecto—; lo que cambia es la tinta, y sólo en Z5.
+    fg: info.ink,
     bg: info.token,
     ring: 'transparent',
   };
