@@ -26,8 +26,43 @@
 import { EncabezadoSeccion, Text, WidgetVacio } from "@/shared/ui";
 import { useDict } from "@/lib/i18n/provider";
 import { SOCIAL_TRAINING_DICTIONARIES } from "@/lib/i18n/dictionaries/social-training";
+import { cn } from "@/lib/utils/cn";
+import { sportLabelForCode } from "@/shared/sports-catalog";
+import { useState } from "react";
 import { TarjetaRuta } from "../../components/tarjetas-descubrir";
 import type { RoutesViewProps } from "./routes-view-props";
+
+/**
+ * Una pastilla de filtro — misma forma que la de Quedadas, 26 px de alto.
+ *
+ * La activa va en LIMA CON TINTA OSCURA, nunca verde sobre verde.
+ */
+function PastillaDeFiltro({
+	activo,
+	onClick,
+	children,
+}: {
+	activo: boolean;
+	onClick: () => void;
+	children: React.ReactNode;
+}) {
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			aria-pressed={activo}
+			data-event-id="social.community.scope"
+			className={cn(
+				"inline-flex h-[26px] items-center rounded-[var(--radius-pill)] px-3 text-2xs font-semibold transition-colors",
+				activo
+					? "bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]"
+					: "border border-[color:var(--color-card-border)] text-[color:var(--color-text-muted)] hover:bg-[color:var(--color-surface-muted)]",
+			)}
+		>
+			{children}
+		</button>
+	);
+}
 
 export function RoutesView({
 	routes,
@@ -38,8 +73,39 @@ export function RoutesView({
 	onUnsave,
 }: RoutesViewProps) {
 	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
-	const mias = routes.filter((r) => r.savedByMe);
-	const resto = routes.filter((r) => !r.savedByMe);
+
+	// ── FILTROS, como el nodo (`19152:7895`) ────────────────────────────────────
+	//
+	// El Figma pone siete: «Cerca de mí · De mis amigos · Guardadas · De mi club» arriba y
+	// «Ciclismo · Menos de 50 km · Con desnivel» sobre el mapa. Se ofrecen los CUATRO que se
+	// pueden cumplir con `SharedRoute`, que trae `sport`, `distanceM`, `elevationGainM` y
+	// `savedByMe`:
+	//
+	//   Todas · Guardadas · <cada deporte con rutas> · Menos de 50 km · Con desnivel
+	//
+	// Los tres que faltan no se pintan y es por falta de dato, no de tiempo: «Cerca de mí»
+	// necesita dónde estoy y la ruta no dice dónde está; «De mis amigos» necesita a quién
+	// sigo, que no existe en ningún endpoint; «De mi club» necesita de qué club es la ruta,
+	// que tampoco viaja. Tres pastillas incapaces de filtrar nada.
+	const [filtro, setFiltro] = useState<string>("todas");
+
+	const deportesConRuta = [...new Set(routes.map((r) => r.sport))].sort();
+	const guardadas = routes.filter((r) => r.savedByMe).length;
+	// Umbral del nodo, literal. `distanceM` viene en metros.
+	const CORTAS = 50_000;
+	const hayCortas = routes.some((r) => r.distanceM < CORTAS);
+	const hayDesnivel = routes.some((r) => r.elevationGainM > 0);
+
+	const visibles = routes.filter((r) => {
+		if (filtro === "todas") return true;
+		if (filtro === "guardadas") return r.savedByMe;
+		if (filtro === "cortas") return r.distanceM < CORTAS;
+		if (filtro === "desnivel") return r.elevationGainM > 0;
+		return r.sport === filtro;
+	});
+
+	const mias = visibles.filter((r) => r.savedByMe);
+	const resto = visibles.filter((r) => !r.savedByMe);
 
 	return (
 		<div
@@ -62,6 +128,49 @@ export function RoutesView({
 					{t.rutas_intro}
 				</Text>
 			</header>
+
+			{/* LA FILA DE FILTROS (`19152:7895`). Solo si hay mas de una ruta: con una, cinco
+			    pastillas son ruido. */}
+			{!loading && !error && routes.length > 1 ? (
+				<div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar rutas">
+					<PastillaDeFiltro activo={filtro === "todas"} onClick={() => setFiltro("todas")}>
+						Todas
+					</PastillaDeFiltro>
+					{guardadas > 0 ? (
+						<PastillaDeFiltro
+							activo={filtro === "guardadas"}
+							onClick={() => setFiltro("guardadas")}
+						>
+							Guardadas · {guardadas}
+						</PastillaDeFiltro>
+					) : null}
+					{deportesConRuta.map((d) => (
+						<PastillaDeFiltro
+							key={d}
+							activo={filtro === d}
+							onClick={() => setFiltro(d)}
+						>
+							{sportLabelForCode(d) ?? d}
+						</PastillaDeFiltro>
+					))}
+					{hayCortas ? (
+						<PastillaDeFiltro
+							activo={filtro === "cortas"}
+							onClick={() => setFiltro("cortas")}
+						>
+							Menos de 50 km
+						</PastillaDeFiltro>
+					) : null}
+					{hayDesnivel ? (
+						<PastillaDeFiltro
+							activo={filtro === "desnivel"}
+							onClick={() => setFiltro("desnivel")}
+						>
+							Con desnivel
+						</PastillaDeFiltro>
+					) : null}
+				</div>
+			) : null}
 
 			{loading ? (
 				<Esqueleto />
