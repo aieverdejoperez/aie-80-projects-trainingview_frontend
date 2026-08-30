@@ -34,6 +34,11 @@
   --color-primary-deep: #b2e000;
   --color-primary-light: #d9ff4d;
   --color-primary-soft: #f4ffcc;
+  /* Tarjeta de LOGRO del muro (S1, `19136:7504`). Es un lima distinto del
+     `primary-soft`: mas apagado y con su propio borde, para que un logro no
+     compita con los botones lima de la misma pantalla. Medido del nodo. */
+  --color-logro-bg: #fbffe9;
+  --color-logro-border: #e2f59a;
   --color-primary-accent: #ccff00;
   --color-accent: #ccff00;
   --color-accent-soft: #f4ffcc;

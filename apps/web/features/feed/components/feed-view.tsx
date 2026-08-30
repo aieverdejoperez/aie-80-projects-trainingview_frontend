@@ -178,6 +178,28 @@ function Cabecera({
 					{t.muro_pestana_descubrir}
 				</PestanaMuro>
 			</nav>
+
+			{/* LA LUPA Y LA CAMPANA (`19135:7414` y `19135:7419`), que faltaban.
+			    Dos botones redondos de 36 px sobre el gris de relleno, a la derecha del
+			    segmentado. La campana lleva su punto lima de 8 px con aro del color del
+			    fondo (`19135:7424`) cuando hay algo sin leer.
+			    Ninguno de los dos inventa pantalla: la lupa lleva a «Descubrir», que es la
+			    busqueda de social, y la campana al centro de notificaciones que ya existe. */}
+			<div className="flex shrink-0 items-center gap-2">
+				<Link
+					href={ROUTES.app.socialTraining.discover()}
+					aria-label={t.buscar_etiqueta}
+					data-event-id="social.wall.tab"
+					className="flex size-9 items-center justify-center rounded-full bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
+				>
+					<Icon name="search" size={16} />
+				</Link>
+				{/* LA CAMPANA DEL NODO (`19135:7419`) NO SE PINTA AQUI, Y ES UNA DECISION.
+				    El nodo la lleva porque es un marco suelto, sin la barra de la aplicacion.
+				    Aqui la barra superior ya tiene su campana con su punto de aviso, tres
+				    centimetros mas arriba y en la misma vertical: dos campanas en la misma
+				    pantalla no es el diseño, es un duplicado. Si hace falta, es una linea. */}
+			</div>
 		</header>
 	);
 }

@@ -20,6 +20,8 @@ export type SocialTrainingDict = {
 	/** Campo de búsqueda de la pantalla «Descubrir». */
 	buscar_placeholder: string;
 	buscar_etiqueta: string;
+	/** La campana de la cabecera del muro (`19135:7419`). */
+	muro_notificaciones: string;
 
 	/** El muro (S1, `19135:7401`). */
 	muro_titulo: string;
@@ -96,6 +98,7 @@ const es: SocialTrainingDict = {
 	// conserva EL DE LA PANTALLA: este cambio mueve copy de sitio, no la reescribe.
 	buscar_placeholder: "Buscar clubes, retos, quedadas y rutas",
 	buscar_etiqueta: "Buscar en la comunidad",
+	muro_notificaciones: "Novedades",
 
 	muro_titulo: "Tu muro",
 	muro_nav_etiqueta: "Vistas de social",

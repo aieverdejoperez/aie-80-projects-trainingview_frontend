@@ -5,7 +5,9 @@
 			"author": {
 				"id": "usr-ana",
 				"name": "Ana Ferrer",
-				"avatarUrl": "https://i.pravatar.cc/128?img=47"
+				"avatarUrl": "https://i.pravatar.cc/128?img=47",
+				"personalRecords": 1,
+				"followsMe": true
 			},
 			"kind": "activity",
 			"text": "Tirada larga de domingo. Piernas pesadas pero contenta con el ritmo.",
@@ -114,7 +116,8 @@
 			"author": {
 				"id": "grp-palma",
 				"name": "Club Ciclista Palma",
-				"avatarUrl": "https://i.pravatar.cc/128?img=52"
+				"avatarUrl": "https://i.pravatar.cc/128?img=52",
+				"followsMe": true
 			},
 			"kind": "challenge",
 			"text": null,
@@ -198,7 +201,8 @@
 			"author": {
 				"id": "usr-sergi",
 				"name": "Sergi Costa",
-				"avatarUrl": "https://i.pravatar.cc/128?img=15"
+				"avatarUrl": "https://i.pravatar.cc/128?img=15",
+				"followsMe": true
 			},
 			"kind": "route",
 			"text": null,
