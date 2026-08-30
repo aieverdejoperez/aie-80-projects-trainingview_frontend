@@ -56,7 +56,7 @@ export default function Page() {
 		// y 22 px de aire (25 abajo)— con los 1.000 utiles dentro. Sin ella el muro flota y es
 		// lo primero que hace que «no se parezca», antes que cualquier detalle de una tarjeta.
 		<div className="mx-auto w-full max-w-[1044px] rounded-[24px] border border-[color:var(--color-card-border)] bg-[color:var(--color-bg)] px-[22px] pb-[25px] pt-[22px] shadow-[0_12px_32px_rgba(26,28,29,0.08)]">
-			<div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_328px] lg:gap-3">
+			<div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_328px] lg:gap-[12px]">
 				<FeedContainer />
 				<ColumnaDelMuro />
 			</div>
