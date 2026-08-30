@@ -17,6 +17,8 @@ export type {
 } from "./components/seasons-view-props";
 
 export { SeasonsContainer } from "./components/seasons-container";
+// Contenedor del LISTADO (lo monta SeasonsContainer en su rama sin slug).
+export { SeasonsListContainer } from "./components/seasons-list";
 
 export { NewSeasonModal } from "./components/new-season-modal";
 export type { NewSeasonModalProps } from "./components/new-season-modal";

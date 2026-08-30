@@ -86,6 +86,7 @@ export function SeasonsView(props: SeasonsViewProps) {
 		onEdit,
 		onDuplicate,
 		onArchive,
+		onActivate,
 		onExportPdf,
 		onPrivacy,
 		onDelete,
@@ -188,6 +189,7 @@ export function SeasonsView(props: SeasonsViewProps) {
 						onEdit={onEdit}
 						onDuplicate={onDuplicate}
 						onArchive={onArchive}
+						onActivate={onActivate}
 						onExportPdf={onExportPdf}
 						onPrivacy={onPrivacy}
 						onDelete={onDelete}
@@ -211,6 +213,7 @@ function SeasonsTable({
 	onEdit,
 	onDuplicate,
 	onArchive,
+	onActivate,
 	onExportPdf,
 	onPrivacy,
 	onDelete,
@@ -223,7 +226,8 @@ function SeasonsTable({
 	onEdit: (id: string) => void;
 	onDuplicate: (id: string) => void;
 	onArchive: (id: string) => void;
-	onExportPdf: (id: string) => void;
+	onActivate: (id: string) => void;
+	onExportPdf?: (id: string) => void;
 	onPrivacy: (id: string) => void;
 	onDelete: (id: string) => void;
 }) {
@@ -234,7 +238,11 @@ function SeasonsTable({
 		<div className="overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)]">
 			{/* Scroll horizontal en pantallas estrechas: la tabla mantiene su grid. */}
 			<div className="overflow-x-auto">
-				<div className="min-w-[840px]">
+				{/* 1120px, no 840: las columnas fijas suman 744 + 96 de gaps + 40 de
+				    padding = 880, así que con 840 la columna TEMPORADA (flex-1
+				    min-w-0) se quedaba en 0 px y su texto se montaba encima de
+				    ATLETA. Medido a 360 px: ancho 0. Con 1120 le quedan 240. */}
+				<div className="min-w-[1120px]">
 					{/* Cabecera de columnas */}
 					<div className="flex h-10 items-center gap-4 px-5">
 						<div className={cn("flex-1 min-w-0", headClass)}>
@@ -270,6 +278,7 @@ function SeasonsTable({
 								onEdit={onEdit}
 								onDuplicate={onDuplicate}
 								onArchive={onArchive}
+								onActivate={onActivate}
 								onExportPdf={onExportPdf}
 								onPrivacy={onPrivacy}
 								onDelete={onDelete}
@@ -328,6 +337,7 @@ function SeasonsRow({
 	onEdit,
 	onDuplicate,
 	onArchive,
+	onActivate,
 	onExportPdf,
 	onPrivacy,
 	onDelete,
@@ -339,7 +349,8 @@ function SeasonsRow({
 	onEdit: (id: string) => void;
 	onDuplicate: (id: string) => void;
 	onArchive: (id: string) => void;
-	onExportPdf: (id: string) => void;
+	onActivate: (id: string) => void;
+	onExportPdf?: (id: string) => void;
 	onPrivacy: (id: string) => void;
 	onDelete: (id: string) => void;
 }) {
@@ -409,10 +420,12 @@ function SeasonsRow({
 				<RowMenu
 					t={t}
 					id={row.id}
+					status={row.status}
 					disabled={actionPending}
 					onEdit={onEdit}
 					onDuplicate={onDuplicate}
 					onArchive={onArchive}
+					onActivate={onActivate}
 					onExportPdf={onExportPdf}
 					onPrivacy={onPrivacy}
 					onDelete={onDelete}
@@ -487,30 +500,37 @@ function StatusBadge({
 	);
 }
 
-// Menú contextual de fila (Figma 16121:8766): Editar · Duplicar · Archivar ·
-// Exportar PDF · (sep) · Eliminar.
+// Menú contextual de fila (Figma 16121:8766): Activar (solo borradores) ·
+// Editar · Duplicar · Archivar · Exportar PDF · Privacidad · (sep) · Eliminar.
 function RowMenu({
 	t,
 	id,
+	status,
 	disabled,
 	onEdit,
 	onDuplicate,
 	onArchive,
+	onActivate,
 	onExportPdf,
 	onPrivacy,
 	onDelete,
 }: {
 	t: SeasonsDict;
 	id: string;
+	status?: PlanningStatus;
 	disabled: boolean;
 	onEdit: (id: string) => void;
 	onDuplicate: (id: string) => void;
 	onArchive: (id: string) => void;
-	onExportPdf: (id: string) => void;
+	onActivate: (id: string) => void;
+	onExportPdf?: (id: string) => void;
 	onPrivacy: (id: string) => void;
 	onDelete: (id: string) => void;
 }) {
 	const [open, setOpen] = useState(false);
+	// `const` para que el estrechamiento del opcional sobreviva dentro del onClick
+	// (TypeScript no conserva el narrowing de un PARÁMETRO dentro de un closure).
+	const exportPdf = onExportPdf;
 
 	const run = (fn: (id: string) => void) => {
 		setOpen(false);
@@ -534,6 +554,13 @@ function RowMenu({
 			</PopoverTrigger>
 			<PopoverContent align="end" sideOffset={4} className="w-[200px] p-1.5">
 				<div role="menu" className="flex flex-col">
+					{/* Una temporada NACE en borrador y el inicio solo pinta la que esté
+					    en activa. Esta es la única entrada del producto que la activa. */}
+					{status === "borrador" ? (
+						<MenuItem icon="play" onClick={() => run(onActivate)}>
+							{t.action_activate}
+						</MenuItem>
+					) : null}
 					<MenuItem icon="profile" onClick={() => run(onEdit)}>
 						{t.action_edit}
 					</MenuItem>
@@ -543,9 +570,13 @@ function RowMenu({
 					<MenuItem icon="download" onClick={() => run(onArchive)}>
 						{t.action_archive}
 					</MenuItem>
-					<MenuItem icon="report" onClick={() => run(onExportPdf)}>
-						{t.action_export_pdf}
-					</MenuItem>
+					{/* Sin handler no hay entrada: no existe endpoint de exportación y un
+					    botón que no exporta nada es peor que no tenerlo. */}
+					{exportPdf ? (
+						<MenuItem icon="report" onClick={() => run(exportPdf)}>
+							{t.action_export_pdf}
+						</MenuItem>
+					) : null}
 					{/* Privacidad: propiedad de la temporada, no un sitio donde se trabaja. Estaba
               en el sub-nav de arriba, ocupando un hueco del camino diario. */}
 					<MenuItem icon="privacy" onClick={() => run(onPrivacy)}>
