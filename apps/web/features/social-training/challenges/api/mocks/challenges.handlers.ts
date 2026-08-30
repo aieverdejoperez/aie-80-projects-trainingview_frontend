@@ -53,12 +53,28 @@ const DESPLAZAMIENTO = (() => {
 		.filter((t) => !Number.isNaN(t));
 	if (finales.length === 0) return 0;
 
-	// Se ancla el reto que termina ANTES, no el que termina despues: asi la mayoria queda
-	// EN MARCHA. Anclando el ultimo, los cortos se quedaban todos terminados y la pantalla
-	// abria con cuatro retos acabados — que es un estado legitimo pero no el que hay que
-	// ver por defecto. El que termina antes lo hace dentro de 12 dias.
-	return Date.now() + 12 * 86_400_000 - Math.min(...finales);
+	// Se ancla el SEGUNDO que termina antes, no el primero ni el ultimo.
+	//
+	// Anclando el ULTIMO, los cortos se quedaban todos terminados y la pantalla abria con
+	// cuatro retos acabados. Anclando el PRIMERO no quedaba ninguno terminado, y entonces
+	// «Ver historico» (`19150:7865`) no tenia nada que enseñar nunca y el chip «Terminado»
+	// no se veia jamas: dos estados que existen en el codigo y que ninguna pantalla
+	// ejercitaba. Con el segundo, uno queda atras —el historico— y el resto en marcha, que
+	// son los dos estados que el nodo dibuja.
+	const orden = [...finales].sort((a, b) => a - b);
+	const ancla = orden[1] ?? orden[0] ?? 0;
+	return Date.now() + 12 * 86_400_000 - ancla;
 })();
+
+/**
+ * Los retos CREADOS desde «Crear un reto» (`19150:7777`).
+ *
+ * Van aparte de los del fixture por una razón concreta: a los del fixture se les DESLIZA la
+ * fecha para que caigan sobre hoy, y a uno recién creado no se le puede tocar el plazo que
+ * acaba de elegir su autor. Deslizarlo daría un reto que se crea «para el 15 de septiembre»
+ * y aparece terminando otro día.
+ */
+const creados: ChallengeFixture[] = [];
 
 export const challengesHandlers = [
 	// GET social-training/challenges → { items, totalCount, hasMore }
@@ -67,14 +83,48 @@ export const challengesHandlers = [
 		const limit = Number.parseInt(url.searchParams.get("limit") || "100", 10);
 		const offset = Number.parseInt(url.searchParams.get("offset") || "0", 10);
 
-		const items = challengesFx.items
-			.slice(offset, offset + limit)
-			.map(conFechasVivas);
+		// Los creados van DELANTE: acabas de hacerlo, es lo primero que quieres ver.
+		const todos = [...creados, ...challengesFx.items.map(conFechasVivas)];
 		return HttpResponse.json({
-			items,
-			totalCount: challengesFx.items.length,
-			hasMore: offset + limit < challengesFx.items.length,
+			items: todos.slice(offset, offset + limit),
+			totalCount: todos.length,
+			hasMore: offset + limit < todos.length,
 		});
+	}),
+
+	// POST social-training/challenges → { challenge }, Y SE QUEDA EN LA LISTA.
+	http.post(`${API}/social-training/challenges`, async ({ request }) => {
+		const cuerpo = (await request.json()) as {
+			name?: string;
+			metric?: string;
+			goal?: number;
+			unit?: string;
+			endAtUtc?: string;
+			reward?: string | null;
+		};
+		if (!cuerpo?.name || !cuerpo.goal || !cuerpo.endAtUtc) {
+			return HttpResponse.json(
+				{ error: "Un reto necesita nombre, meta y fecha de fin" },
+				{ status: 400 },
+			);
+		}
+		const challenge = {
+			id: `chl-nuevo-${creados.length + 1}`,
+			name: cuerpo.name,
+			metric: (cuerpo.metric ?? "distance") as ChallengeFixture["metric"],
+			goal: cuerpo.goal,
+			unit: cuerpo.unit ?? "m",
+			// Quien lo crea es el primero dentro: un reto con cero participantes recién
+			// creado por alguien que sí está en él sería una cuenta que no cuadra.
+			participantCount: 1,
+			joined: true,
+			startAtUtc: new Date().toISOString(),
+			endAtUtc: cuerpo.endAtUtc,
+			progress: 0,
+			...(cuerpo.reward ? { reward: cuerpo.reward } : {}),
+		} as ChallengeFixture;
+		creados.unshift(challenge);
+		return HttpResponse.json({ challenge }, { status: 201 });
 	}),
 
 	// POST social-training/challenges/:challengeId/join → { challenge }
@@ -82,9 +132,9 @@ export const challengesHandlers = [
 		`${API}/social-training/challenges/:challengeId/join`,
 		({ params }) => {
 			const id = String(params.challengeId);
-			const found = challengesFx.items.find((c) => c.id === id) as
-				| ChallengeFixture
-				| undefined;
+			const found = [...creados, ...challengesFx.items].find(
+				(c) => c.id === id,
+			) as ChallengeFixture | undefined;
 			const base: ChallengeFixture =
 				found ??
 				({

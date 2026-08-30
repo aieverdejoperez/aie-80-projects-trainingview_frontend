@@ -30,6 +30,16 @@
 /** Tinta invariante del pictograma sobre la baldosa sólida. Blanca, siempre. */
 export const TINTA_DE_BALDOSA = '#ffffff';
 
+/**
+ * La tinta OSCURA, en hex.
+ *
+ * Es la misma que `--color-on-primary`, y esta escrita en hex a proposito: `contraste()`
+ * necesita un color que pueda leer, y una variable CSS no lo es hasta que el navegador la
+ * resuelve. Quien elige tinta sobre un color de tercero —la cabecera de un reto
+ * patrocinado, la baldosa de un deporte— hace la cuenta antes de pintar, no despues.
+ */
+export const TINTA_OSCURA = '#1a1c1d';
+
 /** Mínimo de WCAG 1.4.11 para un componente gráfico (el pictograma lo es). */
 export const CONTRASTE_MINIMO_GRAFICO = 3;
 

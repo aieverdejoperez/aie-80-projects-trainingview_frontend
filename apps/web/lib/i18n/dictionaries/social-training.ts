@@ -47,6 +47,16 @@ export type SocialTrainingDict = {
 	retos_no_disponible_detalle: string;
 	retos_error: string;
 	retos_reintentar: string;
+	/** Las dos acciones de la cabecera del S7 (`19150:7774`). */
+	retos_como_funcionan: string;
+	retos_crear: string;
+
+	/** Las pastillas de filtro de Quedadas (`19154:7922`) y Rutas (`19152:7895`). */
+	filtro_todas: string;
+	filtro_quedadas_etiqueta: string;
+	filtro_rutas_etiqueta: string;
+	filtro_rutas_cortas: string;
+	filtro_rutas_desnivel: string;
 
 	/** Descubrir (`community-view`). */
 	descubrir_titulo: string;
@@ -121,6 +131,13 @@ const es: SocialTrainingDict = {
 		"La clasificación, tu ritmo día a día, la actividad del reto y las fotos de quien participa llegarán cuando el servidor las guarde. De momento este reto sabe tu avance, cuánta gente hay dentro y cuándo termina.",
 	retos_error: "El reto no ha cargado",
 	retos_reintentar: "Reintentar",
+	retos_como_funcionan: "Cómo funcionan",
+	retos_crear: "Crear un reto",
+	filtro_todas: "Todas",
+	filtro_quedadas_etiqueta: "Filtrar quedadas",
+	filtro_rutas_etiqueta: "Filtrar rutas",
+	filtro_rutas_cortas: "Menos de 50 km",
+	filtro_rutas_desnivel: "Con desnivel",
 
 	// ── Descubrir ────────────────────────────────────────────────────────────
 	descubrir_titulo: "Descubrir",

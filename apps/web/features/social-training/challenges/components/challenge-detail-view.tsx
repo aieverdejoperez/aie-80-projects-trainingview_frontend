@@ -138,7 +138,7 @@ export function ChallengeDetailView({
 						<>
 							<p className="flex items-baseline gap-1.5">
 								<span className="font-display text-3xl font-extrabold leading-none text-[color:var(--color-primary)]">
-									{cantidad(reto.progress ?? 0, reto.unit)}
+									{cantidad(reto.progress ?? 0, reto.unit, reto.goal)}
 								</span>
 								<span className="text-sm font-semibold text-[color:var(--color-surface)]/70">
 									/ {cantidad(reto.goal, reto.unit)}

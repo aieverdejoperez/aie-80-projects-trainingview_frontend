@@ -10,7 +10,9 @@
 			"joined": true,
 			"startAtUtc": "2026-06-01T00:00:00+00:00",
 			"endAtUtc": "2026-06-30T23:59:59+00:00",
-			"progress": 84500
+			"progress": 84500,
+			"rank": 4,
+			"reward": "Insignia + dorsal para la marcha de Sóller"
 		},
 		{
 			"id": "chl-elevation-everest",
@@ -21,7 +23,8 @@
 			"participantCount": 412,
 			"joined": false,
 			"startAtUtc": "2026-06-01T00:00:00+00:00",
-			"endAtUtc": "2026-07-15T23:59:59+00:00"
+			"endAtUtc": "2026-07-15T23:59:59+00:00",
+			"reward": "Insignia de escalador"
 		},
 		{
 			"id": "chl-consistency-20",
@@ -33,7 +36,9 @@
 			"joined": true,
 			"startAtUtc": "2026-06-01T00:00:00+00:00",
 			"endAtUtc": "2026-06-30T23:59:59+00:00",
-			"progress": 11
+			"progress": 11,
+			"reward": "Insignia de constancia",
+			"rank": 9
 		},
 		{
 			"id": "chl-time-15h",
@@ -44,9 +49,38 @@
 			"participantCount": 305,
 			"joined": false,
 			"startAtUtc": "2026-06-10T00:00:00+00:00",
-			"endAtUtc": "2026-06-24T23:59:59+00:00"
+			"endAtUtc": "2026-06-24T23:59:59+00:00",
+			"reward": "Insignia de fondo"
+		},
+		{
+			"id": "chl-streak-30",
+			"name": "30 días seguidos",
+			"metric": "sessions",
+			"goal": 30,
+			"unit": "días",
+			"participantCount": 214,
+			"joined": true,
+			"startAtUtc": "2026-06-01T00:00:00+00:00",
+			"endAtUtc": "2026-06-30T23:59:59+00:00",
+			"progress": 21,
+			"reward": "Insignia de constancia",
+			"streakAlive": true
+		},
+		{
+			"id": "chl-hivern-1000",
+			"name": "1.000 km de invierno",
+			"metric": "distance",
+			"goal": 1000000,
+			"unit": "m",
+			"participantCount": 1980,
+			"joined": true,
+			"startAtUtc": "2026-04-01T00:00:00+00:00",
+			"endAtUtc": "2026-06-10T23:59:59+00:00",
+			"progress": 1000000,
+			"rank": 212,
+			"reward": "Insignia de invierno"
 		}
 	],
-	"totalCount": 4,
+	"totalCount": 6,
 	"hasMore": false
 }

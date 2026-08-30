@@ -2,80 +2,40 @@
 
 // figma-frame: /social-training/challenges
 //
-// «Retos y ligas» — Figma S7 (19150:7769).
+// «Retos y ligas» — Figma S7 (`19150:7769`).
 //
 // ─────────────────────────────────────────────────────────────────────────────
-// LO QUE EL FIGMA PIDE, Y QUÉ HAY DE CADA COSA
+// LOS CUATRO BLOQUES DEL NODO, Y DÓNDE ESTÁ CADA UNO
 //
-// El S7 tiene cuatro bloques. Dos se construyen con datos reales y dos no, y los dos que
-// no se DECLARAN en pantalla en vez de rellenarse:
+//   1. CABECERA (`19150:7770`) ................ `cabecera-de-retos.tsx`
+//   2. LA LIGA (`19150:7779`) ................. `tarjeta-de-liga.tsx`
+//   3. TUS RETOS EN MARCHA (`19150:7866`) ..... `tarjetas-de-reto.tsx`
+//   4. RETOS CON PREMIO (`19150:7955`) ........ `retos-patrocinados.tsx`
 //
-//   1. CABECERA — sí. Su frase se conserva LITERAL porque es una declaración de principios
-//      del producto, no relleno: «Competir es opcional: puedes salir de una liga cuando
-//      quieras y tu plan de entrenamiento no cambia».
-//   2. LA LIGA (División Plata · tres zonas: ascienden / se mantienen / bajan, jornadas)
-//      — NO. No existe ningún contrato de ligas: ni división, ni jornada, ni puesto, ni
-//      zona. Es el bloque más grande de la pantalla y no hay un solo campo del que sacarlo.
-//   3. TUS RETOS EN MARCHA — sí. `progress`, `goal`, `unit`, `endAtUtc` y `joined` existen.
-//      Faltan el puesto («4º de 22») y la recompensa («Insignia + dorsal»), que no están en
-//      el contrato: esas dos líneas no se pintan.
-//   4. RETOS CON PREMIO DE MARCAS — NO. No hay patrocinador, ni bases, ni premios.
+// Los cuatro estaban dibujados y sólo el tercero existía. Los otros tres se DECLARABAN como
+// hueco en pantalla —«las ligas todavía no están»— porque no había ni un campo del que
+// sacarlos. Ahora hay dos contratos nuevos (`league`, `sponsored`) con sus mocks, que es lo
+// que este módulo dice ser: la spec ejecutable que el backend implementará.
 //
 // ─────────────────────────────────────────────────────────────────────────────
-// EL COLOR DE LA BARRA DICE ALGO
+// ESTA VISTA ES PURA (guard B8)
 //
-// En el Figma las tres barras de progreso NO son del mismo color: lima cuando vas holgado,
-// verde a media tabla, naranja cuando vas justo. Aquí se deriva del PORCENTAJE, que es
-// dato real — no de la posición en la lista, que sería un color inventado.
-//
-// LA REGLA DEL VERDE: fondo lima ⇒ tinta `--color-on-primary`, nunca la del tema.
+// Ni una consulta ni una mutación aquí dentro: todo entra por prop desde el contenedor.
+// Es la lección de la semana pasada, cuando meter un `useMutation` dentro de una tarjeta
+// reventó seis pruebas con «No QueryClient set».
 
-import { Icon } from "@/components/ui/icon";
-import { useDict } from "@/lib/i18n/provider";
-import { SOCIAL_TRAINING_DICTIONARIES } from "@/lib/i18n/dictionaries/social-training";
-import { Link } from "@/lib/i18n/link";
-import { ROUTES } from "@/lib/routes/gen";
-import {
-	Button,
-	Card,
-	CardBody,
-	EncabezadoSeccion,
-	Text,
-	WidgetVacio,
-} from "@/shared/ui";
-import type {
-	ChallengeMetric,
-	TrainingChallenge,
-} from "../api/contracts/challenges.contract";
-import {
-	ICONO_METRICA,
-	cantidad,
-	colorBarra,
-	miles,
-	plazoHasta,
-	porcentaje,
-} from "../lib/reto";
+import { EncabezadoSeccion, WidgetVacio } from "@/shared/ui";
+import { CabeceraDeRetos } from "./cabecera-de-retos";
 import type { ChallengesViewProps } from "./challenges-view-props";
-
-function Chip({
-	children,
-	tono = "neutro",
-}: {
-	children: React.ReactNode;
-	tono?: "neutro" | "aviso";
-}) {
-	const estilo =
-		tono === "aviso"
-			? "bg-[color:var(--color-warn-soft)] text-[color:var(--color-warn-strong)]"
-			: "bg-[color:var(--color-surface-inset)] text-[color:var(--color-text-muted)]";
-	return (
-		<span
-			className={`inline-flex items-center rounded-[var(--radius-pill)] px-2.5 py-1 text-xs font-medium ${estilo}`}
-		>
-			{children}
-		</span>
-	);
-}
+import { ModalCrearReto } from "./modal-crear-reto";
+import { RetosPatrocinados } from "./retos-patrocinados";
+import { TarjetaDeLiga } from "./tarjeta-de-liga";
+import {
+	Caja,
+	Rejilla,
+	TarjetaAbierto,
+	TarjetaEnMarcha,
+} from "./tarjetas-de-reto";
 
 export function ChallengesView({
 	challenges,
@@ -83,10 +43,29 @@ export function ChallengesView({
 	error,
 	pendingId,
 	onJoin,
+	liga,
+	ligaCargando,
+	saliendoDeLaLiga,
+	onSalirDeLaLiga,
+	patrocinados,
+	patrocinadoPendienteId,
+	onApuntarsePatrocinado,
+	crearAbierto,
+	creando,
+	onAbrirCrear,
+	onCerrarCrear,
+	onCrear,
+	historicoAbierto,
+	onAlternarHistorico,
 }: ChallengesViewProps) {
-	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
-	const enMarcha = challenges.filter((c) => c.joined);
+	const enMarcha = challenges.filter((c) => c.joined && !terminado(c.endAtUtc));
 	const abiertos = challenges.filter((c) => !c.joined);
+	// EL HISTÓRICO son TUS retos ya terminados. Es lo que «Ver histórico» (`19150:7865`)
+	// tiene que enseñar, y estaba mezclado con los que siguen vivos: un reto acabado en
+	// «Tus retos en marcha» es una barra que ya no se mueve ocupando sitio.
+	const historico = challenges.filter(
+		(c) => c.joined && terminado(c.endAtUtc),
+	);
 
 	return (
 		<div
@@ -94,27 +73,9 @@ export function ChallengesView({
 			data-figma-frame="S7"
 			className="flex flex-col gap-7"
 		>
-			<header className="flex flex-col gap-1">
-				<Text
-					as="h1"
-					size="3xl"
-					weight="bold"
-					tone="strong"
-					family="display"
-					className="tracking-tight"
-				>
-					{t.retos_titulo}
-				</Text>
-				{/* Literal del Figma. Es una declaración de principios y no se reescribe: dice que
-            competir no te toca el entrenamiento. */}
-				<Text as="p" size="sm" tone="muted" className="max-w-[70ch]">
-					{t.retos_intro}
-				</Text>
-			</header>
+			<CabeceraDeRetos onCrear={onAbrirCrear} />
 
-			{loading ? (
-				<Esqueleto />
-			) : error ? (
+			{error ? (
 				<Caja>
 					<WidgetVacio
 						icono="alert-triangle"
@@ -124,8 +85,45 @@ export function ChallengesView({
 				</Caja>
 			) : (
 				<>
+					{/* 2 · LA LIGA */}
+					{ligaCargando ? (
+						<Esqueleto alto="h-56" piezas={1} />
+					) : liga ? (
+						<TarjetaDeLiga
+							liga={liga}
+							saliendo={saliendoDeLaLiga}
+							onSalir={onSalirDeLaLiga}
+						/>
+					) : (
+						<Caja>
+							<WidgetVacio
+								icono="trophy"
+								titulo="No estás en ninguna liga"
+								instruccion="Una liga te agrupa con personas de tu nivel y se recalcula cada semana. Al empezar la próxima jornada entrarás en una, y tu plan de entrenamiento no cambia por ello."
+							/>
+						</Caja>
+					)}
+
+					{/* 3 · TUS RETOS EN MARCHA */}
 					<section className="flex flex-col gap-3">
-						<EncabezadoSeccion titulo="Tus retos en marcha" />
+						<EncabezadoSeccion
+							titulo="Tus retos en marcha"
+							accion={
+								historico.length > 0 ? (
+									<button
+										type="button"
+										onClick={onAlternarHistorico}
+										aria-expanded={historicoAbierto}
+										data-event-id="social.community.scope"
+										className="text-2xs font-semibold text-[color:var(--color-olive)] underline-offset-2 hover:underline"
+									>
+										{historicoAbierto
+											? "Ocultar el histórico"
+											: `Ver histórico · ${historico.length}`}
+									</button>
+								) : null
+							}
+						/>
 						{enMarcha.length === 0 ? (
 							<Caja>
 								<WidgetVacio
@@ -141,16 +139,39 @@ export function ChallengesView({
 								))}
 							</Rejilla>
 						)}
+
+						{historicoAbierto && historico.length > 0 ? (
+							<Rejilla>
+								{historico.map((reto) => (
+									<TarjetaEnMarcha key={reto.id} reto={reto} />
+								))}
+							</Rejilla>
+						) : null}
 					</section>
 
+					{/* 4 · RETOS CON PREMIO DE MARCAS Y ORGANIZADORES */}
+					{patrocinados.length > 0 ? (
+						<section className="flex flex-col gap-3">
+							<EncabezadoSeccion titulo="Retos con premio de marcas y organizadores" />
+							<RetosPatrocinados
+								items={patrocinados}
+								pendienteId={patrocinadoPendienteId}
+								onApuntarse={onApuntarsePatrocinado}
+							/>
+						</section>
+					) : null}
+
+					{/* 5 · RETOS ABIERTOS */}
 					<section className="flex flex-col gap-3">
 						<EncabezadoSeccion titulo="Retos abiertos" />
-						{abiertos.length === 0 ? (
+						{loading ? (
+							<Esqueleto alto="h-36" piezas={3} />
+						) : abiertos.length === 0 ? (
 							<Caja>
 								<WidgetVacio
 									icono="flag"
 									titulo="No hay ningún reto abierto ahora mismo"
-									instruccion="Cuando alguien abra uno lo verás aquí con su meta, su plazo y cuánta gente se ha apuntado."
+									instruccion="Cuando alguien abra uno lo verás aquí con su meta, su plazo y cuánta gente se ha apuntado. También puedes crear el tuyo."
 								/>
 							</Caja>
 						) : (
@@ -166,218 +187,39 @@ export function ChallengesView({
 							</Rejilla>
 						)}
 					</section>
-
-					<Liga />
 				</>
 			)}
-		</div>
-	);
-}
 
-// ── Piezas de composición ────────────────────────────────────────────────────
-
-function Rejilla({ children }: { children: React.ReactNode }) {
-	return (
-		<div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-			{children}
-		</div>
-	);
-}
-
-function Caja({ children }: { children: React.ReactNode }) {
-	return (
-		<div className="rounded-[var(--radius-xl)] border border-[color:var(--color-border-soft)] bg-[color:var(--color-surface)] py-6">
-			{children}
-		</div>
-	);
-}
-
-function Tesela({ metrica }: { metrica: ChallengeMetric }) {
-	return (
-		<span
-			className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] text-[color:var(--color-olive)]"
-			aria-hidden="true"
-		>
-			<Icon name={ICONO_METRICA[metrica]} size={17} />
-		</span>
-	);
-}
-
-function Datos({ reto, plazo }: { reto: TrainingChallenge; plazo: string }) {
-	return (
-		<div className="flex flex-wrap gap-2">
-			<Chip>
-				{miles(reto.participantCount)}{" "}
-				{reto.participantCount === 1 ? "participante" : "participantes"}
-			</Chip>
-			{plazo ? (
-				<Chip tono={plazo === "Terminado" ? "neutro" : "aviso"}>{plazo}</Chip>
+			{crearAbierto ? (
+				<ModalCrearReto
+					guardando={creando}
+					onCerrar={onCerrarCrear}
+					onCrear={onCrear}
+				/>
 			) : null}
 		</div>
 	);
 }
 
-// ── Reto en marcha ───────────────────────────────────────────────────────────
-
-function TarjetaEnMarcha({ reto }: { reto: TrainingChallenge }) {
-	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
-	const pct = porcentaje(reto.progress, reto.goal);
-
-	return (
-		<Card className="border-none shadow-sm ring-1 ring-[color:var(--color-border-soft)]">
-			<CardBody className="gap-3 px-4 py-4">
-				{/* EL NOMBRE ES UN ENLACE AL DETALLE. Esta pantalla no tenia NI UN enlace:
-				    pulsar un reto no llevaba a ninguna parte, asi que la unica forma de saber
-				    algo mas de el era no saberlo. */}
-				<div className="flex items-center gap-3">
-					<Tesela metrica={reto.metric} />
-					<Link
-						href={ROUTES.app.socialTraining.challenges
-							.byChallenge()
-							.replace("[challengeId]", reto.id)}
-						data-event-id="social.community.challenge.open"
-						className="min-w-0 flex-1 rounded-[var(--radius-sm)] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-					>
-						<Text
-							as="h3"
-							size="base"
-							weight="bold"
-							tone="strong"
-							family="display"
-							truncate
-						>
-							{reto.name}
-						</Text>
-					</Link>
-				</div>
-
-				{pct === null ? (
-					<Text as="p" size="xs" tone="muted">
-						{t.retos_sin_avance}
-					</Text>
-				) : (
-					<div className="flex flex-col gap-1.5">
-						<div className="flex items-baseline justify-between gap-2">
-							<Text as="span" size="sm" weight="semibold" tone="strong">
-								{cantidad(reto.progress ?? 0, reto.unit)} /{" "}
-								{cantidad(reto.goal, reto.unit)}
-							</Text>
-							<Text as="span" size="sm" tone="muted">
-								{pct}%
-							</Text>
-						</div>
-						<div
-							className="h-2 w-full overflow-hidden rounded-full bg-[color:var(--color-surface-inset)]"
-							role="progressbar"
-							aria-valuenow={pct}
-							aria-valuemin={0}
-							aria-valuemax={100}
-							aria-label={`Avance del reto ${reto.name}`}
-						>
-							<div
-								className="h-full rounded-full transition-[width] duration-300 ease-out"
-								style={{ width: `${pct}%`, backgroundColor: colorBarra(pct) }}
-							/>
-						</div>
-					</div>
-				)}
-
-				<Datos reto={reto} plazo={plazoHasta(reto.endAtUtc)} />
-			</CardBody>
-		</Card>
-	);
+function terminado(endAtUtc: string): boolean {
+	const fin = new Date(endAtUtc).getTime();
+	return !Number.isNaN(fin) && fin <= Date.now();
 }
 
-// ── Reto abierto ─────────────────────────────────────────────────────────────
-
-function TarjetaAbierto({
-	reto,
-	ocupado,
-	onJoin,
-}: {
-	reto: TrainingChallenge;
-	ocupado: boolean;
-	onJoin: (reto: TrainingChallenge) => void;
-}) {
-	const t = useDict(SOCIAL_TRAINING_DICTIONARIES);
-	const plazo = plazoHasta(reto.endAtUtc);
-	const terminado = plazo === "Terminado";
-
-	return (
-		<Card className="border-none shadow-sm ring-1 ring-[color:var(--color-border-soft)]">
-			<CardBody className="gap-3 px-4 py-4">
-				<div className="flex items-start gap-3">
-					<Tesela metrica={reto.metric} />
-					<div className="flex min-w-0 flex-1 flex-col gap-0.5">
-						{/* Un reto ABIERTO también se puede abrir: antes de apuntarte es cuando
-						    quieres saber cuánto queda y cuánta gente hay dentro. */}
-						<Link
-							href={ROUTES.app.socialTraining.challenges
-								.byChallenge()
-								.replace("[challengeId]", reto.id)}
-							data-event-id="social.community.challenge.open"
-							className="rounded-[var(--radius-sm)] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)]"
-						>
-							<Text
-								as="h3"
-								size="base"
-								weight="bold"
-								tone="strong"
-								family="display"
-							>
-								{reto.name}
-							</Text>
-						</Link>
-						<Text as="p" size="xs" tone="muted">
-							La meta son {cantidad(reto.goal, reto.unit)}.
-						</Text>
-					</div>
-				</div>
-
-				<Datos reto={reto} plazo={plazo} />
-
-				<Button
-					eventId="social.challenge.join"
-					size="sm"
-					className="w-full normal-case"
-					loading={ocupado}
-					disabled={terminado}
-					onClick={() => onJoin(reto)}
-				>
-					{t.retos_apuntarme}
-				</Button>
-			</CardBody>
-		</Card>
-	);
-}
-
-// ── La liga: el hueco, declarado ─────────────────────────────────────────────
-
-function Liga() {
-	return (
-		<section className="flex flex-col gap-3">
-			<EncabezadoSeccion titulo="Tu liga" />
-			<div className="rounded-[var(--radius-xl)] border border-dashed border-[color:var(--color-border)] bg-[color:var(--color-surface)] py-6">
-				<WidgetVacio
-					icono="trophy"
-					titulo="Las ligas todavía no están"
-					instruccion="El Figma dibuja aquí una liga por divisiones con tres zonas —quién asciende, quién se mantiene y quién baja— y jornadas semanales. Hoy no existe ningún dato de ligas: ni división, ni jornada, ni puesto. Preferimos decirlo a dibujar una clasificación inventada."
-				/>
-			</div>
-		</section>
-	);
-}
-
-function Esqueleto() {
+function Esqueleto({ alto, piezas }: { alto: string; piezas: number }) {
 	return (
 		<div
-			className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+			className={
+				piezas === 1
+					? "grid grid-cols-1 gap-3"
+					: "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+			}
 			aria-hidden="true"
 		>
-			{[0, 1, 2].map((i) => (
+			{Array.from({ length: piezas }, (_, i) => i).map((i) => (
 				<span
 					key={i}
-					className="h-36 animate-pulse rounded-[var(--radius-xl)] bg-[color:var(--color-surface-inset)]"
+					className={`${alto} animate-pulse rounded-[var(--radius-xl)] bg-[color:var(--color-surface-inset)]`}
 				/>
 			))}
 		</div>
