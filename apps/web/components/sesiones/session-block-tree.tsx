@@ -193,8 +193,10 @@ function ZoneChip({ zone }: { zone: string }) {
   const info = getZoneColorInfo(zone);
   return (
     <span
-      className="flex h-4 shrink-0 items-center rounded-[5px] px-2 text-[11px] font-black leading-none text-[color:var(--color-text-strong)]"
-      style={{ backgroundColor: info.token }}
+      // La tinta sale de `info.ink`, no fijada a mano: sobre Z5 (morado) el onyx da 2,89:1
+      // y no se lee. Ver `zone-badge.tsx`, que ya lo sabía y nadie le hacía caso.
+      className="flex h-4 shrink-0 items-center rounded-[var(--radius-sm)] px-2 text-[11px] font-black leading-none"
+      style={{ backgroundColor: info.token, color: info.ink }}
       title={`Intensidad ${zone}`}
     >
       {zone}
@@ -268,7 +270,20 @@ const EditableChip = forwardRef<
       title="Editar (click)"
       {...props}
       className={cn(
-        'inline-flex items-center rounded-md outline-none transition-shadow duration-100 hover:ring-2 hover:ring-[color:var(--color-primary-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--color-primary)] data-[state=open]:ring-2 data-[state=open]:ring-[color:var(--color-primary)]',
+        // MEDIDO, y era grave: el aro de hover iba en `--color-primary-soft`, que sobre blanco
+        // da 1,05:1, y el de foco en `--color-primary`, 1,18:1. O sea que la única pista de
+        // que un chip se puede editar Y el único indicador de foco de teclado de todo el
+        // árbol eran INVISIBLES — incumpliendo 2.4.7 (foco visible) y 1.4.11 (3:1) antes de
+        // tocar nada. Y encima el lima está reservado a la acción principal de la pantalla.
+        //
+        // Ahora: el hover se dice con fondo (no con un aro), y el foco con un trazo onyx
+        // PEGADO al canto del chip (`outline-offset-0`), que es la norma de Laurent — el
+        // mismo recuadro un poco más negro, nunca un segundo rectángulo alrededor.
+        'inline-flex items-center rounded-[var(--radius-sm)] -mx-1 px-1 cursor-pointer outline-none',
+        'transition-[background-color,outline-color] duration-100',
+        'hover:bg-[color:var(--color-surface-muted)]',
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[color:var(--color-text-strong)]',
+        'data-[state=open]:outline data-[state=open]:outline-2 data-[state=open]:outline-offset-0 data-[state=open]:outline-[color:var(--color-text-strong)]',
         className,
       )}
     >
