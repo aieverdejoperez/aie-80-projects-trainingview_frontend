@@ -17,7 +17,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_SPORT_COLORS } from '@/shared/design/tokens';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import {
+  BALDOSA_SIN_COLOR,
   CONTRASTE_MINIMO_GRAFICO,
   TINTA_DE_BALDOSA,
   baldosaDeDeporte,
@@ -38,9 +42,36 @@ describe('el medidor de contraste (control del instrumento)', () => {
     expect(contraste('#ffffff', CROSSFIT)).toBeGreaterThan(9);
   });
 
-  it('un hex que no lo es no revienta: devuelve 1 y el color se deja como está', () => {
-    expect(contraste('no-soy-un-color', '#ffffff')).toBe(1);
-    expect(fondoDeBaldosa('no-soy-un-color')).toBe('no-soy-un-color');
+  // ESTA PRUEBA DECÍA LO CONTRARIO DE LO QUE DEBÍA, y la escribí yo.
+  //
+  // Afirmaba que «el color se deja como está» cuando no es un hex, como si fuese lo correcto.
+  // No lo es: si no se puede medir el contraste, no se puede prometer que el blanco se lea
+  // encima — y encima se pinta un pictograma blanco. Estaba consagrando el agujero en vez de
+  // señalarlo, que es peor que no tener prueba: quien la leyera creería que está cubierto.
+  //
+  // Y el agujero no era teórico. `colorHex` es nullable en el contrato, y el llamante metía
+  // `var(--color-text-faint)` cuando faltaba. Peor todavía: `NEUTRAL_SPORT_COLOR` vale
+  // `var(--color-text-strong)`, que se vuelve BLANCO en los cuatro temas oscuros — o sea que
+  // un deporte sin color acababa con icono blanco sobre baldosa blanca.
+  it('un color que no se puede medir cae al neutro invariante, no se deja pasar', () => {
+    expect(fondoDeBaldosa('no-soy-un-color')).toBe(BALDOSA_SIN_COLOR);
+    expect(fondoDeBaldosa('')).toBe(BALDOSA_SIN_COLOR);
+    // El caso REAL que lo destapó: una variable de CSS en vez de un hex.
+    expect(fondoDeBaldosa('var(--color-text-faint)')).toBe(BALDOSA_SIN_COLOR);
+    // Y el neutro es un TOKEN, no un color del tema: si fuera `--color-text-strong` sería
+    // blanco en los temas oscuros y el icono blanco desaparecería.
+    expect(BALDOSA_SIN_COLOR).not.toContain('text-strong');
+  });
+
+  it('el neutro está medido: el blanco se lee encima (5,20:1)', () => {
+    // Se lee el valor del token de `theme.css` en vez de copiarlo: una cifra copiada a un
+    // segundo sitio miente en cuanto se mueve.
+    const theme = readFileSync(join(process.cwd(), 'app', 'theme.css'), 'utf8');
+    const marca = '--color-baldosa-neutra:';
+    const desde = theme.indexOf(marca);
+    const hex = theme.slice(desde + marca.length, theme.indexOf(';', desde)).trim();
+    expect(hex, '--color-baldosa-neutra ya no está en theme.css como hex').toMatch(/^#[0-9a-f]{6}$/i);
+    expect(contraste(TINTA_DE_BALDOSA, hex)).toBeGreaterThanOrEqual(CONTRASTE_MINIMO_GRAFICO);
   });
 });
 

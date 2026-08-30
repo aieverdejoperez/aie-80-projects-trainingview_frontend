@@ -323,7 +323,11 @@ export function SessionRow({
   // deportes escrita a mano, y hay un test que la persigue (y que lee también los
   // comentarios). Sin color del catálogo se cae al neutro del tema, que es honesto;
   // inventar un token deja un `var()` vacío y el chip sin color.
-  const sportColor = session.sportColor || 'var(--color-text-faint)';
+  // Sin `|| 'var(--color-text-faint)'`: meter una variable de CSS aqui hacia que
+  // `baldosaDeDeporte` no pudiera medir el contraste y devolviera la cadena SIN corregir, con
+  // un pictograma blanco encima. Ahora el caso «sin color» lo decide el helper, que tiene un
+  // neutro invariante y medido. `colorHex` es nullable en el contrato: esto pasa de verdad.
+  const sportColor = session.sportColor ?? '';
 
   return (
     <button
