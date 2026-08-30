@@ -83,9 +83,25 @@ export function contraste(a: string, b: string): number {
  * que llega. El tope de 40 vueltas no es decorativo: sin él, un color que no pudiera llegar
  * nunca (no existe, pero un hex corrupto sí) colgaría el render.
  */
+/**
+ * Fondo de la baldosa cuando el deporte NO trae color, o trae algo que no es un hex.
+ *
+ * Es un TOKEN INVARIANTE, no `NEUTRAL_SPORT_COLOR`. Ese vale `var(--color-text-strong)`,
+ * que se vuelve **blanco** en los cuatro temas oscuros: como el pictograma es blanco fijo,
+ * la baldosa de un deporte sin color quedaba blanca sobre blanca. Invisible, y sin que
+ * ninguna prueba lo mirara. Medido: blanco sobre `--color-baldosa-neutra` da 5,20:1.
+ */
+export const BALDOSA_SIN_COLOR = "var(--color-baldosa-neutra)";
+
 export function fondoDeBaldosa(colorDeporte: string, minimo = CONTRASTE_MINIMO_GRAFICO): string {
   const rgb = aRgb(colorDeporte);
-  if (!rgb) return colorDeporte;
+  // Si no es un hex NO se puede medir su contraste, asi que NO se puede prometer que el
+  // blanco se lea encima. Devolver la entrada tal cual era exactamente eso: prometerlo sin
+  // medirlo. Se cae al neutro invariante, que si esta medido (5,20:1).
+  //
+  // Pasa de verdad y no es un caso de laboratorio: `colorHex` es nullable en el contrato, y
+  // el llamante venia metiendo `var(--color-text-faint)` cuando faltaba.
+  if (!rgb) return BALDOSA_SIN_COLOR;
 
   let actual: [number, number, number] = [...rgb];
   for (let i = 0; i < 40; i++) {

@@ -111,6 +111,18 @@
   --color-on-zone-3: #1a1c1d;
   --color-on-zone-4: #1a1c1d;
   --color-on-zone-5: #ffffff;
+
+  /*
+   * Fondo de la baldosa de un deporte SIN color propio (el backend sirve `colorHex` como
+   * nullable). Tiene que ser INVARIANTE por la misma razón que `--color-on-zone-N`: el
+   * pictograma que va encima es blanco fijo, así que si el fondo cambiara con el tema, en
+   * los cuatro temas oscuros quedaría blanco sobre blanco.
+   *
+   * Y eso es exactamente lo que pasaba: el neutro era `NEUTRAL_SPORT_COLOR =
+   * var(--color-text-strong)`, que se vuelve BLANCO en los temas oscuros — icono
+   * invisible. Medido: blanco sobre este gris da 5,20:1, por encima del 3:1 de 1.4.11.
+   */
+  --color-baldosa-neutra: #6b6f57;
   --color-zone-1: oklch(72% 0.196 145); /* Z1 — verde (recuperación / aeróbico base) */
   --color-zone-2: oklch(77% 0.188 70); /* Z2 — ámbar (aeróbico moderado) */
   --color-zone-3: oklch(70% 0.22 45); /* Z3 — naranja (tempo / subumbral) */
