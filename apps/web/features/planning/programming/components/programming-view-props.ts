@@ -204,6 +204,8 @@ export interface ProgrammingDaySessionVM {
   status?: 'planned' | 'scheduled' | 'finished' | 'skipped';
   /** Si true, muestra el botón de play para iniciar/programar la sesión. */
   isPlayable?: boolean;
+  /** Tiempo en zonas de la sesión. */
+  zones?: ProgrammingDayZoneVM[];
 }
 
 /** Un KPI del día (celda de la cuadrícula de KPIs). */

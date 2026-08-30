@@ -11,8 +11,23 @@ import { cn } from '@/lib/utils/cn';
 
 import { PLANNING_DICTIONARIES } from '@/lib/i18n/dictionaries/planning';
 import { useDict } from '@/lib/i18n/provider';
+import { baldosaDeDeporte } from '@/shared/sports-catalog/baldosa-de-deporte';
 import { Button, Icon, KpiStrip, SportGlyph, Text } from '@/shared/ui';
 import type { ProgrammingDayDetailVM, ProgrammingDaySessionVM } from './programming-view-props';
+
+/*
+ * La baldosa del deporte vive en `shared/sports-catalog/baldosa-de-deporte.ts`, no aquí.
+ *
+ * AGY lo resolvió primero con dos funciones locales que devolvían `color-mix(in oklch, X 82%,
+ * black)`. El criterio era el bueno —blanco siempre, y lo que se mueve es el fondo— pero el
+ * resultado es una CADENA DE CSS: ninguna prueba puede medir su contraste, así que el 82 %
+ * fijo se quedaba sin comprobar. Que se lea de verdad dependía de que el número estuviera bien
+ * elegido, y eso es exactamente lo que ya había fallado dos veces en este componente.
+ *
+ * El helper compartido devuelve un HEX concreto, oscureciendo en pasos hasta llegar al 3:1 que
+ * pide WCAG 1.4.11 — y por eso hay 18 pruebas que recorren los once deportes con su cifra.
+ * Ver `tests/unit/programming/baldosa-de-deporte.test.ts`.
+ */
 
 export function DayDetail({
   detail,
@@ -326,7 +341,10 @@ export function SessionRow({
         <span
           aria-hidden
           className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] border-2 shadow-2xs"
-          style={{ backgroundColor: sportColor, borderColor: sportColor }}
+          style={{
+            backgroundColor: baldosaDeDeporte(sportColor).fondo,
+            borderColor: baldosaDeDeporte(sportColor).fondo,
+          }}
         >
           <SportGlyph name={session.sport ?? undefined} size={18} className="text-white" />
         </span>
@@ -350,19 +368,15 @@ export function SessionRow({
           />
         </span>
       ) : (
-        // PROGRAMADA: baldosa SÓLIDA del deporte con el pictograma en NEGRO. El icono
-        // iba en blanco y sobre los colores claros del catálogo —el ámbar, el lima— se
-        // perdía. La tinta sobre un color de dato es siempre la invariante.
+        // PROGRAMADA: baldosa SÓLIDA del deporte con el pictograma en BLANCO.
+        // Para garantizar un contraste de 3:1 en deportes claros (como ambar o lima),
+        // oscurecemos la baldosa con color-mix.
         <span
           aria-hidden
-          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-[color:var(--color-on-zone)] shadow-2xs"
-          style={{ backgroundColor: sportColor }}
+          className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[9px] text-white shadow-2xs"
+          style={{ backgroundColor: baldosaDeDeporte(sportColor).fondo }}
         >
-          <SportGlyph
-            name={session.sport ?? undefined}
-            size={18}
-            className="text-[color:var(--color-on-zone)]"
-          />
+          <SportGlyph name={session.sport ?? undefined} size={18} className="text-white" />
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -375,11 +389,21 @@ export function SessionRow({
         >
           {session.metaLabel}
         </Text>
-        <div className="mt-1 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
-          <span className="h-full w-1/3 bg-sky-500 rounded-full" />
-          <span className="h-full w-1/2 bg-emerald-400 rounded-full" />
-          <span className="h-full w-1/6 bg-amber-400 rounded-full" />
-        </div>
+        {session.zones && session.zones.length > 0 && (
+          <div className="mt-1 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-[color:var(--color-surface-muted)]">
+            {session.zones.map((z) => (
+              <span
+                key={z.label}
+                className="h-full rounded-full"
+                style={{
+                  width: `${z.percent}%`,
+                  backgroundColor: `var(${z.colorVar})`,
+                }}
+                title={`${z.label} · ${z.minutes} min`}
+              />
+            ))}
+          </div>
+        )}
       </div>
       <Text className="shrink-0 text-sm font-bold text-[color:var(--color-text-strong)] tabular-nums ml-auto pl-2">
         {session.timeLabel}
