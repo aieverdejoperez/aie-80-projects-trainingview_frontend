@@ -50,7 +50,6 @@ function Cabecera({
       <AvatarPersona
         nombre={item.author.name}
         semilla={item.author.id}
-        avatarUrl={item.author.avatarUrl}
         size={36}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -151,9 +150,9 @@ export function RetoDelClubCard({ item }: { item: FeedItem }) {
             aria-hidden="true"
           />
           {/* AL RETO, no a la lista de retos. Los dos rotulos llevaban al mismo sitio
-              —`/social-training/challenges`—, asi que «Ver clasificacion» cambiaba de
-              nombre y no de destino: el puesto que acaba de leerse arriba no estaba en la
-              pantalla a la que llevaba. La pagina del reto existe. */}
+              —la lista—, asi que «Ver clasificacion» cambiaba de nombre y no de destino: el
+              puesto que acaba de leerse arriba no estaba en la pantalla a la que llevaba.
+              La pagina del reto existe desde hace tiempo y no se usaba. */}
           <Link
             href={ROUTES.app.socialTraining.challenges
               .byChallenge()
@@ -241,7 +240,7 @@ export function RutaGuardadaCard({ item }: { item: FeedItem }) {
               </Link>
               {/* «PLANIFICAR SALIDA» (`19137:7528`). Lleva al planificador Y LE PASA LA RUTA
                   en la query. Decia el comentario que llevaba «la ruta elegida» y no llevaba
-                  nada: el enlace iba a `/season/programming` a secas, asi que quien pulsaba
+                  nada: el enlace iba al planificador a secas, asi que quien pulsaba
                   aterrizaba en su semana en blanco sin rastro de la ruta que estaba mirando.
                   Ahora el id viaja; el planificador todavia NO lo lee, y hasta que lo lea
                   esto abre el planificador, no crea la salida. Se dice aqui en vez de

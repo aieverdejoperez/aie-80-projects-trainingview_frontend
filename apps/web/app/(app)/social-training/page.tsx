@@ -49,9 +49,17 @@ export default function Page() {
 		//
 		// Con `max-w-[1000px]` y la barra en 328, la izquierda cae en 1000 - 328 - 12 = 660
 		// exactos, y por debajo de 1000 encoge sola sin necesitar otra regla.
-		<div className="mx-auto grid max-w-[1000px] grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_328px] lg:gap-3">
-			<FeedContainer />
-			<ColumnaDelMuro />
+		// EL MARCO DEL NODO (`19135:7401`), que faltaba entero.
+		//
+		// El S1 no es contenido suelto sobre el fondo de la aplicacion: es una TARJETA de
+		// 1.044 px —fondo `#f9f9fb`, borde 1px, radio 24, sombra `0 12px 32px rgba(26,28,29,.08)`
+		// y 22 px de aire (25 abajo)— con los 1.000 utiles dentro. Sin ella el muro flota y es
+		// lo primero que hace que «no se parezca», antes que cualquier detalle de una tarjeta.
+		<div className="mx-auto w-full max-w-[1044px] rounded-[24px] border border-[color:var(--color-card-border)] bg-[color:var(--color-bg)] px-[22px] pb-[25px] pt-[22px] shadow-[0_12px_32px_rgba(26,28,29,0.08)]">
+			<div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_328px] lg:gap-3">
+				<FeedContainer />
+				<ColumnaDelMuro />
+			</div>
 		</div>
 	);
 }
