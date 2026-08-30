@@ -118,6 +118,25 @@ export const feedHandlers = [
 	// POST feed/{itemId}/like → FeedLikeResponse ({ liked, likeCount })
 	http.post(`${API}/feed/:itemId/like`, () => HttpResponse.json(feedLikeFx)),
 
+	// POST feed/suggestions/:personId/follow → { following } y LO GUARDA.
+	http.post(`${API}/feed/suggestions/:personId/follow`, ({ params }) => {
+		const id = String(params.personId);
+		const fx = feedFx as { suggestions?: Array<{ id: string; following: boolean }> };
+		const persona = fx.suggestions?.find((s) => s.id === id);
+		// UN ID QUE NO EXISTE ES UN 404, no un «ahora la sigues». Antes `!persona?.following`
+		// daba `true` para cualquier id desconocido, asi que el mock respondia que habias
+		// seguido a alguien que no esta en ninguna lista: el error mas silencioso posible,
+		// porque la respuesta es la de exito.
+		if (!persona) {
+			return HttpResponse.json(
+				{ error: "No hay ninguna sugerencia con ese id" },
+				{ status: 404 },
+			);
+		}
+		persona.following = !persona.following;
+		return HttpResponse.json({ following: persona.following });
+	}),
+
 	// POST feed/:itemId/save → { saved } y LO GUARDA.
 	//
 	// Persiste en el fixture a proposito. Ayer el rsvp de las quedadas devolvia el cambio y

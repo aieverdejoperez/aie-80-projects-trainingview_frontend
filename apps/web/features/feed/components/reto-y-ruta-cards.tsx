@@ -136,20 +136,32 @@ export function RetoDelClubCard({ item }: { item: FeedItem }) {
             pinta el recuento, que sí llega. */}
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs text-[color:var(--color-text-muted)]">
+            {/* «18 del club participan · vas 4º de 22» (`19137:7488`). El puesto no existia
+                en el contrato y ahora si: `myRank`. Sin el, la tarjeta contaba cuanta gente
+                hay pero no como voy, que es la mitad de para que sirve un reto. */}
             {reto.participantCount === 1
               ? '1 persona participa'
               : `${reto.participantCount.toLocaleString('es-ES')} personas participan`}
+            {typeof reto.myRank === 'number'
+              ? ` · vas ${reto.myRank}º de ${reto.participantCount}`
+              : ''}
           </span>
           <span
             className="hidden h-px min-w-4 flex-1 bg-[color:var(--color-card-border)] sm:block"
             aria-hidden="true"
           />
+          {/* AL RETO, no a la lista de retos. Los dos rotulos llevaban al mismo sitio
+              —`/social-training/challenges`—, asi que «Ver clasificacion» cambiaba de
+              nombre y no de destino: el puesto que acaba de leerse arriba no estaba en la
+              pantalla a la que llevaba. La pagina del reto existe. */}
           <Link
-            href={ROUTES.app.socialTraining.challenges()}
-            data-event-id="feed.item.open"
+            href={ROUTES.app.socialTraining.challenges
+              .byChallenge()
+              .replace('[challengeId]', reto.id)}
+            data-event-id="social.community.challenge.open"
             className="inline-flex h-[25px] items-center rounded-[var(--radius-pill)] border border-[color:var(--color-card-border)] px-3 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
           >
-            {reto.joined ? 'Ya estoy dentro' : 'Ver el reto'}
+            {reto.joined ? 'Ver clasificación' : 'Ver el reto'}
           </Link>
         </div>
       </CardBody>
@@ -181,7 +193,7 @@ export function RutaGuardadaCard({ item }: { item: FeedItem }) {
         <div className="flex flex-col gap-3.5 sm:flex-row">
           <div className="flex h-[132px] w-full shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-surface-inset)] sm:w-[212px]">
             {ruta.thumbnailUrl ? (
-              // biome-ignore lint/performance/noImgElement: la miniatura llega por URL del
+              // biome-ignore lint/nursery/noImgElement: la miniatura llega por URL del
               // contrato y no pasa por el optimizador de Next, que exige dominios declarados.
               <img
                 src={ruta.thumbnailUrl}
@@ -218,8 +230,7 @@ export function RutaGuardadaCard({ item }: { item: FeedItem }) {
               ))}
             </div>
 
-            {/* Las tres acciones del nodo (`19137:7522`). «Planificar salida» se queda
-                fuera: crear una sesión a partir de una ruta no existe en ninguna parte. */}
+            {/* Las tres acciones del nodo (`19137:7522`). */}
             <div className="mt-auto flex flex-wrap gap-2 pt-1">
               <Link
                 href={ROUTES.app.socialTraining.routes()}
@@ -227,6 +238,20 @@ export function RutaGuardadaCard({ item }: { item: FeedItem }) {
                 className="inline-flex h-[25px] items-center rounded-[var(--radius-pill)] border border-[color:var(--color-card-border)] px-3 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
               >
                 Ver ruta
+              </Link>
+              {/* «PLANIFICAR SALIDA» (`19137:7528`). Lleva al planificador Y LE PASA LA RUTA
+                  en la query. Decia el comentario que llevaba «la ruta elegida» y no llevaba
+                  nada: el enlace iba a `/season/programming` a secas, asi que quien pulsaba
+                  aterrizaba en su semana en blanco sin rastro de la ruta que estaba mirando.
+                  Ahora el id viaja; el planificador todavia NO lo lee, y hasta que lo lea
+                  esto abre el planificador, no crea la salida. Se dice aqui en vez de
+                  prometerlo en el rotulo. */}
+              <Link
+                href={`${ROUTES.app.season.programming()}?ruta=${encodeURIComponent(ruta.id)}`}
+                data-event-id="social.routes.plan"
+                className="inline-flex h-[25px] items-center rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3 text-2xs font-bold text-[color:var(--color-on-primary)]"
+              >
+                Planificar salida
               </Link>
               {ruta.savedByMe ? (
                 <span className="inline-flex h-[25px] items-center gap-1 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3 text-2xs font-bold text-[color:var(--color-on-primary)]">

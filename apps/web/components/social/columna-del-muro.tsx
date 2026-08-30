@@ -14,23 +14,22 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // EL FIGMA PIDE CUATRO BLOQUES. AQUÍ HAY DOS, Y SE DICE POR QUÉ
 //
-//   · «Sugerencias para ti» (3 personas + Seguir) — NO. No existe ningún endpoint de
-//     sugerencias de personas. Y aunque el frontend tiene `followUser`/`unfollowUser`
-//     (`features/account/api/contracts/public-profile.contract.ts:53,59`), el backend NO
-//     tiene ninguna ruta de follow: `grep -rniE "follow" --include="*.cs" backend/src` = 0
-//     resultados. Un botón «Seguir» que no sigue a nadie es peor que no tenerlo.
-//   · «Tu semana en social» (148 ánimos · 32 comentarios · 9 seguidores) — NO. Ninguno de
-//     los tres números existe en ningún contrato.
+//   · «Sugerencias para ti» (3 personas + Seguir) — SÍ. El contrato del muro declara
+//     `suggestions` (quién es, POR QUÉ se sugiere, si ya la sigo) y
+//     `POST feed/suggestions/{id}/follow` alterna el seguimiento y persiste.
+//   · «Tu semana en social» (ánimos · comentarios · seguidores) — SÍ. Son tres agregados
+//     MÍOS y viajan en `weekInSocial`, dentro de la respuesta del muro.
 //   · «Retos activos» con su barra — SÍ. `progress`, `goal`, `unit` y `joined` son reales.
 //   · «Próxima quedada» — SÍ. `startAtUtc`, `location`, `attendeeCount` y `attending` son
 //     reales.
 //
-// La columna entera desaparece si no hay ni retos ni quedadas: una barra lateral con dos
-// cajas vacías al lado del muro es ruido, no información. En el muro los huecos vacíos no
-// se declaran —eso es para una pantalla que va DE eso, como Descubrir—; aquí lo que
-// importa es lo que se publica.
+// La columna entera desaparece SOLO si no hay ninguno de los cuatro. El corte miraba
+// únicamente retos y quedadas —que vienen de OTRA feature—, así que sin retos apuntados se
+// llevaba por delante las sugerencias y la semana aunque el muro ya hubiera respondido con
+// las dos. Un bloque con dato que no se pinta porque otra consulta viene vacía es
+// exactamente el fallo que se lee como éxito: la pantalla no da ningún error.
 
-import { useFeedQuery } from "@/features/feed";
+import { useFeedQuery, useFollowSuggestionMutation } from "@/features/feed";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
@@ -41,12 +40,19 @@ import {
 	useTrainingEventsQuery,
 } from "@/features/social-training/events/api/queries/use-events";
 import { ROUTES } from "@/lib/routes/gen";
+import { AvatarPersona } from "@/features/feed/components/avatar-persona";
 import { Button, Card, CardBody, SportTile, Text } from "@/shared/ui";
 
 export function ColumnaDelMuro() {
 	const retos = useTrainingChallengesQuery();
 	const muro = useFeedQuery();
 	const semana = muro.data?.weekInSocial;
+	const sugerencias = muro.data?.suggestions ?? [];
+	const seguir = useFollowSuggestionMutation({
+		// Se recarga el muro: sin esto el boton se pulsa, el servidor apunta el seguimiento, y
+		// la fila sigue diciendo «Seguir» hasta que alguien recargue.
+		onSuccess: () => clienteDeConsultas.invalidateQueries({ queryKey: ["feed"] }),
+	});
 	const quedadas = useTrainingEventsQuery();
 	const clienteDeConsultas = useQueryClient();
 	const apuntarse = useRsvpEventMutation({
@@ -78,19 +84,21 @@ export function ColumnaDelMuro() {
 			.at(0);
 	}, [quedadas.data]);
 
-	if (enMarcha.length === 0 && !proxima) return null;
+	if (
+		enMarcha.length === 0 &&
+		!proxima &&
+		sugerencias.length === 0 &&
+		!semana
+	)
+		return null;
 
 	return (
 		// EL CARRIL ACOMPAÑA AL SCROLL.
 		//
 		// En el nodo S1 la barra lleva CUATRO bloques y llega casi tan abajo como la columna de
-		// publicaciones. Aquí lleva dos —«Sugerencias para ti» y «Tu semana en social» no se
-		// pueden pintar: medido, no hay endpoint de gente sugerida ni de seguidores, y ninguno
-		// de los dos se inventa—, así que la columna se queda corta y debajo aparece un vacío
-		// blanco largo mientras el muro sigue bajando.
-		//
-		// Fijándolo, lo que se ve es la barra siempre a la vista y ningún hueco: es lo que el
-		// nodo consigue con cuatro bloques, conseguido con los dos que tienen dato de verdad.
+		// publicaciones. Aquí lleva los cuatro. Aun así se fija: cada bloque depende de su
+		// propia consulta y cualquiera puede venir vacío, y sin fijarla la columna se queda
+		// corta y debajo aparece un vacío blanco largo mientras el muro sigue bajando.
 		// `top-4` respeta la cabecera pegajosa de la aplicación.
 		<aside
 			className="flex flex-col gap-5 lg:sticky lg:top-4 lg:self-start"
@@ -110,7 +118,24 @@ export function ColumnaDelMuro() {
 				</BloqueDeLaBarra>
 			) : null}
 
-				{/* «TU SEMANA EN SOCIAL» (`19137:7559`) — tres cifras de 94x52 y el pie con la mejor
+				{/* «SUGERENCIAS PARA TI» (`19137:7531`) — el PRIMER bloque de la barra en el nodo.
+			    No existia, y ahora existe: el contrato del muro declara `suggestions` con quien es,
+			    por que se sugiere y si ya la sigo, y `POST feed/suggestions/{id}/follow` alterna el
+			    seguimiento. Un boton «Seguir» que no sigue a nadie no es una sugerencia. */}
+			{sugerencias.length > 0 ? (
+				<BloqueDeLaBarra titulo="Sugerencias para ti">
+					{sugerencias.map((s) => (
+						<FilaDeSugerencia
+							key={s.id}
+							persona={s}
+							ocupado={seguir.isPending && seguir.variables === s.id}
+							onSeguir={() => seguir.mutate(s.id)}
+						/>
+					))}
+				</BloqueDeLaBarra>
+			) : null}
+
+			{/* «TU SEMANA EN SOCIAL» (`19137:7559`) — tres cifras de 94x52 y el pie con la mejor
 			    publicacion. Aqui no estaba porque «no hay dato de seguidores»: cierto para la
 			    LISTA, falso para el recuento. Son tres agregados MIOS —animos que he dado,
 			    comentarios que he escrito, gente que me ha empezado a seguir— y viajan en la
@@ -202,6 +227,61 @@ export function ColumnaDelMuro() {
 }
 
 // ── Piezas ───────────────────────────────────────────────────────────────────
+
+/** Una fila de «Sugerencias para ti» — avatar de 32, nombre, motivo y «Seguir» de 55x25. */
+function FilaDeSugerencia({
+	persona,
+	ocupado,
+	onSeguir,
+}: {
+	persona: {
+		id: string;
+		name: string;
+		initials: string;
+		avatarUrl?: string | null;
+		reason: string;
+		following: boolean;
+	};
+	ocupado: boolean;
+	onSeguir: () => void;
+}) {
+	return (
+		<div className="flex items-center gap-3">
+			<AvatarPersona
+				nombre={persona.name}
+				semilla={persona.id}
+				avatarUrl={persona.avatarUrl}
+				size={32}
+			/>
+			<div className="flex min-w-0 flex-1 flex-col">
+				<Text as="span" size="xs" weight="bold" tone="strong">
+					{persona.name}
+				</Text>
+				<span className="text-2xs leading-snug text-[color:var(--color-text-muted)]">
+					{persona.reason}
+				</span>
+			</div>
+			{persona.following ? (
+				<span className="inline-flex h-[25px] shrink-0 items-center gap-1 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3 text-2xs font-bold text-[color:var(--color-on-primary)]">
+					<Icon name="check" size={12} />
+					Sigues
+				</span>
+			) : (
+				<Button
+					eventId="social.follow"
+					eventProps={{ personId: persona.id }}
+					variant="secondary"
+					size="sm"
+					disabled={ocupado}
+					onClick={onSeguir}
+					className="h-[25px] shrink-0"
+				>
+					Seguir
+				</Button>
+			)}
+		</div>
+	);
+}
 
 /** Una de las tres cajas de «Tu semana en social» — 94x52 en el nodo (`19137:7563`). */
 function CifraDeLaSemana({ valor, rotulo }: { valor: number; rotulo: string }) {
