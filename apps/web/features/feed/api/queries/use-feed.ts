@@ -17,6 +17,7 @@ import {
 	type FeedCommentsResponse,
 	type FeedLikeResponse,
 	type FeedRequest,
+	type FeedFollowResponse,
 	type FeedSaveResponse,
 	type FeedResponse,
 	crearPublicacion,
@@ -24,6 +25,7 @@ import {
 	getFeedComments,
 	postFeedComment,
 	postFeedLike,
+	postFeedFollow,
 	postFeedSave,
 } from "../contracts";
 
@@ -84,6 +86,22 @@ export function useLikeFeedItemMutation(
 ) {
 	return useMutation<FeedLikeResponse, unknown, string>({
 		mutationFn: (itemId) => postFeedLike(itemId),
+		onSuccess: options.onSuccess,
+		onError: options.onError,
+	});
+}
+
+export interface UseFollowSuggestionMutationOptions {
+	onSuccess?: (data: FeedFollowResponse, personId: string) => void;
+	onError?: (error: unknown, personId: string) => void;
+}
+
+/** Alterna si sigo a una persona sugerida. Misma forma que el like y el guardar. */
+export function useFollowSuggestionMutation(
+	options: UseFollowSuggestionMutationOptions = {},
+) {
+	return useMutation<FeedFollowResponse, unknown, string>({
+		mutationFn: (personId) => postFeedFollow(personId),
 		onSuccess: options.onSuccess,
 		onError: options.onError,
 	});

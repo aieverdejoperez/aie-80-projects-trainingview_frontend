@@ -46,7 +46,30 @@
 				"https://picsum.photos/seed/tv-collserola-3/420/280",
 				"https://picsum.photos/seed/tv-collserola-4/420/280",
 				"https://picsum.photos/seed/tv-collserola-5/420/280",
-				"https://picsum.photos/seed/tv-collserola-6/420/280"
+				"https://picsum.photos/seed/tv-collserola-6/420/280",
+				"https://picsum.photos/seed/tv-collserola-7/420/280"
+			],
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
 			]
 		},
 		{
@@ -62,7 +85,29 @@
 			"likeCount": 58,
 			"commentCount": 9,
 			"likedByMe": false,
-			"savedByMe": false
+			"savedByMe": false,
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
+			]
 		},
 		{
 			"id": "feed-010",
@@ -85,9 +130,32 @@
 				"progress": 356,
 				"participantCount": 18,
 				"endAtUtc": "2026-11-30T23:59:00Z",
-				"joined": true
+				"joined": true,
+				"myRank": 4
 			},
-			"savedByMe": false
+			"savedByMe": false,
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
+			]
 		},
 		{
 			"id": "feed-003",
@@ -101,7 +169,29 @@
 			"likeCount": 7,
 			"commentCount": 5,
 			"likedByMe": false,
-			"savedByMe": false
+			"savedByMe": false,
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
+			]
 		},
 		{
 			"id": "feed-011",
@@ -126,7 +216,29 @@
 				"savedByMe": false,
 				"thumbnailUrl": null
 			},
-			"savedByMe": false
+			"savedByMe": false,
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
+			]
 		},
 		{
 			"id": "feed-004",
@@ -174,6 +286,28 @@
 			"photos": [
 				"https://picsum.photos/seed/tv-tramuntana-1/840/560",
 				"https://picsum.photos/seed/tv-tramuntana-2/420/280"
+			],
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
 			]
 		},
 		{
@@ -214,7 +348,29 @@
 			"likeCount": 13,
 			"commentCount": 1,
 			"likedByMe": false,
-			"savedByMe": false
+			"savedByMe": false,
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
+			]
 		},
 		{
 			"id": "feed-006",
@@ -228,7 +384,29 @@
 			"likeCount": 92,
 			"commentCount": 14,
 			"likedByMe": true,
-			"savedByMe": false
+			"savedByMe": false,
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
+			]
 		},
 		{
 			"id": "feed-007",
@@ -243,7 +421,29 @@
 			"likeCount": 33,
 			"commentCount": 6,
 			"likedByMe": false,
-			"savedByMe": false
+			"savedByMe": false,
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
+			]
 		},
 		{
 			"id": "feed-008",
@@ -264,7 +464,29 @@
 			"likeCount": 19,
 			"commentCount": 0,
 			"likedByMe": false,
-			"savedByMe": false
+			"savedByMe": false,
+			"reactedBy": [
+				{
+					"id": "r1",
+					"initials": "M",
+					"sport": "cycling"
+				},
+				{
+					"id": "r2",
+					"initials": "S",
+					"sport": "running"
+				},
+				{
+					"id": "r3",
+					"initials": "A",
+					"sport": "swimming"
+				},
+				{
+					"id": "r4",
+					"initials": "C",
+					"sport": "trail"
+				}
+			]
 		}
 	],
 	"nextCursor": "feed-008",
@@ -274,5 +496,31 @@
 		"comments": 32,
 		"followers": 9,
 		"topPost": "la subida a Sa Calobra, 42 ánimos"
-	}
+	},
+	"suggestions": [
+		{
+			"id": "usr-nuria",
+			"name": "Núria Bosch",
+			"initials": "NB",
+			"avatarUrl": "https://i.pravatar.cc/128?img=32",
+			"reason": "Rodó tu ruta favorita · 4 amigos en común",
+			"following": false
+		},
+		{
+			"id": "usr-pau",
+			"name": "Pau Riera",
+			"initials": "PR",
+			"avatarUrl": "https://i.pravatar.cc/128?img=68",
+			"reason": "Mismo club · 3 retos en común",
+			"following": false
+		},
+		{
+			"id": "usr-elena",
+			"name": "Elena Sanz",
+			"initials": "ES",
+			"avatarUrl": "https://i.pravatar.cc/128?img=45",
+			"reason": "Corre a tu ritmo en Z2 · 2 amigos",
+			"following": false
+		}
+	]
 }

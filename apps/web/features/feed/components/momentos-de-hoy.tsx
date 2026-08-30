@@ -114,7 +114,7 @@ export function MomentosDeHoy({ items, onPublicar }: MomentosDeHoyProps) {
 					weight="semibold"
 					className="flex-1 uppercase tracking-wide text-[color:var(--color-label)]"
 				>
-					Hoy en tu muro
+					Momentos de hoy
 				</Text>
 				<Text
 					as="span"

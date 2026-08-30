@@ -332,6 +332,27 @@ function Cabecera({ item }: { item: FeedItem }) {
   );
 }
 
+// ── Prueba social: la pila ───────────────────────────────────────────────────
+
+/**
+ * Las caras de quien ha reaccionado, superpuestas — 22 px con borde blanco (`19136:7466`).
+ *
+ * Se solapan 7 px, que es lo que el nodo deja entre centros (0, 15, 30, 45). El borde blanco
+ * es lo que las separa cuando se pisan; sin él se leen como una mancha.
+ */
+function PilaDeCaras({ gente }: { gente?: FeedItem['reactedBy'] }) {
+  if (!gente || gente.length === 0) return null;
+  return (
+    <span className="flex shrink-0 items-center" aria-hidden="true">
+      {gente.slice(0, 4).map((p, i) => (
+        <span key={p.id} className={i === 0 ? '' : '-ml-[7px]'}>
+          <AvatarPersona nombre={p.initials} semilla={p.sport ?? p.id} size={22} apilado />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 // ── Fotos ────────────────────────────────────────────────────────────────────
 
 /**
@@ -542,9 +563,16 @@ function PruebaSocial({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <Text as="span" size="xs" tone="muted">
-        {animos}
-      </Text>
+      <span className="flex min-w-0 items-center gap-2">
+        {/* LA PILA DE CARAS (`19136:7465`). No existia: el contrato no decia QUIEN habia
+            reaccionado, solo cuantos. Ahora `reactedBy` trae un adelanto de cuatro con sus
+            iniciales y su deporte, que es lo que la pila necesita para teñirse. El total
+            sigue siendo `likeCount`: si los dos discrepan, manda el contador. */}
+        <PilaDeCaras gente={item.reactedBy} />
+        <Text as="span" size="xs" tone="muted">
+          {animos}
+        </Text>
+      </span>
       <span className="flex items-center gap-3">
         {item.commentCount > 0 ? (
           <Button
