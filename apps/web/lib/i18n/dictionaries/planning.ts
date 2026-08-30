@@ -630,6 +630,8 @@ export type PlanningDict = {
 		model_lineal: string;
 		model_ondulante: string;
 		// Menú contextual de fila (Figma 16121:8766).
+		/** Solo se ofrece en filas en `borrador` — pone la temporada en `activa`. */
+		action_activate: string;
 		action_edit: string;
 		action_duplicate: string;
 		action_archive: string;
@@ -1421,6 +1423,7 @@ const es: PlanningDict = {
 		model_atr: "Bloques ATR",
 		model_lineal: "Lineal",
 		model_ondulante: "Ondulante",
+		action_activate: "Activar temporada",
 		action_edit: "Editar temporada",
 		action_duplicate: "Duplicar",
 		action_archive: "Archivar",
