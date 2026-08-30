@@ -118,6 +118,16 @@ export const feedHandlers = [
 	// POST feed/{itemId}/like → FeedLikeResponse ({ liked, likeCount })
 	http.post(`${API}/feed/:itemId/like`, () => HttpResponse.json(feedLikeFx)),
 
+	// POST feed/suggestions/:personId/follow → { following } y LO GUARDA.
+	http.post(`${API}/feed/suggestions/:personId/follow`, ({ params }) => {
+		const id = String(params.personId);
+		const fx = feedFx as { suggestions?: Array<{ id: string; following: boolean }> };
+		const persona = fx.suggestions?.find((s) => s.id === id);
+		const following = !persona?.following;
+		if (persona) persona.following = following;
+		return HttpResponse.json({ following });
+	}),
+
 	// POST feed/:itemId/save → { saved } y LO GUARDA.
 	//
 	// Persiste en el fixture a proposito. Ayer el rsvp de las quedadas devolvia el cambio y

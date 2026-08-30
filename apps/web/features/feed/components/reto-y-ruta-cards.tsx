@@ -136,9 +136,15 @@ export function RetoDelClubCard({ item }: { item: FeedItem }) {
             pinta el recuento, que sí llega. */}
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs text-[color:var(--color-text-muted)]">
+            {/* «18 del club participan · vas 4º de 22» (`19137:7488`). El puesto no existia
+                en el contrato y ahora si: `myRank`. Sin el, la tarjeta contaba cuanta gente
+                hay pero no como voy, que es la mitad de para que sirve un reto. */}
             {reto.participantCount === 1
               ? '1 persona participa'
               : `${reto.participantCount.toLocaleString('es-ES')} personas participan`}
+            {typeof reto.myRank === 'number'
+              ? ` · vas ${reto.myRank}º de ${reto.participantCount}`
+              : ''}
           </span>
           <span
             className="hidden h-px min-w-4 flex-1 bg-[color:var(--color-card-border)] sm:block"
@@ -149,7 +155,7 @@ export function RetoDelClubCard({ item }: { item: FeedItem }) {
             data-event-id="feed.item.open"
             className="inline-flex h-[25px] items-center rounded-[var(--radius-pill)] border border-[color:var(--color-card-border)] px-3 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
           >
-            {reto.joined ? 'Ya estoy dentro' : 'Ver el reto'}
+            {reto.joined ? 'Ver clasificación' : 'Ver el reto'}
           </Link>
         </div>
       </CardBody>
@@ -227,6 +233,16 @@ export function RutaGuardadaCard({ item }: { item: FeedItem }) {
                 className="inline-flex h-[25px] items-center rounded-[var(--radius-pill)] border border-[color:var(--color-card-border)] px-3 text-2xs font-semibold text-[color:var(--color-text-strong)] transition-colors hover:bg-[color:var(--color-surface-muted)]"
               >
                 Ver ruta
+              </Link>
+              {/* «PLANIFICAR SALIDA» (`19137:7528`). Lleva al planificador con la ruta
+                  elegida: es lo que el nodo ofrece y lo unico que le faltaba a esta tarjeta
+                  para cerrar el circulo — ver una ruta que te gusta y meterla en tu semana. */}
+              <Link
+                href={ROUTES.app.season.programming()}
+                data-event-id="feed.item.open"
+                className="inline-flex h-[25px] items-center rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3 text-2xs font-bold text-[color:var(--color-on-primary)]"
+              >
+                Planificar salida
               </Link>
               {ruta.savedByMe ? (
                 <span className="inline-flex h-[25px] items-center gap-1 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3 text-2xs font-bold text-[color:var(--color-on-primary)]">

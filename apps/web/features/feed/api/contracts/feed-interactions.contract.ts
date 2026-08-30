@@ -41,6 +41,27 @@ export async function postFeedLike(itemId: string): Promise<FeedLikeResponse> {
 	return FeedLikeResponseSchema.parse(response);
 }
 
+// ─── seguir a alguien (toggle) ───────────────────────────────────────────────
+
+/** Resultado del toggle de seguimiento sobre una persona. */
+export const FeedFollowResponseSchema = z
+	.object({ following: z.boolean() })
+	.strict();
+export type FeedFollowResponse = z.infer<typeof FeedFollowResponseSchema>;
+
+/**
+ * POST feed/suggestions/{personId}/follow — alterna si sigo a esa persona.
+ *
+ * Se CREA con el bloque «Sugerencias para ti» (`19137:7531`): un botón «Seguir» que no
+ * sigue a nadie no es una sugerencia, es un adorno. Como el resto del muro, este contrato y
+ * su mock son la especificación que el backend debe implementar.
+ */
+export async function postFeedFollow(personId: string): Promise<FeedFollowResponse> {
+	const id = z.string().min(1).parse(personId);
+	const response = await apiClient.post(`feed/suggestions/${id}/follow`).json();
+	return FeedFollowResponseSchema.parse(response);
+}
+
 // ─── save (toggle) ───────────────────────────────────────────────────────────
 
 /** Resultado del toggle de guardado sobre un item. */

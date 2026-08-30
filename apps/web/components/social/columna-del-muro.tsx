@@ -30,7 +30,7 @@
 // se declaran —eso es para una pantalla que va DE eso, como Descubrir—; aquí lo que
 // importa es lo que se publica.
 
-import { useFeedQuery } from "@/features/feed";
+import { useFeedQuery, useFollowSuggestionMutation } from "@/features/feed";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
@@ -41,12 +41,19 @@ import {
 	useTrainingEventsQuery,
 } from "@/features/social-training/events/api/queries/use-events";
 import { ROUTES } from "@/lib/routes/gen";
+import { AvatarPersona } from "@/features/feed/components/avatar-persona";
 import { Button, Card, CardBody, SportTile, Text } from "@/shared/ui";
 
 export function ColumnaDelMuro() {
 	const retos = useTrainingChallengesQuery();
 	const muro = useFeedQuery();
 	const semana = muro.data?.weekInSocial;
+	const sugerencias = muro.data?.suggestions ?? [];
+	const seguir = useFollowSuggestionMutation({
+		// Se recarga el muro: sin esto el boton se pulsa, el servidor apunta el seguimiento, y
+		// la fila sigue diciendo «Seguir» hasta que alguien recargue.
+		onSuccess: () => clienteDeConsultas.invalidateQueries({ queryKey: ["feed"] }),
+	});
 	const quedadas = useTrainingEventsQuery();
 	const clienteDeConsultas = useQueryClient();
 	const apuntarse = useRsvpEventMutation({
@@ -110,7 +117,24 @@ export function ColumnaDelMuro() {
 				</BloqueDeLaBarra>
 			) : null}
 
-				{/* «TU SEMANA EN SOCIAL» (`19137:7559`) — tres cifras de 94x52 y el pie con la mejor
+				{/* «SUGERENCIAS PARA TI» (`19137:7531`) — el PRIMER bloque de la barra en el nodo.
+			    No existia, y ahora existe: el contrato del muro declara `suggestions` con quien es,
+			    por que se sugiere y si ya la sigo, y `POST feed/suggestions/{id}/follow` alterna el
+			    seguimiento. Un boton «Seguir» que no sigue a nadie no es una sugerencia. */}
+			{sugerencias.length > 0 ? (
+				<BloqueDeLaBarra titulo="Sugerencias para ti">
+					{sugerencias.map((s) => (
+						<FilaDeSugerencia
+							key={s.id}
+							persona={s}
+							ocupado={seguir.isPending && seguir.variables === s.id}
+							onSeguir={() => seguir.mutate(s.id)}
+						/>
+					))}
+				</BloqueDeLaBarra>
+			) : null}
+
+			{/* «TU SEMANA EN SOCIAL» (`19137:7559`) — tres cifras de 94x52 y el pie con la mejor
 			    publicacion. Aqui no estaba porque «no hay dato de seguidores»: cierto para la
 			    LISTA, falso para el recuento. Son tres agregados MIOS —animos que he dado,
 			    comentarios que he escrito, gente que me ha empezado a seguir— y viajan en la
@@ -202,6 +226,61 @@ export function ColumnaDelMuro() {
 }
 
 // ── Piezas ───────────────────────────────────────────────────────────────────
+
+/** Una fila de «Sugerencias para ti» — avatar de 32, nombre, motivo y «Seguir» de 55x25. */
+function FilaDeSugerencia({
+	persona,
+	ocupado,
+	onSeguir,
+}: {
+	persona: {
+		id: string;
+		name: string;
+		initials: string;
+		avatarUrl?: string | null;
+		reason: string;
+		following: boolean;
+	};
+	ocupado: boolean;
+	onSeguir: () => void;
+}) {
+	return (
+		<div className="flex items-center gap-3">
+			<AvatarPersona
+				nombre={persona.name}
+				semilla={persona.id}
+				avatarUrl={persona.avatarUrl}
+				size={32}
+			/>
+			<div className="flex min-w-0 flex-1 flex-col">
+				<Text as="span" size="xs" weight="bold" tone="strong">
+					{persona.name}
+				</Text>
+				<span className="text-2xs leading-snug text-[color:var(--color-text-muted)]">
+					{persona.reason}
+				</span>
+			</div>
+			{persona.following ? (
+				<span className="inline-flex h-[25px] shrink-0 items-center gap-1 rounded-[var(--radius-pill)] bg-[color:var(--color-primary)] px-3 text-2xs font-bold text-[color:var(--color-on-primary)]">
+					<Icon name="check" size={12} />
+					Sigues
+				</span>
+			) : (
+				<Button
+					eventId="social.community.scope"
+					eventProps={{ personId: persona.id }}
+					variant="secondary"
+					size="sm"
+					disabled={ocupado}
+					onClick={onSeguir}
+					className="h-[25px] shrink-0"
+				>
+					Seguir
+				</Button>
+			)}
+		</div>
+	);
+}
 
 /** Una de las tres cajas de «Tu semana en social» — 94x52 en el nodo (`19137:7563`). */
 function CifraDeLaSemana({ valor, rotulo }: { valor: number; rotulo: string }) {
