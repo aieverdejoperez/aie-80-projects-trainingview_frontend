@@ -22,15 +22,25 @@
 
 import { useAthletesQuery } from '@/features/athletes';
 import { useBusinessDashboardQuery } from '@/features/business/dashboard';
-import { HomeContainer, useHomeDashboardQuery } from '@/features/home';
+import {
+  HOME_DASHBOARD_QUERY_KEY,
+  HomeContainer,
+  useHomeDashboardQuery,
+} from '@/features/home';
 import { useThreadsQuery } from '@/features/messaging';
+import { useQueryClient } from '@tanstack/react-query';
 import { usePerformanceQuery } from '@/features/performance';
-import { useActivePlanQuery } from '@/features/planning/seasons';
+import {
+  useActivePlanQuery,
+  useSeasonListQuery,
+  useSetSeasonStatusMutation,
+} from '@/features/planning/seasons';
 import { useTrainingChallengesQuery } from '@/features/social-training/challenges';
 import { useTrainingEventsQuery } from '@/features/social-training/events';
 import { useTrainingGroupsQuery } from '@/features/social-training/groups';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { useDict } from '@/lib/i18n/provider';
+import { useState } from 'react';
 import { atletasDelInicio } from './atletas-del-home';
 import { cargaDelInicio } from './carga-del-home';
 import { comunidadDelInicio } from './comunidad-del-home';
@@ -39,6 +49,7 @@ import { mensajesDelInicio } from './mensajes-del-home';
 import { negocioDelInicio } from './negocio-del-home';
 import { proximaQuedadaDelInicio } from './proxima-quedada-del-home';
 import { rendimientoDelInicio } from './rendimiento-del-home';
+import { temporadasActivables } from './temporadas-del-home';
 
 export function HomeConMensajes() {
   const t = useDict(HOME_DICTIONARIES);
@@ -111,6 +122,40 @@ export function HomeConMensajes() {
   const listaDeAtletas = useAthletesQuery();
   const atletas = atletasDelInicio(listaDeAtletas.data?.athletes);
 
+  // LA TEMPORADA QUE TIENES Y NO ESTA ACTIVA.
+  //
+  // El inicio solo pinta la que este en `activa` y una recien creada nace en `borrador`, asi
+  // que se puede tener una temporada hecha y ver un hueco. Hasta hoy ese hueco decia «abrela
+  // y activala» y ESA ACCION NO EXISTIA en ninguna pantalla: el endpoint, el contrato y el
+  // hook estaban escritos y ni un solo `.tsx` los llamaba.
+  //
+  // Aqui es donde planning y home se juntan, que es exactamente para lo que existe esta
+  // carpeta. La consulta comparte `queryKey` con la que ya hidrata el selector de temporada
+  // de la barra superior, asi que en la practica sale de la cache.
+  const listaDeTemporadas = useSeasonListQuery();
+  const [activandoTemporadaId, setActivandoTemporadaId] = useState<string | null>(null);
+  // AL ACTIVAR HAY QUE RECARGAR TAMBIEN EL PANEL DEL INICIO, no solo la lista.
+  //
+  // La mutacion invalida `SEASON_LIST_KEY` ella sola, y con eso la tarjeta de aqui se
+  // actualizaria... para seguir diciendo que no hay temporada activa. Quien decide que
+  // temporada pinta el inicio es el BACKEND (`GetTrainingOverview`), y eso llega por
+  // `home/dashboard`, que es otra consulta. Sin esta linea se pulsa «Activar», la peticion
+  // sale bien, y la pantalla no cambia hasta que alguien recargue: el fallo exacto del rsvp
+  // de las quedadas, otra vez.
+  const clienteDeConsultas = useQueryClient();
+  const activarTemporada = useSetSeasonStatusMutation({
+    onSuccess: () => {
+      void clienteDeConsultas.invalidateQueries({ queryKey: HOME_DASHBOARD_QUERY_KEY });
+    },
+  });
+  const sinActivar = temporadasActivables(
+    listaDeTemporadas.data?.seasons.map((t) => ({
+      id: t.id,
+      name: t.name,
+      status: t.status,
+    })),
+  );
+
   return (
     <HomeContainer
       mensajes={mensajes}
@@ -121,6 +166,15 @@ export function HomeConMensajes() {
       fases={fases}
       negocio={negocio}
       atletas={atletas}
+      temporadasActivables={sinActivar}
+      activandoTemporadaId={activandoTemporadaId}
+      onActivarTemporada={(id) => {
+        setActivandoTemporadaId(id);
+        activarTemporada.mutate(
+          { id, status: 'activa' },
+          { onSettled: () => setActivandoTemporadaId(null) },
+        );
+      }}
     />
   );
 }

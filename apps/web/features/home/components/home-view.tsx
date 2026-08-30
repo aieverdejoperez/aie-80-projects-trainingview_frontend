@@ -25,6 +25,7 @@ import type { HomeViewProps } from './home-view-props';
 const ZONE_COLOR = (z: number) => `var(--color-zone-${z})`;
 
 import { TarjetaVacia } from './inicio/_piezas';
+import { TemporadasSinActivar } from './inicio/temporadas-sin-activar';
 import { BusinessCard } from './inicio/business-card';
 import { CoachAthletesCard } from './inicio/coach-athletes-card';
 import { CommunityCard } from './inicio/community-card';
@@ -204,6 +205,14 @@ export function HomeView(props: HomeViewProps) {
           )}
           {dashboard.season ? (
             <SeasonCard season={dashboard.season} />
+          ) : props.temporadasActivables && props.temporadasActivables.length > 0 ? (
+            // TIENES TEMPORADAS Y NINGUNA ESTA ACTIVA. Es un caso DISTINTO de «no tienes
+            // ninguna», y hasta hoy los dos daban el mismo hueco con el mismo texto.
+            <TemporadasSinActivar
+              temporadas={props.temporadasActivables}
+              activandoId={props.activandoTemporadaId ?? null}
+              onActivar={props.onActivarTemporada}
+            />
           ) : (
             <TarjetaVacia
               titulo="Temporada"
@@ -212,20 +221,16 @@ export function HomeView(props: HomeViewProps) {
               // una temporada es la carrera hacia una meta.
               icono="flag"
               que="Aquí va tu temporada ACTIVA"
-              // POR QUE ESTE TEXTO Y NO «CREA LA TUYA».
+              // ESTE HUECO YA SOLO SALE CUANDO DE VERDAD NO HAY NINGUNA.
               //
-              // Este hueco NO significa «no tienes temporadas». El home solo pinta la
-              // temporada en estado `activa` —el backend filtra por esa cadena exacta,
-              // `GetTrainingOverview.cs:34,160`— y una temporada recien creada NACE EN
-              // `borrador` (`TrainingEfModels.cs:44`; el dominio admite `activa`,
-              // `borrador`, `completada` y `archivada`).
-              //
-              // O sea: se pueden tener tres temporadas hechas y ver este hueco igual.
-              // Decir ahi «crea la tuya» manda a crear una CUARTA, que es lo contrario
-              // de lo que hace falta. El DTO del home no trae cuantas hay —solo
-              // `activeSeason`— y el guard B1 impide que el home consulte planning, asi
-              // que el texto cubre LOS DOS casos y el boton lleva donde se resuelven.
-              como="Solo se muestra la temporada que esté ACTIVA. Si ya has creado alguna y no la ves aquí, es que sigue en borrador: ábrela y actívala."
+              // Antes cubria DOS casos con el mismo texto —«no tienes ninguna» y «tienes
+              // una en borrador»— porque «el DTO del home no trae cuantas hay» y el guard
+              // B1 impide que el home consulte planning. Las dos cosas siguen siendo
+              // ciertas y la conclusion era falsa: la capa de composicion
+              // (`components/home/temporadas-del-home.ts`) es justo donde planning y home
+              // se juntan, y de ahi baja la lista por prop. El caso «tengo una en
+              // borrador» tiene ahora su propia tarjeta, con el boton que la activa.
+              como="Aquí aparece la temporada que tengas ACTIVA, con sus fases y cuánto llevas. Crea la primera y se llena sola."
               accion="Ver mis temporadas"
               href={ROUTES.app.season.seasons()}
             />
