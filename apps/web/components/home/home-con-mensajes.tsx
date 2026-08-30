@@ -22,13 +22,8 @@
 
 import { useAthletesQuery } from '@/features/athletes';
 import { useBusinessDashboardQuery } from '@/features/business/dashboard';
-import {
-  HOME_DASHBOARD_QUERY_KEY,
-  HomeContainer,
-  useHomeDashboardQuery,
-} from '@/features/home';
+import { HOME_DASHBOARD_QUERY_KEY, HomeContainer, useHomeDashboardQuery } from '@/features/home';
 import { useThreadsQuery } from '@/features/messaging';
-import { useQueryClient } from '@tanstack/react-query';
 import { usePerformanceQuery } from '@/features/performance';
 import {
   useActivePlanQuery,
@@ -38,8 +33,10 @@ import {
 import { useTrainingChallengesQuery } from '@/features/social-training/challenges';
 import { useTrainingEventsQuery } from '@/features/social-training/events';
 import { useTrainingGroupsQuery } from '@/features/social-training/groups';
+import { useViewerRole } from '@/lib/coaching/use-viewer-role';
 import { HOME_DICTIONARIES } from '@/lib/i18n/dictionaries/home';
 import { useDict } from '@/lib/i18n/provider';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { atletasDelInicio } from './atletas-del-home';
 import { cargaDelInicio } from './carga-del-home';
@@ -112,15 +109,21 @@ export function HomeConMensajes() {
   // que faltaba. `dashboard.mapper.ts` escribe `business: null` a pelo porque el DTO del
   // home no manda facturacion; el panel de negocio SI existe y trae lo que la tarjeta pide.
   //
-  // Un ATLETA no tiene negocio: la consulta devuelve vacio o falla, `negocioDelInicio` da
-  // `undefined` y la tarjeta no se pinta. No hace falta preguntar por el rol aqui.
+  // AQUI HABIA UN COMENTARIO QUE DECIA: «un atleta no tiene negocio: la consulta devuelve
+  // vacio o falla, asi que no hace falta preguntar por el rol aqui». **Era falso, y medido.**
+  // `useBusinessDashboardQuery` no tiene `enabled` y su handler de MSW contesta 200 con
+  // facturacion inventada sin mirar quien pregunta: el deportista veia el negocio de otro.
+  // Ahora el rol se pregunta, y se pregunta en el helper para que se pueda probar sin montar
+  // media pantalla.
+  // `isCoach` ya lo resolvia `useViewerRole` y nadie lo consumia en esta capa.
+  const { isCoach: esEntrenador } = useViewerRole();
   const panelDeNegocio = useBusinessDashboardQuery();
-  const negocio = negocioDelInicio(panelDeNegocio.data);
+  const negocio = negocioDelInicio(panelDeNegocio.data, esEntrenador);
 
   // «MIS ATLETAS», la ultima tarjeta del nodo que faltaba. El plan la daba por imposible
   // —«el DTO del home no tiene athletes»— y `GET athletes` existe con su hook hecho.
   const listaDeAtletas = useAthletesQuery();
-  const atletas = atletasDelInicio(listaDeAtletas.data?.athletes);
+  const atletas = atletasDelInicio(listaDeAtletas.data?.athletes, esEntrenador);
 
   // LA TEMPORADA QUE TIENES Y NO ESTA ACTIVA.
   //

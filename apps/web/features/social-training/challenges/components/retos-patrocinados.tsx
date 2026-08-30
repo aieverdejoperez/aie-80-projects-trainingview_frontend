@@ -78,7 +78,7 @@ function TarjetaPatrocinada({
         }}
       >
         <span
-          className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-white text-xs font-bold text-[color:var(--color-text-strong)]"
+          className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-surface)] text-xs font-bold text-[color:var(--color-text-strong)]"
           aria-hidden
         >
           {item.sponsor.initials}

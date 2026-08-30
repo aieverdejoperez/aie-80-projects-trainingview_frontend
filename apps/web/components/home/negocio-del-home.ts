@@ -29,7 +29,27 @@ import type { HomeBusiness } from '@/features/home';
  * Devuelve `undefined` sin datos: la tarjeta es del ENTRENADOR y un atleta no tiene
  * facturación, así que ahí no debe aparecer nada — ni siquiera un hueco que explique.
  */
-export function negocioDelInicio(panel: BusinessDashboard | undefined): HomeBusiness | undefined {
+/**
+ * `esEntrenador` NO es un adorno: sin él, un DEPORTISTA ve el panel de negocio.
+ *
+ * El comentario que había aquí decía que no hacía falta preguntar por el rol porque «un
+ * atleta no tiene negocio, la consulta devuelve vacío». **Medido: es falso.**
+ * `useBusinessDashboardQuery` no tiene `enabled` —se lanza para todo el que abra el inicio—
+ * y su handler de MSW responde 200 con facturación inventada sin mirar quién pregunta. Con
+ * los mocks encendidos, que es como se ve la beta, el deportista veía el negocio de otro.
+ *
+ * Colgar una decisión de privacidad de que «la respuesta venga vacía» es lo que falla en
+ * cuanto el backend contesta algo por error, o en cuanto queda caché de otra sesión.
+ *
+ * Ojo con lo que ESTO NO ES: el rol vive en `localStorage` (`tv_active_role_v1`) y se edita
+ * desde la consola. Esto es presentación —no enseñarle a alguien una pantalla que no es
+ * suya—, no autorización. Si el negocio llevara facturación real, lo niega el endpoint.
+ */
+export function negocioDelInicio(
+  panel: BusinessDashboard | undefined,
+  esEntrenador: boolean,
+): HomeBusiness | undefined {
+  if (!esEntrenador) return undefined;
   if (!panel) return undefined;
 
   const { recurringRevenue: ingresos, collections: caja } = panel;
