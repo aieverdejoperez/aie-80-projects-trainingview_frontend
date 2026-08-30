@@ -112,11 +112,11 @@ export function WorkoutPostCard({
 
   return (
     <Card
-      className="overflow-hidden border-none shadow-sm ring-1 ring-[color:var(--color-card-border)]"
+      className="overflow-hidden rounded-[16px] border-none shadow-sm ring-1 ring-[color:var(--color-card-border)]"
       data-component-id="CMP-FEED-Publicacion"
       data-kind={item.kind}
     >
-      <CardBody className="gap-2.5 px-3.5 py-3.5">
+      <CardBody className="gap-[11px] px-[14px] py-[14px]">
         <Cabecera item={item} />
 
         {/* EL TÍTULO VA EN NEGRITA Y EN SU PROPIA LÍNEA. En el Figma es lo segundo que
@@ -189,11 +189,11 @@ function TarjetaDeLogro({
 
   return (
     <Card
-      className="overflow-hidden border-none bg-[color:var(--color-logro-bg)] ring-1 ring-[color:var(--color-logro-border)]"
+      className="overflow-hidden rounded-[16px] border-none bg-[color:var(--color-logro-bg)] ring-1 ring-[color:var(--color-logro-border)]"
       data-component-id="CMP-FEED-Publicacion"
       data-kind={item.kind}
     >
-      <CardBody className="gap-2.5 px-3.5 py-3.5">
+      <CardBody className="gap-[11px] px-[14px] py-[14px]">
         <div className="flex items-start gap-3">
           <span
             className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[color:var(--color-surface)] text-[color:var(--color-olive)]"
@@ -236,9 +236,16 @@ function TarjetaDeLogro({
         </div>
 
         {animos || item.commentCount > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--color-primary-light)] pt-2.5">
-            <span className="text-xs font-medium text-[color:var(--color-on-primary)] opacity-70">
-              {animos}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--color-logro-border)] pt-2.5">
+            <span className="flex min-w-0 items-center gap-2">
+              {/* LA PILA DE CARAS DEL LOGRO (`19136:7532`), que faltaba. Tres circulos de
+                  20 px con borde blanco y solape de 7, delante del recuento. Sin ellas el
+                  pie es una cifra suelta: el nodo enseña QUIEN te ha felicitado, que es lo
+                  que hace que un logro se sienta compartido y no un contador. */}
+              <PilaDeCaras gente={item.reactedBy} tam={20} />
+              <span className="text-xs font-medium text-[color:var(--color-on-primary)] opacity-70">
+                {animos}
+              </span>
             </span>
             <span className="flex items-center gap-3">
               {item.commentCount > 0 ? (
@@ -357,13 +364,20 @@ function Cabecera({ item }: { item: FeedItem }) {
  * Se solapan 7 px, que es lo que el nodo deja entre centros (0, 15, 30, 45). El borde blanco
  * es lo que las separa cuando se pisan; sin él se leen como una mancha.
  */
-function PilaDeCaras({ gente }: { gente?: FeedItem['reactedBy'] }) {
+function PilaDeCaras({
+  gente,
+  tam = 22,
+}: {
+  gente?: FeedItem['reactedBy'];
+  /** 22 en la publicacion (`19136:7465`), 20 en el pie del logro (`19136:7532`). */
+  tam?: number;
+}) {
   if (!gente || gente.length === 0) return null;
   return (
     <span className="flex shrink-0 items-center" aria-hidden="true">
-      {gente.slice(0, 4).map((p, i) => (
+      {gente.slice(0, tam === 20 ? 3 : 4).map((p, i) => (
         <span key={p.id} className={i === 0 ? '' : '-ml-[7px]'}>
-          <AvatarPersona nombre={p.initials} semilla={p.sport ?? p.id} size={22} apilado />
+          <AvatarPersona nombre={p.initials} semilla={p.sport ?? p.id} size={tam} apilado />
         </span>
       ))}
     </span>
@@ -407,7 +421,7 @@ function MosaicoDeFotos({
 
   if (fotos.length === 2) {
     return (
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-[8px]">
         <Foto
           src={primera as string}
           alt={alt}
@@ -423,13 +437,13 @@ function MosaicoDeFotos({
   }
 
   return (
-    <div className="grid grid-cols-[2fr_1fr] gap-2">
+    <div className="grid grid-cols-[2fr_1fr] gap-[8px]">
       <Foto
         src={primera as string}
         alt={alt}
         className="h-[196px] w-full rounded-[var(--radius-lg)]"
       />
-      <div className="grid grid-rows-2 gap-2">
+      <div className="grid grid-rows-2 gap-[8px]">
         <Foto
           src={segunda as string}
           alt={alt}
@@ -689,7 +703,7 @@ function Acciones({
   //
   // LOS TRES AL MISMO ANCHO, que es como los pinta el S1. Con dos botones al 50 % cada
   // uno la fila parecía un diálogo de confirmar/cancelar, no una barra de acciones.
-  const base = 'flex-1 rounded-[var(--radius-pill)] font-semibold';
+  const base = 'h-[32px] flex-1 rounded-[var(--radius-pill)] font-semibold';
   const animoPendiente = `${base} border border-[color:var(--color-primary)] bg-[color:var(--color-primary-soft)] text-[color:var(--color-on-primary)]`;
   const animoHecho = `${base} bg-[color:var(--color-primary)] text-[color:var(--color-on-primary)]`;
   const contorno = `${base} border border-[color:var(--color-card-border)] text-[color:var(--color-text-strong)]`;
