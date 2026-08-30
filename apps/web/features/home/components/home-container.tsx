@@ -89,6 +89,15 @@ export interface HomeContainerProps {
   negocio?: HomeBusiness;
   /** «Mis atletas», la ultima tarjeta del nodo que faltaba. Misma puerta. */
   atletas?: HomeCoachAthletes;
+  /**
+   * Las temporadas que existen y NO estan activas, con su accion de activar.
+   *
+   * No se inyectan en el panel como las demas: no son un dato de la tarjeta, son el
+   * contenido del HUECO que sale cuando no hay temporada activa. Van derechas al view.
+   */
+  temporadasActivables?: { id: string; name: string; estado: string; activable: boolean }[];
+  onActivarTemporada?: (id: string) => void;
+  activandoTemporadaId?: string | null;
 }
 
 export function HomeContainer({
@@ -100,6 +109,9 @@ export function HomeContainer({
   fases,
   negocio,
   atletas,
+  temporadasActivables,
+  onActivarTemporada,
+  activandoTemporadaId,
 }: HomeContainerProps = {}) {
   const { isAthlete } = useViewerRole();
   const { data: dashboard, isPending, isError, refetch } = useHomeDashboardQuery();
@@ -234,6 +246,9 @@ export function HomeContainer({
       onStartSession={handleStartSession}
       onAthleteAction={handleAthleteAction}
       onSendMessage={handleSendMessage}
+      temporadasActivables={temporadasActivables}
+      onActivarTemporada={onActivarTemporada}
+      activandoTemporadaId={activandoTemporadaId}
     />
   );
 }

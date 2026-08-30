@@ -23,6 +23,21 @@ export interface SeasonRef {
 	active_planning_id?: string;
 	athlete_id?: string | null;
 	group_id?: string | null;
+	/**
+	 * `activa` · `borrador` · `completada` · `archivada`.
+	 *
+	 * ─────────────────────────────────────────────────────────────────────────
+	 * SE PERDIA AQUI, Y ESE ERA EL FALLO
+	 *
+	 * `SeasonSchema` lo trae desde siempre (`api/contracts/_shared.ts:306`) y este
+	 * almacen lo TIRABA al mapear la lista. Consecuencia medida el 30-08-2026: una
+	 * temporada recien creada nace en `borrador` (`TrainingEfModels.cs:44`), el inicio
+	 * solo pinta la que este en `activa` (`GetTrainingOverview.cs:34`), y como aqui no
+	 * se sabia en que estado esta ninguna, NO HABIA FORMA de enseñarlo ni de cambiarlo.
+	 * El hueco del inicio decia «abrela y activala» y esa accion no existia en ninguna
+	 * pantalla: `useSetSeasonStatusMutation` estaba escrito y no lo llamaba nadie.
+	 */
+	status?: "activa" | "borrador" | "completada" | "archivada";
 }
 
 const STORAGE_KEY = "tv:season:v1";
@@ -315,6 +330,7 @@ export function useHydrateSeasons(userId: string | null = null) {
 				active_planning_id: s.active_planning_id,
 				athlete_id: s.athlete_id,
 				group_id: s.group_id,
+				status: s.status,
 			})),
 			userId,
 		);
