@@ -132,9 +132,9 @@ export function RoutesView({
 			{/* LA FILA DE FILTROS (`19152:7895`). Solo si hay mas de una ruta: con una, cinco
 			    pastillas son ruido. */}
 			{!loading && !error && routes.length > 1 ? (
-				<div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar rutas">
+				<div className="flex flex-wrap gap-2" role="group" aria-label={t.filtro_rutas_etiqueta}>
 					<PastillaDeFiltro activo={filtro === "todas"} onClick={() => setFiltro("todas")}>
-						Todas
+						{t.filtro_todas}
 					</PastillaDeFiltro>
 					{guardadas > 0 ? (
 						<PastillaDeFiltro
@@ -158,7 +158,7 @@ export function RoutesView({
 							activo={filtro === "cortas"}
 							onClick={() => setFiltro("cortas")}
 						>
-							Menos de 50 km
+							{t.filtro_rutas_cortas}
 						</PastillaDeFiltro>
 					) : null}
 					{hayDesnivel ? (
@@ -166,7 +166,7 @@ export function RoutesView({
 							activo={filtro === "desnivel"}
 							onClick={() => setFiltro("desnivel")}
 						>
-							Con desnivel
+							{t.filtro_rutas_desnivel}
 						</PastillaDeFiltro>
 					) : null}
 				</div>

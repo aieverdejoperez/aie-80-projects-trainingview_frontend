@@ -142,12 +142,12 @@ export function EventsView({
 			{/* LA FILA DE FILTROS (`19154:7922`). Sólo cuando hay algo que filtrar: con una
 			    quedada, seis pastillas son ruido. */}
 			{!loading && !error && events.length > 1 ? (
-				<div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar quedadas">
+				<div className="flex flex-wrap gap-2" role="group" aria-label={t.filtro_quedadas_etiqueta}>
 					<PastillaDeFiltro
 						activo={filtro === "todas"}
 						onClick={() => setFiltro("todas")}
 					>
-						Todas
+						{t.filtro_todas}
 					</PastillaDeFiltro>
 					{mias > 0 ? (
 						<PastillaDeFiltro

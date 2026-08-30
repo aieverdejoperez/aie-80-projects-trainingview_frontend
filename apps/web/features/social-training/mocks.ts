@@ -25,6 +25,7 @@
 // comentados en bloque, dos suites de tests que no transpilaban). Todos se leen como éxito.
 
 import { challengesHandlers } from "./challenges/api/mocks/challenges.handlers";
+import { leagueHandlers } from "./challenges/api/mocks/league.handlers";
 import { eventsHandlers } from "./events/api/mocks/events.handlers";
 import { gamificationHandlers } from "./gamification/api/mocks/gamification.handlers";
 import { groupsHandlers } from "./groups/api/mocks/groups.handlers";
@@ -32,6 +33,7 @@ import { routesHandlers } from "./routes/api/mocks/routes.handlers";
 
 export const socialTrainingHandlers = [
 	...challengesHandlers,
+	...leagueHandlers,
 	...eventsHandlers,
 	...groupsHandlers,
 	...routesHandlers,
