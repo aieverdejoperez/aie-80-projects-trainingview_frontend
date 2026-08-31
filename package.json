@@ -7,6 +7,7 @@
 	"scripts": {
 		"prepare": "husky",
 		"dev": "npm --prefix apps/web run dev",
+		"dev:demo": "npm --prefix apps/web run dev:demo",
 		"dev:back-office": "npm --prefix apps/back-office run dev",
 		"dev:siku-service": "npm --prefix apps/siku-service run dev",
 		"dev:desktop": "npm --prefix apps/desktop run tauri:dev",
