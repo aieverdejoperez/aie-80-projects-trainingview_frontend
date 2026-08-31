@@ -5,6 +5,7 @@
   "description": "TrainingView — Frontend web-desktop. API-ready architecture with typed contracts + MSW mocks. Master traceability: Figma frame ID → page → components → API → mock → JIRA.",
   "scripts": {
     "dev": "next dev --turbopack -p 3100",
+    "dev:demo": "node scripts/dev-demo.mjs",
     "build": "next build",
     "start": "next start -p 3100",
     "railway:status": "node ../../../skills/skills/railway-operations/scripts/check-railway.js",
